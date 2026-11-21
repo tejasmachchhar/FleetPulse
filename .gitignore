@@ -43,5 +43,8 @@ Thumbs.db
 *.swp
 *~
 
+# OpenCode local test artifacts (screenshots, UI dumps)
+.opencode/
+
 # Room schema exports are source and must stay tracked.
 # Do not add app/schemas to this file.
