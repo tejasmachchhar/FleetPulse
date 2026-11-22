@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SupportAgent
@@ -56,6 +57,7 @@ fun MoreScreen(
     onVerification: () -> Unit,
     onFeedback: () -> Unit,
     onAbout: () -> Unit,
+    onAnalysis: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -67,7 +69,7 @@ fun MoreScreen(
         item {
             ScreenHeader(
                 title = "More",
-                subtitle = "Calibration, settings, backups and verification",
+                subtitle = "Everything else, grouped by purpose",
             )
         }
 
@@ -96,13 +98,20 @@ fun MoreScreen(
         }
 
         item {
-            SectionCard(title = "Tools") {
+            SectionCard(title = "Your data") {
                 MenuRow(
-                    icon = Icons.Default.Tune,
-                    title = "Calibration",
-                    subtitle = "Voltage → battery % curve per EV",
-                    tint = FleetViolet,
-                    onClick = onCalibration,
+                    icon = Icons.Default.Insights,
+                    title = "Analysis",
+                    subtitle = "Mileage, efficiency and cost breakdowns",
+                    tint = FleetBlue,
+                    onClick = onAnalysis,
+                )
+                MenuRow(
+                    icon = Icons.Default.Folder,
+                    title = "Data Management",
+                    subtitle = "Backups, CSV exports, sample data",
+                    tint = FleetGreen,
+                    onClick = onData,
                 )
                 MenuRow(
                     icon = Icons.Default.Settings,
@@ -112,23 +121,30 @@ fun MoreScreen(
                     onClick = onSettings,
                 )
                 MenuRow(
-                    icon = Icons.Default.Folder,
-                    title = "Data Management",
-                    subtitle = "Backups, CSV exports, sample data",
-                    tint = FleetGreen,
-                    onClick = onData,
+                    icon = Icons.Default.Tune,
+                    title = "Calibration",
+                    subtitle = "Voltage → battery % curve per EV",
+                    tint = FleetViolet,
+                    onClick = onCalibration,
                 )
             }
         }
 
         item {
-            SectionCard(title = "Help & feedback") {
+            SectionCard(title = "Help & learning") {
                 MenuRow(
                     icon = Icons.Default.Info,
                     title = "Getting Started",
                     subtitle = "Replay the first-time tutorial",
                     tint = FleetBlue,
                     onClick = onGettingStarted,
+                )
+                MenuRow(
+                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    title = "User Guide",
+                    subtitle = "How every number is calculated",
+                    tint = FleetAmber,
+                    onClick = onGuide,
                 )
                 MenuRow(
                     icon = Icons.Default.SupportAgent,
@@ -141,7 +157,7 @@ fun MoreScreen(
         }
 
         item {
-            SectionCard(title = "Verify the maths") {
+            SectionCard(title = "Verify & about") {
                 MenuRow(
                     icon = Icons.Default.Verified,
                     title = "Calculation Verification",
@@ -149,18 +165,6 @@ fun MoreScreen(
                     tint = FleetGreen,
                     onClick = onVerification,
                 )
-                MenuRow(
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
-                    title = "User Guide",
-                    subtitle = "How every number is calculated",
-                    tint = FleetAmber,
-                    onClick = onGuide,
-                )
-            }
-        }
-
-        item {
-            SectionCard(title = "About FleetPulse") {
                 MenuRow(
                     icon = Icons.Default.Info,
                     title = "About FleetPulse",
@@ -224,11 +228,11 @@ private fun MenuRow(
     ) {
         Box(
             Modifier
-                .size(38.dp)
+                .size(44.dp)
                 .background(tint.copy(alpha = 0.13f), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
