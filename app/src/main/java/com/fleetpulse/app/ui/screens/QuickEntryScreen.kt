@@ -94,7 +94,7 @@ fun QuickEntryScreen(
     editEntryId: String?,
     vm: MainViewModel,
     onDone: () -> Unit,
-    onOpenVehicles: () -> Unit,
+    onAddVehicle: () -> Unit,
     onReportProblem: () -> Unit,
 ) {
     val existing = editEntryId?.let { id -> state.usageEntries.firstOrNull { it.id == id } }
@@ -124,14 +124,10 @@ fun QuickEntryScreen(
                 icon = if (mode == "petrol_fill") Icons.Default.LocalGasStation else Icons.Default.Bolt,
                 title = if (mode == "ev_charge") "No electric vehicle yet" else "No matching vehicle yet",
                 message = "Add a vehicle with the right energy source first, then come back to log usage.",
+                actionLabel = "Add a vehicle",
+                onAction = onAddVehicle,
             )
-            Button(
-                onClick = onOpenVehicles,
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-            ) { Text("Open vehicles") }
+            Spacer(Modifier.height(8.dp))
         }
         return
     }
@@ -440,13 +436,12 @@ fun QuickEntryScreen(
                         }
                     }
                     AppDateField("Date", date, { date = it })
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             "Previous reading: ${previousOdo?.let { formatNum(it, 1) + " km" } ?: "none"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.weight(1f))
                         if (lastFull != null) {
                             Text(
                                 "Last eligible full: ${formatDate(lastFull.date)} @ ${formatNum(lastFull.odometer, 0)} km",
@@ -489,12 +484,12 @@ fun QuickEntryScreen(
                             )
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "Include this entry for mileage estimation",
+                                    "Include in mileage",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    "Unchecked entries stay in history and expenses, but do not contribute fuel or energy to mileage intervals.",
+                                    "Off: this entry still counts in history and expenses.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -537,6 +532,13 @@ fun QuickEntryScreen(
             if (!isRideOnly) {
                 item {
                     FormSection(if (isEv) "Energy added" else "Fuel added") {
+                        if (!isEv) {
+                            Text(
+                                "Enter any two of quantity, unit price and amount — the third fills in automatically.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (isEv) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(
@@ -635,13 +637,6 @@ fun QuickEntryScreen(
                             if (derivedPetrolField == "amount") {
                                 AutoCalculatedHint("Auto-calculated from quantity × unit price")
                             }
-                            Text(
-                                "Enter any two values; the third is calculated automatically. " +
-                                    "Unit price and amount are rounded for display. " +
-                                    "A saved entry uses quantity × unit price as its consistent amount.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
                         Text(
                             "Leave blank to use the historical tariff effective on $date" +

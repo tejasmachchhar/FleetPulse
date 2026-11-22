@@ -12,8 +12,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,12 +34,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DirectionsBike
-import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -66,10 +69,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,6 +85,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fleetpulse.app.data.prefs.AppPreferencesState
+import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.screens.AnalysisScreen
@@ -113,6 +116,7 @@ import com.fleetpulse.app.ui.theme.FleetBlue
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetOrange
 import com.fleetpulse.app.ui.theme.FleetPulseTheme
+import com.fleetpulse.app.ui.theme.FleetRadius
 import com.fleetpulse.app.ui.theme.FleetViolet
 import java.net.URLEncoder
 
@@ -142,17 +146,22 @@ class MainActivity : ComponentActivity() {
 
 private data class BottomDestination(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 )
 
+/**
+ * Five destinations is the Material 3 maximum. Analysis is intentionally not a
+ * tab: it opens from a dashboard chart or from More. The two longest labels use
+ * short forms ("Home", "Service") so all five stay at labelMedium (12sp) and
+ * remain complete at 320dp width with font scale 1.3.
+ */
 private val bottomDestinations = listOf(
-    BottomDestination("dashboard", "Dashboard", Icons.Default.Dashboard),
-    BottomDestination("vehicles", "Vehicles", Icons.Default.DirectionsBike),
-    BottomDestination("usage", "Usage Log", Icons.Default.ListAlt),
-    BottomDestination("analysis", "Analysis", Icons.Default.Insights),
-    BottomDestination("maintenance", "Maintenance", Icons.Default.Build),
-    BottomDestination("more", "More", Icons.Default.MoreHoriz),
+    BottomDestination("dashboard", R.string.nav_home, Icons.Default.Home),
+    BottomDestination("vehicles", R.string.nav_vehicles, Icons.Default.DirectionsBike),
+    BottomDestination("usage", R.string.nav_usage, Icons.Default.ListAlt),
+    BottomDestination("maintenance", R.string.nav_service, Icons.Default.Build),
+    BottomDestination("more", R.string.nav_more, Icons.Default.MoreHoriz),
 )
 
 @Composable
@@ -242,12 +251,7 @@ private fun AppRoot(
                             },
                             onRecordUsage = {
                                 onboardingState = onboardingState.copy(minimized = true)
-                                onboardingPendingRoute = "vehicles"
-                            },
-                            onExploreDashboard = { vm.completeOnboarding(false) },
-                            onViewMaintenance = {
-                                onboardingState = onboardingState.copy(minimized = true)
-                                onboardingPendingRoute = "maintenance"
+                                onboardingPendingRoute = "usage"
                             },
                             onLoadDemo = { vm.completeOnboarding(true) },
                             onSkip = { vm.completeOnboarding(false) },
@@ -357,6 +361,9 @@ private fun MainScaffold(
     }
 
     fun openEntry(mode: String, vehicleId: String? = null, entryId: String? = null) {
+        // Remember the form the person actually uses so the quick-entry action
+        // can open it directly next time.
+        if (entryId == null && mode != "quick") vm.setLastEntryMode(mode)
         navController.navigate(entryRoute(mode, vehicleId, entryId))
     }
 
@@ -372,6 +379,26 @@ private fun MainScaffold(
     val sampleTotal = state.usageEntries.count { it.isSample } +
         state.maintenanceEntries.count { it.isSample } +
         state.calibration.count { it.isSample }
+
+    val activeVehicles = state.vehicles.filter { !it.archived }
+    val hasElectricVehicle = activeVehicles.any { it.energySource == SOURCE_ELECTRICITY }
+    val hasFuelVehicle = activeVehicles.any { it.energySource != SOURCE_ELECTRICITY }
+
+    fun openLastEntry() {
+        when (prefs.lastEntryMode) {
+            "ev_charge" -> if (hasElectricVehicle) openEntry("ev_charge") else showQuickSheet = true
+            "petrol_fill" -> if (hasFuelVehicle) openEntry("petrol_fill") else showQuickSheet = true
+            "ride_only" -> if (activeVehicles.isNotEmpty()) openEntry("ride_only") else showQuickSheet = true
+            "maintenance" -> if (activeVehicles.isNotEmpty()) {
+                vm.setLastEntryMode("maintenance")
+                autoOpenMaintenance = true
+                navigateTopLevel("maintenance")
+            } else {
+                showQuickSheet = true
+            }
+            else -> showQuickSheet = true
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -392,16 +419,16 @@ private fun MainScaffold(
                             icon = {
                                 Icon(
                                     destination.icon,
-                                    contentDescription = destination.label,
+                                    contentDescription = stringResource(destination.labelRes),
                                     modifier = Modifier.size(21.dp),
                                 )
                             },
                             label = {
                                 Text(
-                                    destination.label,
-                                    fontSize = 9.sp,
+                                    stringResource(destination.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    softWrap = false,
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
@@ -414,15 +441,14 @@ private fun MainScaffold(
             }
         },
         floatingActionButton = {
-            if (!isCreating && isTopLevel && currentRoute != "more") {
-                FloatingActionButton(
-                    onClick = { showQuickSheet = true },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = RoundedCornerShape(18.dp),
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Quick entry")
-                }
+            // The quick-entry action only appears where logging usage makes
+            // sense. Vehicles has its own single "add vehicle" CTA; Service and
+            // More have their own actions.
+            if (!isCreating && (currentRoute == "dashboard" || currentRoute == "usage")) {
+                QuickEntryAction(
+                    onClick = { openLastEntry() },
+                    onLongClick = { showQuickSheet = true },
+                )
             }
         },
     ) { innerPadding ->
@@ -444,8 +470,9 @@ private fun MainScaffold(
                     onOpenUsage = { navigateTopLevel("usage") },
                     onOpenData = { openDetail("data") },
                     onOpenMaintenance = { navigateTopLevel("maintenance") },
+                    onOpenAnalysis = { openDetail("analysis") },
+                    onAddVehicle = { vm.setCreating(true) },
                     onRemoveSamples = { vm.removeSampleData() },
-                    onReportProblem = { openFeedbackDetail("bug", "Dashboard") },
                 )
             }
             composable("vehicles") {
@@ -487,6 +514,7 @@ private fun MainScaffold(
                     onVehicleFilter = vm::setVehicleFilter,
                     onPeriodFilter = vm::setPeriodFilter,
                     onReportProblem = { context -> openFeedbackDetail("bug", context) },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("maintenance") {
@@ -516,6 +544,7 @@ private fun MainScaffold(
                     onVerification = { openDetail("verification") },
                     onFeedback = { openDetail("feedback") },
                     onAbout = { openDetail("about") },
+                    onAnalysis = { openDetail("analysis") },
                 )
             }
             composable("calibration") {
@@ -634,9 +663,7 @@ private fun MainScaffold(
                     editEntryId = entryId,
                     vm = vm,
                     onDone = { navController.popBackStack() },
-                    onOpenVehicles = {
-                        navigateTopLevel("vehicles")
-                    },
+                    onAddVehicle = { vm.setCreating(true) },
                     onReportProblem = {
                         val label = when (mode) {
                             "ev_charge" -> "EV charge"
@@ -663,58 +690,82 @@ private fun MainScaffold(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    "Quick entry",
+                    stringResource(R.string.quick_entry_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    "Four shortcuts — every form stays short and remembers your last reading.",
+                    stringResource(R.string.quick_entry_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
 
-                QuickActionRow(
-                    icon = Icons.Default.Bolt,
-                    tint = FleetBlue,
-                    title = "EV charge",
-                    subtitle = "Battery voltage or metered kWh",
-                    onClick = {
-                        showQuickSheet = false
-                        openEntry("ev_charge")
-                    },
-                )
-                QuickActionRow(
-                    icon = Icons.Default.LocalGasStation,
-                    tint = FleetOrange,
-                    title = "Petrol refill",
-                    subtitle = "Litres, price and full-tank flag",
-                    onClick = {
-                        showQuickSheet = false
-                        openEntry("petrol_fill")
-                    },
-                )
-                QuickActionRow(
-                    icon = Icons.Default.Speed,
-                    tint = FleetGreen,
-                    title = "Odometer / ride only",
-                    subtitle = "Distance without a fill",
-                    onClick = {
-                        showQuickSheet = false
-                        openEntry("ride_only")
-                    },
-                )
-                QuickActionRow(
-                    icon = Icons.Default.Build,
-                    tint = FleetViolet,
-                    title = "Maintenance record",
-                    subtitle = "Service, repair or part replacement",
-                    onClick = {
-                        showQuickSheet = false
-                        autoOpenMaintenance = true
-                        navigateTopLevel("maintenance")
-                    },
-                )
+                if (activeVehicles.isEmpty()) {
+                    QuickActionRow(
+                        icon = Icons.Default.DirectionsBike,
+                        tint = FleetBlue,
+                        title = stringResource(R.string.quick_entry_add_vehicle),
+                        subtitle = stringResource(R.string.quick_entry_add_vehicle_subtitle),
+                        onClick = {
+                            showQuickSheet = false
+                            vm.setCreating(true)
+                        },
+                    )
+                } else {
+                    QuickActionRow(
+                        icon = Icons.Default.Bolt,
+                        tint = FleetBlue,
+                        title = "EV charge",
+                        subtitle = if (hasElectricVehicle) {
+                            "Battery voltage or metered kWh"
+                        } else {
+                            stringResource(R.string.quick_entry_no_ev)
+                        },
+                        enabled = hasElectricVehicle,
+                        onClick = {
+                            showQuickSheet = false
+                            openEntry("ev_charge")
+                        },
+                    )
+                    QuickActionRow(
+                        icon = Icons.Default.LocalGasStation,
+                        tint = FleetOrange,
+                        title = "Fuel refill",
+                        subtitle = if (hasFuelVehicle) {
+                            "Litres, price and full-tank flag"
+                        } else {
+                            stringResource(R.string.quick_entry_no_fuel)
+                        },
+                        enabled = hasFuelVehicle,
+                        onClick = {
+                            showQuickSheet = false
+                            openEntry("petrol_fill")
+                        },
+                    )
+                    QuickActionRow(
+                        icon = Icons.Default.Speed,
+                        tint = FleetGreen,
+                        title = "Odometer / ride only",
+                        subtitle = "Distance without a fill",
+                        onClick = {
+                            showQuickSheet = false
+                            openEntry("ride_only")
+                        },
+                    )
+                    QuickActionRow(
+                        icon = Icons.Default.Build,
+                        tint = FleetViolet,
+                        title = "Maintenance record",
+                        subtitle = "Service, repair or part replacement",
+                        onClick = {
+                            showQuickSheet = false
+                            vm.setLastEntryMode("maintenance")
+                            autoOpenMaintenance = true
+                            navigateTopLevel("maintenance")
+                        },
+                    )
+                }
             }
         }
     }
@@ -726,37 +777,91 @@ private fun QuickActionRow(
     tint: Color,
     title: String,
     subtitle: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .size(42.dp)
-                .background(tint.copy(alpha = 0.13f), CircleShape),
+                .background(tint.copy(alpha = if (enabled) 0.13f else 0.06f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+            Icon(
+                icon,
+                null,
+                tint = tint.copy(alpha = if (enabled) 1f else 0.4f),
+                modifier = Modifier.size(22.dp),
+            )
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            Icons.Default.ChevronRight,
-            null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
+        if (enabled) {
+            Icon(
+                Icons.Default.ChevronRight,
+                null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The quick-entry action opens the last-used form on tap. A long-press (and
+ * the chevron affordance) opens the four-entry sheet.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun QuickEntryAction(
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .size(56.dp)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = "Show all entry types",
+            ),
+        shape = RoundedCornerShape(FleetRadius.action),
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        shadowElevation = 6.dp,
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.quick_entry_action_description),
+                    modifier = Modifier.size(24.dp),
+                )
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
     }
 }

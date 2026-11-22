@@ -61,6 +61,7 @@ fun AnalysisScreen(
     onVehicleFilter: (String) -> Unit,
     onPeriodFilter: (String) -> Unit,
     onReportProblem: (String) -> Unit,
+    onBack: () -> Unit,
 ) {
     val state = snapshot.state
     val eval = snapshot.evaluation
@@ -97,6 +98,7 @@ fun AnalysisScreen(
             ScreenHeader(
                 title = "Analysis",
                 subtitle = "Verified figures first, provisional clearly labelled",
+                onBack = onBack,
                 actions = {
                     IconButton(onClick = { onReportProblem("Analysis · $tab") }) {
                         Icon(

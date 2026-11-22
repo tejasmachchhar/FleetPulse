@@ -1,7 +1,10 @@
 package com.fleetpulse.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,22 +14,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DirectionsBike
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,20 +42,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
+import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvaluatedUsage
+import com.fleetpulse.app.domain.PeriodFilter
 import com.fleetpulse.app.domain.PeriodStats
 import com.fleetpulse.app.ui.DashboardFilter
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DonutChart
 import com.fleetpulse.app.ui.components.DonutSlice
+import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.GroupedBarChart
 import com.fleetpulse.app.ui.components.KpiCard
 import com.fleetpulse.app.ui.components.LabelValueRow
@@ -59,7 +69,6 @@ import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
 import com.fleetpulse.app.ui.components.TrendChart
 import com.fleetpulse.app.ui.components.VehicleDot
-import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
@@ -72,6 +81,7 @@ import com.fleetpulse.app.ui.theme.FleetRed
 import com.fleetpulse.app.ui.theme.FleetViolet
 import com.fleetpulse.app.ui.theme.PetrolColor
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DashboardScreen(
     snapshot: UiSnapshot,
@@ -83,19 +93,16 @@ fun DashboardScreen(
     onOpenUsage: () -> Unit,
     onOpenData: () -> Unit,
     onOpenMaintenance: () -> Unit,
+    onOpenAnalysis: () -> Unit,
+    onAddVehicle: () -> Unit,
     onRemoveSamples: () -> Unit,
-    onReportProblem: () -> Unit,
 ) {
     val state = snapshot.state
     val eval = snapshot.evaluation
     val filter = snapshot.filter
     val activeVehicles = state.vehicles.filter { !it.archived }
     if (activeVehicles.isEmpty()) {
-        com.fleetpulse.app.ui.components.EmptyState(
-            icon = Icons.Default.Add,
-            title = "No vehicles yet",
-            message = "Add your first vehicle from the Vehicles tab to start tracking running costs.",
-        )
+        DashboardEmpty(onAddVehicle = onAddVehicle)
         return
     }
 
@@ -127,138 +134,77 @@ fun DashboardScreen(
     var showRemoveSamples by remember { mutableStateOf(false) }
     var showIssues by remember { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp,
-        ),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item {
-            Column {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+    Column(Modifier.fillMaxWidth()) {
+        // The app header and filters stay pinned while the figures scroll, so the
+        // active vehicle and period are always visible.
+        Column(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        ) {
+            DashboardHeader(
+                issueCount = eval.errorCount + eval.checkCount,
+                onShowIssues = { showIssues = true },
+            )
+            DashboardFilterBar(
+                vehicles = activeVehicles,
+                selectedVehicleId = selectedVehicleId,
+                periodKey = filter.periodKey,
+                periodLabel = periodChipLabel(filter.periodKey, eval.periodBounds),
+                onVehicleSelect = onVehicleFilter,
+                onPeriodSelect = onPeriodFilter,
+                onCustomRange = { showCustomDialog = true },
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+        if (sampleMode) {
+            item {
+                SectionCard(
+                    title = "Sample mode",
+                    subtitle = "$sampleUsage sample usage · $sampleMaint sample service · $sampleCal sample calibration points",
+                    trailing = {
+                        TextButton(onClick = { showRemoveSamples = true }) { Text("Remove") }
+                    },
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("FleetPulse", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                        Text(
-                            "Fleet & EV running cost telemetry",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = onReportProblem) {
-                        Icon(
-                            Icons.Default.BugReport,
-                            contentDescription = "Report a problem with Dashboard",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    AssistChip(
-                        onClick = { showIssues = true },
-                        label = {
-                            Text(
-                                if (eval.errorCount + eval.checkCount == 0) {
-                                    "All OK"
-                                } else {
-                                    "${eval.errorCount + eval.checkCount} need attention"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                if (eval.errorCount > 0) Icons.Default.Warning else Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = if (eval.errorCount > 0) FleetRed else FleetGreen,
-                                modifier = Modifier.width(16.dp),
-                            )
-                        },
+                    Text(
+                        "Demo records are clearly marked [SAMPLE] and are never treated as your own data. " +
+                            "Removing them preserves genuine records and configured vehicles.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (sampleMode) {
-                    Spacer(Modifier.height(10.dp))
-                    SectionCard(
-                        title = "Sample mode",
-                        subtitle = "$sampleUsage sample usage · $sampleMaint sample service · $sampleCal sample calibration points",
-                        trailing = {
-                            TextButton(onClick = { showRemoveSamples = true }) { Text("Remove") }
-                        },
-                    ) {
-                        Text(
-                            "Demo records are clearly marked [SAMPLE] and are never treated as your own data. " +
-                                "Removing them preserves genuine records and configured vehicles.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
             }
         }
 
+        // KPI grid: two columns normally, one on very narrow screens so figures
+        // and badges stay complete at 320dp with large font scales.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                VehicleFilterDropdown(
-                    vehicles = activeVehicles,
-                    selectedId = selectedVehicleId,
-                    onSelect = onVehicleFilter,
-                )
-                val periods = listOf(
-                    "all" to "All time",
-                    "current_month" to "This month",
-                    "last_30" to "30 days",
-                    "last_90" to "90 days",
-                    "current_fy" to "This FY",
-                    "prev_fy" to "Prev FY",
-                    "custom" to "Custom",
-                )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(periods) { (key, label) ->
-                        FilterChip(
-                            selected = filter.periodKey == key,
-                            onClick = {
-                                if (key == "custom") showCustomDialog = true else onPeriodFilter(key)
-                            },
-                            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                        )
-                    }
-                }
-                Text(
-                    "Showing ${eval.periodBounds.label}" + if (selectedVehicleId != "ALL") {
-                        " · ${targetVehicles.firstOrNull()?.name ?: ""}"
-                    } else {
-                        " · ${targetVehicles.size} vehicles"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        // KPI grid (2 per row)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val kpis = dashboardKpis(totals, targetVehicles.size)
-                kpis.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        row.forEach { kpi ->
-                            KpiCard(
-                                label = kpi.label,
-                                value = kpi.value,
-                                caption = kpi.caption,
-                                badge = kpi.badge,
-                                valueColor = kpi.color ?: MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
-                            )
+            BoxWithConstraints {
+                val columns = if (maxWidth < 360.dp) 1 else 2
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val kpis = dashboardKpis(totals, targetVehicles.size)
+                    kpis.chunked(columns).forEach { row ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            row.forEach { kpi ->
+                                KpiCard(
+                                    label = kpi.label,
+                                    value = kpi.value,
+                                    caption = kpi.caption,
+                                    badge = kpi.badge,
+                                    valueColor = kpi.color ?: MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -322,7 +268,15 @@ fun DashboardScreen(
         }
 
         item {
-            SectionCard(title = "Monthly distance travelled", subtitle = "12-month window") {
+            SectionCard(
+                title = "Monthly distance travelled",
+                subtitle = "12-month window",
+                trailing = {
+                    TextButton(onClick = onOpenAnalysis) {
+                        Text(stringResource(R.string.dashboard_view_analysis))
+                    }
+                },
+            ) {
                 GroupedBarChart(
                     labels = months.map { it.label },
                     series = targetVehicles.map { v ->
@@ -543,6 +497,7 @@ fun DashboardScreen(
                 }
             }
         }
+        }
     }
 
     if (showCustomDialog) {
@@ -611,6 +566,265 @@ fun DashboardScreen(
             confirmButton = { TextButton(onClick = { showIssues = false }) { Text("Close") } },
         )
     }
+}
+
+@Composable
+private fun DashboardHeader(issueCount: Int?, onShowIssues: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Text(
+                stringResource(R.string.dashboard_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        when {
+            issueCount == null -> Unit
+            issueCount > 0 -> AssistChip(
+                onClick = onShowIssues,
+                label = {
+                    Text(
+                        stringResource(R.string.dashboard_attention, issueCount),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = FleetRed,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
+            else -> AssistChip(
+                onClick = onShowIssues,
+                label = {
+                    Text(
+                        stringResource(R.string.dashboard_all_ok),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = FleetGreen,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DashboardEmpty(onAddVehicle: () -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item { DashboardHeader(issueCount = null, onShowIssues = {}) }
+        item {
+            EmptyState(
+                icon = Icons.Default.DirectionsBike,
+                title = stringResource(R.string.dashboard_empty_title),
+                message = stringResource(R.string.dashboard_empty_message),
+                actionLabel = stringResource(R.string.dashboard_empty_action),
+                onAction = onAddVehicle,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DashboardFilterBar(
+    vehicles: List<Vehicle>,
+    selectedVehicleId: String,
+    periodKey: String,
+    periodLabel: String,
+    onVehicleSelect: (String) -> Unit,
+    onPeriodSelect: (String) -> Unit,
+    onCustomRange: () -> Unit,
+) {
+    var showVehicleSheet by remember { mutableStateOf(false) }
+    var showPeriodSheet by remember { mutableStateOf(false) }
+    val selectedName = vehicles.firstOrNull { it.id == selectedVehicleId }?.name
+        ?: stringResource(R.string.filter_all_vehicles)
+    val periods = listOf(
+        "all" to "All time",
+        "current_month" to "This month",
+        "last_30" to "30 days",
+        "last_90" to "90 days",
+        "current_fy" to "This FY",
+        "prev_fy" to "Prev FY",
+        "custom" to stringResource(R.string.filter_custom_range),
+    )
+
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AssistChip(
+                onClick = { showVehicleSheet = true },
+                label = {
+                    Text(
+                        selectedName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Default.DirectionsBike, null, modifier = Modifier.size(18.dp))
+                },
+                trailingIcon = {
+                    Icon(Icons.Default.ExpandMore, null, modifier = Modifier.size(18.dp))
+                },
+                modifier = Modifier.weight(1f),
+            )
+            AssistChip(
+                onClick = { showPeriodSheet = true },
+                label = {
+                    Text(
+                        periodLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(18.dp))
+                },
+                trailingIcon = {
+                    Icon(Icons.Default.ExpandMore, null, modifier = Modifier.size(18.dp))
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
+    if (showVehicleSheet) {
+        ModalBottomSheet(onDismissRequest = { showVehicleSheet = false }) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    stringResource(R.string.filter_vehicle),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(8.dp))
+                FilterSheetOption(
+                    label = stringResource(R.string.filter_all_vehicles),
+                    selected = selectedVehicleId == "ALL",
+                    onClick = {
+                        onVehicleSelect("ALL")
+                        showVehicleSheet = false
+                    },
+                )
+                vehicles.forEach { vehicle ->
+                    FilterSheetOption(
+                        label = vehicle.name,
+                        caption = vehicle.type,
+                        selected = vehicle.id == selectedVehicleId,
+                        onClick = {
+                            onVehicleSelect(vehicle.id)
+                            showVehicleSheet = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    if (showPeriodSheet) {
+        ModalBottomSheet(onDismissRequest = { showPeriodSheet = false }) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    stringResource(R.string.filter_period),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(8.dp))
+                periods.forEach { (key, label) ->
+                    FilterSheetOption(
+                        label = label,
+                        selected = key == periodKey,
+                        onClick = {
+                            showPeriodSheet = false
+                            if (key == "custom") onCustomRange() else onPeriodSelect(key)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterSheetOption(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    caption: String? = null,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (caption != null) {
+                Text(
+                    caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+private fun periodChipLabel(key: String, bounds: PeriodFilter): String = when (key) {
+    "all" -> "All time"
+    "current_month" -> "This month"
+    "last_30" -> "30 days"
+    "last_90" -> "90 days"
+    "custom" -> "${formatDate(bounds.start)} – ${formatDate(bounds.end)}"
+    else -> bounds.label
 }
 
 private data class Kpi(

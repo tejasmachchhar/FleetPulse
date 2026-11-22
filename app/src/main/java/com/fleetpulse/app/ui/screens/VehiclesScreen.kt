@@ -49,10 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SOURCE_PETROL
 import com.fleetpulse.app.data.db.SOURCE_DIESEL
@@ -103,6 +105,7 @@ fun VehiclesScreen(
     var archiveTarget by remember { mutableStateOf<Vehicle?>(null) }
     var deleteTarget by remember { mutableStateOf<Vehicle?>(null) }
     var showArchived by remember { mutableStateOf(false) }
+    var showArchiveInfo by remember { mutableStateOf(false) }
 
     val active = vehicles.filter { !it.archived }
     val archived = vehicles.filter { it.archived }
@@ -116,13 +119,21 @@ fun VehiclesScreen(
     ) {
         item {
             ScreenHeader(
-                title = "Vehicles",
-                subtitle = "${active.size} active · ${archived.size} archived",
+                title = stringResource(R.string.vehicles_title),
+                subtitle = stringResource(R.string.vehicles_count, active.size, archived.size),
                 actions = {
-                    Button(onClick = { creating = true; onCreatingChange(true) }, shape = RoundedCornerShape(12.dp)) {
-                        Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Add")
+                    // One primary add affordance per screen: the header button is
+                    // the only one here (the global quick-entry FAB is hidden on
+                    // this destination).
+                    if (active.isNotEmpty()) {
+                        Button(
+                            onClick = { creating = true; onCreatingChange(true) },
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.vehicles_add))
+                        }
                     }
                 },
             )
@@ -132,8 +143,10 @@ fun VehiclesScreen(
             item {
                 EmptyState(
                     icon = Icons.Default.DirectionsBike,
-                    title = "No active vehicles",
-                    message = "Add a vehicle with its battery or tank details so running costs can be calculated.",
+                    title = stringResource(R.string.vehicles_empty_title),
+                    message = stringResource(R.string.vehicles_empty_message),
+                    actionLabel = stringResource(R.string.vehicles_empty_action),
+                    onAction = { creating = true; onCreatingChange(true) },
                 )
             }
         }
@@ -165,15 +178,11 @@ fun VehiclesScreen(
             }
         }
 
-        item {
-            SectionCard(title = "Why archive instead of delete?") {
-                Text(
-                    "Archiving keeps every historical record and removes the vehicle from dashboards and pickers. " +
-                        "Permanent deletion also deletes that vehicle's usage, service and calibration records — " +
-                        "it is only offered with an explicit warning.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        if (active.isNotEmpty()) {
+            item {
+                TextButton(onClick = { showArchiveInfo = true }) {
+                    Text(stringResource(R.string.vehicles_archive_help))
+                }
             }
         }
     }
@@ -237,6 +246,17 @@ fun VehiclesScreen(
             onDismiss = { deleteTarget = null },
         )
     }
+
+    if (showArchiveInfo) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showArchiveInfo = false },
+            title = { Text(stringResource(R.string.vehicles_archive_help)) },
+            text = { Text(stringResource(R.string.vehicles_archive_help_body)) },
+            confirmButton = {
+                TextButton(onClick = { showArchiveInfo = false }) { Text("Got it") }
+            },
+        )
+    }
 }
 
 @Composable
@@ -257,7 +277,7 @@ private fun VehicleCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -690,19 +710,23 @@ fun VehicleEditorDialog(
                             ).forEach { (hex, label) ->
                                 Box(
                                     Modifier
-                                        .size(34.dp)
-                                        .background(parseColor(hex), RoundedCornerShape(10.dp))
+                                        .size(48.dp)
                                         .clickable { color = hex },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (color == hex) {
-                                        Text(
-                                            "✓",
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    } else {
-                                        Text("", color = Color.White)
+                                    Box(
+                                        Modifier
+                                            .size(34.dp)
+                                            .background(parseColor(hex), RoundedCornerShape(10.dp)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (color == hex) {
+                                            Text(
+                                                "✓",
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
                                     }
                                 }
                             }
