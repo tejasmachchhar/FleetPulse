@@ -12,9 +12,12 @@
   unrooted, Android 17.
 - **Persistent ADB endpoint:** always target `127.0.0.1:5555` (ADB over TCP/IP
   loopback). This works offline even when Wi-Fi is turned off.
-- **Self-healing script:** `/usr/local/bin/adb-auto` reconnects `127.0.0.1:5555` or
-  discovers a newly toggled Wireless Debugging port via mDNS
-  (`adb mdns services` / `avahi-browse`) and bridges it to `5555`.
+- **Self-healing script:** `/usr/local/bin/adb-auto` reconnects `127.0.0.1:5555`.
+  If that port is dead it tries mDNS (`avahi-browse` on `_adb-tls-connect._tcp`),
+  then scans loopback ports `30000-65535` for a listening `adbd` — which catches a
+  listener armed by a privileged app such as `com.baba.callvault` — and bridges the
+  first working port to `5555`. It exits `1` only when nothing is listening, which
+  means Wireless Debugging is off and the user must toggle it.
 - **Screen & UI behaviour:** testing happens on the user’s active screen. Launching the
   app (`am start`) or simulating touches (`input tap`) appears immediately over the
   OpenCode UI. Always return focus or notify the user when interactive UI testing
