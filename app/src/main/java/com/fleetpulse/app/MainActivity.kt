@@ -442,9 +442,12 @@ private fun MainScaffold(
         },
         floatingActionButton = {
             // The quick-entry action only appears where logging usage makes
-            // sense. Vehicles has its own single "add vehicle" CTA; Service and
-            // More have their own actions.
-            if (!isCreating && (currentRoute == "dashboard" || currentRoute == "usage")) {
+            // sense, and only once a vehicle exists: an empty fleet has exactly
+            // one primary action, the add-vehicle CTA.
+            val hasActiveVehicles = snapshot.state.vehicles.any { !it.archived }
+            if (!isCreating && hasActiveVehicles &&
+                (currentRoute == "dashboard" || currentRoute == "usage")
+            ) {
                 QuickEntryAction(
                     onClick = { openLastEntry() },
                     onLongClick = { showQuickSheet = true },
