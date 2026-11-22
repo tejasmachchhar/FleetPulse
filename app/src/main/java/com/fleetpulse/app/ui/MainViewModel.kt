@@ -109,12 +109,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             val state = repo.state.filterNotNull().first()
+            val persisted = app.preferences.state.first()
+            // Restore last-used filters, but never select a vehicle that no
+            // longer exists or has been archived.
+            val vehicleId = persisted.filterVehicleId.takeIf { id ->
+                id == "ALL" || state.vehicles.any { it.id == id && !it.archived }
+            } ?: "ALL"
+            val periodKey = persisted.filterPeriodKey.takeIf { it in PERIOD_KEYS } ?: "all"
+            filter.value = filter.value.copy(
+                vehicleId = vehicleId,
+                periodKey = periodKey,
+                customFrom = persisted.filterCustomFrom,
+                customTo = persisted.filterCustomTo,
+            )
             if ((state.vehicles.isNotEmpty() || state.usageEntries.isNotEmpty()) &&
-                !app.preferences.state.first().onboardingComplete
+                !persisted.onboardingComplete
             ) {
                 app.preferences.setOnboardingComplete(true)
             }
         }
+    }
+
+    private companion object {
+        val PERIOD_KEYS = setOf(
+            "all", "current_month", "last_30", "last_90", "current_fy", "prev_fy", "custom",
+        )
+        val ENTRY_MODES = setOf("quick", "ev_charge", "petrol_fill", "ride_only", "maintenance")
     }
 
     private val _verification = MutableStateFlow<List<VerificationResult>>(emptyList())
@@ -130,14 +150,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Dashboard filters -------------------------------------------------
     fun setVehicleFilter(id: String) {
         filter.value = filter.value.copy(vehicleId = id)
+        viewModelScope.launch { app.preferences.setVehicleFilter(id) }
     }
 
     fun setPeriodFilter(key: String) {
         filter.value = filter.value.copy(periodKey = key)
+        // Remember the real range rather than a one-off custom selection.
+        if (key != "custom") viewModelScope.launch { app.preferences.setPeriodFilter(key) }
     }
 
     fun setCustomRange(from: String, to: String) {
         filter.value = filter.value.copy(customFrom = from, customTo = to, periodKey = "custom")
+        viewModelScope.launch { app.preferences.setCustomRange(from, to) }
+    }
+
+    /** Remembers which entry form the quick-entry action should open directly. */
+    fun setLastEntryMode(mode: String) {
+        if (mode in ENTRY_MODES) {
+            viewModelScope.launch { app.preferences.setLastEntryMode(mode) }
+        }
     }
 
     // Onboarding --------------------------------------------------------

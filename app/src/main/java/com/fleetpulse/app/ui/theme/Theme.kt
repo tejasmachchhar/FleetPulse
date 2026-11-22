@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // FleetPulse identity colours (tailwind blue-600 / violet-600 etc.)
@@ -89,6 +90,31 @@ private val FleetTypography = Typography().run {
 }
 
 val MonoNumbers = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+
+/**
+ * One spacing scale for the whole UI: 4 / 8 / 12 / 16 / 24 / 32.
+ * Prefer these over ad-hoc dp values when laying out screens.
+ */
+object FleetSpacing {
+    val xs = 4.dp
+    val sm = 8.dp
+    val md = 12.dp
+    val lg = 16.dp
+    val xl = 24.dp
+    val xxl = 32.dp
+}
+
+/**
+ * One radius per element class.
+ * Cards are 16dp, text inputs 14dp, the quick-entry action 16dp.
+ */
+object FleetRadius {
+    val card = 16.dp
+    val input = 14.dp
+    val action = 16.dp
+    val sheet = 24.dp
+}
+
 
 @Composable
 fun FleetPulseTheme(

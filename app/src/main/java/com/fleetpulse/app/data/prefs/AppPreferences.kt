@@ -16,6 +16,13 @@ data class AppPreferencesState(
     val themeMode: String = "system",
     val onboardingComplete: Boolean = false,
     val notificationsEnabled: Boolean = true,
+    /** Last dashboard filters, restored on the next launch. */
+    val filterVehicleId: String = "ALL",
+    val filterPeriodKey: String = "all",
+    val filterCustomFrom: String = "2026-01-01",
+    val filterCustomTo: String = "2027-12-31",
+    /** Last entry form opened from the quick-entry action. */
+    val lastEntryMode: String = "quick",
     /** False until DataStore has emitted its first value. */
     val loaded: Boolean = false,
 )
@@ -26,6 +33,11 @@ class AppPreferences(private val context: Context) {
         val theme = stringPreferencesKey("theme_mode")
         val onboarding = booleanPreferencesKey("onboarding_complete")
         val notifications = booleanPreferencesKey("notifications_enabled")
+        val filterVehicle = stringPreferencesKey("filter_vehicle_id")
+        val filterPeriod = stringPreferencesKey("filter_period_key")
+        val filterFrom = stringPreferencesKey("filter_custom_from")
+        val filterTo = stringPreferencesKey("filter_custom_to")
+        val lastEntryMode = stringPreferencesKey("last_entry_mode")
     }
 
     val state: Flow<AppPreferencesState> = context.fleetDataStore.data.map { p ->
@@ -33,6 +45,11 @@ class AppPreferences(private val context: Context) {
             themeMode = p[Keys.theme] ?: "system",
             onboardingComplete = p[Keys.onboarding] ?: false,
             notificationsEnabled = p[Keys.notifications] ?: true,
+            filterVehicleId = p[Keys.filterVehicle] ?: "ALL",
+            filterPeriodKey = p[Keys.filterPeriod] ?: "all",
+            filterCustomFrom = p[Keys.filterFrom] ?: "2026-01-01",
+            filterCustomTo = p[Keys.filterTo] ?: "2027-12-31",
+            lastEntryMode = p[Keys.lastEntryMode] ?: "quick",
             loaded = true,
         )
     }
@@ -47,5 +64,25 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setNotificationsEnabled(value: Boolean) {
         context.fleetDataStore.edit { it[Keys.notifications] = value }
+    }
+
+    suspend fun setVehicleFilter(id: String) {
+        context.fleetDataStore.edit { it[Keys.filterVehicle] = id }
+    }
+
+    suspend fun setPeriodFilter(key: String) {
+        context.fleetDataStore.edit { it[Keys.filterPeriod] = key }
+    }
+
+    suspend fun setCustomRange(from: String, to: String) {
+        context.fleetDataStore.edit {
+            it[Keys.filterFrom] = from
+            it[Keys.filterTo] = to
+            it[Keys.filterPeriod] = "custom"
+        }
+    }
+
+    suspend fun setLastEntryMode(mode: String) {
+        context.fleetDataStore.edit { it[Keys.lastEntryMode] = mode }
     }
 }

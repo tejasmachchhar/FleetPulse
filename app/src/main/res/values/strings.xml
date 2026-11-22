@@ -2,4 +2,83 @@
     <string name="app_name">FleetPulse</string>
     <string name="notif_channel_service">Service reminders</string>
     <string name="notif_channel_service_desc">Upcoming, due and overdue vehicle service reminders</string>
+
+    <!-- Bottom navigation. Labels stay at 12sp and must not truncate at 320dp
+         with font scale 1.3, so longer destinations use short forms: the vehicle
+         list is "Garage" and maintenance is "Service". -->
+    <string name="nav_home">Home</string>
+    <string name="nav_vehicles">Garage</string>
+    <string name="nav_usage">Usage</string>
+    <string name="nav_service">Service</string>
+    <string name="nav_more">More</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_subtitle">Fleet &amp; EV running cost telemetry</string>
+    <string name="dashboard_empty_title">No vehicles yet</string>
+    <string name="dashboard_empty_message">Add your first vehicle to track fuel, charging and running costs. It only takes a minute.</string>
+    <string name="dashboard_empty_action">Add your first vehicle</string>
+    <string name="dashboard_all_ok">All OK</string>
+    <string name="dashboard_attention">%1$d need attention</string>
+    <string name="dashboard_view_analysis">View full analysis</string>
+    <string name="filter_all_vehicles">All</string>
+    <string name="filter_period">Period</string>
+    <string name="filter_vehicle">Vehicle</string>
+    <string name="filter_custom_range">Custom range…</string>
+
+    <!-- Vehicles -->
+    <string name="vehicles_title">Vehicles</string>
+    <string name="vehicles_count">%1$d active · %2$d archived</string>
+    <string name="vehicles_empty_title">No vehicles yet</string>
+    <string name="vehicles_empty_message">Add a vehicle with its battery or tank details so running costs can be calculated.</string>
+    <string name="vehicles_empty_action">Add your first vehicle</string>
+    <string name="vehicles_add">Add vehicle</string>
+    <string name="vehicles_archive_help">Why archive instead of delete?</string>
+    <string name="vehicles_archive_help_body">Archiving keeps every historical record and removes the vehicle from dashboards and pickers. Permanent deletion also deletes that vehicle\'s usage, service and calibration records — it is only offered with an explicit warning.</string>
+
+    <!-- Quick entry -->
+    <string name="quick_entry_title">Quick entry</string>
+    <string name="quick_entry_subtitle">Tap to reuse your last entry type, or long-press for all four.</string>
+    <string name="quick_entry_add_vehicle">Add a vehicle first</string>
+    <string name="quick_entry_add_vehicle_subtitle">Set up a vehicle, then log fuel, charging or distance.</string>
+    <string name="quick_entry_no_ev">No electric vehicle yet</string>
+    <string name="quick_entry_no_fuel">No fuel vehicle yet</string>
+    <string name="quick_entry_action_description">Quick entry. Long-press for all entry types.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_explore_sample">Explore with sample data</string>
+    <string name="onboarding_explore_sample_hint">Sample records are clearly marked and can be removed later without touching your own data.</string>
+    <string name="onboarding_welcome_title">Welcome to FleetPulse</string>
+    <string name="onboarding_welcome_body">Track fuel, charging, mileage, running costs and service — offline, on this phone.</string>
+    <string name="onboarding_welcome_bullet_1">Add a vehicle with its battery or tank details.</string>
+    <string name="onboarding_welcome_bullet_2">Log odometer, fuel, charging and expense entries.</string>
+    <string name="onboarding_welcome_bullet_3">See mileage, cost per kilometre, trends and service dates.</string>
+    <string name="onboarding_add_title">Add your vehicle</string>
+    <string name="onboarding_add_body">FleetPulse needs one vehicle before it can calculate mileage and running costs.</string>
+    <string name="onboarding_add_bullet_1">Name, type, energy source and current odometer are required.</string>
+    <string name="onboarding_add_bullet_2">Battery or tank details power the cost estimates.</string>
+    <string name="onboarding_add_bullet_3">Electric and fuel vehicles can live in the same fleet.</string>
+    <string name="onboarding_add_done">Good start — add another or continue.</string>
+    <string name="onboarding_add_action">Add my first vehicle</string>
+    <string name="onboarding_add_another">Add another vehicle</string>
+    <string name="onboarding_add_continue">Continue</string>
+    <string name="onboarding_add_skip">Skip for now</string>
+    <string name="onboarding_log_title">Log your first entry</string>
+    <string name="onboarding_log_body">Every calculation starts with an odometer reading and a fill or charge.</string>
+    <string name="onboarding_log_bullet_1">Use a full tank or full charge for a verified mileage result.</string>
+    <string name="onboarding_log_bullet_2">Partial fills still count toward cost and history.</string>
+    <string name="onboarding_log_bullet_3">Entries that look wrong are flagged, never silently dropped.</string>
+    <string name="onboarding_log_action">Log my first entry</string>
+    <string name="onboarding_done_title">You\'re ready</string>
+    <string name="onboarding_done_body">That\'s the whole flow. Everything else is one tap away.</string>
+    <string name="onboarding_done_action">Done</string>
+    <string name="onboarding_tips_title">Good to know</string>
+    <string name="onboarding_tip_1">Open Analysis from a dashboard chart for deeper trends.</string>
+    <string name="onboarding_tip_2">Service reminders can be based on date or distance.</string>
+    <string name="onboarding_tip_3">Export a JSON backup from More → Data Management.</string>
+    <string name="onboarding_tip_4">Replay this tutorial from More → Getting Started.</string>
+    <string name="onboarding_companion">Setup · %1$d/%2$d · %3$s</string>
 </resources>
