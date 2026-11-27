@@ -31,6 +31,12 @@ data class VehicleReferenceCatalogEntry(
     val aliases: List<String>,
     val recordPath: String,
     val sourceUrls: List<String> = emptyList(),
+    /** Stable manufacturer key. Never filter by [manufacturer] (display name) instead. */
+    val manufacturerId: String = "",
+    val modelYears: List<Int> = emptyList(),
+    /** Index-provided search material (`search_tokens`). */
+    val searchTokens: List<String> = emptyList(),
+    val verificationStatus: String? = null,
 )
 
 data class VehicleReferenceVehicleRecord(
@@ -157,18 +163,19 @@ class VehicleReferenceRepository(private val context: Context) {
     /** Start a cached refresh in the background. Failures are ignored. */
     suspend fun refreshRemoteIfStale(force: Boolean = false) = withContext(kotlinx.coroutines.Dispatchers.IO) {
         val manifest = loadManifest()
-        val version = manifest?.databaseVersion ?: return@withContext
+        val schemaVersion = manifest?.schemaVersion ?: return@withContext
         val cached = cachedValue("vehicle_ref_manifest")
         if (!force && cached != null) return@withContext
         val text = fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "manifest.json")
             ?: return@withContext
         val parsed = try { VehicleReferenceParser.parseManifest(text) } catch (_: Exception) { return@withContext }
-        if (parsed.schemaVersion != version) return@withContext
+        if (parsed.schemaVersion != schemaVersion) return@withContext
         cacheValue("vehicle_ref_manifest", text)
-        cacheIndex(parsed.databaseVersion, text)
+        cacheIndex(text)
+        allCatalogEntries = null
     }
 
-    private suspend fun cacheIndex(databaseVersion: String, manifestText: String) {
+    private suspend fun cacheIndex(manifestText: String) {
         // Refresh indexes that are not cached. Do not overwrite user edits (there are none
         // for reference data; this only caches the browsing catalogue).
         val root = try { JSONObject(manifestText) } catch (_: Exception) { return }
@@ -186,7 +193,7 @@ class VehicleReferenceRepository(private val context: Context) {
             }
         }
         slugs.forEach { slug ->
-            val key = "vehicle_ref_index_${databaseVersion}_$slug"
+            val key = "vehicle_ref_index_$slug"
             if (cachedValue(key) == null) {
                 fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "indexes/$slug.json")
                     ?.let { text -> cacheValue(key, text) }
@@ -226,6 +233,38 @@ class VehicleReferenceRepository(private val context: Context) {
 
     private fun JSONObject?.optStringOrNull(name: String): String? =
         takeIf { this != null }?.optString(name)?.takeIf { it.isNotBlank() }
+
+    @Volatile
+    private var allCatalogEntries: List<VehicleReferenceCatalogEntry>? = null
+
+    /**
+     * Every catalogue entry, merged across the `indexes/` directory.
+     *
+     * The directory is enumerated from assets on purpose: `manifest.categoryKeys`
+     * normalises `two-wheelers` to `two_wheelers`, which matches no asset file.
+     */
+    suspend fun loadAllCatalogEntries(): List<VehicleReferenceCatalogEntry> =
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            allCatalogEntries?.let { return@withContext it }
+            val entries = try {
+                val directory = "vehicle-reference/indexes"
+                context.assets.list(directory)
+                    ?.filter { it.endsWith(".json") }
+                    ?.sorted()
+                    ?.flatMap { fileName ->
+                        val slug = fileName.removeSuffix(".json")
+                        val text = cachedValue("vehicle_ref_index_$slug")
+                            ?: readAsset("$directory/$fileName")
+                        text?.let { VehicleReferenceParser.parseIndex(it) } ?: emptyList()
+                    }
+                    ?.distinctBy { it.id }
+                    ?: emptyList()
+            } catch (_: Exception) {
+                emptyList()
+            }
+            allCatalogEntries = entries
+            entries
+        }
 }
 
 object VehicleReferenceParser {
@@ -372,8 +411,15 @@ object VehicleReferenceParser {
             aliases = record.optJSONArray("aliases")?.toStrings("") ?: emptyList(),
             recordPath = record.optString("record_path"),
             sourceUrls = sources.toStrings("url"),
+            manufacturerId = record.optString("manufacturer_id"),
+            modelYears = record.optJSONArray("model_years")?.toInts() ?: emptyList(),
+            searchTokens = record.optJSONArray("search_tokens")?.toStrings("") ?: emptyList(),
+            verificationStatus = record.optString("verification_status").takeIf { it.isNotBlank() },
         )
     }
+
+    private fun JSONArray?.toInts(): List<Int> =
+        this?.let { arr -> (0 until arr.length()).mapNotNull { i -> arr.optInt(i).takeIf { it != 0 } } } ?: emptyList()
 
     private fun JSONArray?.toStrings(field: String): List<String> =
         this?.let { arr -> (0 until arr.length()).mapNotNull { i -> arr.optString(i).takeIf { s -> s.isNotBlank() } } } ?: emptyList()
