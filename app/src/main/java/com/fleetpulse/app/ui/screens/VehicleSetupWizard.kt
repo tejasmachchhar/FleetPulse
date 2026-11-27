@@ -72,6 +72,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.repo.VehicleReferenceCatalogEntry
 import com.fleetpulse.app.data.repo.VehicleReferenceManufacturer
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
+import com.fleetpulse.app.data.repo.VehicleCatalogSearch
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.LabelValueRow
@@ -101,6 +102,7 @@ fun VehicleSetupWizard(
     var categoryId by rememberSaveable { mutableStateOf("") }
     var manufacturerId by rememberSaveable { mutableStateOf("") }
     var modelId by rememberSaveable { mutableStateOf("") }
+    var selectedEntry by remember { mutableStateOf<VehicleReferenceCatalogEntry?>(null) }
     var isManual by rememberSaveable { mutableStateOf(false) }
     var energySource by rememberSaveable { mutableStateOf("") }
     var manualBatteryCapacity by rememberSaveable { mutableStateOf("") }
@@ -120,17 +122,15 @@ fun VehicleSetupWizard(
     var categoryEntries by remember { mutableStateOf(emptyList<VehicleReferenceCatalogEntry>()) }
     var manufacturers by remember { mutableStateOf(emptyList<VehicleReferenceManufacturer>()) }
     var referenceRecord by remember { mutableStateOf<VehicleReferenceVehicleRecord?>(null) }
+    // Tracks the last manufacturer the effects have seen so restoration does not
+    // wipe a restored model on the first composition.
+    var lastManufacturerId by remember { mutableStateOf(manufacturerId) }
 
     fun resetDependents() {
         manufacturerId = ""
         modelId = ""
+        selectedEntry = null
         referenceRecord = null
-    }
-
-    LaunchedEffect(Unit) {
-        val categoryEntriesAll = try { vm.vehicleReference.loadCatalogEntries("") } catch (_: Exception) { emptyList() }
-        categoryEntries = categoryEntriesAll
-        manufacturers = try { vm.vehicleReference.loadManufacturers().sortedBy { it.name } } catch (_: Exception) { emptyList() }
     }
 
     LaunchedEffect(categoryId) {
@@ -152,19 +152,31 @@ fun VehicleSetupWizard(
     }
 
     LaunchedEffect(manufacturerId) {
-        if (manufacturerId.isBlank()) {
-            modelId = ""
-            referenceRecord = null
-        }
+        // Invalidate the model on *every* manufacturer change, not just when the
+        // new id is blank. The first run is a no-op so restoration keeps its model.
+        if (lastManufacturerId == manufacturerId) return@LaunchedEffect
+        lastManufacturerId = manufacturerId
+        modelId = ""
+        selectedEntry = null
+        referenceRecord = null
+        modelSearch = ""
     }
 
-    LaunchedEffect(modelId) {
+    LaunchedEffect(modelId, categoryEntries) {
+        val id = modelId
+        if (id.isBlank()) {
+            selectedEntry = null
+            referenceRecord = null
+            return@LaunchedEffect
+        }
+        val entry = categoryEntries.firstOrNull { it.id == id } ?: return@LaunchedEffect
+        if (modelId != id) return@LaunchedEffect
+        selectedEntry = entry
         referenceRecord = null
-        if (modelId.isBlank()) return@LaunchedEffect
-        val entry = categoryEntries.firstOrNull { it.id == modelId }
-        if (entry == null) return@LaunchedEffect
-        // Bug 1 fix: pass the catalogue entry's real recordPath.
-        referenceRecord = try { vm.vehicleReference.loadVehicleRecord(entry.recordPath) } catch (_: Exception) { null }
+        val loaded = try { vm.vehicleReference.loadVehicleRecord(entry.recordPath) } catch (_: Exception) { null }
+        // Guard against a slower load finishing after the selection moved on.
+        if (modelId != id) return@LaunchedEffect
+        referenceRecord = loaded
     }
 
     LaunchedEffect(energySource) {
@@ -190,7 +202,7 @@ fun VehicleSetupWizard(
 
     val category = categories.firstOrNull { it.id == categoryId }
     val manufacturer = manufacturers.firstOrNull { it.id == manufacturerId }
-    val model = categoryEntries.firstOrNull { it.id == modelId }
+    val model = selectedEntry
     val trackedStep = step.coerceIn(SetupStep.Category.index, SetupStep.Name.index)
 
     fun manufacturerMatches(m: VehicleReferenceManufacturer): Boolean {
@@ -199,13 +211,6 @@ fun VehicleSetupWizard(
             m.name.contains(q, ignoreCase = true) ||
             m.brand.contains(q, ignoreCase = true) ||
             (m.countryOfOrigin ?: "").contains(q, ignoreCase = true)
-    }
-    fun modelMatches(e: VehicleReferenceCatalogEntry): Boolean {
-        val q = debouncedModelSearch
-        return q.isEmpty() ||
-            e.variant.contains(q, ignoreCase = true) ||
-            e.model.contains(q, ignoreCase = true) ||
-            e.manufacturer.contains(q, ignoreCase = true)
     }
 
     fun moveTo(newStep: Int) {
@@ -216,7 +221,9 @@ fun VehicleSetupWizard(
     fun canContinue(): Boolean = when (trackedStep) {
         SetupStep.Category.index -> categoryId.isNotBlank()
         SetupStep.Manufacturer.index -> manufacturerId.isNotBlank()
-        SetupStep.Model.index -> modelId.isNotBlank() && referenceRecord != null
+        SetupStep.Model.index -> selectedEntry != null &&
+            (manufacturerId.isBlank() || selectedEntry?.manufacturerId == manufacturerId) &&
+            referenceRecord != null
         SetupStep.Name.index -> nickname.isNotBlank() &&
             (isManual && categoryId.isNotBlank() && energySource.isNotBlank() &&
                 !(energySource == SOURCE_ELECTRICITY && manualBatteryCapacity.isBlank()) ||
@@ -386,9 +393,11 @@ fun VehicleSetupWizard(
                         }
                         SetupStep.Model.index -> Column(Modifier.fillMaxWidth()) {
                             WizardSearchField(modelSearch, { modelSearch = it }, "Search models")
-                            val filtered = categoryEntries.filter(::modelMatches)
+                            val filtered = categoryEntries
+                                .filter { manufacturerId.isBlank() || it.manufacturerId == manufacturerId }
+                                .filter { VehicleCatalogSearch.matches(it, debouncedModelSearch) }
                             if (filtered.isEmpty()) {
-                                Text("No models found.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("No models found for this manufacturer.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             } else {
                                 filtered.forEach { e ->
                                     SelectableRow(
@@ -404,7 +413,10 @@ fun VehicleSetupWizard(
                                             }
                                         },
                                         selected = e.id == modelId,
-                                    ) { modelId = e.id }
+                                    ) {
+                                        selectedEntry = e
+                                        modelId = e.id
+                                    }
                                 }
                             }
                         }
