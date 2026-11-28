@@ -27,6 +27,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 - Wizard is a real step-by-step flow: current step, progress, Back/Continue/Create, manual fallback, full-screen overlay, and system-back handling.
 - Saving now validates before writing, scrolls the message into view, and keeps the action row reachable above the keyboard.
+- Closing or backing out of the add-vehicle wizard returns to the screen it was opened from.
+- Only one add-vehicle wizard host exists; the duplicate path inside `VehiclesScreen` is gone.
 - Reference index/record cache keys are no longer version-suffixed, and a manifest schema change invalidates cached entries.
 - EV creation validates available reference data instead of requiring a missing fuel rate.
 - Reference loading is offline-first and cannot crash on save.
