@@ -1,37 +1,34 @@
 package com.fleetpulse.app.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.CarRental
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocalShipping
-import androidx.compose.material.icons.filled.Motorcycle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Button
@@ -40,10 +37,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,16 +51,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.layout.heightIn
 import com.fleetpulse.app.data.db.SOURCE_CNG
 import com.fleetpulse.app.data.db.SOURCE_DIESEL
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -69,28 +67,43 @@ import com.fleetpulse.app.data.db.SOURCE_HYBRID
 import com.fleetpulse.app.data.db.SOURCE_LPG
 import com.fleetpulse.app.data.db.SOURCE_PETROL
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.data.repo.VehicleCatalogSearch
 import com.fleetpulse.app.data.repo.VehicleReferenceCatalogEntry
 import com.fleetpulse.app.data.repo.VehicleReferenceManufacturer
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
-import com.fleetpulse.app.data.repo.VehicleCatalogSearch
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
+import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatNum
 
 private enum class SetupStep(val index: Int) {
-    Category(0), Manufacturer(1), Model(2), Name(3)
+    Find(0), Manufacturer(1), Model(2), Details(3)
 }
 
 private val supportedEnergySources = listOf(
     SOURCE_ELECTRICITY, SOURCE_PETROL, SOURCE_DIESEL, SOURCE_CNG, SOURCE_LPG, SOURCE_HYBRID,
 )
 
-private const val DEBOUNCE_MS = 300L
-/** Default replacement-rate for electric vehicles saved from the wizard. */
+/** Prefills only; every value is editable and validated before saving. */
 private const val DEFAULT_BATTERY_RATE = 20000.0
+private const val DEFAULT_BATTERY_LIFE_YEARS = 5.0
+private const val DEFAULT_CHARGE_CYCLES = 800
+private const val DEFAULT_DAILY_KM = 30.0
+private const val GLOBAL_SEARCH_LIMIT = 40
+
+private fun positive(value: String): Double? =
+    value.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+
+private fun editableNumber(value: Double): String =
+    if (value == value.toLong().toDouble()) value.toLong().toString()
+    else value.toString().trimEnd('0').trimEnd('.')
+
+private fun fuelLabel(fuelType: String): String =
+    fuelType.replace('_', ' ').trim().replaceFirstChar { it.uppercase() }
 
 @Composable
 fun VehicleSetupWizard(
@@ -98,67 +111,138 @@ fun VehicleSetupWizard(
     onComplete: () -> Unit,
 ) {
     val context = LocalContext.current
-    var step by rememberSaveable { mutableIntStateOf(SetupStep.Category.index) }
+    val categories = remember { context.loadVehicleTaxonomy() }
+
+    var step by rememberSaveable { mutableIntStateOf(SetupStep.Find.index) }
     var categoryId by rememberSaveable { mutableStateOf("") }
     var manufacturerId by rememberSaveable { mutableStateOf("") }
     var modelId by rememberSaveable { mutableStateOf("") }
-    var selectedEntry by remember { mutableStateOf<VehicleReferenceCatalogEntry?>(null) }
     var isManual by rememberSaveable { mutableStateOf(false) }
+    var cameFromSearch by rememberSaveable { mutableStateOf(false) }
+
+    var globalQuery by rememberSaveable { mutableStateOf("") }
+    var manufacturerSearch by rememberSaveable { mutableStateOf("") }
+    var modelSearch by rememberSaveable { mutableStateOf("") }
+
     var energySource by rememberSaveable { mutableStateOf("") }
     var manualBatteryCapacity by rememberSaveable { mutableStateOf("") }
+    var batteryRate by rememberSaveable { mutableStateOf(editableNumber(DEFAULT_BATTERY_RATE)) }
+    var batteryLifeYears by rememberSaveable { mutableStateOf(editableNumber(DEFAULT_BATTERY_LIFE_YEARS)) }
+    var chargeCycles by rememberSaveable { mutableStateOf(DEFAULT_CHARGE_CYCLES.toString()) }
+    var ratedKmPerCharge by rememberSaveable { mutableStateOf("") }
+    var dailyKmPlan by rememberSaveable { mutableStateOf(editableNumber(DEFAULT_DAILY_KM)) }
+    var ratedPrefillModelId by rememberSaveable { mutableStateOf("") }
+
     var nickname by rememberSaveable { mutableStateOf("") }
     var regNo by rememberSaveable { mutableStateOf("") }
     var purchaseDate by rememberSaveable { mutableStateOf("") }
     var odometer by rememberSaveable { mutableStateOf("") }
     var operatingHours by rememberSaveable { mutableStateOf("") }
-    var manufacturerSearch by rememberSaveable { mutableStateOf("") }
-    var modelSearch by rememberSaveable { mutableStateOf("") }
-    var debouncedManufacturerSearch by rememberSaveable { mutableStateOf("") }
-    var debouncedModelSearch by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var isSaving by remember { mutableStateOf(false) }
 
-    var categories by remember { mutableStateOf(context.loadVehicleTaxonomy()) }
-    var categoryEntries by remember { mutableStateOf(emptyList<VehicleReferenceCatalogEntry>()) }
-    var manufacturers by remember { mutableStateOf(emptyList<VehicleReferenceManufacturer>()) }
-    var referenceRecord by remember { mutableStateOf<VehicleReferenceVehicleRecord?>(null) }
-    // Tracks the last manufacturer the effects have seen so restoration does not
-    // wipe a restored model on the first composition.
-    var lastManufacturerId by remember { mutableStateOf(manufacturerId) }
+    var allEntries by remember { mutableStateOf(emptyList<VehicleReferenceCatalogEntry>()) }
+    var allManufacturers by remember { mutableStateOf(emptyList<VehicleReferenceManufacturer>()) }
+    var referenceVersion by remember { mutableStateOf<String?>(null) }
+    var catalogLoading by remember { mutableStateOf(true) }
+    var catalogLoaded by remember { mutableStateOf(false) }
+    var catalogError by remember { mutableStateOf(false) }
 
-    fun resetDependents() {
-        manufacturerId = ""
-        modelId = ""
-        selectedEntry = null
-        referenceRecord = null
+    var selectedEntry by remember { mutableStateOf<VehicleReferenceCatalogEntry?>(null) }
+    var referenceRecord by remember { mutableStateOf<VehicleReferenceVehicleRecord?>(null) }
+    var recordLoading by remember { mutableStateOf(false) }
+    var lastManufacturerId by remember { mutableStateOf(manufacturerId) }
+    var restorationChecked by remember { mutableStateOf(false) }
+
+    // Index data is loaded once and filtered synchronously: no debounce, no
+    // stale results, no per-step loading race.
+    val categoryEntries = remember(allEntries, categoryId) {
+        if (categoryId.isBlank()) emptyList()
+        else allEntries.filter { it.category == categoryId }
+    }
+    val manufacturers = remember(allManufacturers, categories, categoryId) {
+        val category = categories.firstOrNull { it.id == categoryId }
+        if (category == null) emptyList()
+        else allManufacturers.filter { category.id in it.categories }.sortedBy { it.name }
     }
 
-    LaunchedEffect(categoryId) {
-        resetDependents()
-        if (categoryId.isNotBlank()) {
-            val category = categories.firstOrNull { it.id == categoryId }
-            categoryEntries = if (category != null) {
-                try { vm.vehicleReference.loadCatalogEntries(category.slug) } catch (_: Exception) { emptyList() }
-            } else emptyList()
-            manufacturers = if (category != null) {
-                try {
-                    vm.vehicleReference.loadManufacturers().filter { category.id in it.categories }.sortedBy { it.name }
-                } catch (_: Exception) { emptyList() }
-            } else emptyList()
-        } else {
-            categoryEntries = emptyList()
-            manufacturers = emptyList()
+    LaunchedEffect(Unit) {
+        catalogLoading = true
+        allEntries = try { vm.vehicleReference.loadAllCatalogEntries() } catch (_: Exception) { emptyList() }
+        allManufacturers = try {
+            vm.vehicleReference.loadManufacturers().sortedBy { it.name }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        referenceVersion = try {
+            vm.vehicleReference.loadManifest()?.databaseVersion
+        } catch (_: Exception) {
+            null
+        }
+        catalogError = allEntries.isEmpty()
+        catalogLoading = false
+        catalogLoaded = true
+    }
+
+    // Validate restored saveable ids once the catalogue is available. Anything
+    // inconsistent falls back to an earlier step instead of a dead end.
+    LaunchedEffect(catalogLoaded) {
+        if (!catalogLoaded || restorationChecked) return@LaunchedEffect
+        restorationChecked = true
+
+        if (categoryId.isNotBlank() && categories.none { it.id == categoryId }) {
+            categoryId = ""
+            manufacturerId = ""
+            modelId = ""
+            selectedEntry = null
+            referenceRecord = null
+            isManual = false
+            cameFromSearch = false
+            step = SetupStep.Find.index
+            return@LaunchedEffect
+        }
+        if (step > SetupStep.Find.index && categoryId.isBlank()) {
+            step = SetupStep.Find.index
+            return@LaunchedEffect
+        }
+        if (manufacturerId.isNotBlank() && allManufacturers.none { it.id == manufacturerId }) {
+            manufacturerId = ""
+            modelId = ""
+            selectedEntry = null
+            referenceRecord = null
+            if (step > SetupStep.Manufacturer.index) step = SetupStep.Manufacturer.index
+        }
+        val restoredEntry = allEntries.firstOrNull { it.id == modelId }
+        if (restoredEntry == null) {
+            if (modelId.isNotBlank()) {
+                modelId = ""
+                selectedEntry = null
+                referenceRecord = null
+                if (step > SetupStep.Model.index) step = SetupStep.Model.index
+            }
+        } else if (manufacturerId.isNotBlank() && restoredEntry.manufacturerId != manufacturerId) {
+            modelId = ""
+            selectedEntry = null
+            referenceRecord = null
+            if (step > SetupStep.Model.index) step = SetupStep.Model.index
+        }
+        if (step == SetupStep.Details.index && !isManual && modelId.isBlank()) {
+            step = SetupStep.Find.index
+        }
+        if (step == SetupStep.Details.index && isManual && categoryId.isBlank()) {
+            step = SetupStep.Find.index
         }
     }
 
     LaunchedEffect(manufacturerId) {
-        // Invalidate the model on *every* manufacturer change, not just when the
-        // new id is blank. The first run is a no-op so restoration keeps its model.
+        // Invalidate on *every* manufacturer change, not just a blank id. The
+        // first run is a no-op so a restored selection survives composition.
         if (lastManufacturerId == manufacturerId) return@LaunchedEffect
         lastManufacturerId = manufacturerId
         modelId = ""
         selectedEntry = null
         referenceRecord = null
+        recordLoading = false
         modelSearch = ""
     }
 
@@ -167,148 +251,163 @@ fun VehicleSetupWizard(
         if (id.isBlank()) {
             selectedEntry = null
             referenceRecord = null
+            recordLoading = false
             return@LaunchedEffect
         }
-        val entry = categoryEntries.firstOrNull { it.id == id } ?: return@LaunchedEffect
+        val entry = categoryEntries.firstOrNull { it.id == id }
+            ?: allEntries.firstOrNull { it.id == id }
+        if (entry == null) {
+            selectedEntry = null
+            referenceRecord = null
+            recordLoading = false
+            return@LaunchedEffect
+        }
         if (modelId != id) return@LaunchedEffect
         selectedEntry = entry
+        recordLoading = true
         referenceRecord = null
-        val loaded = try { vm.vehicleReference.loadVehicleRecord(entry.recordPath) } catch (_: Exception) { null }
+        val loaded = try {
+            vm.vehicleReference.loadVehicleRecord(entry.recordPath)
+        } catch (_: Exception) {
+            null
+        }
         // Guard against a slower load finishing after the selection moved on.
         if (modelId != id) return@LaunchedEffect
         referenceRecord = loaded
+        recordLoading = false
+        if (ratedPrefillModelId != id) {
+            ratedPrefillModelId = id
+            ratedKmPerCharge = loaded?.electricRangeKm
+                ?.takeIf { it > 0.0 }
+                ?.let(::editableNumber)
+                ?: ""
+        }
     }
 
     LaunchedEffect(energySource) {
         if (energySource != SOURCE_ELECTRICITY) manualBatteryCapacity = ""
     }
 
-    LaunchedEffect(manufacturerSearch) {
-        val q = manufacturerSearch.trim()
-        if (q.isEmpty()) debouncedManufacturerSearch = ""
-        else {
-            kotlinx.coroutines.delay(DEBOUNCE_MS)
-            debouncedManufacturerSearch = q
-        }
-    }
-    LaunchedEffect(modelSearch) {
-        val q = modelSearch.trim()
-        if (q.isEmpty()) debouncedModelSearch = ""
-        else {
-            kotlinx.coroutines.delay(DEBOUNCE_MS)
-            debouncedModelSearch = q
-        }
-    }
-
+    val trackedStep = step.coerceIn(SetupStep.Find.index, SetupStep.Details.index)
     val category = categories.firstOrNull { it.id == categoryId }
     val manufacturer = manufacturers.firstOrNull { it.id == manufacturerId }
     val model = selectedEntry
-    val trackedStep = step.coerceIn(SetupStep.Category.index, SetupStep.Name.index)
 
-    fun manufacturerMatches(m: VehicleReferenceManufacturer): Boolean {
-        val q = debouncedManufacturerSearch
-        return q.isEmpty() ||
-            m.name.contains(q, ignoreCase = true) ||
-            m.brand.contains(q, ignoreCase = true) ||
-            (m.countryOfOrigin ?: "").contains(q, ignoreCase = true)
+    val searchResults = remember(allEntries, globalQuery) {
+        if (globalQuery.isBlank()) emptyList()
+        else VehicleCatalogSearch.search(allEntries, globalQuery, GLOBAL_SEARCH_LIMIT)
     }
 
-    fun moveTo(newStep: Int) {
-        step = newStep.coerceIn(SetupStep.Category.index, SetupStep.Name.index)
-        error = null
+    fun categoryName(id: String): String =
+        categories.firstOrNull { it.id == id }?.name ?: id.replace('_', ' ')
+
+    fun energyFor(
+        record: VehicleReferenceVehicleRecord?,
+        entry: VehicleReferenceCatalogEntry?,
+    ): String {
+        val fuel = record?.fuelType?.takeIf { it.isNotBlank() } ?: entry?.fuelType.orEmpty()
+        val propulsion = record?.propulsion?.takeIf { it.isNotBlank() } ?: entry?.propulsion.orEmpty()
+        return when {
+            propulsion == "bev" || fuel == "electric" -> SOURCE_ELECTRICITY
+            propulsion.contains("hybrid") -> SOURCE_HYBRID
+            fuel.contains("cng") -> SOURCE_CNG
+            fuel.contains("diesel") -> SOURCE_DIESEL
+            fuel.contains("lpg") -> SOURCE_LPG
+            else -> SOURCE_PETROL
+        }
+    }
+
+    val catalogueEnergy = energyFor(referenceRecord, selectedEntry)
+    val isElectricSelection = if (isManual) {
+        energySource == SOURCE_ELECTRICITY
+    } else {
+        catalogueEnergy == SOURCE_ELECTRICITY
+    }
+
+    fun missingEvValues(requireRatedKm: Boolean): List<String> = buildList {
+        if (positive(batteryRate) == null) add("battery replacement rate")
+        if (positive(batteryLifeYears) == null) add("expected battery life")
+        if (positive(chargeCycles) == null) add("expected charge cycles")
+        if (requireRatedKm && positive(ratedKmPerCharge) == null) add("rated km per charge")
+        if (positive(dailyKmPlan) == null) add("average km per day")
+    }
+
+    fun evValuesValid(requireRatedKm: Boolean): Boolean =
+        missingEvValues(requireRatedKm).isEmpty()
+
+    fun evValuesError(requireRatedKm: Boolean): String =
+        "Enter the " + missingEvValues(requireRatedKm).joinToString(", ") + "."
+
+    fun detailsValid(): Boolean {
+        if (nickname.isBlank()) return false
+        if (isManual) {
+            if (categoryId.isBlank() || energySource.isBlank()) return false
+            if (energySource == SOURCE_ELECTRICITY) {
+                return positive(manualBatteryCapacity) != null && evValuesValid(requireRatedKm = false)
+            }
+            return true
+        }
+        if (selectedEntry == null) return false
+        if (isElectricSelection) {
+            val capacity = referenceRecord?.batteryCapacityKwh ?: positive(manualBatteryCapacity)
+            return capacity != null && capacity > 0.0 && evValuesValid(requireRatedKm = true)
+        }
+        return true
     }
 
     fun canContinue(): Boolean = when (trackedStep) {
-        SetupStep.Category.index -> categoryId.isNotBlank()
+        SetupStep.Find.index -> categoryId.isNotBlank()
         SetupStep.Manufacturer.index -> manufacturerId.isNotBlank()
         SetupStep.Model.index -> selectedEntry != null &&
             (manufacturerId.isBlank() || selectedEntry?.manufacturerId == manufacturerId) &&
             referenceRecord != null
-        SetupStep.Name.index -> nickname.isNotBlank() &&
-            (isManual && categoryId.isNotBlank() && energySource.isNotBlank() &&
-                !(energySource == SOURCE_ELECTRICITY && manualBatteryCapacity.isBlank()) ||
-                !isManual && referenceRecord != null)
+        SetupStep.Details.index -> detailsValid()
         else -> false
     }
 
-    fun create() {
+    fun moveTo(newStep: Int) {
+        step = newStep.coerceIn(SetupStep.Find.index, SetupStep.Details.index)
+        error = null
+    }
+
+    fun resetDependents() {
+        manufacturerId = ""
+        modelId = ""
+        selectedEntry = null
+        referenceRecord = null
+        recordLoading = false
+        manufacturerSearch = ""
+        modelSearch = ""
+    }
+
+    fun startManual() {
+        isManual = true
+        cameFromSearch = false
+        resetDependents()
+        moveTo(SetupStep.Details.index)
+    }
+
+    fun goBack() {
         if (isSaving) return
+        when {
+            trackedStep == SetupStep.Find.index -> {
+                vm.setCreating(false)
+                onComplete()
+            }
+            trackedStep == SetupStep.Details.index && isManual -> moveTo(SetupStep.Find.index)
+            trackedStep == SetupStep.Details.index && cameFromSearch -> {
+                cameFromSearch = false
+                moveTo(SetupStep.Find.index)
+            }
+            else -> moveTo(trackedStep - 1)
+        }
+    }
+
+    fun saveVehicle(vehicle: Vehicle) {
         isSaving = true
         error = null
         vm.startCreateVehicle(
-            block = {
-                if (isManual) {
-                    val selectedCategory = category
-                    if (selectedCategory == null) return@startCreateVehicle "Choose a category before saving."
-                    if (nickname.isBlank()) return@startCreateVehicle "Enter a nickname before saving."
-                    if (energySource.isBlank()) return@startCreateVehicle "Choose an energy source."
-                    val vehicle = Vehicle(
-                        id = vm.nextVehicleId(),
-                        name = nickname.trim(),
-                        type = selectedCategory.name,
-                        energySource = energySource,
-                        category = selectedCategory.id,
-                        trackingBasis = selectedCategory.trackingBasis,
-                        regNo = regNo,
-                        purchaseDate = purchaseDate,
-                        initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
-                        initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
-                        batteryCapacity = manualBatteryCapacity.trim().toDoubleOrNull(),
-                        batteryRate = if (energySource == SOURCE_ELECTRICITY) DEFAULT_BATTERY_RATE else null,
-                    )
-                    if (energySource == SOURCE_ELECTRICITY && vehicle.batteryCapacity == null) {
-                        return@startCreateVehicle "This electric vehicle needs a battery capacity."
-                    }
-                    if (vm.saveVehicle(vehicle, isNew = true)) null else "Could not save vehicle."
-                } else {
-                    val selectedCategory = category
-                    if (selectedCategory == null) return@startCreateVehicle "Choose a category before saving."
-                    val record = referenceRecord
-                    if (record == null) return@startCreateVehicle "Choose a model before saving."
-                    if (nickname.isBlank()) return@startCreateVehicle "Enter a nickname before saving."
-                    val isElectric = record.propulsion == "bev" || record.fuelType == "electric"
-                    val fuelType = when {
-                        isElectric -> SOURCE_ELECTRICITY
-                        record.fuelType == SOURCE_DIESEL || record.fuelType == SOURCE_CNG ||
-                            record.fuelType == SOURCE_LPG || record.fuelType == SOURCE_HYBRID -> record.fuelType
-                        else -> SOURCE_PETROL
-                    }
-                    val batteryCapacity = if (isElectric) record.batteryCapacityKwh else null
-                    if (isElectric && (batteryCapacity == null || batteryCapacity <= 0)) {
-                        return@startCreateVehicle "This electric vehicle needs a battery capacity."
-                    }
-                    // Reference records don't publish a replacement rate; default to
-                    // the SampleData rate so electric vehicles always save.
-                    val batteryRate = if (isElectric) DEFAULT_BATTERY_RATE else null
-                    val vehicle = Vehicle(
-                        id = vm.nextVehicleId(),
-                        name = nickname.trim().ifBlank { record.officialProductName },
-                        type = selectedCategory.name,
-                        energySource = fuelType,
-                        category = selectedCategory.id,
-                        subcategory = record.subcategory,
-                        trackingBasis = selectedCategory.trackingBasis,
-                        referenceRecordId = record.id,
-                        regNo = regNo,
-                        purchaseDate = purchaseDate,
-                        initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
-                        initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
-                        batteryCapacity = batteryCapacity,
-                        batteryRate = batteryRate,
-                        tankCapacity = record.fuelTankLiters,
-                        tankCapacityLiters = record.fuelTankLiters,
-                        powerKw = record.powerKw,
-                        engineDisplacementCc = record.engineDisplacementCc,
-                        torqueNm = record.torqueNm,
-                        engineOilGrade = record.engineOilGrade,
-                        cargoCapacityLiters = record.cargoCapacityLiters,
-                        seatingCapacity = record.seatingCapacity,
-                        wheelCount = record.wheelCount,
-                        axleConfiguration = record.axleConfiguration,
-                    )
-                    if (vm.saveVehicle(vehicle, isNew = true)) null else "Could not save vehicle."
-                }
-            },
+            block = { if (vm.saveVehicle(vehicle, isNew = true)) null else "Could not save vehicle." },
             onComplete = {
                 isSaving = false
                 onComplete()
@@ -320,161 +419,442 @@ fun VehicleSetupWizard(
         )
     }
 
-    fun buttonLabel(stepIndex: Int): String = when (stepIndex) {
-        SetupStep.Category.index -> "Next"
-        SetupStep.Manufacturer.index -> "Next"
-        SetupStep.Model.index -> "Next"
-        else -> "Save vehicle"
+    fun create() {
+        if (isSaving) return
+        error = null
+        if (nickname.isBlank()) {
+            error = "Enter a vehicle name before saving."
+            return
+        }
+        val selectedCategory = category
+        if (selectedCategory == null) {
+            error = "Choose a category before saving."
+            return
+        }
+
+        if (isManual) {
+            if (energySource.isBlank()) {
+                error = "Choose an energy source."
+                return
+            }
+            val electric = energySource == SOURCE_ELECTRICITY
+            val capacity = positive(manualBatteryCapacity)
+            if (electric && capacity == null) {
+                error = "Enter a battery capacity for this electric vehicle."
+                return
+            }
+            if (electric && !evValuesValid(requireRatedKm = false)) {
+                error = evValuesError(requireRatedKm = false)
+                return
+            }
+            saveVehicle(
+                Vehicle(
+                    id = vm.nextVehicleId(),
+                    name = nickname.trim(),
+                    type = selectedCategory.name,
+                    energySource = energySource,
+                    category = selectedCategory.id,
+                    trackingBasis = selectedCategory.trackingBasis,
+                    regNo = regNo,
+                    purchaseDate = purchaseDate,
+                    initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
+                    initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
+                    batteryCapacity = if (electric) capacity else null,
+                    batteryRate = if (electric) positive(batteryRate) else null,
+                    batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
+                    chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
+                    ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
+                    dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+                ),
+            )
+            return
+        }
+
+        val entry = selectedEntry
+        if (entry == null) {
+            error = "Choose a model before saving."
+            return
+        }
+        val record = referenceRecord
+        val energy = energyFor(record, entry)
+        val electric = energy == SOURCE_ELECTRICITY
+        val capacity = record?.batteryCapacityKwh ?: positive(manualBatteryCapacity)
+        if (electric && (capacity == null || capacity <= 0.0)) {
+            error = "Enter a battery capacity for this electric vehicle."
+            return
+        }
+        if (electric && !evValuesValid(requireRatedKm = true)) {
+            error = evValuesError(requireRatedKm = true)
+            return
+        }
+        saveVehicle(
+            Vehicle(
+                id = vm.nextVehicleId(),
+                name = nickname.trim(),
+                type = selectedCategory.name,
+                energySource = energy,
+                category = selectedCategory.id,
+                subcategory = record?.subcategory ?: entry.subcategory,
+                trackingBasis = selectedCategory.trackingBasis,
+                referenceRecordId = entry.id,
+                referenceDatabaseVersion = referenceVersion,
+                referenceRawJson = record?.rawJson,
+                regNo = regNo,
+                purchaseDate = purchaseDate,
+                initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
+                initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
+                batteryCapacity = if (electric) capacity else null,
+                batteryRate = if (electric) positive(batteryRate) else null,
+                batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
+                chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
+                ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
+                dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+                tankCapacity = record?.fuelTankLiters,
+                tankCapacityLiters = record?.fuelTankLiters,
+                powerKw = record?.powerKw,
+                engineDisplacementCc = record?.engineDisplacementCc,
+                torqueNm = record?.torqueNm,
+                engineOilGrade = record?.engineOilGrade,
+                cargoCapacityLiters = record?.cargoCapacityLiters,
+                seatingCapacity = record?.seatingCapacity,
+                wheelCount = record?.wheelCount,
+                axleConfiguration = record?.axleConfiguration,
+            ),
+        )
+    }
+
+    fun selectSearchResult(entry: VehicleReferenceCatalogEntry) {
+        isManual = false
+        cameFromSearch = true
+        categoryId = entry.category
+        // Keep the invalidation effect quiet for the selection we are applying.
+        lastManufacturerId = entry.manufacturerId
+        manufacturerId = entry.manufacturerId
+        selectedEntry = entry
+        modelId = entry.id
+        moveTo(SetupStep.Details.index)
+    }
+
+    val listState = rememberLazyListState()
+    LaunchedEffect(trackedStep) { listState.scrollToItem(0) }
+    LaunchedEffect(error) {
+        if (error != null) {
+            val last = listState.layoutInfo.totalItemsCount - 1
+            if (last > 0) listState.animateScrollToItem(last)
+        }
     }
 
     Dialog(
-        onDismissRequest = { if (!isSaving) { vm.setCreating(false); onComplete() } },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        onDismissRequest = {
+            if (!isSaving) {
+                vm.setCreating(false)
+                onComplete()
+            }
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true),
     ) {
-        BackHandler(onBack = { if (!isSaving) { vm.setCreating(false); onComplete() } })
+        BackHandler(onBack = { if (!isSaving) goBack() })
         Card(Modifier.fillMaxSize().imePadding()) {
             Column(
                 Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(16.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 64.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ScreenHeader(
                     title = "Add your vehicle",
-                    subtitle = "Step ${trackedStep + 1} of ${SetupStep.entries.size}",
-                    onBack = {
-                        if (isSaving) return@ScreenHeader
-                        if (trackedStep > SetupStep.Category.index) {
-                            if (isManual && trackedStep == SetupStep.Name.index) {
-                                moveTo(SetupStep.Category.index)
-                            } else {
-                                moveTo(trackedStep - 1)
-                            }
-                        } else {
-                            vm.setCreating(false)
-                            onComplete()
-                        }
+                    subtitle = when {
+                        trackedStep == SetupStep.Details.index && cameFromSearch -> "Details"
+                        trackedStep == SetupStep.Find.index -> "Search the database or browse by category"
+                        else -> "Step ${trackedStep + 1} of ${SetupStep.entries.size}"
                     },
+                    onBack = { goBack() },
                 )
 
-                Column(
-                    Modifier
+                LazyColumn(
+                    modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                        .fillMaxWidth(),
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
                     when (trackedStep) {
-                        SetupStep.Category.index -> CategoryStep(
-                            categories = categories,
-                            selectedCategoryId = categoryId,
-                            onCategory = { id ->
-                                categoryId = id
-                                isManual = false
-                                moveTo(SetupStep.Manufacturer.index)
-                            },
-                            onManual = {
-                                isManual = true
-                                resetDependents()
-                                moveTo(SetupStep.Name.index)
-                            },
-                        )
-                        SetupStep.Manufacturer.index -> Column(Modifier.fillMaxWidth()) {
-                            WizardSearchField(manufacturerSearch, { manufacturerSearch = it }, "Search manufacturers")
-                            val filtered = if (categoryId.isNotBlank()) manufacturers.filter(::manufacturerMatches) else manufacturers
-                            if (filtered.isEmpty()) {
-                                Text("No manufacturers available for this category.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SetupStep.Find.index -> {
+                            item {
+                                WizardSearchField(
+                                    value = globalQuery,
+                                    onValueChange = { globalQuery = it },
+                                    label = "Search brand, model or variant",
+                                )
+                            }
+                            if (catalogLoading) {
+                                item { LoadingRow("Loading the vehicle database…") }
+                            } else if (catalogError) {
+                                item {
+                                    WizardEmptyState(
+                                        message = "The vehicle database could not be read. You can still add this vehicle manually.",
+                                        primaryLabel = "Enter this vehicle manually",
+                                        onPrimary = ::startManual,
+                                    )
+                                }
+                            } else if (globalQuery.isNotBlank()) {
+                                if (searchResults.isEmpty()) {
+                                    item {
+                                        WizardEmptyState(
+                                            message = "No matches for \"${globalQuery.trim()}\".",
+                                            primaryLabel = "Enter this vehicle manually",
+                                            onPrimary = ::startManual,
+                                        )
+                                    }
+                                } else {
+                                    item {
+                                        Text(
+                                            "${searchResults.size} ${if (searchResults.size == 1) "result" else "results"}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    items(searchResults, key = { "result-${it.id}" }) { entry ->
+                                        SearchResultRow(
+                                            entry = entry,
+                                            categoryName = categoryName(entry.category),
+                                            onClick = { selectSearchResult(entry) },
+                                        )
+                                    }
+                                }
                             } else {
-                                filtered.forEach { m ->
-                                    SelectableRow(m.name, m.brand, m.id == manufacturerId) { manufacturerId = m.id }
+                                item {
+                                    Text(
+                                        "Browse by category",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                items(categories, key = { "category-${it.id}" }) { option ->
+                                    CategoryCard(
+                                        title = option.name,
+                                        icon = iconForCategory(option),
+                                        onClick = {
+                                            resetDependents()
+                                            categoryId = option.id
+                                            isManual = false
+                                            cameFromSearch = false
+                                            moveTo(SetupStep.Manufacturer.index)
+                                        },
+                                    )
                                 }
                             }
+                            item { ManualEntryCard(onManual = ::startManual) }
                         }
-                        SetupStep.Model.index -> Column(Modifier.fillMaxWidth()) {
-                            WizardSearchField(modelSearch, { modelSearch = it }, "Search models")
-                            val filtered = categoryEntries
-                                .filter { manufacturerId.isBlank() || it.manufacturerId == manufacturerId }
-                                .filter { VehicleCatalogSearch.matches(it, debouncedModelSearch) }
-                            if (filtered.isEmpty()) {
-                                Text("No models found for this manufacturer.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                        SetupStep.Manufacturer.index -> {
+                            item {
+                                WizardSearchField(
+                                    value = manufacturerSearch,
+                                    onValueChange = { manufacturerSearch = it },
+                                    label = "Search manufacturers",
+                                )
+                            }
+                            if (catalogLoading) {
+                                item { LoadingRow("Loading manufacturers…") }
                             } else {
-                                filtered.forEach { e ->
-                                    SelectableRow(
-                                        title = e.variant.ifBlank { e.model },
-                                        subtitle = buildString {
-                                            listOfNotNull(e.manufacturer, e.model, e.year.takeIf { it != 0 }?.toString()).forEachIndexed { i, t ->
-                                                if (i > 0) append(" · ")
-                                                append(t)
-                                            }
-                                            if (e.id == modelId && referenceRecord != null) {
-                                                if (length > 0) append(" — ")
-                                                append(specPreview(referenceRecord!!))
-                                            }
-                                        },
-                                        selected = e.id == modelId,
-                                    ) {
-                                        selectedEntry = e
-                                        modelId = e.id
+                                val filtered = manufacturers.filter { matchesManufacturer(it, manufacturerSearch) }
+                                if (filtered.isEmpty()) {
+                                    item {
+                                        WizardEmptyState(
+                                            message = if (catalogError) {
+                                                "The vehicle database could not be read."
+                                            } else {
+                                                "No manufacturers are listed for ${category?.name ?: "this category"}."
+                                            },
+                                            primaryLabel = "Enter this vehicle manually",
+                                            onPrimary = ::startManual,
+                                            secondaryLabel = "Choose another category",
+                                            onSecondary = { moveTo(SetupStep.Find.index) },
+                                        )
+                                    }
+                                } else {
+                                    items(filtered, key = { it.id }) { m ->
+                                        SelectableRow(
+                                            title = m.name,
+                                            subtitle = m.brand,
+                                            selected = m.id == manufacturerId,
+                                        ) {
+                                            manufacturerId = m.id
+                                            cameFromSearch = false
+                                        }
                                     }
                                 }
                             }
                         }
-                        SetupStep.Name.index -> NameStep(
-                            isManual = isManual,
-                            categories = categories,
-                            category = category,
-                            manufacturer = manufacturer,
-                            model = model,
-                            record = referenceRecord,
-                            energySource = energySource,
-                            manualBatteryCapacity = manualBatteryCapacity,
-                            nickname = nickname,
-                            regNo = regNo,
-                            purchaseDate = purchaseDate,
-                            odometer = odometer,
-                            operatingHours = operatingHours,
-                            isSaving = isSaving,
-                            onNickname = { nickname = it },
-                            onRegNo = { regNo = it },
-                            onPurchaseDate = { purchaseDate = it },
-                            onOdometer = { odometer = it },
-                            onOperatingHours = { operatingHours = it },
-                            onCategorySelect = { id ->
-                                categoryId = id
-                                isManual = true
-                            },
-                            onEnergySelect = { energySource = it },
-                            onManualBatteryCapacity = { manualBatteryCapacity = it },
-                        )
-                        else -> Unit
+
+                        SetupStep.Model.index -> {
+                            item {
+                                WizardSearchField(
+                                    value = modelSearch,
+                                    onValueChange = { modelSearch = it },
+                                    label = "Search models",
+                                )
+                            }
+                            if (catalogLoading) {
+                                item { LoadingRow("Loading models…") }
+                            } else {
+                                val filtered = categoryEntries
+                                    .filter { manufacturerId.isBlank() || it.manufacturerId == manufacturerId }
+                                    .filter { VehicleCatalogSearch.matches(it, modelSearch) }
+                                if (filtered.isEmpty()) {
+                                    item {
+                                        WizardEmptyState(
+                                            message = if (catalogError) {
+                                                "The vehicle database could not be read."
+                                            } else {
+                                                "No models found for ${manufacturer?.name ?: "this manufacturer"}."
+                                            },
+                                            primaryLabel = "Enter this vehicle manually",
+                                            onPrimary = ::startManual,
+                                            secondaryLabel = "Change manufacturer",
+                                            onSecondary = { moveTo(SetupStep.Manufacturer.index) },
+                                        )
+                                    }
+                                } else {
+                                    items(filtered, key = { it.id }) { entry ->
+                                        SelectableRow(
+                                            title = entry.variant.ifBlank { entry.model },
+                                            subtitle = buildString {
+                                                listOfNotNull(
+                                                    entry.manufacturer,
+                                                    entry.model,
+                                                    entry.year.takeIf { it != 0 }?.toString(),
+                                                ).forEachIndexed { index, text ->
+                                                    if (index > 0) append(" · ")
+                                                    append(text)
+                                                }
+                                                if (entry.id == modelId && referenceRecord != null) {
+                                                    if (length > 0) append(" — ")
+                                                    append(specPreview(referenceRecord!!))
+                                                }
+                                            },
+                                            selected = entry.id == modelId,
+                                        ) {
+                                            selectedEntry = entry
+                                            modelId = entry.id
+                                            cameFromSearch = false
+                                        }
+                                    }
+                                }
+                                if (selectedEntry != null && recordLoading) {
+                                    item { LoadingRow("Loading specifications…") }
+                                } else if (selectedEntry != null && referenceRecord == null) {
+                                    item {
+                                        WizardEmptyState(
+                                            message = "Could not load specifications for this model.",
+                                            primaryLabel = "Enter this vehicle manually",
+                                            onPrimary = ::startManual,
+                                            secondaryLabel = "Change manufacturer",
+                                            onSecondary = { moveTo(SetupStep.Manufacturer.index) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        SetupStep.Details.index -> {
+                            item {
+                                DetailsStep(
+                                    isManual = isManual,
+                                    categories = categories,
+                                    category = category,
+                                    selectedEntry = selectedEntry,
+                                    record = referenceRecord,
+                                    recordLoading = recordLoading,
+                                    energySource = energySource,
+                                    manualBatteryCapacity = manualBatteryCapacity,
+                                    batteryRate = batteryRate,
+                                    batteryLifeYears = batteryLifeYears,
+                                    chargeCycles = chargeCycles,
+                                    ratedKmPerCharge = ratedKmPerCharge,
+                                    dailyKmPlan = dailyKmPlan,
+                                    nickname = nickname,
+                                    regNo = regNo,
+                                    purchaseDate = purchaseDate,
+                                    odometer = odometer,
+                                    operatingHours = operatingHours,
+                                    isSaving = isSaving,
+                                    onNickname = { nickname = it },
+                                    onRegNo = { regNo = it },
+                                    onPurchaseDate = { purchaseDate = it },
+                                    onOdometer = { odometer = it },
+                                    onOperatingHours = { operatingHours = it },
+                                    onCategorySelect = { id ->
+                                        categoryId = id
+                                        isManual = true
+                                    },
+                                    onEnergySelect = { energySource = it },
+                                    onManualBatteryCapacity = { manualBatteryCapacity = it },
+                                    onBatteryRate = { batteryRate = it },
+                                    onBatteryLifeYears = { batteryLifeYears = it },
+                                    onChargeCycles = { chargeCycles = it },
+                                    onRatedKmPerCharge = { ratedKmPerCharge = it },
+                                    onDailyKmPlan = { dailyKmPlan = it },
+                                )
+                            }
+                        }
                     }
+
                     error?.let { message ->
-                        Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        item {
+                            Text(
+                                message,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
 
-                // Footer: one primary action per step, real (non-zero) height.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    if (trackedStep > SetupStep.Category.index) {
+                if (trackedStep != SetupStep.Find.index) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    ) {
                         OutlinedButton(
-                            onClick = { moveTo(trackedStep - 1) },
+                            onClick = { goBack() },
                             enabled = !isSaving,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) { Text("Back") }
+                        Button(
+                            onClick = {
+                                if (trackedStep == SetupStep.Details.index) create()
+                                else moveTo(trackedStep + 1)
+                            },
+                            enabled = !isSaving &&
+                                (trackedStep == SetupStep.Details.index || canContinue()),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .heightIn(min = 48.dp),
+                        ) {
+                            Text(if (trackedStep == SetupStep.Details.index) "Save vehicle" else "Next")
+                        }
                     }
-                    Button(
-                        onClick = { if (trackedStep == SetupStep.Name.index) create() else moveTo(trackedStep + 1) },
-                        enabled = !isSaving && canContinue(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .heightIn(min = 48.dp),
-                    ) { Text(buttonLabel(trackedStep)) }
                 }
             }
         }
     }
+}
+
+private fun matchesManufacturer(
+    manufacturer: VehicleReferenceManufacturer,
+    query: String,
+): Boolean {
+    val tokens = VehicleCatalogSearch.tokens(query)
+    if (tokens.isEmpty()) return true
+    val haystack = VehicleCatalogSearch.normalize(
+        listOf(manufacturer.name, manufacturer.brand, manufacturer.countryOfOrigin.orEmpty())
+            .joinToString(" "),
+    )
+    return tokens.all { it in haystack }
 }
 
 private fun specPreview(record: VehicleReferenceVehicleRecord): String = listOfNotNull(
@@ -485,63 +865,20 @@ private fun specPreview(record: VehicleReferenceVehicleRecord): String = listOfN
 ).joinToString(" · ")
 
 @Composable
-private fun CategoryStep(
-    categories: List<VehicleCategoryOption>,
-    selectedCategoryId: String,
-    onCategory: (String) -> Unit,
-    onManual: () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Choose how your vehicle is built.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Card(
-            Modifier.fillMaxWidth().clickable(onClick = onManual),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(Icons.Default.Edit, contentDescription = "Manual entry", tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(28.dp))
-                Text("I don't see my vehicle — Enter manually", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            }
-        }
-        Text("Or pick a category.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        categories.forEach { category ->
-            SelectableCard(title = category.name, icon = iconForCategory(category), selected = category.id == selectedCategoryId, onClick = { onCategory(category.id) })
-        }
-    }
-}
-
-@Composable
-private fun WizardSearchField(value: String, onValueChange: (String) -> Unit, label: String) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        trailingIcon = {
-            if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Default.Search, contentDescription = "Clear search") }
-            }
-        },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-    )
-}
-
-@Composable
-private fun NameStep(
+private fun DetailsStep(
     isManual: Boolean,
     categories: List<VehicleCategoryOption>,
     category: VehicleCategoryOption?,
-    manufacturer: VehicleReferenceManufacturer?,
-    model: VehicleReferenceCatalogEntry?,
+    selectedEntry: VehicleReferenceCatalogEntry?,
     record: VehicleReferenceVehicleRecord?,
+    recordLoading: Boolean,
     energySource: String,
     manualBatteryCapacity: String,
+    batteryRate: String,
+    batteryLifeYears: String,
+    chargeCycles: String,
+    ratedKmPerCharge: String,
+    dailyKmPlan: String,
     nickname: String,
     regNo: String,
     purchaseDate: String,
@@ -556,70 +893,226 @@ private fun NameStep(
     onCategorySelect: (String) -> Unit,
     onEnergySelect: (String) -> Unit,
     onManualBatteryCapacity: (String) -> Unit,
+    onBatteryRate: (String) -> Unit,
+    onBatteryLifeYears: (String) -> Unit,
+    onChargeCycles: (String) -> Unit,
+    onRatedKmPerCharge: (String) -> Unit,
+    onDailyKmPlan: (String) -> Unit,
 ) {
+    val entryEnergy = when {
+        record?.propulsion == "bev" || record?.fuelType == "electric" ||
+            selectedEntry?.propulsion == "bev" || selectedEntry?.fuelType == "electric" -> SOURCE_ELECTRICITY
+        record?.propulsion?.contains("hybrid") == true ||
+            selectedEntry?.propulsion?.contains("hybrid") == true -> SOURCE_HYBRID
+        record?.fuelType?.contains("cng") == true ||
+            selectedEntry?.fuelType?.contains("cng") == true -> SOURCE_CNG
+        record?.fuelType?.contains("diesel") == true ||
+            selectedEntry?.fuelType?.contains("diesel") == true -> SOURCE_DIESEL
+        record?.fuelType?.contains("lpg") == true ||
+            selectedEntry?.fuelType?.contains("lpg") == true -> SOURCE_LPG
+        else -> SOURCE_PETROL
+    }
+    val energy = if (isManual) energySource else entryEnergy
+    val isElectric = energy == SOURCE_ELECTRICITY
+    val catalogueCapacity = record?.batteryCapacityKwh
+
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = nickname,
             onValueChange = onNickname,
             label = { Text("Vehicle name") },
             placeholder = { Text("e.g. My bike") },
+            singleLine = true,
             enabled = !isSaving,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnIme(),
         )
+
         if (isManual) {
-            Text("Choose a category and energy source.", style = MaterialTheme.typography.labelMedium)
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(categories, key = { it.id }) { cat ->
-                    FilterChip(selected = cat.id == category?.id, onClick = { onCategorySelect(cat.id) }, label = { Text(cat.name) }, enabled = !isSaving)
+            Text("Category (required)", style = MaterialTheme.typography.labelMedium)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(categories, key = { it.id }) { option ->
+                    FilterChip(
+                        selected = option.id == category?.id,
+                        onClick = { onCategorySelect(option.id) },
+                        label = { Text(option.name) },
+                        enabled = !isSaving,
+                    )
                 }
             }
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(supportedEnergySources, key = { it }) { energy ->
-                    FilterChip(selected = energySource == energy, onClick = { onEnergySelect(energy) }, label = { Text(energy) }, enabled = !isSaving)
+            Text("Energy source (required)", style = MaterialTheme.typography.labelMedium)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(supportedEnergySources, key = { it }) { source ->
+                    FilterChip(
+                        selected = energySource == source,
+                        onClick = { onEnergySelect(source) },
+                        label = { Text(source) },
+                        enabled = !isSaving,
+                    )
                 }
             }
-            if (energySource == SOURCE_ELECTRICITY) {
-                OutlinedTextField(
-                    value = manualBatteryCapacity,
-                    onValueChange = onManualBatteryCapacity,
-                    label = { Text("Battery capacity (kWh)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    enabled = !isSaving,
-                )
-            }
-        } else if (record != null) {
-            SectionCard(title = "Summary") {
-                LabelValueRow("Category", category?.name ?: "")
-                LabelValueRow("Manufacturer", manufacturer?.name ?: record.manufacturerName)
-                LabelValueRow("Model", model?.variant?.ifBlank { model.model } ?: record.officialProductName)
-                LabelValueRow("Energy", record.fuelType.replace('_', ' ').replaceFirstChar { it.uppercase() })
-                if (record.powerKw != null) LabelValueRow("Power", "${formatNum(record.powerKw, 1)} kW")
-                if (record.engineDisplacementCc != null) LabelValueRow("Engine", "${formatNum(record.engineDisplacementCc, 0)} cc")
-                if (record.batteryCapacityKwh != null) LabelValueRow("Battery", "${formatNum(record.batteryCapacityKwh, 2)} kWh")
-                if (record.fuelTankLiters != null) LabelValueRow("Tank", "${formatNum(record.fuelTankLiters, 0)} L")
-                if (record.fuelType == "electric" && record.batteryCapacityKwh != null) {
-                    LabelValueRow("Battery rate", "$DEFAULT_BATTERY_RATE/kWh")
+        } else if (selectedEntry != null) {
+            SectionCard(
+                title = "Reference data",
+                subtitle = "From the vehicle database",
+            ) {
+                LabelValueRow("Category", category?.name ?: selectedEntry.category.replace('_', ' '))
+                LabelValueRow("Manufacturer", record?.manufacturerName ?: selectedEntry.manufacturer)
+                LabelValueRow("Model", selectedEntry.variant.ifBlank { selectedEntry.model })
+                LabelValueRow("Energy", energy)
+                record?.powerKw?.let { LabelValueRow("Power", "${formatNum(it, 1)} kW") }
+                record?.engineDisplacementCc?.let {
+                    LabelValueRow("Engine", "${formatNum(it, 0)} cc")
+                }
+                catalogueCapacity?.let { LabelValueRow("Battery", "${formatNum(it, 2)} kWh") }
+                record?.fuelTankLiters?.let { LabelValueRow("Tank", "${formatNum(it, 0)} L") }
+                if (record == null) {
+                    Text(
+                        if (recordLoading) "Loading specifications…"
+                        else "Specifications unavailable. You can still save this vehicle.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
-        OutlinedTextField(value = regNo, onValueChange = onRegNo, label = { Text("Registration number (optional)") }, enabled = !isSaving, modifier = Modifier.fillMaxWidth(), singleLine = true)
+
+        if (isElectric) {
+            SectionCard(
+                title = "Your values",
+                subtitle = "Used for battery wear and cost estimates",
+            ) {
+                if (isManual || catalogueCapacity == null) {
+                    DecimalField(
+                        label = "Battery capacity (kWh)",
+                        value = manualBatteryCapacity,
+                        onValueChange = onManualBatteryCapacity,
+                        suffix = "kWh",
+                        enabled = !isSaving,
+                    )
+                }
+                DecimalField(
+                    label = "Battery replacement rate",
+                    value = batteryRate,
+                    onValueChange = onBatteryRate,
+                    suffix = "₹/kWh",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = "Expected battery life",
+                    value = batteryLifeYears,
+                    onValueChange = onBatteryLifeYears,
+                    suffix = "years",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = "Expected charge cycles",
+                    value = chargeCycles,
+                    onValueChange = onChargeCycles,
+                    suffix = "cycles",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = if (isManual) "Rated km per charge (optional)" else "Rated km per charge",
+                    value = ratedKmPerCharge,
+                    onValueChange = onRatedKmPerCharge,
+                    suffix = "km",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = "Average km per day",
+                    value = dailyKmPlan,
+                    onValueChange = onDailyKmPlan,
+                    suffix = "km/day",
+                    enabled = !isSaving,
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = regNo,
+            onValueChange = onRegNo,
+            label = { Text("Registration number (optional)") },
+            singleLine = true,
+            enabled = !isSaving,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnIme(),
+        )
         AppDateField("Purchase date", purchaseDate, onPurchaseDate, Modifier.fillMaxWidth())
-        OutlinedTextField(value = odometer, onValueChange = onOdometer, label = { Text("Current odometer (km)") }, enabled = !isSaving, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(value = operatingHours, onValueChange = onOperatingHours, label = { Text("Current operating hours (optional)") }, enabled = !isSaving, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(
+            value = odometer,
+            onValueChange = onOdometer,
+            label = { Text("Current odometer (km)") },
+            singleLine = true,
+            enabled = !isSaving,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnIme(),
+        )
+        OutlinedTextField(
+            value = operatingHours,
+            onValueChange = onOperatingHours,
+            label = { Text("Current operating hours (optional)") },
+            singleLine = true,
+            enabled = !isSaving,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnIme(),
+        )
     }
 }
 
 @Composable
-private fun SelectableCard(title: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(16.dp)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+private fun WizardSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            if (value.isNotEmpty()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = "Clear search")
+                }
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .bringIntoViewOnIme(),
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun CategoryCard(title: String, icon: ImageVector, onClick: () -> Unit) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Icon(
-                if (selected) Icons.Default.Edit else Icons.AutoMirrored.Filled.ArrowForward,
+                Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
-                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -627,12 +1120,150 @@ private fun SelectableCard(title: String, icon: ImageVector, selected: Boolean, 
 }
 
 @Composable
-private fun SelectableRow(title: String, subtitle: String = "", selected: Boolean = false, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            if (subtitle.isNotBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun ManualEntryCard(onManual: () -> Unit) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onManual),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                Icons.Default.Edit,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(
+                "I don't see my vehicle — enter manually",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchResultRow(
+    entry: VehicleReferenceCatalogEntry,
+    categoryName: String,
+    onClick: () -> Unit,
+) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                "${entry.brand} · ${entry.model}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                entry.variant.ifBlank { entry.model },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                listOfNotNull(
+                    categoryName,
+                    fuelLabel(entry.fuelType),
+                    entry.year.takeIf { it != 0 }?.toString(),
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectableRow(
+    title: String,
+    subtitle: String = "",
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick),
+        colors = if (selected) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (selected) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = "Selected",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingRow(message: String) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Text(
+            message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun WizardEmptyState(
+    message: String,
+    primaryLabel: String,
+    onPrimary: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onPrimary) { Text(primaryLabel) }
+            if (secondaryLabel != null && onSecondary != null) {
+                TextButton(onClick = onSecondary) { Text(secondaryLabel) }
             }
         }
     }

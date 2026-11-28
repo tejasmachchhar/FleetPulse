@@ -62,6 +62,8 @@ data class VehicleReferenceVehicleRecord(
     val batteryUsableKwh: Double?,
     val batteryVoltageV: Double?,
     val batteryCapacityAh: Double?,
+    /** Certified/claimed electric range in km, when the record publishes one. */
+    val electricRangeKm: Double? = null,
     val seatingCapacity: Int?,
     val cargoCapacityLiters: Double?,
     val wheelCount: Int?,
@@ -315,6 +317,7 @@ object VehicleReferenceParser {
         val dimensions = root.optJSONObject("dimensions")
         val maintenance = root.optJSONObject("maintenance")
         val sources = root.optJSONArray("sources") ?: JSONArray()
+        val efficiencyMetrics = root.optJSONObject("efficiency")?.optJSONArray("metrics") ?: JSONArray()
         return VehicleReferenceVehicleRecord(
             rawJson = text,
             id = root.optString("id"),
@@ -338,6 +341,10 @@ object VehicleReferenceParser {
             batteryUsableKwh = storage?.optDoubleOrNull("battery_usable_kwh"),
             batteryVoltageV = storage?.optDoubleOrNull("battery_voltage_v"),
             batteryCapacityAh = storage?.optDoubleOrNull("battery_capacity_ah"),
+            electricRangeKm = (0 until efficiencyMetrics.length())
+                .mapNotNull { efficiencyMetrics.optJSONObject(it) }
+                .firstOrNull { it.optString("metric_type") == "electric_range" }
+                ?.optDoubleOrNull("value"),
             seatingCapacity = dimensions?.optIntOrNull("seating_capacity"),
             cargoCapacityLiters = dimensions?.optDoubleOrNull("cargo_capacity_liters"),
             wheelCount = dimensions?.optIntOrNull("wheel_count"),
