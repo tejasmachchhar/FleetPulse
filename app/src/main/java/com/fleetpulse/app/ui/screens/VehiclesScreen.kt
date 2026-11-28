@@ -92,7 +92,6 @@ import java.time.LocalDate
 fun VehiclesScreen(
     vm: MainViewModel,
     vehicles: List<Vehicle>,
-    onCreatingChange: (Boolean) -> Unit = {},
     evaluation: EvalResult,
     nextId: () -> String,
     onSave: (Vehicle, Boolean) -> Boolean,
@@ -101,7 +100,6 @@ fun VehiclesScreen(
     onAddEntry: (String) -> Unit,
 ) {
     var editing by remember { mutableStateOf<Vehicle?>(null) }
-    var creating by remember { mutableStateOf(false) }
     var archiveTarget by remember { mutableStateOf<Vehicle?>(null) }
     var deleteTarget by remember { mutableStateOf<Vehicle?>(null) }
     var showArchived by remember { mutableStateOf(false) }
@@ -127,7 +125,7 @@ fun VehiclesScreen(
                     // this destination).
                     if (active.isNotEmpty()) {
                         Button(
-                            onClick = { creating = true; onCreatingChange(true) },
+                            onClick = { vm.setCreating(true) },
                             shape = RoundedCornerShape(12.dp),
                         ) {
                             Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
@@ -146,7 +144,7 @@ fun VehiclesScreen(
                     title = stringResource(R.string.vehicles_empty_title),
                     message = stringResource(R.string.vehicles_empty_message),
                     actionLabel = stringResource(R.string.vehicles_empty_action),
-                    onAction = { creating = true; onCreatingChange(true) },
+                    onAction = { vm.setCreating(true) },
                 )
             }
         }
@@ -187,26 +185,17 @@ fun VehiclesScreen(
         }
     }
 
-    if (creating) {
-        VehicleSetupWizard(
-            vm = vm,
-            onComplete = { creating = false; onCreatingChange(false) },
-        )
-    }
-
-    if (!creating && editing != null) {
+    if (editing != null) {
         val target = editing
         VehicleEditorDialog(
             existing = target,
             suggestedId = remember { nextId() },
             canDelete = vehicles.size > 1,
             onDismiss = {
-                creating = false
                 editing = null
             },
             onSave = { v, isNew ->
                 if (onSave(v, isNew)) {
-                    creating = false
                     editing = null
                     true
                 } else {

@@ -173,6 +173,7 @@ private fun AppRoot(
     val prefs by vm.preferences.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val isCreating by vm.creating.collectAsStateWithLifecycle()
+    val navController = rememberNavController()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
@@ -218,6 +219,7 @@ private fun AppRoot(
                         val snap = snapshot
                         if (snap != null) {
                             MainScaffold(
+                                navController = navController,
                                 vm = vm,
                                 snapshot = snap,
                                 prefs = prefs,
@@ -266,6 +268,7 @@ private fun AppRoot(
                         LoadingScreen()
                     } else {
                         MainScaffold(
+                            navController = navController,
                             vm = vm,
                             snapshot = snap,
                             prefs = prefs,
@@ -316,6 +319,7 @@ private fun LoadingScreen() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScaffold(
+    navController: NavHostController,
     vm: MainViewModel,
     snapshot: UiSnapshot,
     prefs: AppPreferencesState,
@@ -324,7 +328,6 @@ private fun MainScaffold(
     onVehicleAdded: () -> Unit = {},
     isCreating: Boolean = false,
 ) {
-    val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val isTopLevel = bottomDestinations.any { it.route == currentRoute }
@@ -481,7 +484,6 @@ private fun MainScaffold(
             composable("vehicles") {
                 VehiclesScreen(
                     vm = vm,
-                    onCreatingChange = vm::setCreating,
                     vehicles = state.vehicles,
                     evaluation = snapshot.evaluation,
                     nextId = vm::nextVehicleId,
