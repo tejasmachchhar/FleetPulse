@@ -47,12 +47,35 @@ Detail screens hide the bottom bar. Use the back arrow to return.
 
 Open **Vehicles → Add vehicle**.
 
+### Add from the catalogue
+
+1. **Find** — search the whole reference database by brand, model, or variant, or browse by category. Categories with no records offer **Enter this vehicle manually** and **Choose another category**. Tapping a search result opens Details directly.
+2. **Manufacturer** — search and pick a brand. Manufacturers are scoped to the chosen category, so a brand that builds several vehicle types (for example Mahindra) only offers the relevant one.
+3. **Model** — search and pick a variant. Its record loads in the background.
+4. **Details** — review the reference data, then fill in your own values.
+
+### Add a vehicle manually
+
+Use the manual card on **Find**, or **Enter this vehicle manually** from an empty manufacturer or model list. Manual entry skips straight to Details and asks you to choose the category and energy source yourself.
+
+### Details
+
+- **Reference data** is read-only and comes from the catalogue record.
+- **Your values** holds the name, registration, purchase date, odometer or operating hours, and EV wear inputs.
+- EV wear inputs (replacement rate, expected life, charge cycles, daily km) are required and prefilled with editable defaults. Rated range is prefilled from the record and stays optional for manual EVs.
+- Validation messages appear above the buttons, and the form scrolls to them.
+- Saving a catalogue vehicle records its reference id, database version, and raw record so later edits keep their provenance. Manual vehicles store no reference data.
+
+### Editing an existing vehicle
+
+**Vehicles → Edit** opens the editor with the fields below.
+
 ### Common fields
 
 - **Name** — a short display name.
 - **Vehicle ID** — a stable ID. A suggested value is filled in; changing it later can break references, so keep it simple.
 - **Type** — free text, such as `Electric Bike`.
-- **Energy source** — `Electricity` or `Petrol`. This changes the entry form and the available calculations.
+- **Energy source** — `Electricity`, `Petrol`, `Diesel`, `CNG`, `LPG`, or `Hybrid`. This changes the entry form and the available calculations.
 - **Registration** — optional. Do not put personal information in a public screenshot or issue.
 - **Purchase date** and **initial odometer** — the reading when tracking began.
 - **Colour** and **notes** — display and reference only.

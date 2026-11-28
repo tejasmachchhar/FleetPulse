@@ -16,7 +16,11 @@ This document describes how FleetPulse integrates the Vehicle Reference Database
 
 - `VehicleReferenceRepository` is the only app client for the reference database.
 - Android flow: fetch `manifest.json`, fetch the selected category index, then fetch one vehicle record.
-- The repository caches manifest/index/record JSON in DataStore; a local asset copy in `app/src/main/assets/vehicle-reference/` is the offline fallback.
+- Global search loads every `vehicle-reference/indexes/*.json` file and merges its entries. The file list comes from the assets directory, not from `manifest.categoryKeys`, because manifest ids such as `two_wheelers` do not always match file names such as `two-wheelers.json`.
+- Catalogue entries carry `manufacturerId` (the stable id from `manufacturers/index.json`), `modelYears`, `searchTokens`, and `verificationStatus`. Manufacturer filtering always uses `manufacturerId`, never the display name, because one brand can be split into several manufacturer entities.
+- `VehicleCatalogSearch` normalises text (case, punctuation, diacritics), builds token haystacks, and provides `matches`, `score`, `search`, and `filterManufacturer`. Keep search rules there and cover them with JVM tests instead of Robolectric.
+- Electric records expose `electricRangeKm` parsed from `efficiency.metrics` where `metric_type` is `electric_range`; the wizard uses it to prefill rated range.
+- The repository caches manifest/index/record JSON in DataStore; a local asset copy in `app/src/main/assets/vehicle-reference/` is the offline fallback. Cached index and record keys are not version-suffixed; a manifest `schema_version` change clears them.
 - No network credentials or secrets are used.
 
 ## Adding a future batch

@@ -8,9 +8,26 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Added
+
+- Global vehicle search across every bundled category index, with ranked results that open Details directly.
+- Manual vehicle entry from the Find screen and from empty manufacturer/model states, including category and energy-source pickers.
+- Provenance capture for catalogue vehicles: `referenceRecordId`, `referenceDatabaseVersion`, and `referenceRawJson` are stored on save.
+- `VehicleCatalogSearch` pure search module with JVM coverage of the matching, ranking, and manufacturer-filter rules.
+- Electric range (`electric_range`) parsed from reference records to prefill rated km per charge.
+
+### Changed
+
+- Add-vehicle is now a four-step flow (Find → Manufacturer → Model → Details) with searchable lists, explicit loading/error/empty states, and selection indicators.
+- Details separates read-only reference data from editable user values; EV wear inputs are required, prefilled, and validated with inline messages.
+- Model lists are scoped by stable `manufacturerId`, so a brand split across several manufacturer entities no longer shows unrelated models.
+- The catalogue index enumerates `assets/vehicle-reference/indexes/` instead of `manifest.categoryKeys`, which did not match index file names.
+
 ### Fixed
 
 - Wizard is a real step-by-step flow: current step, progress, Back/Continue/Create, manual fallback, full-screen overlay, and system-back handling.
+- Saving now validates before writing, scrolls the message into view, and keeps the action row reachable above the keyboard.
+- Reference index/record cache keys are no longer version-suffixed, and a manifest schema change invalidates cached entries.
 - EV creation validates available reference data instead of requiring a missing fuel rate.
 - Reference loading is offline-first and cannot crash on save.
 - Wizard state uses primitive IDs/strings for `rememberSaveable`.

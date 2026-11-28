@@ -130,8 +130,10 @@ Test suites:
 - `PetrolPricingTest` — two-of-three formulas and zero/non-finite input.
 - `VerificationSuiteTest` — all in-app verification cases pass.
 - `FeedbackSupportTest` — central link/UPI/email config, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, categories, and redaction.
+- `VehicleCatalogSearchTest` — normalisation, token matching, ranking, and manufacturer filtering against the bundled reference indexes.
+- `VehicleReferenceRepositoryTest` — parser and cache behaviour for bundled reference assets.
 
-When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests.
+When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests; the bundled reference indexes are seed data and are fine for search tests.
 
 When changing a feedback report or email draft, update `FeedbackSupportTest` and verify the preview still contains no vehicle/transaction fields. Do not embed a real GitHub token, UPI PIN, SMTP password, or keystore in the app. The support address is public; external actions remain intents only.
 
@@ -189,7 +191,7 @@ When a device or emulator is available:
 6. Add a partial charge/refill and verify it does not produce independent mileage.
 7. Toggle `Include this entry for mileage estimation` and verify the denominator and boundary behaviour.
 8. Edit and delete usage records.
-9. Add/edit/archive/restore a vehicle; try deleting the last vehicle.
+9. Add a vehicle through all three paths: global search, category browse, and manual entry. Confirm empty categories offer the manual and change-category escapes, changing manufacturer clears the model and disables Next, EV wear defaults are prefilled, validation messages scroll into view, and the footer stays above the keyboard. Then edit/archive/restore a vehicle and try deleting the last vehicle.
 10. Add maintenance with date and km reminders; verify Overdue/Due Soon/Completed.
 11. Enable notifications; wait for or trigger the worker; verify the notification opens Maintenance.
 12. Export a JSON backup, modify the dataset, import, and confirm the preview and transactional restore.

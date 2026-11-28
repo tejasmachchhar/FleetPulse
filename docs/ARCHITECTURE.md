@@ -252,5 +252,8 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Vehicle data is category-driven. `Vehicle.category`/`subcategory` come from the Vehicle Reference Database taxonomy and are additive for future batches.
 - Road vehicles track distance (`distance_km`); agricultural/construction vehicles track operating hours (`operating_hours`); others can use both.
 - Remote reference retrieval is implemented in `VehicleReferenceRepository`: manifest → category index → vehicle record. Downloads are HTTPS GETs with DataStore/Room caching, stale-cache fallback, and asset-based offline fallback.
-- Vehicle setup is the 7-step `VehicleSetupWizard` in `VehiclesScreen.kt`; it uses searchable manufacturer/model lists from the reference DB and allows specification edits and overrides.
+- Vehicle setup is the four-step `VehicleSetupWizard`: **Find → Manufacturer → Model → Details**. Find offers a global catalogue search, category cards, and a manual-entry card; manufacturer/model lists filter through the pure `VehicleCatalogSearch` module, and catalogue results jump straight to Details.
+- `VehicleCatalogSearch` (`data/repo/VehicleCatalogSearch.kt`) holds the normalisation, token matching, scoring, and manufacturer filtering used by the wizard, so search behaviour is JVM-testable without Robolectric.
+- The repository enumerates `assets/vehicle-reference/indexes/` to build the global catalogue index instead of trusting `manifest.categoryKeys`, whose ids do not always match the index file names.
+- Details separates read-only reference data from editable user values. Saving a catalogue vehicle stores `referenceRecordId`, `referenceDatabaseVersion`, and `referenceRawJson`; manual vehicles store none. `Vehicle.referenceOverridesJson` still wins over reference values when the user edits later.
 - `CalcEngine` uses `Vehicle.trackingBasis` and `UsageEntry.distanceKm`/`hoursUsed` so calculators do not assume a two-wheeler scope.
