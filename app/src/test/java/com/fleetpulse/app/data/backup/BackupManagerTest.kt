@@ -239,4 +239,62 @@ class BackupManagerTest {
         assertEquals(0.0, parsed.usage.first().distanceKm!!, 0.0001)
         assertEquals(0.0, parsed.usage.first().hoursUsed!!, 0.0001)
     }
+
+    @Test
+    fun `null string fields stay null instead of becoming the text null`() {
+        val data = dataOf(sampleNativeJson())
+        val v = data.getJSONArray("vehicles").getJSONObject(0)
+        STRING_NULLABLE_FIELDS.forEach { v.put(it, JSONObject.NULL) }
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+        val first = parsed.vehicles.first()
+        assertNull(first.axleConfiguration)
+        assertNull(first.engineOilGrade)
+        assertNull(first.referenceRecordId)
+        assertNull(first.referenceDatabaseVersion)
+        assertNull(first.referenceRawJson)
+        assertNull(first.referenceOverridesJson)
+        assertEquals("", first.subcategory)
+    }
+
+    @Test
+    fun `literal null strings written by earlier restores self-heal to null`() {
+        val data = dataOf(sampleNativeJson())
+        val v = data.getJSONArray("vehicles").getJSONObject(0)
+        STRING_NULLABLE_FIELDS.forEach { v.put(it, "null") }
+        v.put("subcategory", "null")
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+        val first = parsed.vehicles.first()
+        assertNull(first.axleConfiguration)
+        assertNull(first.engineOilGrade)
+        assertNull(first.referenceRecordId)
+        assertNull(first.referenceDatabaseVersion)
+        assertNull(first.referenceRawJson)
+        assertNull(first.referenceOverridesJson)
+        assertEquals("", first.subcategory)
+    }
+
+    @Test
+    fun `genuine string values survive next to null handling`() {
+        val data = dataOf(sampleNativeJson())
+        val v = data.getJSONArray("vehicles").getJSONObject(0)
+        v.put("engineOilGrade", "SAE 15W-40")
+        v.put("axleConfiguration", "4x2")
+        v.put("subcategory", "commute_ev")
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+        val first = parsed.vehicles.first()
+        assertEquals("SAE 15W-40", first.engineOilGrade)
+        assertEquals("4x2", first.axleConfiguration)
+        assertEquals("commute_ev", first.subcategory)
+    }
+
+    private companion object {
+        val STRING_NULLABLE_FIELDS = listOf(
+            "axleConfiguration",
+            "engineOilGrade",
+            "referenceRecordId",
+            "referenceDatabaseVersion",
+            "referenceRawJson",
+            "referenceOverridesJson",
+        )
+    }
 }

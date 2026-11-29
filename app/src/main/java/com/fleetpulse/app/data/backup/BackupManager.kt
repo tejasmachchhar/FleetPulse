@@ -113,18 +113,18 @@ object BackupManager {
                 cargoCapacityLiters = o.nullableDouble("cargoCapacityLiters"),
                 seatingCapacity = o.nullableInt("seatingCapacity"),
                 wheelCount = o.nullableInt("wheelCount"),
-                axleConfiguration = o.optString("axleConfiguration").takeIf { it.isNotBlank() },
+                axleConfiguration = o.nullableString("axleConfiguration"),
                 powerKw = o.nullableDouble("powerKw"),
                 engineDisplacementCc = o.nullableDouble("engineDisplacementCc"),
                 torqueNm = o.nullableDouble("torqueNm"),
-                engineOilGrade = o.optString("engineOilGrade").takeIf { it.isNotBlank() },
+                engineOilGrade = o.nullableString("engineOilGrade"),
                 category = o.optString("category", "two_wheeler"),
-                subcategory = o.optString("subcategory", ""),
+                subcategory = o.nullableString("subcategory") ?: "",
                 trackingBasis = o.optString("trackingBasis", "distance_km"),
-                referenceRecordId = o.optString("referenceRecordId").takeIf { it.isNotBlank() },
-                referenceDatabaseVersion = o.optString("referenceDatabaseVersion").takeIf { it.isNotBlank() },
-                referenceRawJson = o.optString("referenceRawJson").takeIf { it.isNotBlank() },
-                referenceOverridesJson = o.optString("referenceOverridesJson").takeIf { it.isNotBlank() },
+                referenceRecordId = o.nullableString("referenceRecordId"),
+                referenceDatabaseVersion = o.nullableString("referenceDatabaseVersion"),
+                referenceRawJson = o.nullableString("referenceRawJson"),
+                referenceOverridesJson = o.nullableString("referenceOverridesJson"),
                 color = o.optString("color", "#2563EB"),
                 notes = o.optString("notes", ""),
                 archived = o.optBoolean("archived", false),
@@ -415,6 +415,19 @@ object BackupManager {
             })
         })
         put("maintenanceCategories", JSONArray(s.maintenanceCategories.split("\n")))
+    }
+
+    /**
+     * Returns null for an absent key, JSON null, a blank string, or the
+     * literal string "null". org.json's optString turns a JSON null into the
+     * text "null", which restores on versions before 5.2.2 wrote into these
+     * columns; treating that literal as absent lets re-importing an affected
+     * backup repair the database.
+     */
+    private fun JSONObject.nullableString(key: String): String? {
+        if (isNull(key)) return null
+        val value = optString(key)
+        return value.takeIf { it.isNotBlank() && it != "null" }
     }
 
     private fun JSONObject.nullableDouble(key: String): Double? {
