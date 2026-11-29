@@ -92,7 +92,7 @@ The review dialog shows the exact report. A checkbox must be ticked before the G
 ### Donations
 
 - UPI support uses the verified ID `tejasmachchhar1@axl`. The QR code is generated locally; FleetPulse does not call a payment server.
-- The UPI chooser hands the payment URI to an installed UPI app. FleetPulse does not read SMS, bank data, or UPI credentials, and does not store transaction details.
+- The UPI chooser hands the payment URI to an installed UPI app. FleetPulse does not read SMS, bank data, or UPI credentials, does not store transaction details, and never receives a payment result or confirmation — control returning to FleetPulse says nothing about the transaction.
 - A thank-you dialog is only an expression of appreciation. It does not verify that a payment occurred.
 - Buy Me a Coffee opens its verified public page externally.
 - GitHub Sponsors is disabled until a public Sponsors profile exists.

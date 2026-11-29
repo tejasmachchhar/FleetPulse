@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **2**
+- Current version: **4**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` and `2.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `4.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migration: `MIGRATION_1_2`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -48,16 +48,33 @@ app_meta            (independent key/value metadata)
 | `name` | `TEXT` | no | Display name |
 | `type` | `TEXT` | no | Free-text type, such as `Electric Bike` or `Petrol Bike` |
 | `energySource` | `TEXT` | no | `Electricity` or `Petrol` |
+| `category` | `TEXT` | no | Broad class such as `two_wheeler`, `passenger`, `commercial`, `agricultural` |
+| `subcategory` | `TEXT` | no | Refinement within the category, may be blank |
+| `trackingBasis` | `TEXT` | no | `distance_km` or `operating_hours` |
+| `referenceRecordId` | `TEXT` | yes | Bundled reference-database record ID, if chosen from the catalogue |
+| `referenceDatabaseVersion` | `TEXT` | yes | Reference database version of that record |
+| `referenceRawJson` | `TEXT` | yes | Raw catalogue record as JSON |
+| `referenceOverridesJson` | `TEXT` | yes | User overrides applied to the catalogue record |
 | `regNo` | `TEXT` | no | Registration or blank; demo uses `DEMO-0001` |
 | `purchaseDate` | `TEXT` | no | ISO `yyyy-MM-dd`, or blank |
 | `initialOdometer` | `REAL` | no | Odometer when tracking began |
+| `initialOperatingHours` | `REAL` | yes | Starting operating hours for hours-tracked vehicles |
 | `batteryCapacity` | `REAL` | yes | Usable kWh for an EV |
 | `batteryRate` | `REAL` | yes | Replacement rate per kWh |
 | `batteryLifeYears` | `REAL` | yes | Expected battery life in years |
 | `chargeCycles` | `INTEGER` | yes | Expected full-charge cycles |
 | `ratedKmPerCharge` | `REAL` | yes | Manufacturer/rated km per charge |
 | `dailyKmPlan` | `REAL` | yes | Planned daily km for age-capacity modelling |
-| `tankCapacity` | `REAL` | yes | Petrol tank capacity in litres |
+| `tankCapacity` | `REAL` | yes | Petrol tank capacity in litres (legacy field) |
+| `tankCapacityLiters` | `REAL` | yes | Petrol/CNG tank capacity in litres |
+| `cargoCapacityLiters` | `REAL` | yes | Cargo volume for commercial vehicles |
+| `seatingCapacity` | `INTEGER` | yes | Seats |
+| `wheelCount` | `INTEGER` | yes | Wheels |
+| `axleConfiguration` | `TEXT` | yes | Free text such as `4x2`, may be blank |
+| `powerKw` | `REAL` | yes | Engine/motor power in kW |
+| `engineDisplacementCc` | `REAL` | yes | Engine displacement in cc |
+| `torqueNm` | `REAL` | yes | Torque in Nm |
+| `engineOilGrade` | `TEXT` | yes | Free text oil grade, may be blank |
 | `color` | `TEXT` | no | Hex colour used in the UI |
 | `notes` | `TEXT` | no | Free-text notes |
 | `archived` | `INTEGER` | no | Boolean stored as 0/1 |
@@ -84,6 +101,8 @@ No secondary indices are declared. Queries order by `id`.
 | `isSample` | `INTEGER` | no | — | Boolean 0/1 |
 | `createdAt` | `INTEGER` | no | — | Epoch millis; tie-breaker for same-date ordering |
 | `includeInMileage` | `INTEGER` | no | `1` | Boolean 0/1; eligibility for full-to-full mileage |
+| `distanceKm` | `REAL` | yes | — | Explicit distance override in km; `null` = derive from odometer deltas |
+| `hoursUsed` | `REAL` | yes | — | Operating hours for this entry; `null` = not an hours-tracked record |
 
 Indices:
 
@@ -93,6 +112,8 @@ Indices:
 Foreign key: `vehicleId` → `vehicles.id` on delete cascade.
 
 The `includeInMileage` column is the v1→v2 addition. It controls energy/fuel participation and boundary eligibility in the full-to-full calculation, not deletion or expense inclusion. The odometer distance between readings remains real travel and contributes to a stretch.
+
+`distanceKm` and `hoursUsed` are the v2→v3 additions. Both are nullable and **null is meaningful**: `distanceKm = null` tells `CalcEngine` to derive distance from odometer deltas, and `hoursUsed = null` tells the usage log to show the odometer rather than operating hours. Backup restore preserves absent/null values exactly — it never coerces them to `0.0`, because `distanceKm = 0.0` would be read as an explicit zero-kilometre distance and `hoursUsed = 0.0` would replace the odometer with zero operating hours.
 
 ### `maintenance_entries`
 
@@ -216,11 +237,37 @@ ADD COLUMN includeInMileage INTEGER NOT NULL DEFAULT 1;
 
 Existing rows default to included, preserving the pre-upgrade calculation behaviour. The migration is additive; no user data is dropped.
 
-`FleetDatabase` registers `MIGRATION_1_2` in `FleetPulseApp`:
+### Version 2 → 3
+
+Universal vehicle support. Adds 16 columns — `category`, `subcategory`, `trackingBasis`, the four `reference*` provenance columns, `tankCapacityLiters`, `cargoCapacityLiters`, `seatingCapacity`, `wheelCount`, `axleConfiguration`, `powerKw`, `engineDisplacementCc`, `torqueNm`, `engineOilGrade` on `vehicles`, plus `distanceKm` and `hoursUsed` on `usage_entries`. Every new column is nullable or carries a default that reproduces pre-upgrade behaviour.
+
+> **Correction (5.2.1):** this migration previously also executed
+> `ALTER TABLE vehicles ADD COLUMN initialOperatingHours REAL`, which does not
+> belong to schema 3 (the column is a v4 addition, absent from `3.json`). Any
+> database upgrading from v2 therefore either failed schema validation at 2→3
+> or crashed at 3→4 with `duplicate column name: initialOperatingHours`. The
+> statement has been removed.
+
+### Version 3 → 4
+
+Adds the wizard-collected starting operating hours:
+
+```sql
+ALTER TABLE vehicles
+ADD COLUMN initialOperatingHours REAL;
+```
+
+Nullable; existing users default to `null` and keep their previous behaviour. The migration first checks `PRAGMA table_info(vehicles)` and only alters when the column is missing, so a database that already carries the stray column written by the superseded 2→3 statement upgrades cleanly instead of crashing.
+
+`FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
 Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
-    .addMigrations(FleetDatabase.MIGRATION_1_2)
+    .addMigrations(
+        FleetDatabase.MIGRATION_1_2,
+        FleetDatabase.MIGRATION_2_3,
+        FleetDatabase.MIGRATION_3_4,
+    )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
@@ -247,7 +294,7 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 
 ## Backup mapping
 
-JSON v2 (`format: "fleetpulse-backup"`, `version: 2`) maps to the tables as follows:
+JSON v3 (`format: "fleetpulse-backup"`, `version: 3`) maps to the tables as follows:
 
 | JSON section | Table |
 |---|---|
@@ -259,6 +306,8 @@ JSON v2 (`format: "fleetpulse-backup"`, `version: 2`) maps to the tables as foll
 | `data.settings` | `app_settings` |
 
 `app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files.
+
+Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on.
 
 The backup writer identifies itself with:
 

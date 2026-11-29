@@ -92,7 +92,7 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - DAOs expose `Flow` queries for observation and `suspend` queries for writes/reads. Writes use `@Upsert` where appropriate.
 - Foreign keys cascade from vehicles to usage, maintenance, and calibration. A vehicle deletion therefore removes its dependent records in one database operation.
 - `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
-- `BackupManager` builds and parses the JSON v2 backup, normalises legacy v4 state, and generates evaluated CSV text.
+- `BackupManager` builds and parses the JSON v3 backup, normalises legacy v4 state, preserves nullable fields (`distanceKm`, `hoursUsed`, …) exactly as absent, and generates evaluated CSV text.
 - `AppPreferences` stores theme mode, onboarding completion, and notification enablement in DataStore Preferences.
 
 ### Platform layer
@@ -189,11 +189,12 @@ A save is asynchronous. The screen calls a view-model method, which launches in 
 
 ## Backup and restore
 
-- Export builds a `BackupBuildInput` from `rawState` and serialises JSON v2 with a format marker, version, timestamp, and data sections.
+- Export builds a `BackupBuildInput` from `rawState` and serialises JSON v3 with a format marker, version, timestamp, and data sections. The default file name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, so two exports the same day do not collide.
 - Import parses and validates the file first. The view model stores the parsed `BackupPayload` as a preview; no database write occurs until the user confirms.
 - Restore replaces all seven tables inside one Room transaction. If an unexpected exception occurs, the transaction rolls back and the existing dataset remains.
 - Legacy v4 raw state JSON is accepted and normalised into the same `BackupPayload`.
 - Missing `includeInMileage` values import as `true`, preserving pre-upgrade behaviour.
+- Absent or `null` `distanceKm`/`hoursUsed` values import as `null`, never `0.0`. `CalcEngine` then keeps deriving distance from odometer deltas and the Usage Log keeps showing the odometer; coercing to `0.0` would report every restored trip as 0 km. Re-importing an already-affected backup file after this fix repairs those records, because restore replaces the dataset.
 
 ## Reminder flow
 

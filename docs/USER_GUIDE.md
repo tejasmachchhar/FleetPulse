@@ -296,7 +296,7 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
-Choose a destination through Android's file picker. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v2. `includeInMileage` is included.
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v3. `includeInMileage` is included.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 
@@ -306,7 +306,7 @@ Back up regularly. A local database can be lost if the phone is lost, reset, or 
 2. Review the preview: vehicles, usage, maintenance, prices, calibration, and settings.
 3. Confirm the restore.
 
-Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v2 and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included.
+Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v3 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing or null in the file — such as distance on an odometer-based vehicle — is restored as missing, not as `0`, so usage logs keep showing the real odometer and derived distance after a restore.
 
 Importing a backup replaces current data. Export a fresh backup first if you are unsure.
 
@@ -331,6 +331,14 @@ Open **More → Feedback & Support**. The centre has five actions. Project links
 - **Send General Feedback** — a short note is enough.
 - **Email Feedback & Support** — send a bug, improvement, or general note to the support address without a GitHub account.
 - **Support FleetPulse** — optional UPI, Buy Me a Coffee, and GitHub Sponsors when configured.
+
+### Paying with UPI (optional)
+
+**Support FleetPulse → Pay using UPI** opens a chooser listing every installed UPI app that can handle the payment link. Each app is addressed directly by its resolved activity (no app is preselected or hardcoded), and when only one handler exists it opens without a chooser. The payment link carries no amount — you enter it in your UPI app.
+
+If resolution finds nothing, FleetPulse still attempts the hand-off; only when Android reports no app at all does the screen say **No compatible UPI app found** and offer the QR code, the copyable UPI ID, and the share action. If opening fails for another reason, a short toast suggests those same alternatives.
+
+FleetPulse never asks whether a payment succeeded and shows no thank-you confirmation on return: it cannot see your transaction. Check your UPI app for the status; no amount, credential, or transaction detail is stored or verified by FleetPulse.
 
 ### What the app fills in
 
