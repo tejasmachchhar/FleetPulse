@@ -16,6 +16,18 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
 
+## [5.2.2] - 2026-11-29
+
+### Fixed
+
+- Backup restore no longer turns absent vehicle string fields into the literal text `null`. org.json's `optString` converts a JSON `null` into that text, so restores before this version wrote `"null"` into `axleConfiguration`, `engineOilGrade`, `subcategory` and the `reference*` provenance columns. These now import as genuinely absent, and a literal `"null"` in an existing backup is read as absent too — re-importing an affected backup (for example one exported after the corruption happened) clears the leftover text from the database.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 105 tests, 0 failures (new: JSON-null strings, literal `"null"` self-heal, genuine values preserved).
+- `./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease` — green (same task set as the release workflow).
+- On-device: installing 5.2.2 and re-importing a backup that contained the leftover `"null"` strings restored cleanly (2 vehicles · 7 usage entries · 32 calibration points, no errors in logcat); the string self-heal itself is covered by the `literal null strings … self-heal` unit test on that exact content. Numeric null-preservation was verified on device with 5.2.1: restoring a clean backup showed odometer-derived distances (24 km / 33 km …) and verified full-to-full efficiency in the Usage Log.
+
 ## [5.2.1] - 2026-11-29
 
 ### Fixed
