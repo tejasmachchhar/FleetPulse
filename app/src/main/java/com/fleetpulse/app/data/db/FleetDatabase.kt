@@ -219,7 +219,6 @@ abstract class FleetDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN wheelCount INTEGER")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN axleConfiguration TEXT")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN powerKw REAL")
-                db.execSQL("ALTER TABLE vehicles ADD COLUMN initialOperatingHours REAL")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN engineDisplacementCc REAL")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN torqueNm REAL")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN engineOilGrade TEXT")
@@ -229,27 +228,43 @@ abstract class FleetDatabase : RoomDatabase() {
         }
 
         /**
-         * Adds the per-entry mileage-eligibility flag. Existing records are
-         * preserved and default to included, exactly matching pre-upgrade
-         * calculation behaviour.
-         */
-        /**
          * Persists the wizard-collected starting operating hours for agricultural
          * and construction vehicles. Existing users default to null and continue
          * to work without changing behaviour.
+         *
+         * Guarded: schema 3 does not contain this column, but a database that
+         * previously ran the superseded 2→3 statement (which incorrectly added
+         * it) already has it, and a plain ALTER would crash with
+         * "duplicate column name: initialOperatingHours".
          */
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE vehicles ADD COLUMN initialOperatingHours REAL")
+                if (!columnExists(db, "vehicles", "initialOperatingHours")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN initialOperatingHours REAL")
+                }
             }
         }
 
+        /** Adds the per-entry mileage-eligibility flag. Existing records are
+         * preserved and default to included, exactly matching pre-upgrade
+         * calculation behaviour.
+         */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE usage_entries ADD COLUMN includeInMileage INTEGER NOT NULL DEFAULT 1",
                 )
             }
+        }
+
+        private fun columnExists(db: SupportSQLiteDatabase, table: String, column: String): Boolean {
+            db.query("PRAGMA table_info($table)").use { cursor ->
+                val nameIndex = cursor.getColumnIndexOrThrow("name")
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(nameIndex) == column) return true
+                }
+            }
+            return false
         }
     }
 }

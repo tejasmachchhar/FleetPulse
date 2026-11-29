@@ -147,8 +147,12 @@ object BackupManager {
                 date = o.optString("date"),
                 vehicleId = vehicleId,
                 odometer = o.nullableDouble("odometer"),
-                distanceKm = o.nullableDouble("distanceKm") ?: 0.0,
-                hoursUsed = o.nullableDouble("hoursUsed") ?: 0.0,
+                // Absent/null must stay null: CalcEngine treats a non-null
+                // distanceKm as an explicit distance (overriding odometer
+                // deltas) and the usage log replaces the odometer with
+                // "Operating hours" whenever hoursUsed is non-null.
+                distanceKm = o.nullableDouble("distanceKm"),
+                hoursUsed = o.nullableDouble("hoursUsed"),
                 fillType = o.optString("fillType", "Ride only"),
                 energyAdded = o.nullableDouble("energyAdded"),
                 voltsBefore = o.nullableDouble("voltsBefore"),

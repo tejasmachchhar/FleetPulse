@@ -9,6 +9,7 @@ import com.fleetpulse.app.domain.SampleData
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -192,9 +193,50 @@ class BackupManagerTest {
         assertEquals("distance_km", v.trackingBasis)
         assertTrue(parsed.usage.isNotEmpty())
         val u = parsed.usage.first()
-        assertEquals(0.0, u.distanceKm)
-        assertEquals(0.0, u.hoursUsed)
+        // Absent distance/hours stay null so CalcEngine keeps deriving
+        // distance from odometer deltas and the log shows the odometer.
+        assertNull(u.distanceKm)
+        assertNull(u.hoursUsed)
         assertTrue(parsed.vehicles.all { it.category.isNotBlank() })
-        assertTrue(parsed.usage.all { it.hoursUsed != null && it.distanceKm != null })
+        assertTrue(parsed.usage.all { it.hoursUsed == null && it.distanceKm == null })
+    }
+
+    @Test
+    fun `null distance and hours survive a native round trip`() {
+        // BUG-02: the writer emits JSONObject.NULL; the parser must not
+        // coerce it to 0.0 or every restore reports 0 km driven.
+        val original = sampleInput()
+        assertTrue(original.usage.all { it.distanceKm == null && it.hoursUsed == null })
+
+        val parsed = BackupManager.parse(sampleNativeJson()).getOrThrow()
+        assertTrue(parsed.usage.all { it.distanceKm == null && it.hoursUsed == null })
+
+        val json = JSONObject(sampleNativeJson())
+        val entries = json.getJSONObject("data").getJSONArray("usageEntries")
+        assertTrue(
+            (0 until entries.length()).all { entries.getJSONObject(it).isNull("distanceKm") },
+        )
+    }
+
+    @Test
+    fun `missing distance and hours keys are treated as null not zero`() {
+        val data = dataOf(sampleNativeJson())
+        val entry = data.getJSONArray("usageEntries").getJSONObject(0)
+        entry.remove("distanceKm")
+        entry.remove("hoursUsed")
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+        assertNull(parsed.usage.first().distanceKm)
+        assertNull(parsed.usage.first().hoursUsed)
+    }
+
+    @Test
+    fun `explicit zero distance is still preserved as zero`() {
+        val data = dataOf(sampleNativeJson())
+        val entry = data.getJSONArray("usageEntries").getJSONObject(0)
+        entry.put("distanceKm", 0.0)
+        entry.put("hoursUsed", 0.0)
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+        assertEquals(0.0, parsed.usage.first().distanceKm!!, 0.0001)
+        assertEquals(0.0, parsed.usage.first().hoursUsed!!, 0.0001)
     }
 }

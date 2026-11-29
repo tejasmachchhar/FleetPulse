@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.data.backup.BackupManager
 import com.fleetpulse.app.data.backup.BackupPayload
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.ConfirmDialog
@@ -51,6 +52,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun DataManagementScreen(
@@ -241,17 +244,21 @@ fun DataManagementScreen(
         item {
             SectionCard(
                 title = "Full backup",
-                subtitle = "JSON v2 · includes every record, tariff, curve and setting",
+                subtitle = "JSON v${BackupManager.VERSION} · includes every record, tariff, curve and setting",
             ) {
                 Text(
-                    "The native format is {\"format\":\"fleetpulse-backup\",\"version\":2,\"data\":{…}}. " +
+                    "The native format is " +
+                        "{\"format\":\"fleetpulse-backup\",\"version\":${BackupManager.VERSION},\"data\":{…}}. " +
                         "Backups exported by the original FleetPulse v4 web app (raw state JSON) are also accepted on import.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(
                     onClick = {
-                        exportJson.launch("fleetpulse-backup-${LocalDate.now()}.json")
+                        exportJson.launch(
+                            "fleetpulse-backup-" +
+                                "${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm"))}.json",
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -399,7 +406,8 @@ fun DataManagementScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(message)
                     Text(
-                        "Your existing data was not changed. The file must be a FleetPulse JSON backup (v2) or a legacy v4 web-state JSON export.",
+                        "Your existing data was not changed. The file must be a FleetPulse JSON backup " +
+                            "(v${BackupManager.VERSION}) or a legacy v4 web-state JSON export.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

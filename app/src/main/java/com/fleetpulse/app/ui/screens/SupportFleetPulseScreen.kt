@@ -1,8 +1,6 @@
 package com.fleetpulse.app.ui.screens
 
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +42,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.support.SupportActions
+import com.fleetpulse.app.support.SupportActions.UpiLaunchResult
 import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.QrCode
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -58,16 +57,7 @@ fun SupportFleetPulseScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    var showThanks by rememberSaveable { mutableStateOf(false) }
     var showNoUpi by rememberSaveable { mutableStateOf(false) }
-
-    val upiLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) {
-        // The activity result is not a payment confirmation. It only tells us
-        // that control returned; the thank-you dialog says so explicitly.
-        showThanks = true
-    }
 
     fun copyUpi() {
         if (SupportActions.copyText(context, "FleetPulse UPI ID", SupportConfig.UPI_ID)) {
@@ -175,16 +165,16 @@ fun SupportFleetPulseScreen(
                 }
                 Button(
                     onClick = {
-                        val launched = runCatching {
-                            val intent = SupportActions.upiChooserIntent(context)
-                            if (intent == null) {
-                                false
-                            } else {
-                                upiLauncher.launch(intent)
-                                true
-                            }
-                        }.getOrDefault(false)
-                        if (!launched) showNoUpi = true
+                        when (SupportActions.launchUpi(context)) {
+                            UpiLaunchResult.Launched -> Unit
+                            UpiLaunchResult.NoHandler -> showNoUpi = true
+                            is UpiLaunchResult.Failed ->
+                                Toast.makeText(
+                                    context,
+                                    "Could not open your UPI app. Use the QR code or copy the UPI ID instead.",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -283,20 +273,6 @@ fun SupportFleetPulseScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showNoUpi = false }) { Text("Close") } },
-        )
-    }
-
-    if (showThanks) {
-        AlertDialog(
-            onDismissRequest = { showThanks = false },
-            title = { Text("Thank you for supporting FleetPulse!") },
-            text = {
-                Text(
-                    "FleetPulse cannot verify whether a payment was completed. Please check your UPI app for " +
-                        "the transaction status. No payment credentials or transaction details are stored by FleetPulse.",
-                )
-            },
-            confirmButton = { TextButton(onClick = { showThanks = false }) { Text("Close") } },
         )
     }
 }
