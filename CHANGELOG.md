@@ -16,6 +16,22 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
 
+## [5.2.1] - 2026-11-29
+
+### Fixed
+
+- Backup restore preserves absent `distanceKm`/`hoursUsed` as `null` instead of coercing them to `0.0`. Restored history once again derives distance from odometer deltas and usage logs show the odometer instead of "Operating hours 0.0 h". Re-importing an affected backup file repairs those records, because restore replaces the dataset.
+- Upgrading from database v2 no longer crashes: the spurious `initialOperatingHours` statement was removed from `MIGRATION_2_3` (the column belongs to schema 4), and `MIGRATION_3_4` only alters when `PRAGMA table_info` shows the column missing — so a database that already carries the stray column upgrades cleanly.
+- The UPI hand-off addresses each installed app by explicit activity rather than by package, opening the correct payment screen; when resolution comes up empty the implicit intent is still attempted, "No compatible UPI app found" appears only when no handler exists at all, other failures show a distinct message, and returning from a UPI app no longer displays an unconditional thank-you dialog.
+- Backup exports are named with a minute stamp (`fleetpulse-backup-yyyy-MM-dd-HH-mm.json`) instead of colliding on the same day.
+- Data Management copy reports the real backup format version (v3) instead of v2, derived from `BackupManager.VERSION`.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 102 tests, 0 failures.
+- `./gradlew :app:assembleDebug` — green.
+- The migration SQL was executed against real SQLite databases built from the exported v1/v2/v3 schemas: all paths reproduce the schema v4 column set exactly, and the pre-fix 2→3 + 3→4 sequence reproduces the `duplicate column name` failure as a control.
+
 ## [5.2.0] - 2026-11-29
 
 ### Added
