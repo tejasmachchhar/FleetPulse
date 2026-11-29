@@ -13,9 +13,35 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - Genuine device screenshots and a full device acceptance pass.
 - Instrumented UI tests for the wizard.
 - Migration tests for future Room schema versions.
-- A signed release pipeline when signing credentials are available.
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
+
+## [5.2.0] - 2026-11-29
+
+### Added
+
+- Standard calibration template cards on the Calibration screen: "60V Li-ion (16S NMC)" and "48V Li-ion (13S NMC)", with one-tap Apply to jump-start a vehicle's rest-voltage curve.
+- Paste-import section for AI-generated calibration curves (JSON array or one JSON object per line).
+- A copy-ready AI prompt for non-standard pack voltages, shown when the reference database reports a nominal voltage other than 48V or 60V.
+- Quick Entry shortcut to the calibration screen for EV vehicles, plus an "Open calibration" action when no curve exists yet.
+- `CalibrationTemplatesTest` JVM coverage: exact table contents, the required reference points, midpoint interpolation, clamping and missing-curve policy, sample/user-data regressions, backup round-trip, and default selection.
+
+### Changed
+
+- Default voltage→SoC lookup tables corrected to the authoritative 21-point curves: 60V (16S NMC) from 67.3V/100% down to 51.0V/0%, and 48V (13S NMC) from 54.6V/100% down to 41.5V/0%, both in 5% SoC steps.
+- The 48V template is now labelled "48V Li-ion (13S NMC)" instead of "48V LiFePO4", matching the chemistry of the supplied curve.
+- The AI calibration prompt now quotes the corrected voltage ranges (51–67.3 V and 41.5–54.6 V).
+- Release signing credentials are configured in GitHub Actions, so tagged releases publish signed APK/AAB artifacts automatically.
+
+### Fixed
+
+- The sample Vh2 reference curve note and comment identify the pack as 13S instead of "16S"; curve values are unchanged.
+- Template identifiers renamed to `TEMPLATE_60V_16S_NMC` and `TEMPLATE_48V_13S_NMC`.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 99 tests, 0 failures.
+- `./gradlew :app:assembleDebug` — green.
 
 ## [5.1.0] - 2026-11-29
 
