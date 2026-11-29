@@ -1,0 +1,197 @@
+{
+  "id": "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "ashok_leyland",
+    "name": "Ashok Leyland Limited",
+    "brand": "Ashok Leyland"
+  },
+  "model": {
+    "id": "dost_plus",
+    "name": "Dost+",
+    "official_product_name": "Ashok Leyland DOST+",
+    "variant": "LE (1.5L TDCR Diesel, Fixed Side Deck)",
+    "generation": "BS6 Phase 2 (i-GEN6)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "pickup_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Small Commercial Vehicle (Pickup)"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "1.5L 3-cylinder i-GEN6 TDCR Diesel",
+    "engine_code": "1.5L i-GEN6 TDCR",
+    "engine_displacement_cc": 1478.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3 TDCR Diesel",
+    "power": 59.0,
+    "power_unit": "kW",
+    "power_alt": "80 HP (i-GEN6 update)",
+    "power_rpm": 3300,
+    "torque": 190.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1600,
+    "torque_notes": "190 Nm @ 1,600-2,400 rpm",
+    "transmission": "5-speed Fully Synchromesh Manual (5F + 1R)",
+    "gear_count": 5,
+    "drive_type": "RWD (4x2)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 40.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1305.0,
+    "gross_weight_kg": 2805.0,
+    "payload_kg": 1500.0,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2645,
+      "width": 1620,
+      "height": 440
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2510,
+    "length_mm": 4630,
+    "width_mm": 1620,
+    "height_mm": 1900,
+    "ground_clearance_mm": 190,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 19.6,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TruckJunction & TrucksFloor",
+        "source_url": "https://trucks.tractorjunction.com/en/ashok-leyland-truck/dost"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195 R15 LT 8PR",
+    "tire_size_rear": "195 R15 LT 8PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,50,000 km",
+    "handbook_url": null
+  },
+  "aliases": [
+    "Dost Plus",
+    "AL Dost+",
+    "Dost+ LE"
+  ],
+  "sources": [
+    {
+      "publisher": "TruckJunction",
+      "title": "Ashok Leyland Dost+ Specifications",
+      "url": "https://trucks.tractorjunction.com/en/ashok-leyland-truck/dost",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "power",
+        "torque",
+        "efficiency"
+      ],
+      "source_id": "src_0198"
+    },
+    {
+      "publisher": "91Trucks",
+      "title": "Ashok Leyland Dost+ LE Specifications",
+      "url": "https://www.91trucks.com/trucks/ashok-leyland/dost-plus/le",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "engine_type",
+        "dimensions",
+        "tire_size_front",
+        "fuel_tank_liters"
+      ],
+      "source_id": "src_0199"
+    },
+    {
+      "publisher": "TrucksDekho",
+      "title": "Ashok Leyland Dost+ Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/ashok-leyland/dost",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "engine_displacement_cc",
+        "gross_weight_kg",
+        "payload_kg",
+        "cargo_deck_mm"
+      ],
+      "source_id": "src_0200"
+    },
+    {
+      "publisher": "TrucksFloor",
+      "title": "Ashok Leyland Dost+ Kerb Weight",
+      "url": "https://trucksfloor.com/en/ashok-leyland-truck/dost-plus",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "kerb_weight_kg"
+      ],
+      "source_id": "src_0201"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power_and_torque",
+      "adopted_value": "80 HP (59 kW) / 190 Nm (i-GEN6 update on TruckJunction, 91Trucks, TrucksBuses)",
+      "conflicting_value": "70 HP / 170 Nm (older TrucksDekho & TrucksFloor listings)",
+      "adopted_source_url": "https://trucks.tractorjunction.com/en/ashok-leyland-truck/dost",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/ashok-leyland/dost",
+      "resolution_status": "unresolved",
+      "notes": "Official BS6 Phase 2 Dost+ brochure PDF not publicly indexed; DEF tank status kept null."
+    }
+  ],
+  "verification": {
+    "status": "partially_verified",
+    "confidence": "medium",
+    "last_verified": "2026-11-21",
+    "notes": "Cross-checked across 4 Indian CV portals; awaiting direct OEM BS6.2 brochure PDF."
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "id": "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "kia_india",
+    "name": "Kia India Private Limited",
+    "brand": "Kia"
+  },
+  "model": {
+    "id": "sonet",
+    "name": "Sonet",
+    "official_product_name": "Kia Sonet HTX 1.5L CRDi VGT Diesel 6MT",
+    "variant": "HTX 1.5L CRDi VGT Diesel 6MT",
+    "generation": "1st Gen Facelift (Wild Reborn)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1 (Sub-4m Sub-Compact SUV)",
+    "vehicle_type": "Sub-Compact SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "Refined 1.5L CRDi VGT Turbo-Diesel (U2 family)",
+    "engine_code": "1.5L CRDi VGT",
+    "engine_displacement_cc": 1493.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 16V Turbocharged VGT",
+    "power": 85.0,
+    "power_unit": "kW",
+    "power_alt": "~116 PS (114 bhp)",
+    "power_rpm": 4000,
+    "torque": 250.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1500,
+    "torque_notes": "250 Nm @ 1,500-2,750 rpm",
+    "transmission": "6-speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": "DPF + SCR (AdBlue/DEF; tank capacity unverified)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 385.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2500,
+    "length_mm": 3995,
+    "width_mm": 1790,
+    "height_mm": 1642,
+    "ground_clearance_mm": 205,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (BS VI 2.0)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 24.1,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "1.5L CRDi Diesel 6MT on CarDekho (Kia brochure omits ARAI)",
+        "source_url": "https://www.cardekho.com/overview/Kia_Sonet/Kia_Sonet_HTX_Diesel.htm"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 5W-30 ACEA C2/C3 Low-SAPS (secondary ref)",
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R16 Radial Tubeless (Alloy)",
+    "tire_size_rear": "215/60 R16 Radial Tubeless (Alloy)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "10,000 km / 12 months (first free service at 1,000 km / 1 mo).",
+    "warranty": null,
+    "handbook_url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/showroom/sonet/brochure/Sonet_Wild_Reborn_Brochure_2026_Desktop.pdf"
+  },
+  "aliases": [
+    "New Sonet",
+    "Sonet Facelift",
+    "Kia Sonet Diesel"
+  ],
+  "sources": [
+    {
+      "publisher": "Kia India",
+      "title": "Kia Sonet Wild Reborn 2026 Brochure PDF",
+      "url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/showroom/sonet/brochure/Sonet_Wild_Reborn_Brochure_2026_Desktop.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "power",
+        "torque",
+        "transmission",
+        "tire_size_front"
+      ],
+      "source_id": "src_0183"
+    },
+    {
+      "publisher": "Kia India",
+      "title": "Kia Sonet Official Specifications",
+      "url": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "dimensions",
+        "cargo_capacity_liters"
+      ],
+      "source_id": "src_0184"
+    },
+    {
+      "publisher": "CarDekho",
+      "title": "Kia Sonet HTX Diesel Specifications",
+      "url": "https://www.cardekho.com/overview/Kia_Sonet/Kia_Sonet_HTX_Diesel.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "engine_displacement_cc",
+        "fuel_tank_liters",
+        "height_mm",
+        "efficiency"
+      ],
+      "source_id": "src_0185"
+    },
+    {
+      "publisher": "Autocar India",
+      "title": "Kia Sonet Specifications",
+      "url": "https://www.autocarindia.com/cars/kia/sonet/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "ground_clearance_mm"
+      ],
+      "source_id": "src_0186"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "385 L VDA (Official Kia India specs & CarDekho)",
+      "conflicting_value": "392 L (pre-facelift CarAndBike listing)",
+      "adopted_source_url": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "conflicting_source_url": "https://www.carandbike.com/kia-cars/sonet/gravity-15-diesel-mt-variant",
+      "resolution_status": "resolved_primary",
+      "notes": "Official Kia India 385 L VDA governs; kerb weight, GVW, and DEF tank capacity kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from 2026 Kia Sonet Brochure PDF and Kia India specs; kerb/GVW and DEF capacity omitted by OEM."
+  }
+}

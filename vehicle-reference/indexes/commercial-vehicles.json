@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
+  "database_version": "1.1.0-batch2",
   "category_slug": "commercial-vehicles",
-  "record_count": 5,
+  "record_count": 10,
   "records": [
     {
       "id": "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in",
@@ -52,6 +52,89 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+      "manufacturer_id": "ashok_leyland",
+      "manufacturer_name": "Ashok Leyland Limited",
+      "brand": "Ashok Leyland",
+      "model": "Dost+",
+      "variant": "LE (1.5L TDCR Diesel, Fixed Side Deck)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "pickup_truck",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Dost Plus",
+        "AL Dost+",
+        "Dost+ LE"
+      ],
+      "search_tokens": [
+        "2025",
+        "5l",
+        "al",
+        "ashok",
+        "deck",
+        "diesel",
+        "dost",
+        "fixed",
+        "le",
+        "leyland",
+        "pickup",
+        "plus",
+        "side",
+        "tdcr",
+        "truck"
+      ],
+      "record_path": "vehicles/commercial-vehicles/ashok_leyland/ashok_leyland_dost_plus_le_1_5_diesel_2025_in.json",
+      "verification_status": "partially_verified"
+    },
+    {
+      "id": "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+      "manufacturer_id": "isuzu_india",
+      "manufacturer_name": "Isuzu Motors India Private Limited",
+      "brand": "Isuzu",
+      "model": "D-MAX S-CAB",
+      "variant": "S-CAB 2WD HR (High-Ride, 5-Seater Crew Cab)",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "pickup_truck",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Isuzu S-CAB Hi-Ride",
+        "Isuzu D-Max S-Cab 2WD HR",
+        "Isuzu D-Max"
+      ],
+      "search_tokens": [
+        "2026",
+        "2wd",
+        "cab",
+        "crew",
+        "diesel",
+        "hi",
+        "high",
+        "hr",
+        "isuzu",
+        "max",
+        "pickup",
+        "ride",
+        "seater",
+        "truck"
+      ],
+      "record_path": "vehicles/commercial-vehicles/isuzu_india/isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in",
       "manufacturer_id": "mahindra_auto",
       "manufacturer_name": "Mahindra & Mahindra Limited",
@@ -98,6 +181,42 @@
       "verification_status": "partially_verified"
     },
     {
+      "id": "mahindra_jeeto_strong_diesel_2500_2025_in",
+      "manufacturer_id": "mahindra_mlmm",
+      "manufacturer_name": "Mahindra Last Mile Mobility Limited",
+      "brand": "Mahindra",
+      "model": "Jeeto Strong",
+      "variant": "Jeeto Strong Diesel Cargo (2500 WB)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "mini_truck",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Jeeto Strong Diesel",
+        "Mahindra Jeeto Strong 2500/Diesel"
+      ],
+      "search_tokens": [
+        "2025",
+        "2500",
+        "cargo",
+        "diesel",
+        "jeeto",
+        "mahindra",
+        "mini",
+        "strong",
+        "truck",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/mahindra_mlmm/mahindra_jeeto_strong_diesel_2500_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "maruti_suzuki_super_carry_scng_std_esp_2025_in",
       "manufacturer_id": "maruti_suzuki",
       "manufacturer_name": "Maruti Suzuki India Limited",
@@ -138,6 +257,48 @@
         "truck"
       ],
       "record_path": "vehicles/commercial-vehicles/maruti_suzuki/maruti_suzuki_super_carry_scng_std_esp_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_ace_ev_1000_flatbed_2100_2025_in",
+      "manufacturer_id": "tata_motors_cv",
+      "manufacturer_name": "Tata Motors Limited",
+      "brand": "Tata",
+      "model": "Ace EV 1000",
+      "variant": "Flatbed (2100 WB, 1000 kg Payload)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "mini_truck",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Ace EV 1000",
+        "Chhota Hathi EV",
+        "Tata Ace Electric 1000"
+      ],
+      "search_tokens": [
+        "1000",
+        "2025",
+        "2100",
+        "ace",
+        "chhota",
+        "electric",
+        "ev",
+        "flatbed",
+        "hathi",
+        "kg",
+        "mini",
+        "payload",
+        "tata",
+        "truck",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_ace_ev_1000_flatbed_2100_2025_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -218,6 +379,49 @@
         "wb"
       ],
       "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_intra_v30_gold_lx_2450_diesel_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+      "manufacturer_id": "tata_motors_cv",
+      "manufacturer_name": "Tata Motors Limited",
+      "brand": "Tata",
+      "model": "Yodha 2.0",
+      "variant": "2.2L Diesel 4x2 Single Cab (3300 WB, 2050 kg Payload)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "pickup_truck",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Yodha 2.0",
+        "Tata Yodha 2 Ton",
+        "Yodha 2.0 Pickup"
+      ],
+      "search_tokens": [
+        "2025",
+        "2050",
+        "2l",
+        "3300",
+        "4x2",
+        "cab",
+        "diesel",
+        "kg",
+        "payload",
+        "pickup",
+        "single",
+        "tata",
+        "ton",
+        "truck",
+        "wb",
+        "yodha"
+      ],
+      "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_yodha_2_0_2_2_diesel_4x2_2025_in.json",
       "verification_status": "officially_verified"
     }
   ]

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-20",
+  "generated_at": "2026-11-21",
   "policy": "Zero fabrication — unavailable or conflicting OEM fields are explicitly stored as null.",
-  "total_records": 30,
+  "total_records": 60,
   "field_completeness": {
     "model.manufacturer_model_code": {
-      "missing_count": 19,
-      "populated_count": 11,
-      "completeness_pct": 36.7,
+      "missing_count": 44,
+      "populated_count": 16,
+      "completeness_pct": 26.7,
       "missing_vehicle_ids": [
         "honda_activa_110_dlx_obd2b_2025_in",
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in",
@@ -26,64 +26,103 @@
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in",
         "mahindra_575_di_xp_plus_2wd_2025_in",
         "swaraj_744_fe_2wd_2025_in",
-        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
+        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
+        "ola_s1_pro_4_kwh_gen3_2025_in",
+        "hero_vida_v2_pro_3_94_kwh_2025_in",
+        "ather_450x_3_5_kwh_post_jul2026_2026_in",
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
+        "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in",
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in",
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+        "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in",
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
+        "mg_windsor_ev_exclusive_38_kwh_2025_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "tata_ace_ev_1000_flatbed_2100_2025_in",
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+        "mahindra_jeeto_strong_diesel_2500_2025_in",
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+        "farmtrac_45_classic_45hp_2wd_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in"
       ]
     },
     "powertrain.power": {
       "missing_count": 0,
-      "populated_count": 30,
+      "populated_count": 60,
       "completeness_pct": 100.0,
       "missing_vehicle_ids": []
     },
     "powertrain.torque": {
-      "missing_count": 4,
-      "populated_count": 26,
+      "missing_count": 8,
+      "populated_count": 52,
       "completeness_pct": 86.7,
       "missing_vehicle_ids": [
         "yc_electric_yatri_super_4_seater_2025_in",
         "swaraj_744_fe_2wd_2025_in",
         "john_deere_5050d_2wd_8f4r_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in"
       ]
     },
     "powertrain.drive_type": {
-      "missing_count": 5,
-      "populated_count": 25,
+      "missing_count": 10,
+      "populated_count": 50,
       "completeness_pct": 83.3,
       "missing_vehicle_ids": [
         "bajaj_re_cng_236cc_2025_in",
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
         "mahindra_treo_sft_7_37_kwh_2025_in",
         "euler_hiload_ev_gen3_tr_dv120_2025_in",
-        "yc_electric_yatri_super_4_seater_2025_in"
+        "yc_electric_yatri_super_4_seater_2025_in",
+        "bajaj_chetak_c3501_35_series_2026_in",
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in"
       ]
     },
     "energy_storage.primary_energy": {
       "missing_count": 2,
-      "populated_count": 28,
-      "completeness_pct": 93.3,
+      "populated_count": 58,
+      "completeness_pct": 96.7,
       "missing_vehicle_ids": [
         "yc_electric_yatri_super_4_seater_2025_in",
         "mahindra_575_di_xp_plus_2wd_2025_in"
       ]
     },
     "dimensions.kerb_weight_kg": {
-      "missing_count": 6,
-      "populated_count": 24,
-      "completeness_pct": 80.0,
+      "missing_count": 11,
+      "populated_count": 49,
+      "completeness_pct": 81.7,
       "missing_vehicle_ids": [
         "tata_nexon_ev_empowered_45_2025_in",
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in",
         "mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in",
         "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in",
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in",
-        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
+        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+        "mg_windsor_ev_exclusive_38_kwh_2025_in",
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in"
       ]
     },
     "dimensions.gross_weight_kg": {
-      "missing_count": 18,
-      "populated_count": 12,
-      "completeness_pct": 40.0,
+      "missing_count": 34,
+      "populated_count": 26,
+      "completeness_pct": 43.3,
       "missing_vehicle_ids": [
         "honda_activa_110_dlx_obd2b_2025_in",
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in",
@@ -102,23 +141,41 @@
         "swaraj_744_fe_2wd_2025_in",
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
         "john_deere_5050d_2wd_8f4r_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "ola_s1_pro_4_kwh_gen3_2025_in",
+        "bajaj_chetak_c3501_35_series_2026_in",
+        "hero_vida_v2_pro_3_94_kwh_2025_in",
+        "ather_450x_3_5_kwh_post_jul2026_2026_in",
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+        "mg_windsor_ev_exclusive_38_kwh_2025_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "farmtrac_45_classic_45hp_2wd_2025_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in",
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
       ]
     },
     "dimensions.ground_clearance_mm": {
-      "missing_count": 3,
-      "populated_count": 27,
-      "completeness_pct": 90.0,
+      "missing_count": 5,
+      "populated_count": 55,
+      "completeness_pct": 91.7,
       "missing_vehicle_ids": [
         "maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in",
         "mahindra_575_di_xp_plus_2wd_2025_in",
-        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
+        "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
       ]
     },
     "maintenance.engine_oil_grade": {
-      "missing_count": 12,
-      "populated_count": 18,
-      "completeness_pct": 60.0,
+      "missing_count": 26,
+      "populated_count": 34,
+      "completeness_pct": 56.7,
       "missing_vehicle_ids": [
         "bajaj_re_cng_236cc_2025_in",
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
@@ -131,13 +188,27 @@
         "mahindra_575_di_xp_plus_2wd_2025_in",
         "swaraj_744_fe_2wd_2025_in",
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+        "mahindra_jeeto_strong_diesel_2500_2025_in",
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+        "farmtrac_45_classic_45hp_2wd_2025_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in"
       ]
     },
     "maintenance.engine_oil_capacity_liters": {
-      "missing_count": 13,
-      "populated_count": 17,
-      "completeness_pct": 56.7,
+      "missing_count": 29,
+      "populated_count": 31,
+      "completeness_pct": 51.7,
       "missing_vehicle_ids": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in",
         "bajaj_re_cng_236cc_2025_in",
@@ -151,21 +222,38 @@
         "mahindra_575_di_xp_plus_2wd_2025_in",
         "swaraj_744_fe_2wd_2025_in",
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+        "mahindra_jeeto_strong_diesel_2500_2025_in",
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+        "farmtrac_45_classic_45hp_2wd_2025_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in"
       ]
     },
     "maintenance.tire_size_front": {
-      "missing_count": 1,
-      "populated_count": 29,
+      "missing_count": 2,
+      "populated_count": 58,
       "completeness_pct": 96.7,
       "missing_vehicle_ids": [
-        "suzuki_access_125_ride_connect_obd2b_2025_in"
+        "suzuki_access_125_ride_connect_obd2b_2025_in",
+        "hero_vida_v2_pro_3_94_kwh_2025_in"
       ]
     },
     "maintenance.tire_pressure_front_psi": {
-      "missing_count": 24,
-      "populated_count": 6,
-      "completeness_pct": 20.0,
+      "missing_count": 51,
+      "populated_count": 9,
+      "completeness_pct": 15.0,
       "missing_vehicle_ids": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in",
         "ather_450x_3_7_kwh_2025_in",
@@ -190,13 +278,40 @@
         "swaraj_744_fe_2wd_2025_in",
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
         "john_deere_5050d_2wd_8f4r_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "ola_s1_pro_4_kwh_gen3_2025_in",
+        "bajaj_chetak_c3501_35_series_2026_in",
+        "hero_vida_v2_pro_3_94_kwh_2025_in",
+        "ather_450x_3_5_kwh_post_jul2026_2026_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in",
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+        "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in",
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
+        "mg_windsor_ev_exclusive_38_kwh_2025_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "tata_ace_ev_1000_flatbed_2100_2025_in",
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+        "mahindra_jeeto_strong_diesel_2500_2025_in",
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+        "farmtrac_45_classic_45hp_2wd_2025_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in",
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
       ]
     },
     "maintenance.service_interval_value": {
-      "missing_count": 12,
-      "populated_count": 18,
-      "completeness_pct": 60.0,
+      "missing_count": 31,
+      "populated_count": 29,
+      "completeness_pct": 48.3,
       "missing_vehicle_ids": [
         "ather_450x_3_7_kwh_2025_in",
         "bajaj_re_cng_236cc_2025_in",
@@ -209,7 +324,26 @@
         "tata_intra_v30_gold_lx_2450_diesel_2025_in",
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in",
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
-        "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+        "massey_ferguson_241_di_dynatrack_2wd_2025_in",
+        "ola_s1_pro_4_kwh_gen3_2025_in",
+        "bajaj_chetak_c3501_35_series_2026_in",
+        "hero_vida_v2_pro_3_94_kwh_2025_in",
+        "ather_450x_3_5_kwh_post_jul2026_2026_in",
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+        "piaggio_ape_city_plus_230_cng_2025_in",
+        "atul_gem_paxx_cng_aqua_395cc_2025_in",
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in",
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+        "tata_ace_ev_1000_flatbed_2100_2025_in",
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in",
+        "mahindra_jeeto_strong_diesel_2500_2025_in",
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+        "kubota_mu4501_2wd_45hp_2025_in",
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+        "eicher_380_standard_2wd_40hp_2025_in"
       ]
     }
   }

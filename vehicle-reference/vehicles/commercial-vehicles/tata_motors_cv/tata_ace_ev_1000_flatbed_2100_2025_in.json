@@ -1,0 +1,189 @@
+{
+  "id": "tata_ace_ev_1000_flatbed_2100_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_cv",
+    "name": "Tata Motors Limited",
+    "brand": "Tata"
+  },
+  "model": {
+    "id": "ace_ev_1000",
+    "name": "Ace EV 1000",
+    "official_product_name": "TATA ACE EV 1000",
+    "variant": "Flatbed (2100 WB, 1000 kg Payload)",
+    "generation": "1st Gen EV (1000 kg Upgrade)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "mini_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Electric Small Commercial Vehicle (Mini Truck)"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": "EVOGEN",
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 27.0,
+    "power_unit": "kW",
+    "power_alt": "36 HP @ 2,000 rpm",
+    "power_rpm": 2000,
+    "torque": 130.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 2000,
+    "transmission": "Single-speed clutchless automatic",
+    "gear_count": 1,
+    "drive_type": "RWD (4x2)",
+    "aftertreatment": null,
+    "motor": {
+      "type": "EVOGEN Electric Motor",
+      "peak_power_kw": 27.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 130.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 21.3,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "LFP (liquid-cooled, IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 21.3,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1120.0,
+    "gross_weight_kg": 2120.0,
+    "payload_kg": 1000.0,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2140,
+      "width": 1430,
+      "height": 300
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2100,
+    "length_mm": 3800,
+    "width_mm": 1500,
+    "height_mm": 1840,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Zero Tailpipe Emission (EV)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 161.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "Official Tata Motors Ace EV 1000 ARAI range",
+        "source_url": "https://smalltrucks.tatamotors.com/ace-ev-1000"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": "Liquid-cooled LFP pack (spec not published)",
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "155 R13 LT 8PR Radial Tubeless",
+    "tire_size_rear": "155 R13 LT 8PR Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "Vehicle: 3 yr / 1,25,000 km; HV Battery: 7 yr / 1,75,000 km",
+    "handbook_url": "https://smalltrucks.tatamotors.com/ace-ev-1000"
+  },
+  "aliases": [
+    "Ace EV 1000",
+    "Chhota Hathi EV",
+    "Tata Ace Electric 1000"
+  ],
+  "sources": [
+    {
+      "publisher": "Tata Motors Small Trucks",
+      "title": "Tata ACE EV 1000 Official Specifications",
+      "url": "https://smalltrucks.tatamotors.com/ace-ev-1000",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "battery_capacity_kwh",
+        "battery_chemistry",
+        "gross_weight_kg",
+        "payload_kg",
+        "dimensions",
+        "efficiency",
+        "tire_size_front",
+        "warranty"
+      ],
+      "source_id": "src_0196"
+    },
+    {
+      "publisher": "TrucksDekho",
+      "title": "Tata Ace EV 1000 Flatbed 2100 Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/tata/ace-ev-1000/2100-flatbed",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "cargo_deck_mm",
+        "kerb_weight_kg"
+      ],
+      "source_id": "src_0197"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_deck_mm",
+      "adopted_value": "2,140 x 1,430 x 300 mm (TrucksDekho & CMV360)",
+      "conflicting_value": "2,163 x 1,475 x 300 mm (eVehicals)",
+      "adopted_source_url": "https://trucks.cardekho.com/en/trucks/tata/ace-ev-1000/2100-flatbed",
+      "conflicting_source_url": "https://www.evehicals.com/vehicle-detail/tata%20ace%20ev%201000",
+      "resolution_status": "resolved_primary",
+      "notes": "Corroborated across TrucksDekho and CMV360; battery voltage omitted by OEM and kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "First electric commercial mini truck in FleetPulse; verified directly from Tata Motors Ace EV 1000 page."
+  }
+}

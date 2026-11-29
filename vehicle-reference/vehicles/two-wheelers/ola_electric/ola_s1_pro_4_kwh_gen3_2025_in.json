@@ -1,0 +1,206 @@
+{
+  "id": "ola_s1_pro_4_kwh_gen3_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "ola_electric",
+    "name": "Ola Electric Mobility Limited",
+    "brand": "Ola Electric"
+  },
+  "model": {
+    "id": "s1_pro",
+    "name": "S1 Pro",
+    "official_product_name": "Ola S1 Pro Gen 3 (4 kWh)",
+    "variant": "S1 Pro 4 kWh (Gen 3)",
+    "generation": "Gen 3 (3rd Gen)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "electric_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Electric Performance Scooter"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 11.0,
+    "power_unit": "kW",
+    "power_alt": "11 kW peak / 5.5 kW continuous",
+    "power_rpm": null,
+    "torque": 58.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic (Single-speed)",
+    "gear_count": 1,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Mid-drive IPM (Interior Permanent Magnet) with integrated MCU",
+      "peak_power_kw": 11.0,
+      "continuous_power_kw": 5.5,
+      "peak_torque_nm": 58.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 4.0,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion NMC"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 4.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion NMC"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 113.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 34.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1359,
+    "length_mm": 1900,
+    "width_mm": 850,
+    "height_mm": 1288,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 791
+  },
+  "efficiency": {
+    "certification_standard": "AIS 156",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 242.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC",
+        "source_type": "certified",
+        "conditions": "Official Ola S1 Pro Gen 3 4 kWh IDC range (top speed 125 km/h)",
+        "source_url": "https://www.olaelectric.com/s1pro-gen3"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 Tubeless",
+    "tire_size_rear": "90/90-12 Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 40,000 km standard vehicle (optional extended up to 1,25,000 km)",
+    "handbook_url": null
+  },
+  "aliases": [
+    "S1 Pro 3rd Gen 4kWh",
+    "Ola S1 Pro Gen3 4 kWh",
+    "Ola S1 Pro"
+  ],
+  "sources": [
+    {
+      "publisher": "Ola Electric",
+      "title": "Ola S1 Pro Gen 3 Official Page",
+      "url": "https://www.olaelectric.com/s1pro-gen3",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "power",
+        "drive_type",
+        "battery_capacity_kwh",
+        "efficiency"
+      ],
+      "source_id": "src_0134"
+    },
+    {
+      "publisher": "BikeWale",
+      "title": "Ola S1 Pro Specifications",
+      "url": "https://www.bikewale.com/ola-bikes/s1-pro/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "torque",
+        "dimensions",
+        "tire_size_front",
+        "tire_size_rear"
+      ],
+      "source_id": "src_0135"
+    },
+    {
+      "publisher": "ZigWheels",
+      "title": "Ola S1 Pro 4 kWh Specifications",
+      "url": "https://www.zigwheels.com/ola-electric-bikes/2025-s1-pro/specifications/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "kerb_weight_kg",
+        "cargo_capacity_liters",
+        "motor"
+      ],
+      "source_id": "src_0136"
+    },
+    {
+      "publisher": "HT Auto",
+      "title": "Ola S1 Pro Gen 3 4 kWh Specifications",
+      "url": "https://auto.hindustantimes.com/new-bikes/olaelectric/s1-pro-3-gen/4-kwh",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "kerb_weight_kg",
+        "dimensions",
+        "drive_type"
+      ],
+      "source_id": "src_0137"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.drive_type",
+      "adopted_value": "Chain Drive (Official Ola Gen 3 page)",
+      "conflicting_value": "Belt Drive (BikeDekho retaining legacy Gen 2 spec)",
+      "adopted_source_url": "https://www.olaelectric.com/s1pro-gen3",
+      "conflicting_source_url": "https://www.bikedekho.com/ola-electric/s1-pro/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "Gen 3 switched from belt drive to chain drive with integrated MCU."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Core Gen 3 4 kWh range, 11 kW motor, and chain drive verified on Ola official site; battery voltage, tyre pressures, and service interval kept null."
+  }
+}

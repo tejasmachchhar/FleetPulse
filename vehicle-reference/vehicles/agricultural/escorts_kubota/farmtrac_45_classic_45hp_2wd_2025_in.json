@@ -1,0 +1,198 @@
+{
+  "id": "farmtrac_45_classic_45hp_2wd_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "escorts_kubota",
+    "name": "Escorts Kubota Limited",
+    "brand": "Farmtrac"
+  },
+  "model": {
+    "id": "45_classic",
+    "name": "45 Classic",
+    "official_product_name": "Farmtrac 45 CLASSIC (45 HP CAT.)",
+    "variant": "Farmtrac 45 Classic 2WD (45 HP Category)",
+    "generation": "Classic Series",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (45 HP Cat.)",
+    "vehicle_type": "2WD Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "4-stroke, liquid-cooled diesel, inline FIP",
+    "engine_code": null,
+    "engine_displacement_cc": 3140.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3 Diesel",
+    "power": 33.55,
+    "power_unit": "kW",
+    "power_alt": "45 HP Cat.",
+    "power_rpm": 1850,
+    "torque": 193.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Full Constant Mesh, Center Shift (8F + 2R)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_hp": 38.5,
+      "power_kw": null,
+      "rpm_modes": "540 @ 1,810 ERPM / MRPTO"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1865.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "Operator Seat (1)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 1800.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 2110,
+    "length_mm": 3355,
+    "width_mm": 1735,
+    "height_mm": 2205,
+    "ground_clearance_mm": 370,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": null,
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 236.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "CFMTTI_Budni",
+        "source_type": "secondary_source",
+        "conditions": "CFMTTI Budni SFC reported via TractorKarvan",
+        "source_url": "https://tractorkarvan.com/tractor/farmtrac-45-classic"
+      },
+      {
+        "metric_type": "operating_hours_per_tank",
+        "value": null,
+        "value_min": null,
+        "value_max": null,
+        "unit": "hours",
+        "test_cycle": null,
+        "source_type": "unknown",
+        "conditions": "Not officially documented",
+        "source_url": "https://farmtrac.escortskubota.com/classic/classic-45"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.00 x 16",
+    "tire_size_rear": "13.6 x 28",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 500,
+    "service_interval_unit": "hours",
+    "service_interval_months": null,
+    "service_schedule_summary": "500 operating hours (official Farmtrac page).",
+    "warranty": "5 years / 5,000 hours",
+    "handbook_url": "https://farmtrac.escortskubota.com/classic/classic-45"
+  },
+  "aliases": [
+    "Escorts Farmtrac 45 Classic",
+    "FT 45 Classic 2WD"
+  ],
+  "sources": [
+    {
+      "publisher": "Escorts Kubota (Farmtrac)",
+      "title": "Farmtrac 45 Classic Official Product Page",
+      "url": "https://farmtrac.escortskubota.com/classic/classic-45",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "hydraulic_lift_capacity_kg",
+        "tire_size_front",
+        "service_interval",
+        "warranty"
+      ],
+      "source_id": "src_0211"
+    },
+    {
+      "publisher": "TractorKarvan",
+      "title": "Farmtrac 45 Classic Specs & CFMTTI SFC",
+      "url": "https://tractorkarvan.com/tractor/farmtrac-45-classic",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "power_rpm",
+        "kerb_weight_kg",
+        "dimensions",
+        "efficiency"
+      ],
+      "source_id": "src_0212"
+    },
+    {
+      "publisher": "TractorJunction",
+      "title": "Farmtrac 45 Classic Specifications",
+      "url": "https://www.tractorjunction.com/farmtrac-tractor/45-classic/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "dimensions",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0213"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.fuel_tank_and_front_tyre",
+      "adopted_value": "60 L tank, 6.00x16 front tyre, 38.5 PTO HP (Official Farmtrac page)",
+      "conflicting_value": "50 L tank, 6.50x16 front tyre, 38.3 PTO HP (TractorJunction — Champion 45 carryover)",
+      "adopted_source_url": "https://farmtrac.escortskubota.com/classic/classic-45",
+      "conflicting_source_url": "https://www.tractorjunction.com/farmtrac-tractor/45-classic/",
+      "resolution_status": "resolved_primary",
+      "notes": "Official Farmtrac 45 Classic page governs."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official Farmtrac page + TractorKarvan/TractorJunction cross-check."
+  }
+}

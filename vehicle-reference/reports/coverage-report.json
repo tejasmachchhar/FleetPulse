@@ -1,45 +1,59 @@
 {
-  "generated_at": "2026-11-20",
-  "phase": "Phase 1 — Batch 1 (India High-Frequency Vehicles)",
-  "total_verified_records": 30,
-  "total_manufacturers": 23,
-  "total_unique_sources": 133,
-  "by_category": {
+  "generated_at": "2026-11-21",
+  "phase": "Phase 1 — Cumulative Batches 1 + 2 (India High-Frequency Vehicles)",
+  "batch_1_records": 30,
+  "batch_2_records": 30,
+  "total_verified_records": 60,
+  "total_manufacturers": 38,
+  "total_unique_sources": 226,
+  "by_category_cumulative": {
+    "two_wheeler": 16,
+    "three_wheeler": 10,
+    "passenger_vehicle": 14,
+    "commercial_vehicle": 10,
+    "agricultural": 10
+  },
+  "by_category_batch_2": {
     "two_wheeler": 8,
     "three_wheeler": 5,
     "passenger_vehicle": 7,
     "commercial_vehicle": 5,
     "agricultural": 5
   },
-  "by_subcategory": {
+  "by_subcategory_cumulative": {
     "petrol_scooter": 3,
-    "commuter_motorcycle": 2,
+    "commuter_motorcycle": 3,
     "touring_motorcycle": 1,
-    "electric_scooter": 2,
-    "passenger_auto_rickshaw": 1,
+    "electric_scooter": 7,
+    "passenger_auto_rickshaw": 3,
     "cargo_auto_rickshaw": 1,
-    "electric_three_wheeler": 1,
-    "e_cargo": 1,
-    "e_rickshaw": 1,
-    "hatchback": 2,
+    "electric_three_wheeler": 2,
+    "e_cargo": 2,
+    "e_rickshaw": 2,
+    "hatchback": 3,
     "mpv": 2,
-    "compact_suv": 2,
+    "compact_suv": 5,
     "suv": 1,
-    "mini_truck": 2,
-    "pickup_truck": 3,
-    "agricultural_tractor": 4,
-    "utility_tractor": 1
+    "mini_truck": 4,
+    "pickup_truck": 6,
+    "agricultural_tractor": 7,
+    "utility_tractor": 2,
+    "sports_motorcycle": 1,
+    "moped": 1,
+    "sedan": 2,
+    "van": 1,
+    "power_tiller": 1
   },
   "by_fuel_type": {
-    "petrol": 10,
-    "electric": 6,
-    "cng_petrol_bi_fuel": 3,
-    "diesel": 11
+    "petrol": 17,
+    "electric": 16,
+    "cng_petrol_bi_fuel": 6,
+    "diesel": 21
   },
   "by_propulsion": {
-    "ice": 21,
+    "ice": 41,
     "mild_hybrid": 2,
-    "bev": 6,
+    "bev": 16,
     "strong_hybrid": 1
   },
   "phase_2_3_scaffolds_ready": [

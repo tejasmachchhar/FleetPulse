@@ -1,0 +1,186 @@
+{
+  "id": "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "baleno",
+    "name": "Baleno",
+    "official_product_name": "Maruti Suzuki Baleno Zeta 1.2L K12N 5MT",
+    "variant": "Zeta 1.2L K12N Petrol 5MT (Pre-Sep 2026 4-Cyl)",
+    "generation": "2nd Gen (New Age Baleno WB2, 2022-2026)",
+    "year": 2025,
+    "model_years": [
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "WB2"
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1 (B2-Segment Premium Hatchback)",
+    "vehicle_type": "Premium Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "K12N 1.2L Dual Jet, Dual VVT with ISS",
+    "engine_code": "K12N",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 16V",
+    "power": 66.0,
+    "power_unit": "kW",
+    "power_alt": "88.50 bhp (89.73 PS)",
+    "power_rpm": 6000,
+    "torque": 113.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4400,
+    "transmission": "5-speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 955.0,
+    "gross_weight_kg": 1410.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 318.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2520,
+    "length_mm": 3990,
+    "width_mm": 1745,
+    "height_mm": 1500,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (BS VI 2.0)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 22.35,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "K12N 4-cyl 5MT (pre-Sep 2026 Z12E facelift)",
+        "source_url": "https://www.cardekho.com/overview/Maruti_Baleno_2022-2026/Maruti_Baleno_2022-2026_Zeta.htm"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/55 R16 Radial Tubeless (Alloy)",
+    "tire_size_rear": "195/55 R16 Radial Tubeless (Alloy)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": null,
+    "handbook_url": "https://www.nexaexperience.com/nexaworld/discover-nexa/products/baleno"
+  },
+  "aliases": [
+    "New Age Baleno",
+    "NEXA Baleno",
+    "Baleno K12N"
+  ],
+  "sources": [
+    {
+      "publisher": "CarDekho",
+      "title": "Maruti Suzuki Baleno 2022-2026 Zeta Specifications",
+      "url": "https://www.cardekho.com/overview/Maruti_Baleno_2022-2026/Maruti_Baleno_2022-2026_Zeta.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0180"
+    },
+    {
+      "publisher": "Maruti Suzuki (Ready Reckoner Archive)",
+      "title": "New Age Baleno Ready Reckoner",
+      "url": "https://www.scribd.com/document/617552230/New-Age-Baleno-Ready-Reckoner",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "engine_code",
+        "power",
+        "height_mm"
+      ],
+      "source_id": "src_0181"
+    },
+    {
+      "publisher": "CarWale",
+      "title": "2026 Maruti Suzuki Baleno Zeta (Sep 2026 Z12E Facelift Reference)",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/baleno/zeta/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0182"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.sep2026_z12e_switch",
+      "adopted_value": "4-cyl K12N (66 kW / 113 Nm / 22.35 km/L / 1,500 mm height) — pre-Sep 2026 SKU",
+      "conflicting_value": "3-cyl Z12E (61 kW / 112.4 Nm / 23.8 km/L / 1,530 mm height) launched Sep 2026",
+      "adopted_source_url": "https://www.cardekho.com/overview/Maruti_Baleno_2022-2026/Maruti_Baleno_2022-2026_Zeta.htm",
+      "conflicting_source_url": "https://www.carwale.com/maruti-suzuki-cars/baleno/zeta/",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Strictly locked to the K12N 4-cyl SKU; add a separate Sep 2026 Z12E Baleno SKU in the next batch."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Kerb weight range 925-955 kg; ground clearance, oil spec, and service interval kept null."
+  }
+}

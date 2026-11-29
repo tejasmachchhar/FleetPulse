@@ -1,0 +1,172 @@
+{
+  "id": "atul_gem_paxx_cng_aqua_395cc_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "atul_auto",
+    "name": "Atul Auto Limited",
+    "brand": "Atul"
+  },
+  "model": {
+    "id": "gem_paxx",
+    "name": "Gem Paxx",
+    "official_product_name": "ATUL GEM-PAXX CNG - AQUA , Double Cylinder",
+    "variant": "GEM-PAXX CNG AQUA Double Cylinder (395cc Water-Cooled)",
+    "generation": "BS6",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "passenger_auto_rickshaw",
+    "vehicle_class": "L5M",
+    "vehicle_type": "High-Speed Passenger Auto-Rickshaw"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "cng_petrol_bi_fuel",
+    "e20_compliant": null,
+    "engine_type": "Four-stroke, single-cylinder, spark ignition, water-cooled",
+    "engine_code": null,
+    "engine_displacement_cc": 395.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder",
+    "power": 7.0,
+    "power_unit": "kW",
+    "power_alt": "9.38 hp",
+    "power_rpm": null,
+    "torque": 23.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Constant Mesh Manual, wet multiplate clutch (4F + 1R)",
+    "gear_count": 4,
+    "drive_type": null,
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 2.8,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": 40.0,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 529.0,
+    "gross_weight_kg": 849.0,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "D+3",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "3-wheel",
+    "wheelbase_mm": 1925,
+    "length_mm": 2990,
+    "width_mm": 1460,
+    "height_mm": 1830,
+    "ground_clearance_mm": 255,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 36.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_kg",
+        "test_cycle": null,
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official Atul page prints '36 kmpl' under ideal test conditions (CNG unit normalized to km_per_kg)",
+        "source_url": "https://atulauto.co.in/product/atul-gem-paxx-aqua-cng/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "4.50-10, 8 PR",
+    "tire_size_rear": "4.50-10, 8 PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": null,
+    "handbook_url": "https://atulauto.co.in/product/atul-gem-paxx-aqua-cng/"
+  },
+  "aliases": [
+    "Atul Gem Paxx CNG Aqua 3P",
+    "Atul Gem Paxx Aqua CNG"
+  ],
+  "sources": [
+    {
+      "publisher": "Atul Auto Limited",
+      "title": "ATUL GEM-PAXX CNG - AQUA Official Product Page",
+      "url": "https://atulauto.co.in/product/atul-gem-paxx-aqua-cng/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "cng_capacity_liters_water_eq",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0165"
+    },
+    {
+      "publisher": "TrucksDekho",
+      "title": "Atul Gem Paxx 3-Seater/1925/CNG/AQUA 3P Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/atul/gem-paxx/3-seater1925cngaqua-3p",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "certification_standard",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0166"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "classification.vehicle_class_and_unit",
+      "adopted_value": "L5M (60 km/h); 36 km/kg normalized CNG unit",
+      "conflicting_value": "TrucksDekho tags L3M and 100 Ah aux battery (OEM confirms 45 Ah); OEM prints '36 kmpl'",
+      "adopted_source_url": "https://atulauto.co.in/product/atul-gem-paxx-aqua-cng/",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/atul/gem-paxx/3-seater1925cngaqua-3p",
+      "resolution_status": "resolved_primary",
+      "notes": "Strictly separated from air-cooled 198.6 cc Atul Gem Paxx CNG (810 kg GVW)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from Atul Auto official product page; RPM, warranty, and service interval omitted and kept null."
+  }
+}

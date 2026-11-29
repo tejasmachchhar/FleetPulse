@@ -1,9 +1,85 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
+  "database_version": "1.1.0-batch2",
   "category_slug": "agricultural",
-  "record_count": 5,
+  "record_count": 10,
   "records": [
+    {
+      "id": "eicher_380_standard_2wd_40hp_2025_in",
+      "manufacturer_id": "tafe_eicher",
+      "manufacturer_name": "TAFE Motors and Tractors Limited (TMTL — Eicher Tractors)",
+      "brand": "Eicher",
+      "model": "380",
+      "variant": "Eicher 380 Standard 2WD (40 HP)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "agricultural_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Eicher 380 Super DI",
+        "Eicher 380 2WD"
+      ],
+      "search_tokens": [
+        "2025",
+        "2wd",
+        "380",
+        "40",
+        "agricultural",
+        "di",
+        "diesel",
+        "eicher",
+        "hp",
+        "standard",
+        "super",
+        "tractor"
+      ],
+      "record_path": "vehicles/agricultural/tafe_eicher/eicher_380_standard_2wd_40hp_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "farmtrac_45_classic_45hp_2wd_2025_in",
+      "manufacturer_id": "escorts_kubota",
+      "manufacturer_name": "Escorts Kubota Limited",
+      "brand": "Farmtrac",
+      "model": "45 Classic",
+      "variant": "Farmtrac 45 Classic 2WD (45 HP Category)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "agricultural_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Escorts Farmtrac 45 Classic",
+        "FT 45 Classic 2WD"
+      ],
+      "search_tokens": [
+        "2025",
+        "2wd",
+        "45",
+        "agricultural",
+        "category",
+        "classic",
+        "diesel",
+        "escorts",
+        "farmtrac",
+        "ft",
+        "hp",
+        "tractor"
+      ],
+      "record_path": "vehicles/agricultural/escorts_kubota/farmtrac_45_classic_45hp_2wd_2025_in.json",
+      "verification_status": "officially_verified"
+    },
     {
       "id": "john_deere_5050d_2wd_8f4r_2025_in",
       "manufacturer_id": "john_deere_india",
@@ -44,6 +120,44 @@
         "utility"
       ],
       "record_path": "vehicles/agricultural/john_deere_india/john_deere_5050d_2wd_8f4r_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "kubota_mu4501_2wd_45hp_2025_in",
+      "manufacturer_id": "kubota_india",
+      "manufacturer_name": "Kubota Agricultural Machinery India Pvt. Ltd.",
+      "brand": "Kubota",
+      "model": "MU4501",
+      "variant": "Kubota MU4501 2WD (45 HP Category)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "utility_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Kubota MU 4501",
+        "Kubota MU4501 2WD"
+      ],
+      "search_tokens": [
+        "2025",
+        "2wd",
+        "45",
+        "4501",
+        "category",
+        "diesel",
+        "hp",
+        "kubota",
+        "mu",
+        "mu4501",
+        "tractor",
+        "utility"
+      ],
+      "record_path": "vehicles/agricultural/kubota_india/kubota_mu4501_2wd_45hp_2025_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -123,6 +237,49 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+      "manufacturer_id": "cnh_new_holland",
+      "manufacturer_name": "CNH Industrial (India) Private Limited",
+      "brand": "New Holland",
+      "model": "3630 TX Plus",
+      "variant": "3630 TX Plus Special Edition 2WD (50 HP Cat. / 49.5 HP)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "agricultural_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "NH 3630 TX Plus-2WD Special Edition",
+        "New Holland 3630 Special Edition"
+      ],
+      "search_tokens": [
+        "2025",
+        "2wd",
+        "3630",
+        "49",
+        "50",
+        "agricultural",
+        "cat",
+        "diesel",
+        "edition",
+        "holland",
+        "hp",
+        "new",
+        "nh",
+        "plus",
+        "special",
+        "tractor",
+        "tx"
+      ],
+      "record_path": "vehicles/agricultural/cnh_new_holland/new_holland_3630_tx_plus_special_edition_2wd_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "sonalika_di_745_iii_sikander_dlx_2wd_2025_in",
       "manufacturer_id": "sonalika_itl",
       "manufacturer_name": "International Tractors Limited (ITL)",
@@ -197,6 +354,45 @@
         "tractors"
       ],
       "record_path": "vehicles/agricultural/swaraj_tractors/swaraj_744_fe_2wd_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "vst_shakti_130_di_power_tiller_13hp_2025_in",
+      "manufacturer_id": "vst_tillers",
+      "manufacturer_name": "V.S.T. Tillers Tractors Limited",
+      "brand": "VST Shakti",
+      "model": "130 DI",
+      "variant": "VST Shakti 130 DI Power Tiller (13 HP Hand-Crank)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "power_tiller",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "VST 130 DI",
+        "VST Shakti 130 DI-S",
+        "VST Power Tiller 130 DI"
+      ],
+      "search_tokens": [
+        "13",
+        "130",
+        "2025",
+        "crank",
+        "di",
+        "diesel",
+        "hand",
+        "hp",
+        "power",
+        "shakti",
+        "tiller",
+        "vst"
+      ],
+      "record_path": "vehicles/agricultural/vst_tillers/vst_shakti_130_di_power_tiller_13hp_2025_in.json",
       "verification_status": "officially_verified"
     }
   ]

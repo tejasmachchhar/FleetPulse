@@ -1,0 +1,210 @@
+{
+  "id": "mahindra_zor_grand_range_plus_dv_plus_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_mlmm",
+    "name": "Mahindra Last Mile Mobility Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "zor_grand",
+    "name": "Zor Grand",
+    "official_product_name": "Mahindra Zor Grand Range+ : DV Plus",
+    "variant": "Zor Grand Range+ DV Plus (170 cu.ft, 10.24 kWh)",
+    "generation": "Range+ Update (2025-2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "e_cargo",
+    "vehicle_class": "L5N",
+    "vehicle_type": "Electric Cargo Three-Wheeler (Delivery Van)"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 12.0,
+    "power_unit": "kW",
+    "power_alt": "12 kW max",
+    "power_rpm": null,
+    "torque": 50.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic (Clutchless Direct Drive, F/N/R)",
+    "gear_count": 1,
+    "drive_type": "Direct Drive",
+    "aftertreatment": null,
+    "motor": {
+      "type": "IP67 Waterproof Electric Motor",
+      "peak_power_kw": 12.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 50.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 10.24,
+      "usable_kwh": null,
+      "voltage_v": 48.0,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion (IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 10.24,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 48.0,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 610.0,
+    "gross_weight_kg": 998.0,
+    "payload_kg": 400.0,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": 4800.0,
+    "cargo_deck_mm": {
+      "length": 1904,
+      "width": 1545,
+      "height": 1649
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "3-wheel",
+    "wheelbase_mm": 2200,
+    "length_mm": 3475,
+    "width_mm": 1590,
+    "height_mm": 2445,
+    "ground_clearance_mm": 185,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Zero Tailpipe Emission",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 172.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": null,
+        "source_type": "certified",
+        "conditions": "Official MLMM Range+ Certified Range",
+        "source_url": "https://mahindralastmilemobility.com/zor-grand-dv-plus"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": 115.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "OEM_RealWorld",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official MLMM Range+ typical real-world driving range",
+        "source_url": "https://mahindralastmilemobility.com/zor-grand-dv-plus"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "120/80 R12 86F Radial Tubeless",
+    "tire_size_rear": "120/80 R12 86F Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "5 years / 1,20,000 km (charger: 3 years)",
+    "handbook_url": "https://mahindralastmilemobility.com/assets/pdf/zor-grand/zor-grand-english.pdf?v.3"
+  },
+  "aliases": [
+    "Mahindra Zor Grand DV+",
+    "Mahindra Zor Grand DV Plus",
+    "Zor Grand Range+ DV+"
+  ],
+  "sources": [
+    {
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Official Zor Grand Range+ DV Plus Page",
+      "url": "https://mahindralastmilemobility.com/zor-grand-dv-plus",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "vehicle_class",
+        "powertrain",
+        "energy_storage",
+        "cargo_capacity_liters",
+        "efficiency",
+        "warranty"
+      ],
+      "source_id": "src_0171"
+    },
+    {
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Official Zor Grand Range+ Brochure PDF",
+      "url": "https://mahindralastmilemobility.com/assets/pdf/zor-grand/zor-grand-english.pdf?v.3",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg"
+      ],
+      "source_id": "src_0172"
+    },
+    {
+      "publisher": "TruckJunction",
+      "title": "Mahindra Zor Grand Delivery Van 170 cu.ft Specs",
+      "url": "https://trucks.tractorjunction.com/en/mahindra-truck/zor-grand-delivery-van170-cu-ft",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "payload_kg",
+        "tire_size_front",
+        "seating_capacity"
+      ],
+      "source_id": "src_0173"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.payload_and_range_plus_refresh",
+      "adopted_value": "610 kg kerb, 998 kg GVW, 2445 mm height, 185 mm GC (2025/2026 Range+ Brochure)",
+      "conflicting_value": "Legacy 91Trucks shows 598 kg kerb / 2490 mm height / 180 mm GC; TruckJunction lists 400 kg payload alongside 610 kg kerb (998 - 610 = 388 kg)",
+      "adopted_source_url": "https://mahindralastmilemobility.com/assets/pdf/zor-grand/zor-grand-english.pdf?v.3",
+      "conflicting_source_url": "https://trucks.tractorjunction.com/en/mahindra-truck/zor-grand-delivery-van170-cu-ft",
+      "resolution_status": "resolved_primary",
+      "notes": "Range+ official brochure supersedes pre-2025 specs; payload math variance flagged."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from MLMM official webpage and Range+ Brochure PDF."
+  }
+}

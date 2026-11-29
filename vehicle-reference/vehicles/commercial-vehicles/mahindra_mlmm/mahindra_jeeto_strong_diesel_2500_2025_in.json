@@ -1,0 +1,188 @@
+{
+  "id": "mahindra_jeeto_strong_diesel_2500_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_mlmm",
+    "name": "Mahindra Last Mile Mobility Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "jeeto_strong",
+    "name": "Jeeto Strong",
+    "official_product_name": "Mahindra Jeeto Strong Diesel Cargo",
+    "variant": "Jeeto Strong Diesel Cargo (2500 WB)",
+    "generation": "2nd Gen Jeeto (Strong Series)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "mini_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Sub-1T Mini Truck"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "DI Water-Cooled Diesel",
+    "engine_code": null,
+    "engine_displacement_cc": 670.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder Diesel",
+    "power": 11.94,
+    "power_unit": "kW",
+    "power_alt": "16 HP",
+    "power_rpm": 3600,
+    "torque": 42.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "4-speed Manual Synchromesh (4F + 1R)",
+    "gear_count": 4,
+    "drive_type": "RWD (4x2)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 10.5,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 790.0,
+    "gross_weight_kg": 1605.0,
+    "payload_kg": 815.0,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2257,
+      "width": 1493,
+      "height": 300
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2500,
+    "length_mm": 3876,
+    "width_mm": 1498,
+    "height_mm": 1750,
+    "ground_clearance_mm": 180,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 32.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official Mahindra LMM claimed mileage",
+        "source_url": "https://mahindralastmilemobility.com/jeeto-strong-diesel-cargo"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "145/80 R12 LT 8PR",
+    "tire_size_rear": "145/80 R12 LT 8PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 72,000 km",
+    "handbook_url": "https://mahindralastmilemobility.com/jeeto-strong-diesel-cargo"
+  },
+  "aliases": [
+    "Jeeto Strong Diesel",
+    "Mahindra Jeeto Strong 2500/Diesel"
+  ],
+  "sources": [
+    {
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Mahindra Jeeto Strong Diesel Cargo Official Page",
+      "url": "https://mahindralastmilemobility.com/jeeto-strong-diesel-cargo",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "power",
+        "torque",
+        "fuel_tank_liters",
+        "gross_weight_kg",
+        "payload_kg",
+        "wheelbase_mm",
+        "efficiency",
+        "warranty"
+      ],
+      "source_id": "src_0202"
+    },
+    {
+      "publisher": "91Trucks",
+      "title": "Mahindra Jeeto Strong Diesel Base Specs",
+      "url": "https://www.91trucks.com/trucks/mahindra/jeeto-strong-diesel/base",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "engine_displacement_cc",
+        "transmission",
+        "dimensions",
+        "tire_size_front"
+      ],
+      "source_id": "src_0203"
+    },
+    {
+      "publisher": "TrucksFloor",
+      "title": "Mahindra Jeeto Strong Diesel Kerb Weight",
+      "url": "https://trucksfloor.com/en/mahindra-truck/jeeto-strong/diesel",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "kerb_weight_kg"
+      ],
+      "source_id": "src_0204"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.payload_kg",
+      "adopted_value": "815 kg (MLMM spec summary & body)",
+      "conflicting_value": "750 kg (MLMM FAQ #3 typo — actually the CNG variant payload)",
+      "adopted_source_url": "https://mahindralastmilemobility.com/jeeto-strong-diesel-cargo",
+      "conflicting_source_url": "https://www.motoring-trends.com/commercial-vehicles/mahindra-jeeto-strong-launched",
+      "resolution_status": "resolved_primary",
+      "notes": "815 kg payload confirmed for Diesel (750 kg belongs to CNG)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from MLMM official webpage + portal cross-checks; DEF status, oil spec, and service interval kept null."
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "id": "tata_punch_accomplished_1_2_petrol_5mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_pv",
+    "name": "Tata Motors Passenger Vehicles Limited",
+    "brand": "Tata"
+  },
+  "model": {
+    "id": "punch",
+    "name": "Punch",
+    "official_product_name": "Tata Punch Accomplished 1.2L Revotron 5MT",
+    "variant": "Accomplished 1.2L Revotron Petrol 5MT (2026 Facelift)",
+    "generation": "1st Gen Facelift (Jan 2026)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1 (Sub-4m Micro-SUV)",
+    "vehicle_type": "Micro-SUV / Compact SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.2L Revotron Naturally Aspirated Petrol",
+    "engine_code": "1.2L Revotron",
+    "engine_displacement_cc": 1199.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, 12V",
+    "power": 64.9,
+    "power_unit": "kW",
+    "power_alt": "87 bhp",
+    "power_rpm": 6000,
+    "torque": 115.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 3250,
+    "transmission": "5-speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 366.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2445,
+    "length_mm": 3876,
+    "width_mm": 1742,
+    "height_mm": 1615,
+    "ground_clearance_mm": 193,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (BS VI 2.0)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 20.09,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "CarAndBike 2026 listing (CarDekho omits ARAI for 2026 facelift)",
+        "source_url": "https://www.carandbike.com/tata-cars/punch"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 5W-30 API SP (secondary ref)",
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Unverified from 2026 manual (third-party chart lists 3.5 L for Revotron)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/60 R16 Radial Tubeless (Alloy)",
+    "tire_size_rear": "195/60 R16 Radial Tubeless (Alloy)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "10,000 km / 12 months standard Tata ICE periodic schedule.",
+    "warranty": null,
+    "handbook_url": "https://tata.cars/punch/ice/specifications.html"
+  },
+  "aliases": [
+    "Punch Facelift",
+    "Punch Petrol MT",
+    "Tata Punch"
+  ],
+  "sources": [
+    {
+      "publisher": "CarDekho",
+      "title": "Tata Punch Accomplished 2026 Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Punch/Tata_Punch_Accomplished.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "tire_size_front"
+      ],
+      "source_id": "src_0174"
+    },
+    {
+      "publisher": "CarAndBike",
+      "title": "Tata Punch 2026 Overview & Mileage",
+      "url": "https://www.carandbike.com/tata-cars/punch",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency"
+      ],
+      "source_id": "src_0175"
+    },
+    {
+      "publisher": "RideNRepair",
+      "title": "Tata Car Service Guide 2026",
+      "url": "https://www.ridenrepair.com/blog-details/tata-car-service-guide-2026-brand-overview",
+      "source_type": "secondary_service_guide",
+      "covers_fields": [
+        "service_interval"
+      ],
+      "source_id": "src_0176"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions_facelift_2026",
+      "adopted_value": "3,876 mm length & 193 mm GC (Jan 2026 Facelift)",
+      "conflicting_value": "3,827 mm length & 187 mm GC (2021-2025 pre-facelift)",
+      "adopted_source_url": "https://www.cardekho.com/overview/Tata_Punch/Tata_Punch_Accomplished.htm",
+      "conflicting_source_url": "https://www.cardekho.com/tata/punch-2021-2026/specs",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked to Jan 2026 facelift; kerb weight and GVW not published for 2026 facelift and kept null."
+    }
+  ],
+  "verification": {
+    "status": "secondary_source",
+    "confidence": "medium",
+    "last_verified": "2026-11-21",
+    "notes": "Official tata.cars page blocked automated fetch; verified via CarDekho 2026 facelift spec sheet."
+  }
+}

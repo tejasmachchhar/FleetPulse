@@ -1,9 +1,53 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
+  "database_version": "1.1.0-batch2",
   "category_slug": "three-wheelers",
-  "record_count": 5,
+  "record_count": 10,
   "records": [
+    {
+      "id": "atul_gem_paxx_cng_aqua_395cc_2025_in",
+      "manufacturer_id": "atul_auto",
+      "manufacturer_name": "Atul Auto Limited",
+      "brand": "Atul",
+      "model": "Gem Paxx",
+      "variant": "GEM-PAXX CNG AQUA Double Cylinder (395cc Water-Cooled)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "passenger_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng_petrol_bi_fuel",
+      "aliases": [
+        "Atul Gem Paxx CNG Aqua 3P",
+        "Atul Gem Paxx Aqua CNG"
+      ],
+      "search_tokens": [
+        "2025",
+        "395cc",
+        "3p",
+        "aqua",
+        "atul",
+        "auto",
+        "bi",
+        "cng",
+        "cooled",
+        "cylinder",
+        "double",
+        "fuel",
+        "gem",
+        "passenger",
+        "paxx",
+        "petrol",
+        "rickshaw",
+        "water"
+      ],
+      "record_path": "vehicles/three-wheelers/atul_auto/atul_gem_paxx_cng_aqua_395cc_2025_in.json",
+      "verification_status": "officially_verified"
+    },
     {
       "id": "bajaj_re_cng_236cc_2025_in",
       "manufacturer_id": "bajaj_auto",
@@ -88,6 +132,44 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+      "manufacturer_id": "kinetic_green",
+      "manufacturer_name": "Kinetic Green Energy and Power Solutions Limited",
+      "brand": "Kinetic Green",
+      "model": "Safar Smart",
+      "variant": "Safar Smart Lithium-ion (48V, 4 kWh)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "e_rickshaw",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Kinetic Safar Smart",
+        "Kinetic Green Safar Smart Li-ion"
+      ],
+      "search_tokens": [
+        "2025",
+        "48v",
+        "electric",
+        "green",
+        "ion",
+        "kinetic",
+        "kwh",
+        "li",
+        "lithium",
+        "rickshaw",
+        "safar",
+        "smart"
+      ],
+      "record_path": "vehicles/three-wheelers/kinetic_green/kinetic_green_safar_smart_li_ion_4kwh_2025_in.json",
+      "verification_status": "partially_verified"
+    },
+    {
       "id": "mahindra_treo_sft_7_37_kwh_2025_in",
       "manufacturer_id": "mahindra_mlmm",
       "manufacturer_name": "Mahindra Last Mile Mobility Limited",
@@ -128,6 +210,91 @@
       ],
       "record_path": "vehicles/three-wheelers/mahindra_mlmm/mahindra_treo_sft_7_37_kwh_2025_in.json",
       "verification_status": "officially_verified"
+    },
+    {
+      "id": "mahindra_zor_grand_range_plus_dv_plus_2025_in",
+      "manufacturer_id": "mahindra_mlmm",
+      "manufacturer_name": "Mahindra Last Mile Mobility Limited",
+      "brand": "Mahindra",
+      "model": "Zor Grand",
+      "variant": "Zor Grand Range+ DV Plus (170 cu.ft, 10.24 kWh)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "e_cargo",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Mahindra Zor Grand DV+",
+        "Mahindra Zor Grand DV Plus",
+        "Zor Grand Range+ DV+"
+      ],
+      "search_tokens": [
+        "10",
+        "170",
+        "2025",
+        "24",
+        "cargo",
+        "cu",
+        "dv",
+        "electric",
+        "ft",
+        "grand",
+        "kwh",
+        "mahindra",
+        "plus",
+        "range",
+        "zor"
+      ],
+      "record_path": "vehicles/three-wheelers/mahindra_mlmm/mahindra_zor_grand_range_plus_dv_plus_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "piaggio_ape_city_plus_230_cng_2025_in",
+      "manufacturer_id": "piaggio_india",
+      "manufacturer_name": "Piaggio Vehicles Pvt. Ltd. (India)",
+      "brand": "Piaggio",
+      "model": "Apé City+",
+      "variant": "Apé City+ 3-Seater / 1920 / CNG (230cc BS6)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "passenger_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng_petrol_bi_fuel",
+      "aliases": [
+        "Piaggio Ape City Plus CNG",
+        "Apé City+ CNG"
+      ],
+      "search_tokens": [
+        "1920",
+        "2025",
+        "230cc",
+        "ap",
+        "ape",
+        "auto",
+        "bi",
+        "bs6",
+        "city",
+        "cng",
+        "fuel",
+        "passenger",
+        "petrol",
+        "piaggio",
+        "plus",
+        "rickshaw",
+        "seater"
+      ],
+      "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_city_plus_230_cng_2025_in.json",
+      "verification_status": "secondary_source"
     },
     {
       "id": "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
@@ -173,6 +340,47 @@
       ],
       "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_xtra_ldx_2100_diesel_2025_in.json",
       "verification_status": "secondary_source"
+    },
+    {
+      "id": "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+      "manufacturer_id": "tvs_motor",
+      "manufacturer_name": "TVS Motor Company Ltd.",
+      "brand": "TVS",
+      "model": "King EV Max",
+      "variant": "Standard (9.2 kWh LFP, 2000 mm WB, 3-Seater)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "electric_three_wheeler",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "TVS King EV Max",
+        "TVS King Electric"
+      ],
+      "search_tokens": [
+        "2000",
+        "2025",
+        "electric",
+        "ev",
+        "king",
+        "kwh",
+        "lfp",
+        "max",
+        "mm",
+        "seater",
+        "standard",
+        "three",
+        "tvs",
+        "wb",
+        "wheeler"
+      ],
+      "record_path": "vehicles/three-wheelers/tvs_motor/tvs_king_ev_max_9_2_kwh_lfp_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "yc_electric_yatri_super_4_seater_2025_in",

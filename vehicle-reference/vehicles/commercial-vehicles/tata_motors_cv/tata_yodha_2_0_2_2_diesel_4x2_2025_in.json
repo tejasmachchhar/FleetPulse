@@ -1,0 +1,189 @@
+{
+  "id": "tata_yodha_2_0_2_2_diesel_4x2_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_cv",
+    "name": "Tata Motors Limited",
+    "brand": "Tata"
+  },
+  "model": {
+    "id": "yodha_2_0",
+    "name": "Yodha 2.0",
+    "official_product_name": "Tata YODHA 2.0",
+    "variant": "2.2L Diesel 4x2 Single Cab (3300 WB, 2050 kg Payload)",
+    "generation": "Yodha 2.0 (BS6 Phase 2 LNT Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "pickup_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Heavy-Duty 2-Tonne Commercial Pickup"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "TATA 2.2L VARICOR Intercooled Turbocharged BS6 DI",
+    "engine_code": "2.2L VARICOR",
+    "engine_displacement_cc": 2179.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4 TCIC Diesel",
+    "power": 74.8,
+    "power_unit": "kW",
+    "power_alt": "100 HP",
+    "power_rpm": 3750,
+    "torque": 250.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1000,
+    "torque_notes": "250 Nm @ 1,000-2,500 rpm",
+    "transmission": "G76-5/4.49 Mark 2 Synchromesh Manual (5F + 1R)",
+    "gear_count": 5,
+    "drive_type": "RWD (4x2)",
+    "aftertreatment": "LNT + cDPF — DEF-Free",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 52.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 0.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 3890.0,
+    "payload_kg": 2050.0,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2650,
+      "width": 1850,
+      "height": null
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 3300,
+    "length_mm": 5350,
+    "width_mm": 1860,
+    "height_mm": 1810,
+    "ground_clearance_mm": 210,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (BS6 OBD2, LNT + cDPF)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": null,
+        "value_min": 12.0,
+        "value_max": 13.0,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TruckJunction 12-13 km/L (TrucksDekho 10-13 km/L); OEM omits numeric km/L",
+        "source_url": "https://trucks.tractorjunction.com/en/tata-truck/yodha-2-0"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/75 R16 Radial",
+    "tire_size_rear": "215/75 R16 Radial",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 20000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "20,000 km engine oil change interval (Tata Motors official page).",
+    "warranty": "3 years / 3,00,000 km",
+    "handbook_url": "https://smalltrucks.tatamotors.com/tata-yodha-2.0"
+  },
+  "aliases": [
+    "Yodha 2.0",
+    "Tata Yodha 2 Ton",
+    "Yodha 2.0 Pickup"
+  ],
+  "sources": [
+    {
+      "publisher": "Tata Motors Small Trucks",
+      "title": "Tata YODHA 2.0 Official Specifications",
+      "url": "https://smalltrucks.tatamotors.com/tata-yodha-2.0",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "def_capacity_liters",
+        "gross_weight_kg",
+        "payload_kg",
+        "dimensions",
+        "tire_size_front",
+        "service_interval",
+        "warranty"
+      ],
+      "source_id": "src_0205"
+    },
+    {
+      "publisher": "TractorKarvan",
+      "title": "Tata Yodha 2.0 Cargo Deck Specs",
+      "url": "https://tractorkarvan.com/commercial-vehicle/tata/pickup-truck/yodha/20",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "cargo_deck_mm"
+      ],
+      "source_id": "src_0206"
+    },
+    {
+      "publisher": "TruckJunction",
+      "title": "Tata Yodha 2.0 Specs & Mileage",
+      "url": "https://trucks.tractorjunction.com/en/tata-truck/yodha-2-0",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "efficiency",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0207"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.gvw_payload_and_tank",
+      "adopted_value": "3,890 kg GVW, 2,050 kg payload, 52 L tank (Tata Motors official page)",
+      "conflicting_value": "3,840 kg GVW / 2,000 kg payload (91Trucks/TruckJunction); 45 L tank (TrucksDekho)",
+      "adopted_source_url": "https://smalltrucks.tatamotors.com/tata-yodha-2.0",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/tata/yodha-2-0/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "Official Tata Motors page confirms 2,050 kg payload, 52 L polymer tank, and DEF-free LNT + cDPF."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Explicitly DEF-free via LNT + cDPF (def_capacity_liters = 0.0); kerb weight kept null for the updated 3,890 kg GVW spec."
+  }
+}

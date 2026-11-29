@@ -1,0 +1,180 @@
+{
+  "id": "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_cars_india",
+    "name": "Honda Cars India Limited",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "city",
+    "name": "City",
+    "official_product_name": "Honda City ZX 1.5L i-VTEC 6MT",
+    "variant": "ZX 1.5L i-VTEC Petrol 6MT (2026 MMC)",
+    "generation": "5th Gen (May 2026 MMC)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "sedan",
+    "vehicle_class": "M1 (C-Segment Mid-Size Sedan)",
+    "vehicle_type": "Mid-Size Sedan"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.5L i-VTEC DOHC with VTC",
+    "engine_code": null,
+    "engine_displacement_cc": 1498.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 16V DOHC VTC",
+    "power": 89.0,
+    "power_unit": "kW",
+    "power_alt": "121 PS",
+    "power_rpm": 6600,
+    "torque": 145.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4300,
+    "transmission": "6-speed Manual (6F + 1R)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 40.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1142.0,
+    "gross_weight_kg": 1580.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 506.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2600,
+    "length_mm": 4594,
+    "width_mm": 1748,
+    "height_mm": 1489,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (E20)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 17.77,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI_CMVR_115",
+        "source_type": "certified",
+        "conditions": "May 2026 MMC Official Honda City Brochure PDF (6MT)",
+        "source_url": "https://www.hondacarindia.com/web-data/brochures/The%20New%20City%20Brochure_21.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "185/55 R16 83H Tubeless (Alloy; Spare: 185/60 R15 Steel)",
+    "tire_size_rear": "185/55 R16 83H Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "10,000 km / 12 months (V3Cars).",
+    "warranty": null,
+    "handbook_url": "https://www.hondacarindia.com/web-data/brochures/The%20New%20City%20Brochure_21.pdf"
+  },
+  "aliases": [
+    "New Honda City",
+    "City 5th Gen",
+    "Honda City ZX"
+  ],
+  "sources": [
+    {
+      "publisher": "Honda Cars India",
+      "title": "Official Honda City 2026 MMC Brochure PDF (May 2026)",
+      "url": "https://www.hondacarindia.com/web-data/brochures/The%20New%20City%20Brochure_21.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0187"
+    },
+    {
+      "publisher": "CarDekho",
+      "title": "Honda City Specifications",
+      "url": "https://www.cardekho.com/honda/city/specs",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "ground_clearance_mm"
+      ],
+      "source_id": "src_0188"
+    },
+    {
+      "publisher": "V3Cars",
+      "title": "Honda City Maintenance Cost & Schedule",
+      "url": "https://www.v3cars.com/honda-cars/city/maintenance-cost",
+      "source_type": "secondary_service_guide",
+      "covers_fields": [
+        "service_interval"
+      ],
+      "source_id": "src_0189"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm_and_mileage",
+      "adopted_value": "4,594 mm length & 17.77 km/L (May 2026 MMC Brochure)",
+      "conflicting_value": "4,583 mm & 17.8 km/L (2023-2025 listings on CarAndBike)",
+      "adopted_source_url": "https://www.hondacarindia.com/web-data/brochures/The%20New%20City%20Brochure_21.pdf",
+      "conflicting_source_url": "https://www.carandbike.com/honda-cars/city",
+      "resolution_status": "resolved_primary",
+      "notes": "May 2026 MMC brochure supersedes older 2023-2025 figures; MT kerb range 1,123-1,142 kg."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified directly from May 19, 2026 Honda City MMC Brochure PDF."
+  }
+}
