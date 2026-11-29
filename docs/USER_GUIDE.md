@@ -306,7 +306,7 @@ Back up regularly. A local database can be lost if the phone is lost, reset, or 
 2. Review the preview: vehicles, usage, maintenance, prices, calibration, and settings.
 3. Confirm the restore.
 
-Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v3 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing or null in the file — such as distance on an odometer-based vehicle — is restored as missing, not as `0`, so usage logs keep showing the real odometer and derived distance after a restore.
+Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v3 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing, null, or contains the leftover text `null` from an older restore — such as distance on an odometer-based vehicle — is restored as missing, not as `0` or the text `null`, so usage logs keep showing the real odometer and derived distance after a restore.
 
 Importing a backup replaces current data. Export a fresh backup first if you are unsure.
 

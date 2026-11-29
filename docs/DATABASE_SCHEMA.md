@@ -307,7 +307,7 @@ JSON v3 (`format: "fleetpulse-backup"`, `version: 3`) maps to the tables as foll
 
 `app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files.
 
-Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on.
+Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
 The backup writer identifies itself with:
 

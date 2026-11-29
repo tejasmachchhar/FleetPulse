@@ -195,6 +195,7 @@ A save is asynchronous. The screen calls a view-model method, which launches in 
 - Legacy v4 raw state JSON is accepted and normalised into the same `BackupPayload`.
 - Missing `includeInMileage` values import as `true`, preserving pre-upgrade behaviour.
 - Absent or `null` `distanceKm`/`hoursUsed` values import as `null`, never `0.0`. `CalcEngine` then keeps deriving distance from odometer deltas and the Usage Log keeps showing the odometer; coercing to `0.0` would report every restored trip as 0 km. Re-importing an already-affected backup file after this fix repairs those records, because restore replaces the dataset.
+- Nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`) behave the same: absent or JSON `null` imports as `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns (org.json's `optString` turns JSON `null` into that text) is read back as absent, so re-importing an affected backup also clears it.
 
 ## Reminder flow
 
