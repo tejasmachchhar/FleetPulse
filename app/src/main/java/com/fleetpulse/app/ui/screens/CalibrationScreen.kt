@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -21,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,14 +39,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
+import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.ChartSeries
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.EmptyState
@@ -59,6 +67,8 @@ import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetRed
 import java.util.UUID
+import org.json.JSONArray
+import org.json.JSONObject
 
 @Composable
 fun CalibrationScreen(
@@ -70,12 +80,15 @@ fun CalibrationScreen(
     onSave: (CalibrationPoint) -> Unit,
     onDelete: (String) -> Unit,
     onBack: () -> Unit,
+    vm: MainViewModel,
 ) {
     val evVehicles = vehicles.filter { it.energySource == SOURCE_ELECTRICITY }
     var editingPoint by remember { mutableStateOf<CalibrationPoint?>(null) }
     var adding by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<CalibrationPoint?>(null) }
     var testVoltage by remember { mutableStateOf("") }
+    var selectedTemplate by remember { mutableStateOf(DEFAULT_CALIBRATION_TEMPLATE) }
+    var pasteText by remember { mutableStateOf("") }
 
     val vehicleId = if (selectedVehicle != "ALL" && evVehicles.any { it.id == selectedVehicle }) {
         selectedVehicle
@@ -85,6 +98,22 @@ fun CalibrationScreen(
     val points = calibration.filter { it.vehicleId == vehicleId }.sortedBy { it.voltage }
     val checks = evaluation.calibrationChecks.filter { it.point.vehicleId == vehicleId }
         .associateBy { it.point.id }
+
+    // Nominal battery voltage from the reference database, when it exists.
+    val context = LocalContext.current
+    val taxonomy = remember { context.loadVehicleTaxonomy() }
+    var vehicleRecord by remember { mutableStateOf<VehicleReferenceVehicleRecord?>(null) }
+    LaunchedEffect(vehicleId) {
+        vehicleRecord = null
+        val v = vehicles.firstOrNull { it.id == vehicleId } ?: return@LaunchedEffect
+        vehicleRecord = try {
+            val slug = taxonomy.firstOrNull { it.id == v.category }?.slug ?: return@LaunchedEffect
+            val entry = vm.vehicleReference.loadCatalogEntries(slug).firstOrNull { it.id == v.referenceRecordId }
+            entry?.let { vm.vehicleReference.loadVehicleRecord(it.recordPath) }
+        } catch (_: Exception) { null }
+    }
+    val nominalVoltage = vehicleRecord?.batteryVoltageV
+    val showAiPrompt = nominalVoltage != null && nominalVoltage != 48.0 && nominalVoltage != 60.0
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -128,6 +157,130 @@ fun CalibrationScreen(
                 onSelect = onSelectVehicle,
                 includeAll = false,
             )
+        }
+
+        item {
+            SectionCard(title = "Standard calibration templates") {
+                Text(
+                    "Apply replaces every point of the selected vehicle with the chosen standard curve. " +
+                        "Tables are the rest-voltage pairs for a full range of 0% to 100%; verify them against a multimeter.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = selectedTemplate == TEMPLATE_60V_16S_NMC,
+                        onClick = { selectedTemplate = TEMPLATE_60V_16S_NMC },
+                        label = { Text("60V Li-ion (16S NMC)") },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    FilterChip(
+                        selected = selectedTemplate == TEMPLATE_48V_13S_NMC,
+                        onClick = { selectedTemplate = TEMPLATE_48V_13S_NMC },
+                        label = { Text("48V Li-ion (13S NMC)") },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    TEMPLATE_60V_16S_NMC.table,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    TEMPLATE_48V_13S_NMC.table,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        points.forEach { onDelete(it.id) }
+                        selectedTemplate.points.forEach { (voltage, percent) ->
+                            onSave(
+                                CalibrationPoint(
+                                    id = UUID.randomUUID().toString(),
+                                    vehicleId = vehicleId,
+                                    voltage = voltage,
+                                    percent = percent,
+                                ),
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text("Apply")
+                }
+            }
+        }
+
+        if (showAiPrompt && nominalVoltage != null) {
+            item {
+                SectionCard(title = "Your vehicle has a different battery voltage?") {
+                    Text(
+                        "Your vehicle is ${formatNum(nominalVoltage, 1)} V (reference database) — this is not 60V or 48V. " +
+                            "Paste this prompt into any external AI chatbot to get a copy-pastable voltage→% curve, " +
+                            "then paste the output into the section below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SelectionContainer {
+                        Text(
+                            AI_CALIBRATION_PROMPT,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Suggested AI model & settings: OpenAI's latest flagship (GPT-5 family) or Anthropic's Claude — " +
+                            "set temperature 0, reasoning/thinking disabled; ask for plain JSON output only.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = "Paste calibration data") {
+                Text(
+                    "Paste the curve the AI produced below: one JSON object per line " +
+                        "({\"voltage\": 54.5, \"percent\": 80.0}) or a JSON array of such objects.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = pasteText,
+                    onValueChange = { pasteText = it },
+                    label = { Text("Pasted calibration data") },
+                    placeholder = { Text("""{"voltage": 54.5, "percent": 80.0}""") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 6,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        parseCalibrationPoints(pasteText).forEach { point ->
+                            onSave(point.copy(vehicleId = vehicleId))
+                        }
+                        pasteText = ""
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text("Import")
+                }
+            }
         }
 
         val sampleCount = points.count { it.isSample }
@@ -276,7 +429,9 @@ fun CalibrationScreen(
                 Text(
                     "Measure pack voltage with a multimeter at rest (no charger connected, 30+ minutes after riding) and " +
                         "note the battery percentage from the display at the same moment. Repeat at several states of charge, " +
-                        "especially near empty and full. The app interpolates linearly between points and clamps outside the range with a warning.",
+                        "especially near empty and full. The app interpolates linearly between points and clamps outside the range with a warning. " +
+                        "For standard packs, the 60V (16S NMC) and 48V (13S NMC) template cards above jump-start the curve; " +
+                        "or paste AI output into the section below to import a curve.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -359,4 +514,108 @@ private fun CalibrationPointDialog(
             )
         }
     }
+}
+
+/** The ready-made prompt handed to an external AI for a non-standard pack. */
+private val AI_CALIBRATION_PROMPT = """I need you to produce a standard rest-voltage calibration curve for an electric vehicle in a fleet-tracking app ("FleetPulse").
+
+Battery type: [60V Li-ion (16S NMC)] or [48V Li-ion (13S NMC)] — choose the one matching this vehicle.
+
+Output format: output ONLY a JSON array of objects, one per line, in this exact format and nothing else:
+{"voltage": 60.5, "percent": 90.0}
+
+Rules:
+- Output 12-16 points from empty to full (0% to 100%), covering the full pack range.
+- Voltage values strictly increasing, rounded to 0.1 V.
+- Percent values strictly increasing from 0 to 100, rounded to 1 decimal.
+- Values are "rest" voltages (battery at rest, no charge or discharge), rounded to 1 decimal.
+- For 60V Li-ion (16S NMC): expect roughly 51–67.3 V range; typical full charge ≈ 67.3 V, empty ≈ 51.0 V.
+- For 48V Li-ion (13S NMC): expect roughly 41.5–54.6 V range; typical full ≈ 54.6 V, empty ≈ 41.5 V.
+
+Suggested settings: temperature 0, reasoning/thinking disabled, plain JSON output only."""
+
+internal data class CalibrationTemplate(
+    val label: String,
+    val points: List<Pair<Double, Double>>,
+) {
+    val table: String
+        get() = points.joinToString(", ") { (voltage, percent) -> "${formatNum(voltage, 1)}→${formatNum(percent, 0)}" }
+}
+
+/** 60V nominal pack, 16S Li-ion NMC: rest-voltage → SoC, 100% down to 0% in 5% steps. */
+internal val TEMPLATE_60V_16S_NMC = CalibrationTemplate(
+    label = "60V Li-ion (16S NMC)",
+    points = listOf(
+        67.3 to 100.0, 66.08 to 95.0, 65.12 to 90.0, 64.32 to 85.0, 63.52 to 80.0, 62.72 to 75.0,
+        61.92 to 70.0, 61.28 to 65.0, 60.64 to 60.0, 60.0 to 55.0, 59.52 to 50.0, 59.04 to 45.0,
+        58.56 to 40.0, 58.08 to 35.0, 57.6 to 30.0, 57.12 to 25.0, 56.48 to 20.0, 55.2 to 15.0,
+        53.76 to 10.0, 52.32 to 5.0, 51.0 to 0.0,
+    ),
+)
+
+/** 48V nominal pack, 13S Li-ion NMC: rest-voltage → SoC, 100% down to 0% in 5% steps. */
+internal val TEMPLATE_48V_13S_NMC = CalibrationTemplate(
+    label = "48V Li-ion (13S NMC)",
+    points = listOf(
+        54.6 to 100.0, 53.69 to 95.0, 52.91 to 90.0, 52.26 to 85.0, 51.61 to 80.0, 50.96 to 75.0,
+        50.31 to 70.0, 49.79 to 65.0, 49.27 to 60.0, 48.81 to 55.0, 48.36 to 50.0, 47.97 to 45.0,
+        47.58 to 40.0, 47.19 to 35.0, 46.8 to 30.0, 46.34 to 25.0, 45.89 to 20.0, 44.85 to 15.0,
+        43.68 to 10.0, 42.51 to 5.0, 41.5 to 0.0,
+    ),
+)
+
+/** The template pre-selected when the calibration screen opens. */
+internal val DEFAULT_CALIBRATION_TEMPLATE = TEMPLATE_60V_16S_NMC
+
+/**
+ * Parses pasted AI output into calibration points: a JSON array of
+ * `{"voltage": x, "percent": y}` objects, or one JSON object per line.
+ * Returns the points sorted by voltage, with an empty vehicleId.
+ */
+internal fun parseCalibrationPoints(text: String): List<CalibrationPoint> {
+    val points = mutableListOf<CalibrationPoint>()
+
+    fun doubleOrNull(obj: JSONObject, key: String): Double? =
+        if (obj.has(key) && !obj.isNull(key)) runCatching { obj.getDouble(key) }.getOrNull() else null
+
+    fun addPair(obj: JSONObject) {
+        val voltage = doubleOrNull(obj, "voltage")
+        val percent = doubleOrNull(obj, "percent")
+        if (voltage != null && percent != null) {
+            points.add(
+                CalibrationPoint(
+                    id = UUID.randomUUID().toString(),
+                    vehicleId = "",
+                    voltage = voltage,
+                    percent = percent,
+                ),
+            )
+        }
+    }
+
+    fun addFromArray(array: JSONArray) {
+        for (i in 0 until array.length()) {
+            array.optJSONObject(i)?.let(::addPair)
+        }
+    }
+
+    try {
+        val trimmed = text.trim()
+        if (trimmed.startsWith("[")) {
+            addFromArray(JSONArray(trimmed))
+        } else {
+            trimmed.lineSequence().forEach { line ->
+                val lineText = line.trim().trimEnd(',', ';').trim()
+                if (lineText.isEmpty()) return@forEach
+                try {
+                    addPair(JSONObject(lineText))
+                } catch (_: Exception) {
+                    // Not a JSON object line: ignore it.
+                }
+            }
+        }
+    } catch (_: Exception) {
+        // Malformed input: keep whatever parsed cleanly so far.
+    }
+    return points.sortedBy { it.voltage }
 }

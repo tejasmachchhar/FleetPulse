@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -96,6 +97,7 @@ fun QuickEntryScreen(
     onDone: () -> Unit,
     onAddVehicle: () -> Unit,
     onReportProblem: () -> Unit,
+    onOpenCalibration: () -> Unit,
 ) {
     val existing = editEntryId?.let { id -> state.usageEntries.firstOrNull { it.id == id } }
     val isEdit = existing != null
@@ -365,6 +367,16 @@ fun QuickEntryScreen(
             subtitle = "${vehicle.name} · ${vehicle.type}",
             onBack = onDone,
             actions = {
+                if (isEv) {
+                    IconButton(onClick = onOpenCalibration) {
+                        Icon(
+                            Icons.Default.Tune,
+                            contentDescription = "Calibrate this vehicle",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
                 IconButton(onClick = onReportProblem) {
                     Icon(
                         Icons.Default.BugReport,
@@ -603,16 +615,27 @@ fun QuickEntryScreen(
                                 val interpolation = CalcEngine.interpolateVoltage(
                                     vehicleId, NumberText.parse(sampleVolts) ?: 0.0, state.calibration,
                                 )
-                                Text(
-                                    buildString {
-                                        append("Estimated state of charge: ")
-                                        append(interpolation.percent?.let { formatNum(it, 1) + "%" } ?: "no calibration curve")
-                                        if (interpolation.outOfRange) append(" · outside calibration range")
-                                        if (interpolation.missingCurve) append(" · add calibration points first")
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (interpolation.missingCurve || interpolation.outOfRange) FleetAmber else FleetGreen,
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        buildString {
+                                            append("Estimated state of charge: ")
+                                            append(interpolation.percent?.let { formatNum(it, 1) + "%" } ?: "no calibration curve")
+                                            if (interpolation.outOfRange) append(" · outside calibration range")
+                                            if (interpolation.missingCurve) append(" · add calibration points first")
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (interpolation.missingCurve || interpolation.outOfRange) FleetAmber else FleetGreen,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (interpolation.missingCurve) {
+                                        TextButton(onClick = onOpenCalibration) {
+                                            Text("Open calibration")
+                                        }
+                                    }
+                                }
                             }
                         }
 

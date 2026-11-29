@@ -562,6 +562,7 @@ private fun MainScaffold(
                     onSave = vm::saveCalibration,
                     onDelete = vm::deleteCalibration,
                     onBack = { navController.popBackStack() },
+                    vm = vm,
                 )
             }
             composable("settings") {
@@ -678,6 +679,7 @@ private fun MainScaffold(
                         }
                         openFeedbackDetail("bug", "Usage entry · $label")
                     },
+                    onOpenCalibration = { openDetail("calibration") },
                 )
             }
         }

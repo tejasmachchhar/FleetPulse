@@ -279,7 +279,7 @@ object SampleData {
                 ),
             )
         }
-        // Vh2 — 16S Li-ion reference curve
+        // Vh2 — 13S Li-ion (NMC) reference curve
         listOf(
             54.60 to 100.0, 53.69 to 95.0, 52.91 to 90.0, 52.26 to 85.0, 51.61 to 80.0,
             50.96 to 75.0, 50.31 to 70.0, 49.79 to 65.0, 49.27 to 60.0, 48.81 to 55.0,
@@ -294,7 +294,7 @@ object SampleData {
                     voltage = v,
                     percent = p,
                     note = if (idx == 0) {
-                        "[SAMPLE] typical 16S Li-ion curve - replace with YOUR pack's readings"
+                        "[SAMPLE] typical 13S Li-ion (NMC) curve - replace with YOUR pack's readings"
                     } else {
                         ""
                     },
