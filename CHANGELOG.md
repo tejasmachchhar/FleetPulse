@@ -8,6 +8,17 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Planned
+
+- Genuine device screenshots and a full device acceptance pass.
+- Instrumented UI tests for the wizard.
+- Migration tests for future Room schema versions.
+- A signed release pipeline when signing credentials are available.
+- A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
+- Accessibility and localization review.
+
+## [5.1.0] - 2026-11-29
+
 ### Added
 
 - Global vehicle search across every bundled category index, with ranked results that open Details directly.
@@ -43,14 +54,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - Reference repository parsing handles the manifest object format, caches assets/remote, filters manufacturers by category, and returns null instead of throwing.
 - Reference asset copies are checked by `scripts/check-reference-assets.sh`.
 
-### Planned
+### Verification
 
-- Genuine device screenshots and a full device acceptance pass.
-- Instrumented UI tests for the wizard.
-- Migration tests for future Room schema versions.
-- A signed release pipeline when signing credentials are available.
-- A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
-- Accessibility and localization review.
+- `./gradlew :app:testDebugUnitTest` — 88 tests, 0 failures.
+- `./gradlew :app:lintRelease` — 0 errors, 20 non-blocking warnings.
+- `./gradlew :app:assembleDebug` — debug APK green with versionName 5.1.0 and versionCode 9.
+- Device pass on a POCO F5 (Android 17, 1080x2400): global search, category browse, manufacturer/model scoping, empty-state escapes, manual and catalogue saves with EV wear defaults, provenance columns, inline validation, keyboard-safe footer, rotation while the wizard is open, and no `FATAL EXCEPTION`/ANR in logcat.
 
 ## [5.0.0] - 2026-11-20
 
@@ -245,7 +254,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.1.0
 [5.0.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.0.0
 [4.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v4.5.0
 [4.4.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v4.4.0
