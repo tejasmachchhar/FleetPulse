@@ -2,13 +2,14 @@
 
 Source-verified, normalized vehicle reference database designed for public GitHub hosting and low-bandwidth consumption by the **FleetPulse** Android app.
 
-## Release `1.1.0-batch2` (Phase 1 — Cumulative Batches 1 + 2)
+## Release `1.2.0-batch3` (Phase 1 — Cumulative Batches 1 + 2 + 3)
 
 - **Schema Version**: `1.0.0` (JSON Schema Draft 2020-12)
-- **Verified Records**: `60` exact 2025/2026 India-market variants (`30` Batch 1 + `30` Batch 2)
-- **Manufacturers**: `38`
-- **Unique Cited Sources**: `226`
+- **Verified Records**: `90` exact India-market variants (`30` Batch 1 + `30` Batch 2 + `30` Batch 3)
+- **Manufacturers**: `40` (`+2` new in Batch 3: Revolt Motors, VE Commercial Vehicles / Eicher)
+- **Unique Cited Sources**: `321` (`+95` new in Batch 3)
 - **Schema Validation**: `0` errors (`jsonschema (Draft 2020-12)`)
+- **Regression vs. `1.1.0-batch2`**: `PASS` (`60/60` historical records byte-for-byte intact, `0` modified, `0` removed)
 
 ## Android Sync Flow
 

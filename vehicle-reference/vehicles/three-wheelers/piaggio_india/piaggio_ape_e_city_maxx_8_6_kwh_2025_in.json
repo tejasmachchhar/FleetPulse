@@ -1,0 +1,204 @@
+{
+  "id": "piaggio_ape_e_city_maxx_8_6_kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "piaggio_india",
+    "name": "Piaggio Vehicles Private Limited",
+    "brand": "Piaggio"
+  },
+  "model": {
+    "id": "ape_e_city_maxx",
+    "name": "Apé E-City MAXX",
+    "official_product_name": "Piaggio Apé E-City MAXX (Fixed Battery 8.6 kWh LFP)",
+    "variant": "Fixed Battery 8.6 kWh LFP (D+3)",
+    "generation": "2025-2026 MAXX Update (replaces 2022-2024 FX MAX 8.0 kWh)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "electric_three_wheeler",
+    "vehicle_class": "L5M",
+    "vehicle_type": "Electric Passenger Auto-Rickshaw (Fixed Battery)"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 7.4,
+    "power_unit": "kW",
+    "power_alt": "7.40 kW (~9.92 HP) @ 3,500 rpm",
+    "power_rpm": 3500,
+    "torque": 32.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "PT Gear with Integral Differential (Single-Speed + Reverse)",
+    "gear_count": 1,
+    "drive_type": "RWD (3W)",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Electric Traction Motor (IP67, Boost & Hill-Hold Assist)",
+      "peak_power_kw": 7.4,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 32.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 8.6,
+      "usable_kwh": null,
+      "voltage_v": 51.2,
+      "capacity_ah": null,
+      "chemistry": "LFP (Lithium Iron Phosphate)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 8.6,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 51.2,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 441.0,
+    "gross_weight_kg": 741.0,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "Driver + 3 Passengers",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "1F + 2R",
+    "wheelbase_mm": 1920,
+    "length_mm": 2752,
+    "width_mm": 1370,
+    "height_mm": 1780,
+    "ground_clearance_mm": 200,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "L5M CMVR / IP67",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 171.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC / CMVR Certified",
+        "source_type": "certified",
+        "conditions": "Official Piaggio Apé E-City MAXX certified range (48V/2000W charger, 4h55m ±15m)",
+        "source_url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": null,
+        "value_min": 155.0,
+        "value_max": 165.0,
+        "unit": "km",
+        "test_cycle": "Typical On-Road",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official 160 ± 5 km typical on-road range",
+        "source_url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "120/80 R12 Radial Tubeless",
+    "tire_size_rear": "120/80 R12 Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "5 years / 2,25,000 km",
+    "handbook_url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf"
+  },
+  "aliases": [
+    "Piaggio Ape E-City FX Max Fixed",
+    "Ape E-City MAXX 8.6 kWh",
+    "Piaggio Ape E-City Maxx"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0271",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Piaggio Apé E-City MAXX Official 4-Page Brochure (PDF)",
+      "url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0272",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Piaggio Apé E-City MAXX Fixed Battery Official Product Page",
+      "url": "https://piaggio-cv.co.in/electric/ape-e-city-fx-max-fixed/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0273",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Legacy 2022 Apé E-City FX MAX Brochure (PDF Reference)",
+      "url": "https://piaggio-cv.co.in/apeelectrik/wp-content/uploads/2022/12/ape-e-city-english.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.battery_capacity_kwh",
+      "adopted_value": "8.6 kWh LFP / 7.40 kW / 32 Nm / 741 kg GVW / 171 km (2025-2026 Apé E-City MAXX)",
+      "conflicting_value": "8.0 kWh / 5.44 kW / 29 Nm / 713 kg GVW / 145±5 km (Legacy 2022-2024 FX MAX & FAQ footer)",
+      "adopted_source_url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf",
+      "conflicting_source_url": "https://piaggio-cv.co.in/apeelectrik/wp-content/uploads/2022/12/ape-e-city-english.pdf",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Piaggio upgraded FX MAX (8.0 kWh) to MAXX (8.6 kWh LFP) on the same URL; locked 2025-2026 MAXX cleanly without merging legacy 8.0 kWh specs."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "100% verified from official Piaggio 4-page brochure and product page."
+  }
+}

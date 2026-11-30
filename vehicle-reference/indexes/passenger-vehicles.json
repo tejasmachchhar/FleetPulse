@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.2.0-batch3",
   "category_slug": "passenger-vehicles",
-  "record_count": 14,
+  "record_count": 26,
   "records": [
     {
       "id": "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
@@ -83,6 +83,82 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in",
+      "manufacturer_id": "hyundai_india",
+      "manufacturer_name": "Hyundai Motor India Limited",
+      "brand": "Hyundai",
+      "model": "Grand i10 NIOS",
+      "variant": "Sportz 1.2L Kappa 5MT",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Grand i10 Nios Sportz",
+        "Hyundai i10 Nios 1.2 MT",
+        "Grand i10 NIOS Sportz 5MT"
+      ],
+      "search_tokens": [
+        "2026",
+        "2l",
+        "5mt",
+        "grand",
+        "hatchback",
+        "hyundai",
+        "i10",
+        "kappa",
+        "mt",
+        "nios",
+        "petrol",
+        "sportz"
+      ],
+      "record_path": "vehicles/passenger-vehicles/hyundai_india/hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "hyundai_venue_sx_kappa_5mt_2025_in",
+      "manufacturer_id": "hyundai_india",
+      "manufacturer_name": "Hyundai Motor India Limited",
+      "brand": "Hyundai",
+      "model": "Venue",
+      "variant": "SX 1.2L Kappa Petrol 5MT",
+      "year": 2025,
+      "model_years": [
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Venue SX 1.2 Petrol MT",
+        "Hyundai Venue SX 5MT",
+        "Venue 2025 SX 1.2"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "5mt",
+        "compact",
+        "hyundai",
+        "kappa",
+        "mt",
+        "petrol",
+        "suv",
+        "sx",
+        "venue"
+      ],
+      "record_path": "vehicles/passenger-vehicles/hyundai_india/hyundai_venue_sx_kappa_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in",
       "manufacturer_id": "kia_india",
       "manufacturer_name": "Kia India Private Limited",
@@ -120,6 +196,44 @@
         "vgt"
       ],
       "record_path": "vehicles/passenger-vehicles/kia_india/kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "mahindra_bolero_b6_o_mhawk75_5mt_2026_in",
+      "manufacturer_id": "mahindra_auto",
+      "manufacturer_name": "Mahindra & Mahindra Limited",
+      "brand": "Mahindra",
+      "model": "Bolero",
+      "variant": "B6 (O) 1.5L mHawk75 Diesel 5MT",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Bolero B6 Optional",
+        "Mahindra Bolero B6(O)",
+        "Bolero Classic B6 (O)"
+      ],
+      "search_tokens": [
+        "2026",
+        "5l",
+        "5mt",
+        "b6",
+        "bolero",
+        "classic",
+        "diesel",
+        "mahindra",
+        "mhawk75",
+        "optional",
+        "suv"
+      ],
+      "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_bolero_b6_o_mhawk75_5mt_2026_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -163,6 +277,84 @@
         "z8"
       ],
       "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in",
+      "manufacturer_id": "mahindra_auto",
+      "manufacturer_name": "Mahindra & Mahindra Limited",
+      "brand": "Mahindra",
+      "model": "XUV 3XO",
+      "variant": "AX5 1.2L TCMPFi Petrol 6MT",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "XUV 3XO AX5 Petrol MT",
+        "Mahindra 3XO AX5 1.2 MT",
+        "XUV 3XO AX5 TCMPFi"
+      ],
+      "search_tokens": [
+        "2026",
+        "2l",
+        "3xo",
+        "6mt",
+        "ax5",
+        "compact",
+        "mahindra",
+        "mt",
+        "petrol",
+        "suv",
+        "tcmpfi",
+        "xuv"
+      ],
+      "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Alto K10",
+      "variant": "VXi+(O) 1.0L K10C Petrol 5MT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Alto K10 VXi+ MT",
+        "Maruti Alto K10 VXi+(O)",
+        "Alto K10 1.0 Petrol 5MT"
+      ],
+      "search_tokens": [
+        "0l",
+        "2025",
+        "5mt",
+        "alto",
+        "hatchback",
+        "k10",
+        "k10c",
+        "maruti",
+        "mt",
+        "petrol",
+        "suzuki",
+        "vxi"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -211,6 +403,45 @@
       ],
       "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "maruti_suzuki_brezza_zxi_smart_hybrid_5mt_2025_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Brezza",
+      "variant": "ZXi 1.5L K15C Smart Hybrid 5MT",
+      "year": 2025,
+      "model_years": [
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "mild_hybrid",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Brezza ZXi",
+        "Maruti Brezza ZXi Smart Hybrid",
+        "Brezza 1.5 Petrol 5MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "5l",
+        "5mt",
+        "brezza",
+        "compact",
+        "hybrid",
+        "k15c",
+        "maruti",
+        "petrol",
+        "smart",
+        "suv",
+        "suzuki",
+        "zxi"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_brezza_zxi_smart_hybrid_5mt_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in",
@@ -337,6 +568,47 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "maruti_suzuki_fronx_delta_plus_k12n_5mt_2026_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Fronx",
+      "variant": "Delta+ 1.2L K12N 5MT",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Fronx Delta+ 1.2 MT",
+        "Maruti Fronx Delta Plus",
+        "NEXA Fronx 1.2 Petrol 5MT"
+      ],
+      "search_tokens": [
+        "2026",
+        "2l",
+        "5mt",
+        "compact",
+        "delta",
+        "fronx",
+        "k12n",
+        "maruti",
+        "mt",
+        "nexa",
+        "petrol",
+        "plus",
+        "suv",
+        "suzuki"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_fronx_delta_plus_k12n_5mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in",
       "manufacturer_id": "maruti_suzuki",
       "manufacturer_name": "Maruti Suzuki India Limited",
@@ -460,6 +732,124 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "tata_curvv_accomplished_s_revotron_6mt_2025_in",
+      "manufacturer_id": "tata_motors_pv",
+      "manufacturer_name": "Tata Motors Passenger Vehicles Limited",
+      "brand": "Tata Motors",
+      "model": "Curvv",
+      "variant": "Accomplished S 1.2L Revotron Turbo Petrol 6MT",
+      "year": 2025,
+      "model_years": [
+        2024,
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Curvv Accomplished S Petrol MT",
+        "Tata Curvv 1.2 Turbo Petrol 6MT",
+        "Curvv ICE Revotron 6MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "6mt",
+        "accomplished",
+        "compact",
+        "curvv",
+        "ice",
+        "motors",
+        "mt",
+        "petrol",
+        "revotron",
+        "suv",
+        "tata",
+        "turbo"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_pv/tata_curvv_accomplished_s_revotron_6mt_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
+      "id": "tata_curvv_ev_empowered_plus_a_55kwh_2025_in",
+      "manufacturer_id": "tata_motors_ev",
+      "manufacturer_name": "Tata Passenger Electric Mobility Limited",
+      "brand": "Tata.ev",
+      "model": "Curvv.ev",
+      "variant": "Empowered+ A 55 kWh",
+      "year": 2025,
+      "model_years": [
+        2024,
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Curvv.ev 55 kWh",
+        "Tata Curvv EV Empowered+ A 55",
+        "Curvv EV 55"
+      ],
+      "search_tokens": [
+        "2025",
+        "55",
+        "compact",
+        "curvv",
+        "electric",
+        "empowered",
+        "ev",
+        "kwh",
+        "suv",
+        "tata"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_ev/tata_curvv_ev_empowered_plus_a_55kwh_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_nexon_creative_revotron_6mt_2025_in",
+      "manufacturer_id": "tata_motors_pv",
+      "manufacturer_name": "Tata Motors Passenger Vehicles Limited",
+      "brand": "Tata Motors",
+      "model": "Nexon",
+      "variant": "Creative 1.2L Revotron Turbo Petrol 6MT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Tata Nexon Creative Petrol",
+        "Nexon 1.2 Turbo 6MT",
+        "Nexon ICE Creative"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "6mt",
+        "compact",
+        "creative",
+        "ice",
+        "motors",
+        "nexon",
+        "petrol",
+        "revotron",
+        "suv",
+        "tata",
+        "turbo"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_pv/tata_nexon_creative_revotron_6mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "tata_nexon_ev_empowered_45_2025_in",
       "manufacturer_id": "tata_motors_ev",
       "manufacturer_name": "Tata Passenger Electric Mobility Limited (Tata Motors)",
@@ -537,6 +927,83 @@
       ],
       "record_path": "vehicles/passenger-vehicles/tata_motors_pv/tata_punch_accomplished_1_2_petrol_5mt_2026_in.json",
       "verification_status": "secondary_source"
+    },
+    {
+      "id": "tata_tiago_ev_xz_plus_tech_lux_lr_24kwh_2025_in",
+      "manufacturer_id": "tata_motors_ev",
+      "manufacturer_name": "Tata Passenger Electric Mobility Limited",
+      "brand": "Tata.ev",
+      "model": "Tiago.ev",
+      "variant": "XZ+ Tech LUX LR (24 kWh)",
+      "year": 2025,
+      "model_years": [
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Tiago.ev LR 24 kWh",
+        "Tata Tiago EV XZ+ Tech LUX",
+        "Tiago EV Long Range"
+      ],
+      "search_tokens": [
+        "2025",
+        "24",
+        "electric",
+        "ev",
+        "hatchback",
+        "kwh",
+        "long",
+        "lr",
+        "lux",
+        "range",
+        "tata",
+        "tech",
+        "tiago",
+        "xz"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_ev/tata_tiago_ev_xz_plus_tech_lux_lr_24kwh_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_tiago_xz_revotron_petrol_5mt_2025_in",
+      "manufacturer_id": "tata_motors_pv",
+      "manufacturer_name": "Tata Motors Passenger Vehicles Limited",
+      "brand": "Tata Motors",
+      "model": "Tiago",
+      "variant": "XZ 1.2L Revotron Petrol 5MT",
+      "year": 2025,
+      "model_years": [
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Tata Tiago XZ",
+        "Tiago 1.2 Petrol MT",
+        "Tiago XZ 5MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "5mt",
+        "hatchback",
+        "motors",
+        "mt",
+        "petrol",
+        "revotron",
+        "tata",
+        "tiago",
+        "xz"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_pv/tata_tiago_xz_revotron_petrol_5mt_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in",

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.2.0-batch3",
   "category_slug": "agricultural",
-  "record_count": 10,
+  "record_count": 12,
   "records": [
     {
       "id": "eicher_380_standard_2wd_40hp_2025_in",
@@ -199,6 +199,47 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "mahindra_575_yuvo_tech_plus_2wd_2025_in",
+      "manufacturer_id": "mahindra_tractors",
+      "manufacturer_name": "Mahindra & Mahindra Limited (Farm Equipment Sector)",
+      "brand": "Mahindra",
+      "model": "575 YUVO TECH+",
+      "variant": "2WD (47 HP, 12F+3R)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "agricultural_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Mahindra Yuvo Tech+ 575 2WD",
+        "Mahindra 575 Yuvo Tech Plus",
+        "Yuvo Tech+ 575"
+      ],
+      "search_tokens": [
+        "12f",
+        "2025",
+        "2wd",
+        "3r",
+        "47",
+        "575",
+        "agricultural",
+        "diesel",
+        "hp",
+        "mahindra",
+        "plus",
+        "tech",
+        "tractor",
+        "yuvo"
+      ],
+      "record_path": "vehicles/agricultural/mahindra_tractors/mahindra_575_yuvo_tech_plus_2wd_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
       "id": "massey_ferguson_241_di_dynatrack_2wd_2025_in",
       "manufacturer_id": "tafe_massey_ferguson",
       "manufacturer_name": "Tractors and Farm Equipment Ltd. (TAFE)",
@@ -354,6 +395,50 @@
         "tractors"
       ],
       "record_path": "vehicles/agricultural/swaraj_tractors/swaraj_744_fe_2wd_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "swaraj_855_fe_2wd_2025_in",
+      "manufacturer_id": "swaraj_tractors",
+      "manufacturer_name": "Mahindra & Mahindra Limited (Swaraj Division)",
+      "brand": "Swaraj",
+      "model": "855 FE",
+      "variant": "2WD (3478 cc, 8F+2R, 46-50 HP)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "agricultural",
+      "subcategory": "agricultural_tractor",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "New Swaraj 855 FE 2WD",
+        "Swaraj 855 FE 3-Cylinder",
+        "Swaraj 855 FE"
+      ],
+      "search_tokens": [
+        "2025",
+        "2r",
+        "2wd",
+        "3478",
+        "46",
+        "50",
+        "855",
+        "8f",
+        "agricultural",
+        "cc",
+        "cylinder",
+        "diesel",
+        "fe",
+        "hp",
+        "new",
+        "swaraj",
+        "tractor"
+      ],
+      "record_path": "vehicles/agricultural/swaraj_tractors/swaraj_855_fe_2wd_2025_in.json",
       "verification_status": "officially_verified"
     },
     {

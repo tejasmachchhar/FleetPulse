@@ -1,0 +1,178 @@
+{
+  "id": "honda_activa_125_h_smart_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "activa_125",
+    "name": "Activa 125",
+    "official_product_name": "Honda Activa 125 H-Smart (OBD2B)",
+    "variant": "H-Smart (OBD2B, TFT)",
+    "generation": "BS6 Phase 2 OBD2B (2025 TFT Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Family Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "4-stroke, single-cylinder, air-cooled, SI, PGM-FI (ACG & ISS)",
+    "engine_code": null,
+    "engine_displacement_cc": 123.92,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, air-cooled (50.0 x 63.1 mm)",
+    "power": 6.2,
+    "power_unit": "kW",
+    "power_alt": "8.42 PS (8.3 bhp) @ 6,500 rpm",
+    "power_rpm": 6500,
+    "torque": 10.5,
+    "torque_unit": "Nm",
+    "torque_rpm": 5000,
+    "transmission": "Automatic CVT (Dry Centrifugal Clutch)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.3,
+    "fuel_reserve_liters": 1.3,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 107.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 18.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1260,
+    "length_mm": 1850,
+    "width_mm": 707,
+    "height_mm": 1160,
+    "ground_clearance_mm": 162,
+    "seat_height_mm": 765
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 54J Tubeless",
+    "tire_size_rear": "90/100-10 53J Tubeless",
+    "tire_pressure_front_psi": 22,
+    "tire_pressure_rear_psi": "29 (solo) / 36 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "1st at 750-1,000 km; subsequent every 6,000 km or 6 months",
+    "warranty": "3 years / 36,000 km",
+    "handbook_url": "https://www.honda2wheelersindia.com/resources/owners-manual"
+  },
+  "aliases": [
+    "Activa 125 H-Smart",
+    "Activa 125 OBD2B",
+    "Honda Activa 125 Smart Key"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0254",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Activa 125 OBD2B Official Brochure (PDF)",
+      "url": "https://haikuhonda.com/wp-content/uploads/2025/05/Activa-125-OBDBBrochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0255",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "HMSI Launches New 2025 Activa 125 Official Press Release",
+      "url": "https://www.honda2wheelersindia.com/news/honda-motorcycle-and-scooter-india-launches-new-2025-activa-125-scooter-bole-toh-activa",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "powertrain",
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0256",
+      "publisher": "BikeWale",
+      "title": "Honda Activa 125 Specifications & Features",
+      "url": "https://www.bikewale.com/honda-bikes/activa-125/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.seat_height_mm",
+      "adopted_value": "765 mm (BikeWale / BikeDekho)",
+      "conflicting_value": "165 mm (obvious typographical misprint in HMSI OBD2B Brochure p. 15)",
+      "adopted_source_url": "https://www.bikewale.com/honda-bikes/activa-125/",
+      "conflicting_source_url": "https://haikuhonda.com/wp-content/uploads/2025/05/Activa-125-OBDBBrochure.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "HMSI brochure p. 15 misprinted 765 mm as 165 mm; corrected to verified 765 mm."
+    },
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "107 kg (Official HMSI H-Smart OBD2B Brochure)",
+      "conflicting_value": "106 kg (BikeWale comparison table)",
+      "adopted_source_url": "https://haikuhonda.com/wp-content/uploads/2025/05/Activa-125-OBDBBrochure.pdf",
+      "conflicting_source_url": "https://www.bikewale.com/honda-bikes/activa-125/",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained official brochure kerb weight (107 kg) for H-Smart OBD2B."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct 123.92 cc family separate from Batch 1 Activa 110 (109.51 cc); ARAI mileage unpublished by HMSI (owner avg ~47 km/L)."
+  }
+}

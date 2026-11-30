@@ -1,8 +1,15 @@
 {
-  "generated_at": "2026-11-21",
-  "total_records_checked": 60,
+  "generated_at": "2026-11-30",
+  "total_records_checked": 90,
   "duplicate_ids": [],
   "duplicate_variant_fingerprints": {},
   "overlapping_aliases": {},
+  "excluded_duplicates_during_batch3_audit": [
+    {
+      "candidate": "Suzuki Access 125",
+      "reason": "Already present in Batch 1 cumulative database",
+      "existing_record_id": "suzuki_access_125_ride_connect_obd2b_2025_in"
+    }
+  ],
   "status": "PASS"
 }

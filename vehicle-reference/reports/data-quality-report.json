@@ -1,21 +1,25 @@
 {
-  "generated_at": "2026-11-21",
-  "database_version": "1.1.0-batch2",
+  "generated_at": "2026-11-30",
+  "database_version": "1.2.0-batch3",
   "schema_version": "1.0.0",
   "schema_validation_engine": "jsonschema (Draft 2020-12)",
   "schema_errors_count": 0,
   "schema_errors": [],
   "verification_status_breakdown": {
-    "cross_verified": 14,
-    "officially_verified": 40,
+    "cross_verified": 19,
+    "officially_verified": 65,
     "secondary_source": 3,
     "partially_verified": 3
   },
-  "source_reliability_breakdown": {
-    "tier_1_official": 100,
-    "tier_2_database_portal": 102,
-    "tier_3_service_reference": 17,
-    "tier_2_reputable_media": 7
+  "verification_status_batch_3": {
+    "officially_verified": 25,
+    "cross_verified": 5
   },
-  "records_with_official_primary_source": 56
+  "source_reliability_breakdown": {
+    "tier_1_official": 156,
+    "tier_2_database_portal": 131,
+    "tier_3_service_reference": 20,
+    "tier_2_reputable_media": 14
+  },
+  "records_with_official_primary_source": 86
 }

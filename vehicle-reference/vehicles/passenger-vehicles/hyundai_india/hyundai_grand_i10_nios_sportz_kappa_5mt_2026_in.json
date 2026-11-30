@@ -1,0 +1,158 @@
+{
+  "id": "hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hyundai_india",
+    "name": "Hyundai Motor India Limited",
+    "brand": "Hyundai"
+  },
+  "model": {
+    "id": "grand_i10_nios",
+    "name": "Grand i10 NIOS",
+    "official_product_name": "Hyundai Grand i10 NIOS Sportz 1.2L Kappa Petrol 5MT",
+    "variant": "Sportz 1.2L Kappa 5MT",
+    "generation": "3rd Gen Facelift (AI3)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1",
+    "vehicle_type": "Compact Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.2L Kappa 4-Cylinder MPi Petrol",
+    "engine_code": "Kappa 1.2L",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4-valve/cyl, Naturally Aspirated",
+    "power": 61.0,
+    "power_unit": "kW",
+    "power_alt": "83 PS @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 113.8,
+    "torque_unit": "Nm",
+    "torque_rpm": 4000,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 260.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2450,
+    "length_mm": 3815,
+    "width_mm": 1680,
+    "height_mm": 1520,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 18.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "1.2L Kappa Petrol 5MT ARAI mileage",
+        "source_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/grand-i10-nios.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 0W-20",
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "175/60 R15",
+    "tire_size_rear": "175/60 R15",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/connect-to-service/owners-manual/2026/grand-i10-nios-manual26.pdf"
+  },
+  "aliases": [
+    "Grand i10 Nios Sportz",
+    "Hyundai i10 Nios 1.2 MT",
+    "Grand i10 NIOS Sportz 5MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0295",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Grand i10 NIOS Official Brochure (Sep 2026)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/grand-i10-nios.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0296",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Grand i10 NIOS 2026 Owner's Manual (PDF)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/connect-to-service/owners-manual/2026/grand-i10-nios-manual26.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Sep 2026 brochure and 2026 Owner's Manual; kerb weight, GVW, and ground clearance omitted by OEM."
+  }
+}

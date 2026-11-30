@@ -1,59 +1,70 @@
 {
-  "generated_at": "2026-11-21",
-  "phase": "Phase 1 — Cumulative Batches 1 + 2 (India High-Frequency Vehicles)",
+  "generated_at": "2026-11-30",
+  "phase": "Phase 1 — Cumulative Batches 1 + 2 + 3 (India High-Frequency Vehicles)",
   "batch_1_records": 30,
   "batch_2_records": 30,
-  "total_verified_records": 60,
-  "total_manufacturers": 38,
-  "total_unique_sources": 226,
-  "by_category_cumulative": {
+  "batch_3_records": 30,
+  "total_verified_records": 90,
+  "total_manufacturers": 40,
+  "total_unique_sources": 321,
+  "by_category_v1_1_0": {
     "two_wheeler": 16,
     "three_wheeler": 10,
     "passenger_vehicle": 14,
     "commercial_vehicle": 10,
     "agricultural": 10
   },
-  "by_category_batch_2": {
-    "two_wheeler": 8,
-    "three_wheeler": 5,
-    "passenger_vehicle": 7,
-    "commercial_vehicle": 5,
-    "agricultural": 5
+  "by_category_batch_3": {
+    "two_wheeler": 12,
+    "three_wheeler": 2,
+    "passenger_vehicle": 12,
+    "commercial_vehicle": 2,
+    "agricultural": 2
+  },
+  "by_category_cumulative": {
+    "two_wheeler": 28,
+    "three_wheeler": 12,
+    "passenger_vehicle": 26,
+    "commercial_vehicle": 12,
+    "agricultural": 12
   },
   "by_subcategory_cumulative": {
-    "petrol_scooter": 3,
-    "commuter_motorcycle": 3,
+    "petrol_scooter": 6,
+    "commuter_motorcycle": 8,
     "touring_motorcycle": 1,
-    "electric_scooter": 7,
-    "passenger_auto_rickshaw": 3,
+    "electric_scooter": 8,
+    "passenger_auto_rickshaw": 4,
     "cargo_auto_rickshaw": 1,
-    "electric_three_wheeler": 2,
+    "electric_three_wheeler": 3,
     "e_cargo": 2,
     "e_rickshaw": 2,
-    "hatchback": 3,
+    "hatchback": 7,
     "mpv": 2,
-    "compact_suv": 5,
-    "suv": 1,
+    "compact_suv": 12,
+    "suv": 2,
     "mini_truck": 4,
-    "pickup_truck": 6,
-    "agricultural_tractor": 7,
+    "pickup_truck": 7,
+    "agricultural_tractor": 9,
     "utility_tractor": 2,
-    "sports_motorcycle": 1,
+    "sports_motorcycle": 3,
     "moped": 1,
     "sedan": 2,
     "van": 1,
-    "power_tiller": 1
+    "power_tiller": 1,
+    "electric_motorcycle": 1,
+    "light_commercial_vehicle": 1
   },
   "by_fuel_type": {
-    "petrol": 17,
-    "electric": 16,
+    "petrol": 36,
+    "electric": 21,
     "cng_petrol_bi_fuel": 6,
-    "diesel": 21
+    "diesel": 26,
+    "cng": 1
   },
   "by_propulsion": {
-    "ice": 41,
-    "mild_hybrid": 2,
-    "bev": 16,
+    "ice": 65,
+    "mild_hybrid": 3,
+    "bev": 21,
     "strong_hybrid": 1
   },
   "phase_2_3_scaffolds_ready": [

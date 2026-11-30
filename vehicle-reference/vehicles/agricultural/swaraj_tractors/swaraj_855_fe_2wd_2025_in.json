@@ -1,0 +1,193 @@
+{
+  "id": "swaraj_855_fe_2wd_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "swaraj_tractors",
+    "name": "Mahindra & Mahindra Limited (Swaraj Division)",
+    "brand": "Swaraj"
+  },
+  "model": {
+    "id": "855_fe",
+    "name": "855 FE",
+    "official_product_name": "Swaraj 855 FE (2WD)",
+    "variant": "2WD (3478 cc, 8F+2R, 46-50 HP)",
+    "generation": "New Swaraj 855 FE (2023-2026 Refresh)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "855 FE"
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (46-50 HP)",
+    "vehicle_type": "2WD Heavy-Duty Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "3-Cylinder, 4-Stroke Direct-Injection Water-Cooled Diesel",
+    "engine_code": null,
+    "engine_displacement_cc": 3478.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Direct Injection Diesel (110 x 122 mm)",
+    "power": null,
+    "power_unit": "kW",
+    "power_alt": "33.56-37.28 kW (46-50 HP) bracket @ 2,000 rpm",
+    "power_rpm": 2000,
+    "torque": 199.6,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Sliding Mesh / Partial Constant Mesh (8F+2R standard; optional 12F+3R)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_kw": null,
+      "power_hp": 42.9,
+      "rpm": "540 (optional 540/540E MSPTO)"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 62.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 100.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 2220.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "1 operator seat",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 2000.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 2250,
+    "length_mm": 3575,
+    "width_mm": 1845,
+    "height_mm": 2295,
+    "ground_clearance_mm": 437,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "TREM-IIIA (≤50 HP)",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.00 x 16 (optional 7.50 x 16)",
+    "tire_size_rear": "14.9 x 28 (optional 16.9 x 28)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 400,
+    "service_interval_unit": "hours",
+    "service_interval_months": null,
+    "service_schedule_summary": "Every 400 operating hours",
+    "warranty": "6 years / 6,000 hours",
+    "handbook_url": "https://www.swarajtractors.com/sites/default/files/2023-09/855FE_Hindi_brochure_020923.pdf"
+  },
+  "aliases": [
+    "New Swaraj 855 FE 2WD",
+    "Swaraj 855 FE 3-Cylinder",
+    "Swaraj 855 FE"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0318",
+      "publisher": "Swaraj Tractors",
+      "title": "Swaraj 855 FE 2WD Official Product Page",
+      "url": "https://www.swarajtractors.com/swaraj-855-fe-tractor",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0319",
+      "publisher": "Swaraj Tractors",
+      "title": "Swaraj 855 FE Official Brochure PDF (2023)",
+      "url": "https://www.swarajtractors.com/sites/default/files/2023-09/855FE_Hindi_brochure_020923.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0320",
+      "publisher": "TractorJunction",
+      "title": "Swaraj 855 FE Specifications & Warranty",
+      "url": "https://www.tractorjunction.com/swaraj-tractor/855-fe/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0321",
+      "publisher": "TractorGyan",
+      "title": "Swaraj 855 FE Specifications",
+      "url": "https://tractorgyan.com/tractor/swaraj-855-fe/23",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power_alt",
+      "adopted_value": "33.56-37.28 kW (46-50 HP) bracket (Live English Official Page)",
+      "conflicting_value": "37.28-41.01 kW (50-55 HP) (Older Hindi meta description)",
+      "adopted_source_url": "https://www.swarajtractors.com/swaraj-855-fe-tractor",
+      "conflicting_source_url": "https://www.swarajtractors.com/hi/swaraj-855-fe-tractor",
+      "resolution_status": "resolved_primary",
+      "notes": "Current Swaraj English spec page classifies 855 FE in the 46-50 HP TREM-IIIA bracket; distinct from Swaraj 855 FE Protek (2500 kg lift, 70 L tank, 500 hr service)."
+    },
+    {
+      "field": "powertrain.pto.power_hp",
+      "adopted_value": "42.9 HP (TractorJunction)",
+      "conflicting_value": "33.8 kW / ~45.3 HP (TractorGyan)",
+      "adopted_source_url": "https://www.tractorjunction.com/swaraj-tractor/855-fe/",
+      "conflicting_source_url": "https://tractorgyan.com/tractor/swaraj-855-fe/23",
+      "resolution_status": "unresolved",
+      "notes": "Official Swaraj page does not publish exact PTO HP; conservative TractorJunction figure stored."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct from Swaraj 855 FE 4WD and 2026 Swaraj 855 FE Protek; CFMTTI SFC left null rather than reusing 2012 Xtra report."
+  }
+}

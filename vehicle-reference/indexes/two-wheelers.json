@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.2.0-batch3",
   "category_slug": "two-wheelers",
-  "record_count": 16,
+  "record_count": 28,
   "records": [
     {
       "id": "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
@@ -117,6 +117,39 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "ather_rizta_z_2_9_kwh_2025_in",
+      "manufacturer_id": "ather_energy",
+      "manufacturer_name": "Ather Energy Limited",
+      "brand": "Ather",
+      "model": "Rizta",
+      "variant": "Z (2.9 kWh)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Rizta Z 2.9",
+        "Ather Rizta Z 2.9 kWh",
+        "Ather Rizta Z"
+      ],
+      "search_tokens": [
+        "2025",
+        "ather",
+        "electric",
+        "kwh",
+        "rizta",
+        "scooter"
+      ],
+      "record_path": "vehicles/two-wheelers/ather_energy/ather_rizta_z_2_9_kwh_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "bajaj_chetak_c3501_35_series_2026_in",
       "manufacturer_id": "bajaj_auto",
       "manufacturer_name": "Bajaj Auto Limited",
@@ -187,6 +220,165 @@
       ],
       "record_path": "vehicles/two-wheelers/bajaj_auto/bajaj_platina_110_drum_cbs_2026_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj",
+      "model": "Pulsar 125",
+      "variant": "Carbon Fibre Split Seat (Disc, LED, OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Pulsar 125 Carbon Split Seat",
+        "Bajaj Pulsar 125 Disc Split Seat",
+        "Pulsar 125 Carbon Fibre"
+      ],
+      "search_tokens": [
+        "125",
+        "2025",
+        "bajaj",
+        "carbon",
+        "commuter",
+        "disc",
+        "fibre",
+        "led",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "pulsar",
+        "seat",
+        "split"
+      ],
+      "record_path": "vehicles/two-wheelers/bajaj_auto/bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
+      "id": "bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj",
+      "model": "Pulsar N160",
+      "variant": "Dual Channel Split Seat USD (2V, OBD2B)",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "sports_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Pulsar N160 USD",
+        "Pulsar N160 Dual ABS",
+        "Bajaj N160 2V USD"
+      ],
+      "search_tokens": [
+        "2026",
+        "2v",
+        "abs",
+        "bajaj",
+        "channel",
+        "dual",
+        "motorcycle",
+        "n160",
+        "obd2b",
+        "petrol",
+        "pulsar",
+        "seat",
+        "split",
+        "sports",
+        "usd"
+      ],
+      "record_path": "vehicles/two-wheelers/bajaj_auto/bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in",
+      "manufacturer_id": "hero_motocorp",
+      "manufacturer_name": "Hero MotoCorp Limited",
+      "brand": "Hero",
+      "model": "HF Deluxe",
+      "variant": "Self-Start Alloy i3S (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Hero HF Deluxe i3S",
+        "HF Deluxe Self Alloy OBD2B",
+        "HF Deluxe 100"
+      ],
+      "search_tokens": [
+        "100",
+        "2025",
+        "alloy",
+        "commuter",
+        "deluxe",
+        "hero",
+        "hf",
+        "i3s",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "self",
+        "start"
+      ],
+      "record_path": "vehicles/two-wheelers/hero_motocorp/hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "hero_pleasure_plus_xtec_zx_obd2b_2025_in",
+      "manufacturer_id": "hero_motocorp",
+      "manufacturer_name": "Hero MotoCorp Limited",
+      "brand": "Hero",
+      "model": "Pleasure+ XTEC",
+      "variant": "ZX (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "petrol_scooter",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Hero Pleasure Plus",
+        "Pleasure+ XTEC ZX",
+        "Hero Pleasure Plus XTEC"
+      ],
+      "search_tokens": [
+        "2025",
+        "hero",
+        "obd2b",
+        "petrol",
+        "pleasure",
+        "plus",
+        "scooter",
+        "xtec",
+        "zx"
+      ],
+      "record_path": "vehicles/two-wheelers/hero_motocorp/hero_pleasure_plus_xtec_zx_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "hero_splendor_plus_i3s_drum_obd2b_2025_in",
@@ -264,6 +456,44 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "hero_xtreme_125r_abs_obd2b_2025_in",
+      "manufacturer_id": "hero_motocorp",
+      "manufacturer_name": "Hero MotoCorp Limited",
+      "brand": "Hero",
+      "model": "Xtreme 125R",
+      "variant": "ABS OBD2B (Single-Channel ABS)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "sports_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Xtreme 125R ABS",
+        "Hero Xtreme 125R Single-Channel ABS",
+        "Xtreme 125R OBD2B"
+      ],
+      "search_tokens": [
+        "125r",
+        "2025",
+        "abs",
+        "channel",
+        "hero",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "single",
+        "sports",
+        "xtreme"
+      ],
+      "record_path": "vehicles/two-wheelers/hero_motocorp/hero_xtreme_125r_abs_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "honda_activa_110_dlx_obd2b_2025_in",
       "manufacturer_id": "honda_hmsi",
       "manufacturer_name": "Honda Motorcycle & Scooter India Pvt. Ltd. (HMSI)",
@@ -298,6 +528,116 @@
       ],
       "record_path": "vehicles/two-wheelers/honda_hmsi/honda_activa_110_dlx_obd2b_2025_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "honda_activa_125_h_smart_obd2b_2025_in",
+      "manufacturer_id": "honda_hmsi",
+      "manufacturer_name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "brand": "Honda",
+      "model": "Activa 125",
+      "variant": "H-Smart (OBD2B, TFT)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "petrol_scooter",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Activa 125 H-Smart",
+        "Activa 125 OBD2B",
+        "Honda Activa 125 Smart Key"
+      ],
+      "search_tokens": [
+        "125",
+        "2025",
+        "activa",
+        "honda",
+        "key",
+        "obd2b",
+        "petrol",
+        "scooter",
+        "smart",
+        "tft"
+      ],
+      "record_path": "vehicles/two-wheelers/honda_hmsi/honda_activa_125_h_smart_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "honda_shine_100_standard_obd2b_2025_in",
+      "manufacturer_id": "honda_hmsi",
+      "manufacturer_name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "brand": "Honda",
+      "model": "Shine 100",
+      "variant": "Standard (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Honda Shine 100",
+        "Shine 100 OBD2B",
+        "Shine 100 Standard"
+      ],
+      "search_tokens": [
+        "100",
+        "2025",
+        "commuter",
+        "honda",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "shine",
+        "standard"
+      ],
+      "record_path": "vehicles/two-wheelers/honda_hmsi/honda_shine_100_standard_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "honda_shine_125_disc_obd2b_2025_in",
+      "manufacturer_id": "honda_hmsi",
+      "manufacturer_name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "brand": "Honda",
+      "model": "Shine 125",
+      "variant": "Disc (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Honda Shine 125 Disc",
+        "CB Shine 125 OBD2B",
+        "Shine 125 2025"
+      ],
+      "search_tokens": [
+        "125",
+        "2025",
+        "cb",
+        "commuter",
+        "disc",
+        "honda",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "shine"
+      ],
+      "record_path": "vehicles/two-wheelers/honda_hmsi/honda_shine_125_disc_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "ola_s1_pro_4_kwh_gen3_2025_in",
@@ -336,6 +676,43 @@
       ],
       "record_path": "vehicles/two-wheelers/ola_electric/ola_s1_pro_4_kwh_gen3_2025_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "revolt_rv400_standard_2025_in",
+      "manufacturer_id": "revolt_motors",
+      "manufacturer_name": "Revolt Intellicorp Private Limited",
+      "brand": "Revolt",
+      "model": "RV400",
+      "variant": "Standard (MyRevolt Connected)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_motorcycle",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Revolt RV 400",
+        "RV400 Standard",
+        "Revolt RV400 Electric"
+      ],
+      "search_tokens": [
+        "2025",
+        "400",
+        "connected",
+        "electric",
+        "motorcycle",
+        "myrevolt",
+        "revolt",
+        "rv",
+        "rv400",
+        "standard"
+      ],
+      "record_path": "vehicles/two-wheelers/revolt_motors/revolt_rv400_standard_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "royal_enfield_classic_350_heritage_j_series_2025_in",
@@ -377,6 +754,50 @@
         "touring"
       ],
       "record_path": "vehicles/two-wheelers/royal_enfield/royal_enfield_classic_350_heritage_j_series_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "royal_enfield_hunter_350_mid_dapper_2026_in",
+      "manufacturer_id": "royal_enfield",
+      "manufacturer_name": "Royal Enfield (A unit of Eicher Motors Limited)",
+      "brand": "Royal Enfield",
+      "model": "Hunter 350",
+      "variant": "Mid / Dapper (Dual-Channel ABS, OBD2B)",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "RE Hunter 350",
+        "HNTR 350",
+        "Hunter 350 Metro Dapper"
+      ],
+      "search_tokens": [
+        "2026",
+        "350",
+        "abs",
+        "channel",
+        "commuter",
+        "dapper",
+        "dual",
+        "enfield",
+        "hntr",
+        "hunter",
+        "metro",
+        "mid",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "re",
+        "royal"
+      ],
+      "record_path": "vehicles/two-wheelers/royal_enfield/royal_enfield_hunter_350_mid_dapper_2026_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -532,6 +953,45 @@
       ],
       "record_path": "vehicles/two-wheelers/tvs_motor/tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "tvs_ntorq_125_race_edition_disc_obd2b_2026_in",
+      "manufacturer_id": "tvs_motor",
+      "manufacturer_name": "TVS Motor Company Limited",
+      "brand": "TVS",
+      "model": "NTORQ 125",
+      "variant": "Race Edition (Disc, SmartXonnect, OBD2B)",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "petrol_scooter",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "TVS Ntorq 125 Race Edition",
+        "Ntorq 125 RE",
+        "Ntorq Race Edition Disc"
+      ],
+      "search_tokens": [
+        "125",
+        "2026",
+        "disc",
+        "edition",
+        "ntorq",
+        "obd2b",
+        "petrol",
+        "race",
+        "re",
+        "scooter",
+        "smartxonnect",
+        "tvs"
+      ],
+      "record_path": "vehicles/two-wheelers/tvs_motor/tvs_ntorq_125_race_edition_disc_obd2b_2026_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in",

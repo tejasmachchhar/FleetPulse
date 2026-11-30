@@ -1,0 +1,182 @@
+{
+  "id": "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_auto",
+    "name": "Mahindra & Mahindra Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "xuv_3xo",
+    "name": "XUV 3XO",
+    "official_product_name": "Mahindra XUV 3XO AX5 1.2L mStallion TCMPFi Petrol 6MT",
+    "variant": "AX5 1.2L TCMPFi Petrol 6MT",
+    "generation": "1st-Gen XUV 3XO (S201)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "S201"
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Sub-4m Compact SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.2L mStallion TCMPFi Turbocharged Petrol with MicroHybrid",
+    "engine_code": "mStallion TCMPFi",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Turbocharged MPFi, 4 valves/cyl, DOHC",
+    "power": 82.0,
+    "power_unit": "kW",
+    "power_alt": "111.5 PS (110 bhp) @ 5,000 rpm",
+    "power_rpm": 5000,
+    "torque": 200.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1500,
+    "torque_notes": "200 Nm @ 1,500-3,500 rpm",
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": "MicroHybrid (Engine Start/Stop)",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 42.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 364.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2600,
+    "length_mm": 3990,
+    "width_mm": 1821,
+    "height_mm": 1647,
+    "ground_clearance_mm": 201,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 18.89,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "1.2L TCMPFi Petrol 6MT ARAI mileage (corroborated CarWale & CarDekho)",
+        "source_url": "https://www.cardekho.com/overview/Mahindra_XUV_3XO/Mahindra_XUV_3XO_AX5.htm"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "205/65 R16",
+    "tire_size_rear": "205/65 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / Unlimited km (+ 3 years free RSA)",
+    "handbook_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw54d8b67d/X3XO/XUV_3XO_Brochure.pdf"
+  },
+  "aliases": [
+    "XUV 3XO AX5 Petrol MT",
+    "Mahindra 3XO AX5 1.2 MT",
+    "XUV 3XO AX5 TCMPFi"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0306",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra XUV 3XO Official Brochure (Jul 2026)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw54d8b67d/X3XO/XUV_3XO_Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0307",
+      "publisher": "CarDekho",
+      "title": "Mahindra XUV 3XO AX5 Specifications",
+      "url": "https://www.cardekho.com/overview/Mahindra_XUV_3XO/Mahindra_XUV_3XO_AX5.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0308",
+      "publisher": "CarWale",
+      "title": "Mahindra XUV 3XO AX5 Specifications",
+      "url": "https://www.carwale.com/mahindra-cars/xuv-3xo/ax5/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.torque_notes",
+      "adopted_value": "200 Nm @ 1,500-3,500 rpm (Official Jul 2026 Brochure & CarDekho)",
+      "conflicting_value": "200 Nm @ 1,500-3,750 rpm (CarWale — matches TGDi band)",
+      "adopted_source_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw54d8b67d/X3XO/XUV_3XO_Brochure.pdf",
+      "conflicting_source_url": "https://www.carwale.com/mahindra-cars/xuv-3xo/ax5/",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained official brochure TCMPFi torque band (1,500-3,500 rpm); CarWale appears to copy the TGDi engine's 1,500-3,750 rpm band."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct from AX5 Luxury TGDi (96 kW / 230 Nm); kerb weight unpublished by Mahindra."
+  }
+}

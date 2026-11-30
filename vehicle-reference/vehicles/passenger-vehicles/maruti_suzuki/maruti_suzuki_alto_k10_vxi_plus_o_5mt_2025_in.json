@@ -1,0 +1,190 @@
+{
+  "id": "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "alto_k10",
+    "name": "Alto K10",
+    "official_product_name": "Maruti Suzuki Alto K10 VXi+(O) 1.0L K10C Petrol 5MT",
+    "variant": "VXi+(O) 1.0L K10C Petrol 5MT",
+    "generation": "3rd Gen (HEARTECT, 6-airbag update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1",
+    "vehicle_type": "Entry Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "K10C Dual Jet, Dual VVT Petrol",
+    "engine_code": "K10C",
+    "engine_displacement_cc": 998.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, 4 valves/cyl, Naturally Aspirated",
+    "power": 50.4,
+    "power_unit": "kW",
+    "power_alt": "68.5 PS (68 bhp) @ 5,600 rpm",
+    "power_rpm": 5600,
+    "torque": 91.1,
+    "torque_unit": "Nm",
+    "torque_rpm": 3400,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 27.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 214.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2380,
+    "length_mm": 3530,
+    "width_mm": 1490,
+    "height_mm": 1520,
+    "ground_clearance_mm": 167,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (BS VI + OBD II)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 24.39,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI / CMVR Rule 115(G)",
+        "source_type": "certified",
+        "conditions": "Official Arena Alto K10 Petrol 5MT figure",
+        "source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/brochures/Arena-Alto-K10-Brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 0W-16",
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "145/80 R13",
+    "tire_size_rear": "145/80 R13",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km (extendable up to 6 years)",
+    "handbook_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/brochures/Arena-Alto-K10-Brochure.pdf"
+  },
+  "aliases": [
+    "Alto K10 VXi+ MT",
+    "Maruti Alto K10 VXi+(O)",
+    "Alto K10 1.0 Petrol 5MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0289",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "Maruti Suzuki Arena Alto K10 Official Brochure",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/brochures/Arena-Alto-K10-Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0290",
+      "publisher": "CarDekho",
+      "title": "Maruti Alto K10 VXI Plus (O) Specifications",
+      "url": "https://www.cardekho.com/overview/Maruti_Alto_K10/Maruti_Alto_K10_VXI_Plus_(O).htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0291",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Alto K10 E20 & Engine Comparison",
+      "url": "https://www.carwale.com/compare-cars/maruti-suzuki-alto-k10-vs-mahindra-e2o-2014-2016/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0292",
+      "publisher": "MotorBabu",
+      "title": "Maruti Suzuki Service Schedule & Oil Grade Reference",
+      "url": "https://motorbabu.com/service-schedule/maruti-suzuki",
+      "source_type": "secondary_service_guide",
+      "covers_fields": [
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "50.4 kW (68.5 PS) @ 5,600 rpm / 91.1 Nm @ 3,400 rpm (MY2025-2026 VXi+(O))",
+      "conflicting_value": "49.0 kW (66.6 PS) @ 5,500 rpm / 89.0 Nm @ 3,500 rpm (2022-2024 2-airbag VXi+)",
+      "adopted_source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/brochures/Arena-Alto-K10-Brochure.pdf",
+      "conflicting_source_url": "https://www.cardekho.com/overview/Maruti_Alto_K10/Maruti_Alto_K10_VXi_BSVI.htm",
+      "resolution_status": "resolved_primary",
+      "notes": "2025/2026 6-airbag VXi+(O) update revised K10C rated output upward; kerb weight left null as 755 kg pertains to earlier 2-airbag VXi."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Maruti Suzuki Arena Alto K10 brochure."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "baseline_version": "1.1.0-batch2",
+  "target_version": "1.2.0-batch3",
+  "baseline_vehicle_count": 60,
+  "target_vehicle_count": 90,
+  "historical_unchanged_byte_exact": 60,
+  "historical_modified_count": 0,
+  "historical_modified_files": [],
+  "historical_removed_count": 0,
+  "historical_removed_files": [],
+  "newly_added_count": 30,
+  "baseline_manufacturers": 38,
+  "baseline_sources": 226,
+  "status": "PASS"
+}

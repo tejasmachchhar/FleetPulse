@@ -1,0 +1,180 @@
+{
+  "id": "hero_xtreme_125r_abs_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "xtreme_125r",
+    "name": "Xtreme 125R",
+    "official_product_name": "Hero Xtreme 125R ABS OBD2B",
+    "variant": "ABS OBD2B (Single-Channel ABS)",
+    "generation": "1st Gen (2025/2026 OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "JAU02"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Sporty 125cc Commuter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-cooled, 4-stroke, single-cylinder, 2-valve, FI",
+    "engine_code": "JA07AV",
+    "engine_displacement_cc": 124.7,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (52.4 x 57.8 mm)",
+    "power": 8.5,
+    "power_unit": "kW",
+    "power_alt": "11.4 bhp (11.55 PS) @ 8,250 rpm",
+    "power_rpm": 8250,
+    "torque": 10.5,
+    "torque_unit": "Nm",
+    "torque_rpm": 6500,
+    "transmission": "5-Speed Constant Mesh Manual (Wet Multi-Plate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 10.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 136.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1319,
+    "length_mm": 2009,
+    "width_mm": 793,
+    "height_mm": 1051,
+    "ground_clearance_mm": 180,
+    "seat_height_mm": 794
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 66.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "WMTC (BS VI)",
+        "source_type": "certified",
+        "conditions": "Official Hero MotoCorp Xtreme 125R WMTC fuel efficiency",
+        "source_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/performance/content-fragments/xtreme-125r/assets/specifications/xtreme-125-brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "Hero 4T Plus SAE 10W-30 (API SL, JASO MA2)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.2 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-17 49P Tubeless",
+    "tire_size_rear": "120/80-17 61P Tubeless",
+    "tire_pressure_front_psi": 27,
+    "tire_pressure_rear_psi": 29,
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "Paid every 3,000 km or 90 days; engine oil replaced every 6,000 km",
+    "warranty": "5 years / 70,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Xtreme-125R-Feb-2024.pdf"
+  },
+  "aliases": [
+    "Xtreme 125R ABS",
+    "Hero Xtreme 125R Single-Channel ABS",
+    "Xtreme 125R OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0265",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Xtreme 125R Official Owner's Manual (Feb 2024 PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Xtreme-125R-Feb-2024.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0266",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Xtreme 125R Official 2026 Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/performance/content-fragments/xtreme-125r/assets/specifications/xtreme-125-brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0267",
+      "publisher": "Autocar India",
+      "title": "Hero Xtreme 125R ABS OBD2B Specifications",
+      "url": "https://www.autocarindia.com/bikes/hero-motocorp/xtreme-125r/abs-obd2b",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "136 kg / 793 mm W / 1051 mm H / 130 mm rear drum (Single-Channel ABS OBD2B)",
+      "conflicting_value": "137 kg / 795 mm W / 1060 mm H / 220 mm rear disc (2026 Dual-Channel ABS brochure)",
+      "adopted_source_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Xtreme-125R-Feb-2024.pdf",
+      "conflicting_source_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/performance/content-fragments/xtreme-125r/assets/specifications/xtreme-125-brochure.pdf",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Locked Single-Channel ABS OBD2B (VIN JAU02) separately from the higher-spec 2026 Dual-Channel ABS rear-disc variant."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Hero Owner's Manual and 2026 Brochure."
+  }
+}

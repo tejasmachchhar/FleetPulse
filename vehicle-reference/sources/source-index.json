@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
-  "source_count": 226,
+  "database_version": "1.2.0-batch3",
+  "source_count": 321,
   "sources": [
     {
       "source_id": "src_0001",
@@ -949,7 +949,8 @@
       "reliability_tier": "tier_1_official",
       "accessed_date": "2026-11-21",
       "referenced_by": [
-        "tata_nexon_ev_empowered_45_2025_in"
+        "tata_nexon_ev_empowered_45_2025_in",
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
       ]
     },
     {
@@ -2714,6 +2715,1147 @@
       "accessed_date": "2026-11-21",
       "referenced_by": [
         "vst_shakti_130_di_power_tiller_13hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0227",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "HMSI Launches New 2025 Shine 125 (OBD2B) Official Press Release",
+      "url": "https://www.honda2wheelersindia.com/news/honda-motorcycle-scooter-india-launches-new-2025-shine-125-naye-india-ki-amazing-shine",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_125_disc_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0228",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Shine 125 Official Product & Specifications Page",
+      "url": "https://www.honda2wheelersindia.com/motorcycle/shine-125-limited-edition",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_125_disc_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0229",
+      "publisher": "BikeWale",
+      "title": "Honda Shine 125 Specifications & Mileage",
+      "url": "https://www.bikewale.com/honda-bikes/shine-125/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_125_disc_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0230",
+      "publisher": "BikeDekho",
+      "title": "Honda Shine 125 Specifications",
+      "url": "https://www.bikedekho.com/honda/shine/specifications",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_125_disc_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0231",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Shine 100 Official Product & Specifications Page",
+      "url": "https://www.honda2wheelersindia.com/motorcycle/shine-100",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_100_standard_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0232",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "HMSI Launches OBD2B Shine 100 Official Press Release",
+      "url": "https://www.honda2wheelersindia.com/news/honda-motorcycle-and-scooter-india-launches-obd2b-shine-100-naye-india-ki-amazing-shine",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_100_standard_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0233",
+      "publisher": "BikeWale",
+      "title": "Honda Shine 100 Specifications & Features",
+      "url": "https://www.bikewale.com/honda-bikes/shine-100/specifications-features/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_shine_100_standard_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0234",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Official Digital Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/scooters/content-fragments/pleasure-plus-xtec/assets/hero-pleasure-plus-updated.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_pleasure_plus_xtec_zx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0235",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Owner's Manual (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/pleasure_plus_xtec_jul_2024_festive.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_pleasure_plus_xtec_zx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0236",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Official Mileage Page",
+      "url": "https://www.heromotocorp.com/en-in/scooters/pleasure-plus-xtec-mileage.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_pleasure_plus_xtec_zx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0237",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe Official Digital Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/practical/content-fragments/hf-deluxe/assets/hf-deluxe-brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0238",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe FI Owner's Manual (Jan 2020 PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/HF_Deluxe_FI_(Jan_2020).pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0239",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe Official Mileage Page",
+      "url": "https://www.heromotocorp.com/en-in/motorcycles/hf-deluxe-mileage.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0240",
+      "publisher": "BikeWale",
+      "title": "Hero HF Deluxe OBD2B Specifications",
+      "url": "https://www.bikewale.com/hero-bikes/hf-deluxe/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0241",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Auto Pulsar 125 Official Lineup Page",
+      "url": "https://www.bajajauto.com/bikes/pulsar/pulsar-125",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0242",
+      "publisher": "Bajaj Auto Limited (Nepal)",
+      "title": "Bajaj Pulsar 125 Official Engine Specifications",
+      "url": "https://www.bajajauto.com/en-np/bikes/pulsar-125",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0243",
+      "publisher": "ZigWheels",
+      "title": "Bajaj Pulsar 125 [2019-2026] Carbon Fibre Split Seat LED Specifications",
+      "url": "https://www.zigwheels.com/bajaj-bikes/pulsar-125-2019-2026/carbon-disc-split-seat-led",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0244",
+      "publisher": "Autocar India",
+      "title": "Bajaj Pulsar 125 Carbon Fibre Split Seat Comparison",
+      "url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-125-carbon-fibre-split-seat-vs-bajaj-pulsar-ns125-standard",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0245",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS NTORQ 125 Official Owner's Manual (Rev 2, Mar 2026 PDF)",
+      "url": "https://www.tvsmotor.com/-/media/Feature/Owners/20-03-26/TVS-NTORQ.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tvs_ntorq_125_race_edition_disc_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0246",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS NTORQ 125 Technical Specifications",
+      "url": "https://www.tvsmotor.com/tvs-ntorq/technical-specification",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tvs_ntorq_125_race_edition_disc_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0247",
+      "publisher": "BikeWale",
+      "title": "TVS Ntorq 125 Specifications & Features",
+      "url": "https://www.bikewale.com/tvs-bikes/ntorq-125/specifications-features/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tvs_ntorq_125_race_edition_disc_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0248",
+      "publisher": "BikeDekho",
+      "title": "TVS Ntorq 125 Race Edition Specifications",
+      "url": "https://www.bikedekho.com/tvs/ntorq-125-race-edition-bs6.html",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tvs_ntorq_125_race_edition_disc_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0249",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar N160 Dual Channel ABS USD Owner's Manual (Rev. 04 Jan 2026)",
+      "url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-n160_dual_channel_abs_usd.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0250",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar N160 Official Digital Brochure (PDF)",
+      "url": "https://www.bajajauto.com/-/media/Assets/bajajauto/bikes/n160-broucher/pulsar-n160-digital-brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0251",
+      "publisher": "Autocar India",
+      "title": "Bajaj Pulsar N160 vs Royal Enfield Hunter 350 Comparison",
+      "url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in",
+        "royal_enfield_hunter_350_mid_dapper_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0252",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield 2026 Hunter 350 Technical Specifications (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-hunter-350-technical-specifications-2026.pdf",
+      "source_type": "official_spec_sheet",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "royal_enfield_hunter_350_mid_dapper_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0253",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield Hunter 350 Dual-Channel Owner's Manual (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/royal-enfield/hunter-350/owners-manual/hunter-350-dual-channel.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "royal_enfield_hunter_350_mid_dapper_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0254",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Activa 125 OBD2B Official Brochure (PDF)",
+      "url": "https://haikuhonda.com/wp-content/uploads/2025/05/Activa-125-OBDBBrochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_activa_125_h_smart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0255",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "HMSI Launches New 2025 Activa 125 Official Press Release",
+      "url": "https://www.honda2wheelersindia.com/news/honda-motorcycle-and-scooter-india-launches-new-2025-activa-125-scooter-bole-toh-activa",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_activa_125_h_smart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0256",
+      "publisher": "BikeWale",
+      "title": "Honda Activa 125 Specifications & Features",
+      "url": "https://www.bikewale.com/honda-bikes/activa-125/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "honda_activa_125_h_smart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0257",
+      "publisher": "Ather Energy Limited",
+      "title": "Ather Rizta Official Specification Sheet (Sep 2025 PDF)",
+      "url": "https://media.atherenergy.com/Rizta-Spec-Sheet.pdf",
+      "source_type": "official_spec_sheet",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "ather_rizta_z_2_9_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0258",
+      "publisher": "Ather Energy Limited",
+      "title": "Ather Rizta Live Specifications Page",
+      "url": "https://www.atherenergy.com/rizta/specifications",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "ather_rizta_z_2_9_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0259",
+      "publisher": "Ather Energy Limited",
+      "title": "Ather Rizta Z Quick Start Guide (PDF)",
+      "url": "https://media.atherenergy.com/Rizta%20Z%20Quick%20Start%20Guide.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "ather_rizta_z_2_9_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0260",
+      "publisher": "Ather Energy",
+      "title": "Ather Care Service Interval FAQ",
+      "url": "https://atherenergy.com.np/faq/vehicle/ather-care",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "ather_rizta_z_2_9_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0261",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt RV400 Official Product Page",
+      "url": "https://www.revoltmotors.com/rv400",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "revolt_rv400_standard_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0262",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt RV400 Official Brochure (PDF)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2025/4/503070120/LR/BE/OM/147074977/revolt-rv400-electric-bike.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "revolt_rv400_standard_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0263",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt Motors Maintenance Tips & Motor Power Explained",
+      "url": "https://www.revoltmotors.com/blog/electric-bike-maintenance-tips",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "revolt_rv400_standard_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0264",
+      "publisher": "BikeWale",
+      "title": "Revolt RV400 Dimensions & Specifications",
+      "url": "https://www.bikewale.com/revolt-bikes/rv400/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "revolt_rv400_standard_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0265",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Xtreme 125R Official Owner's Manual (Feb 2024 PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Xtreme-125R-Feb-2024.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_xtreme_125r_abs_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0266",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Xtreme 125R Official 2026 Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/performance/content-fragments/xtreme-125r/assets/specifications/xtreme-125-brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_xtreme_125r_abs_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0267",
+      "publisher": "Autocar India",
+      "title": "Hero Xtreme 125R ABS OBD2B Specifications",
+      "url": "https://www.autocarindia.com/bikes/hero-motocorp/xtreme-125r/abs-obd2b",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hero_xtreme_125r_abs_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0268",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Maxima Z Official Product & Specifications Page",
+      "url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-z",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_maxima_z_cng_236_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0269",
+      "publisher": "91Trucks",
+      "title": "Bajaj Maxima Z 4-Seater CNG Specifications",
+      "url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-z/4seater-cng",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_maxima_z_cng_236_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0270",
+      "publisher": "TrucksDekho",
+      "title": "Bajaj Maxima Z CNG Specifications & Mileage",
+      "url": "https://trucks.cardekho.com/en/trucks/bajaj/maxima",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "bajaj_maxima_z_cng_236_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0271",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Piaggio Apé E-City MAXX Official 4-Page Brochure (PDF)",
+      "url": "https://piaggio-cv.co.in/wp-content/themes/piaggio/assets/pdf/Ape_e_city_fx_max/4%20Pager%20Ape%20E-City%20MAX_English.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "piaggio_ape_e_city_maxx_8_6_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0272",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Piaggio Apé E-City MAXX Fixed Battery Official Product Page",
+      "url": "https://piaggio-cv.co.in/electric/ape-e-city-fx-max-fixed/",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "piaggio_ape_e_city_maxx_8_6_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0273",
+      "publisher": "Piaggio Vehicles Private Limited",
+      "title": "Legacy 2022 Apé E-City FX MAX Brochure (PDF Reference)",
+      "url": "https://piaggio-cv.co.in/apeelectrik/wp-content/uploads/2022/12/ape-e-city-english.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "piaggio_ape_e_city_maxx_8_6_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0274",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "Maruti Suzuki Arena Brezza Official Brochure (MY2025)",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/brezza/brochures/Arena-Brezza-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_brezza_zxi_smart_hybrid_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0275",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "The New Brezza Official Brochure (MY2026 6MT Facelift Reference)",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/brezza/final-new-brezza/brochure/The-New-Brezza-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_brezza_zxi_smart_hybrid_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0276",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Tiago ICE Official Specifications",
+      "url": "https://cars.tatamotors.com/tiago/ice/specifications.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_tiago_xz_revotron_petrol_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0277",
+      "publisher": "Tata Passenger Electric Mobility Limited",
+      "title": "Tata Tiago.ev Official Specifications",
+      "url": "https://ev.tatamotors.com/tiago/ev/specifications.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_tiago_ev_xz_plus_tech_lux_lr_24kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0278",
+      "publisher": "Tata Passenger Electric Mobility Limited",
+      "title": "Tata Curvv.ev Official Specifications",
+      "url": "https://ev.tatamotors.com/curvv/ev/specifications.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0279",
+      "publisher": "Tata Motors Limited",
+      "title": "Tata Curvv.ev Official Launch Press Release (Aug 2024)",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2024/08/Press-Release-Tata-Motors-disrupts-the-mid-SUV-segment-with-Indias-first-SUV-Coupe.pdf",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0280",
+      "publisher": "CarDekho",
+      "title": "Tata Curvv EV Empowered Plus A 55 Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Curvv_EV/Tata_Curvv_EV_Empowered_Plus_A_55.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0281",
+      "publisher": "Cars24",
+      "title": "Tata Curvv EV Range Test & C75 Review",
+      "url": "https://www.cars24.com/news/reviews/tata-curvv-ev-range-test-how-close-is-it-to-the-claimed-range/",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0282",
+      "publisher": "Bharat NCAP",
+      "title": "Bharat NCAP Safety Assessment — Tata Curvv.ev EMP + A 55",
+      "url": "https://www.bncap.in/vehicle/tata-curvv-ev/",
+      "source_type": "government_certification",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_ev_empowered_plus_a_55kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0283",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Curvv Official Product Note & Spec Sheet (Sep 2024)",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2024/09/Tata-Curvv_Product-Note-Spec-Sheet.pdf",
+      "source_type": "official_spec_sheet",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0284",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Curvv ICE Official Specifications",
+      "url": "https://tata.cars/curvv/ice/specifications.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0285",
+      "publisher": "CarDekho",
+      "title": "Tata Curvv Accomplished S Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Curvv/Tata_Curvv_Accomplished_S.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0286",
+      "publisher": "CarWale",
+      "title": "Tata Curvv Smart Specifications (E20 & Valvetrain Cross-Check)",
+      "url": "https://www.carwale.com/tata-cars/curvv/smart/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0287",
+      "publisher": "ACKO Drive",
+      "title": "Tata Curvv Service Schedule & Maintenance Costs",
+      "url": "https://ackodrive.com/car-guide/tata-curvv-service-schedule-and-maintenance-costs/",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0288",
+      "publisher": "Ride N Repair",
+      "title": "Tata Curvv Service Cost & Schedule 2026",
+      "url": "https://www.ridenrepair.com/blog-details/tata-curvv-service-cost-2026",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_curvv_accomplished_s_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0289",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "Maruti Suzuki Arena Alto K10 Official Brochure",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/brochures/Arena-Alto-K10-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0290",
+      "publisher": "CarDekho",
+      "title": "Maruti Alto K10 VXI Plus (O) Specifications",
+      "url": "https://www.cardekho.com/overview/Maruti_Alto_K10/Maruti_Alto_K10_VXI_Plus_(O).htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0291",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Alto K10 E20 & Engine Comparison",
+      "url": "https://www.carwale.com/compare-cars/maruti-suzuki-alto-k10-vs-mahindra-e2o-2014-2016/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0292",
+      "publisher": "MotorBabu",
+      "title": "Maruti Suzuki Service Schedule & Oil Grade Reference",
+      "url": "https://motorbabu.com/service-schedule/maruti-suzuki",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_alto_k10_vxi_plus_o_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0293",
+      "publisher": "Maruti Suzuki India Limited (NEXA)",
+      "title": "Maruti Suzuki NEXA Fronx Official Brochure",
+      "url": "https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/fronx/documents/NEXA-Fronx-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "maruti_suzuki_fronx_delta_plus_k12n_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0294",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Nexon Official Digital Brochure (PDF)",
+      "url": "https://img.gaadicdn.com/brochures/files/Tata-Nexon/Smart/1775216421859/nexon-digital-brochure-(1).pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "tata_nexon_creative_revotron_6mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0295",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Grand i10 NIOS Official Brochure (Sep 2026)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/grand-i10-nios.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0296",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Grand i10 NIOS 2026 Owner's Manual (PDF)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/connect-to-service/owners-manual/2026/grand-i10-nios-manual26.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0297",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Venue Digital Brochure (Jan 2025)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/Venue-Digital-Brochure-202501.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_venue_sx_kappa_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0298",
+      "publisher": "Autocar India",
+      "title": "New 2nd-Gen Hyundai Venue Launch & Specifications",
+      "url": "https://www.autocarindia.com/car-news/new-hyundai-venue-launched-at-rs-790-lakh-438352",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_venue_sx_kappa_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0299",
+      "publisher": "Autocar India",
+      "title": "Hyundai Venue Technical Specifications",
+      "url": "https://www.autocarindia.com/cars/hyundai/venue/specifications",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_venue_sx_kappa_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0300",
+      "publisher": "CarWale",
+      "title": "Hyundai Venue [2023-2025] SX 1.2 Petrol Specifications",
+      "url": "https://www.carwale.com/used/ahmedabad/hyundai-venue/r8lvlxfq/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_venue_sx_kappa_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0301",
+      "publisher": "CarDekho",
+      "title": "Hyundai Venue 2022-2025 Mileage Reference",
+      "url": "https://www.cardekho.com/hyundai/venue-2022-2025/mileage",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "hyundai_venue_sx_kappa_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0302",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "New Mahindra Bolero Official Brochure (Sep 2026)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwd7498646/Bolero/BoleroBrochure_220926.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_b6_o_mhawk75_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0303",
+      "publisher": "CarWale",
+      "title": "Mahindra Bolero B6 (O) Specifications",
+      "url": "https://www.carwale.com/mahindra-cars/bolero/b6-o/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_b6_o_mhawk75_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0304",
+      "publisher": "ZigWheels",
+      "title": "Mahindra Bolero Technical Specifications",
+      "url": "https://www.zigwheels.com/mahindra-cars/bolero/specifications/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_b6_o_mhawk75_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0305",
+      "publisher": "ProSensor Parts Reference",
+      "title": "Mahindra BS6 Bolero Urea Tank Assembly (#0906AAB00261N)",
+      "url": "https://prosensor.in/product/mahindra-bs6-urea-tank",
+      "source_type": "secondary_portal",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_b6_o_mhawk75_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0306",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra XUV 3XO Official Brochure (Jul 2026)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw54d8b67d/X3XO/XUV_3XO_Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0307",
+      "publisher": "CarDekho",
+      "title": "Mahindra XUV 3XO AX5 Specifications",
+      "url": "https://www.cardekho.com/overview/Mahindra_XUV_3XO/Mahindra_XUV_3XO_AX5.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0308",
+      "publisher": "CarWale",
+      "title": "Mahindra XUV 3XO AX5 Specifications",
+      "url": "https://www.carwale.com/mahindra-cars/xuv-3xo/ax5/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0309",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra Maha Bolero Pik-Up 1.7T Official Press Release (PDF)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/hi_IN/-/media/project/mahindra/dotcom/mahindra/in-news---home/pr/brochure/1st.pdf",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in"
+      ]
+    },
+    {
+      "source_id": "src_0310",
+      "publisher": "TrucksDekho",
+      "title": "Mahindra Bolero Pik-Up ExtraLong BS6 Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/mahindra/bolero-pikup-extralong-bs6",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in"
+      ]
+    },
+    {
+      "source_id": "src_0311",
+      "publisher": "91Trucks",
+      "title": "Mahindra Bolero Pik-Up ExtraLong 1.7T Specifications",
+      "url": "https://www.91trucks.com/trucks/mahindra/bolero-pikup-extralong/17t",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in"
+      ]
+    },
+    {
+      "source_id": "src_0312",
+      "publisher": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "title": "Eicher Pro 2049 Official Product & Specifications Page",
+      "url": "https://www.eichertrucksandbuses.com/light-medium-duty-trucks/sub-5-ton/pro-2049",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "eicher_pro_2049_2935_wb_bs6_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0313",
+      "publisher": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "title": "Eicher Pro 2049 Official BS6 Brochure (PDF)",
+      "url": "https://www.psnauto.com/brochure/Pro_2049.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "eicher_pro_2049_2935_wb_bs6_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0314",
+      "publisher": "TrucksDekho",
+      "title": "Eicher Pro 2049 Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/eicher/pro-2049",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "eicher_pro_2049_2935_wb_bs6_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0315",
+      "publisher": "Mahindra & Mahindra Limited (Farm Equipment Sector)",
+      "title": "Mahindra 575 YUVO TECH+ 2WD Official Product Page",
+      "url": "https://www.mahindratractor.com/tractors/575-yuvo-tech",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_575_yuvo_tech_plus_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0316",
+      "publisher": "TractorsDekho",
+      "title": "Mahindra 575 YUVO TECH+ Specifications",
+      "url": "https://www.tractorsdekho.com/mahindra-tractors/575-yuvo-tech-plus/specifications",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_575_yuvo_tech_plus_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0317",
+      "publisher": "TractorNext",
+      "title": "Mahindra 575 YUVO TECH+ Specifications",
+      "url": "https://www.tractornext.com/tractor/mahindra-575-yuvo-tech-tractor",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "mahindra_575_yuvo_tech_plus_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0318",
+      "publisher": "Swaraj Tractors",
+      "title": "Swaraj 855 FE 2WD Official Product Page",
+      "url": "https://www.swarajtractors.com/swaraj-855-fe-tractor",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "swaraj_855_fe_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0319",
+      "publisher": "Swaraj Tractors",
+      "title": "Swaraj 855 FE Official Brochure PDF (2023)",
+      "url": "https://www.swarajtractors.com/sites/default/files/2023-09/855FE_Hindi_brochure_020923.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "swaraj_855_fe_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0320",
+      "publisher": "TractorJunction",
+      "title": "Swaraj 855 FE Specifications & Warranty",
+      "url": "https://www.tractorjunction.com/swaraj-tractor/855-fe/",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "swaraj_855_fe_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0321",
+      "publisher": "TractorGyan",
+      "title": "Swaraj 855 FE Specifications",
+      "url": "https://tractorgyan.com/tractor/swaraj-855-fe/23",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-30",
+      "referenced_by": [
+        "swaraj_855_fe_2wd_2025_in"
       ]
     }
   ]

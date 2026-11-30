@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.2.0-batch3",
   "category_slug": "three-wheelers",
-  "record_count": 10,
+  "record_count": 12,
   "records": [
     {
       "id": "atul_gem_paxx_cng_aqua_395cc_2025_in",
@@ -47,6 +47,46 @@
       ],
       "record_path": "vehicles/three-wheelers/atul_auto/atul_gem_paxx_cng_aqua_395cc_2025_in.json",
       "verification_status": "officially_verified"
+    },
+    {
+      "id": "bajaj_maxima_z_cng_236_2025_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj",
+      "model": "Maxima Z",
+      "variant": "Maxima Z CNG 236.2 cc (D+3, OBD-2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "passenger_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng",
+      "aliases": [
+        "Bajaj RE Maxima Z CNG",
+        "Maxima Z 4-Seater CNG",
+        "Bajaj Maxima Z CNG"
+      ],
+      "search_tokens": [
+        "2025",
+        "236",
+        "2b",
+        "auto",
+        "bajaj",
+        "cc",
+        "cng",
+        "maxima",
+        "obd",
+        "passenger",
+        "re",
+        "rickshaw",
+        "seater"
+      ],
+      "record_path": "vehicles/three-wheelers/bajaj_auto/bajaj_maxima_z_cng_236_2025_in.json",
+      "verification_status": "cross_verified"
     },
     {
       "id": "bajaj_re_cng_236cc_2025_in",
@@ -295,6 +335,48 @@
       ],
       "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_city_plus_230_cng_2025_in.json",
       "verification_status": "secondary_source"
+    },
+    {
+      "id": "piaggio_ape_e_city_maxx_8_6_kwh_2025_in",
+      "manufacturer_id": "piaggio_india",
+      "manufacturer_name": "Piaggio Vehicles Private Limited",
+      "brand": "Piaggio",
+      "model": "Apé E-City MAXX",
+      "variant": "Fixed Battery 8.6 kWh LFP (D+3)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "electric_three_wheeler",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Piaggio Ape E-City FX Max Fixed",
+        "Ape E-City MAXX 8.6 kWh",
+        "Piaggio Ape E-City Maxx"
+      ],
+      "search_tokens": [
+        "2025",
+        "ap",
+        "ape",
+        "battery",
+        "city",
+        "electric",
+        "fixed",
+        "fx",
+        "kwh",
+        "lfp",
+        "max",
+        "maxx",
+        "piaggio",
+        "three",
+        "wheeler"
+      ],
+      "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_e_city_maxx_8_6_kwh_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "piaggio_ape_xtra_ldx_2100_diesel_2025_in",

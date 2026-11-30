@@ -1,0 +1,179 @@
+{
+  "id": "tata_tiago_ev_xz_plus_tech_lux_lr_24kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_ev",
+    "name": "Tata Passenger Electric Mobility Limited",
+    "brand": "Tata.ev"
+  },
+  "model": {
+    "id": "tiago_ev",
+    "name": "Tiago.ev",
+    "official_product_name": "Tata Tiago.ev XZ+ Tech LUX Long Range (24 kWh)",
+    "variant": "XZ+ Tech LUX LR (24 kWh)",
+    "generation": "1st Gen (MY2025)",
+    "year": 2025,
+    "model_years": [
+      2025
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1",
+    "vehicle_type": "Electric Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 55.0,
+    "power_unit": "kW",
+    "power_alt": "74.8 PS",
+    "power_rpm": null,
+    "torque": 114.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic",
+    "gear_count": 1,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Permanent Magnet Synchronous Motor (PMSM)",
+      "peak_power_kw": 55.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 114.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 24.0,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion (IP67 liquid-cooled)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 24.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 240.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2400,
+    "length_mm": 3769,
+    "width_mm": 1677,
+    "height_mm": 1536,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "ARAI MIDC (Part 1 + Part 2)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 293.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "MIDC P1+P2",
+        "source_type": "certified",
+        "conditions": "MY2025 24 kWh Long Range certified MIDC P1+P2 range",
+        "source_url": "https://ev.tatamotors.com/tiago/ev/specifications.html"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": null,
+        "value_min": 205.0,
+        "value_max": 215.0,
+        "unit": "km",
+        "test_cycle": "Tata C75 Real-World",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Tata.ev C75 real-world range estimate",
+        "source_url": "https://ev.tatamotors.com/tiago/ev/specifications.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "175/65 R14",
+    "tire_size_rear": "175/65 R14",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,25,000 km vehicle; 8 years / 1,60,000 km battery (2026 MY adds Lifetime HV Battery warranty for 1st private owner)",
+    "handbook_url": "https://ev.tatamotors.com/tiago/ev/specifications.html"
+  },
+  "aliases": [
+    "Tiago.ev LR 24 kWh",
+    "Tata Tiago EV XZ+ Tech LUX",
+    "Tiago EV Long Range"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0277",
+      "publisher": "Tata Passenger Electric Mobility Limited",
+      "title": "Tata Tiago.ev Official Specifications",
+      "url": "https://ev.tatamotors.com/tiago/ev/specifications.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "293 km MIDC P1+P2 (MY2025)",
+      "conflicting_value": "285 km MIDC P1+P2 (MY2026 spec revision)",
+      "adopted_source_url": "https://ev.tatamotors.com/tiago/ev/specifications.html",
+      "conflicting_source_url": "https://ev.tatamotors.com/tiago/ev/specifications.html",
+      "resolution_status": "resolved_primary",
+      "notes": "MY2025 24 kWh certified range is 293 km MIDC P1+P2 (205-215 km C75 real-world); 2026 update cites 285 km."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct BEV record separated from ICE Tata Tiago; kerb/gross weight unpublished by Tata.ev."
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "id": "royal_enfield_hunter_350_mid_dapper_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "royal_enfield",
+    "name": "Royal Enfield (A unit of Eicher Motors Limited)",
+    "brand": "Royal Enfield"
+  },
+  "model": {
+    "id": "hunter_350",
+    "name": "Hunter 350",
+    "official_product_name": "Royal Enfield Hunter 350 (Mid / Dapper)",
+    "variant": "Mid / Dapper (Dual-Channel ABS, OBD2B)",
+    "generation": "1st Gen (2025/2026 J-Series Refresh)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "ME3J3D5F"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Neo-Retro Roadster"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-cylinder, 4-stroke, SOHC, 2-valve, air-oil cooled, EFI",
+    "engine_code": "J3A5F",
+    "engine_displacement_cc": 349.34,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC, 2-valve (72.0 x 85.8 mm)",
+    "power": 14.87,
+    "power_unit": "kW",
+    "power_alt": "20.2 bhp @ 6,100 rpm",
+    "power_rpm": 6100,
+    "torque": 27.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4000,
+    "transmission": "5-Speed Constant Mesh Manual (Assist & Slipper Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 13.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 181.0,
+    "gross_weight_kg": 360.0,
+    "payload_kg": 180.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1370,
+    "length_mm": 2055,
+    "width_mm": 810,
+    "height_mm": 1070,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 36.2,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "ARAI mileage per Autocar India (omitted in RE tech spec PDF)",
+        "source_url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 15W-50 (API SL, JASO MA2 Semi-Synthetic)",
+    "engine_oil_capacity_liters": 1.7,
+    "engine_oil_capacity_notes": "1.7 L service refill; 2.2 L dry fill",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "110/70-17 54P Tubeless",
+    "tire_size_rear": "140/70-17 66P Tubeless",
+    "tire_pressure_front_psi": 29,
+    "tire_pressure_rear_psi": "32 (solo) / 36 (pillion)",
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "1st at 500 km/45d; subsequent every 5,000 km or 6 months (oil & filter every 10,000 km / 12 months)",
+    "warranty": "3 years / 30,000 km",
+    "handbook_url": "https://www.royalenfield.com/content/dam/royal-enfield/hunter-350/owners-manual/hunter-350-dual-channel.pdf"
+  },
+  "aliases": [
+    "RE Hunter 350",
+    "HNTR 350",
+    "Hunter 350 Metro Dapper"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0252",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield 2026 Hunter 350 Technical Specifications (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-hunter-350-technical-specifications-2026.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0253",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield Hunter 350 Dual-Channel Owner's Manual (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/royal-enfield/hunter-350/owners-manual/hunter-350-dual-channel.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0251",
+      "publisher": "Autocar India",
+      "title": "Bajaj Pulsar N160 vs Royal Enfield Hunter 350 Comparison",
+      "url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.ground_clearance_mm",
+      "adopted_value": "160 mm GC / 790 mm seat height / Assist & Slipper clutch (2026 Official PDF)",
+      "conflicting_value": "150 mm GC / 800 mm seat height / conventional clutch (Archived 2022 Owner's Manual)",
+      "adopted_source_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-hunter-350-technical-specifications-2026.pdf",
+      "conflicting_source_url": "https://www.royalenfield.com/content/dam/royal-enfield/hunter-350/owners-manual/hunter-350-dual-channel.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "2025/2026 Hunter 350 refresh increased ground clearance to 160 mm, lowered seat to 790 mm, and added Assist & Slipper clutch."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official 2026 RE Technical Specifications PDF and Dual-Channel Owner's Manual."
+  }
+}

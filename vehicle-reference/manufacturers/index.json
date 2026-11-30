@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
-  "manufacturer_count": 38,
+  "database_version": "1.2.0-batch3",
+  "manufacturer_count": 40,
   "manufacturers": [
     {
       "id": "ashok_leyland",
@@ -25,7 +25,7 @@
       "categories": [
         "two_wheeler"
       ],
-      "record_count": 2
+      "record_count": 3
     },
     {
       "id": "atul_auto",
@@ -50,7 +50,7 @@
         "three_wheeler",
         "two_wheeler"
       ],
-      "record_count": 3
+      "record_count": 6
     },
     {
       "id": "cnh_new_holland",
@@ -110,7 +110,7 @@
       "categories": [
         "two_wheeler"
       ],
-      "record_count": 2
+      "record_count": 5
     },
     {
       "id": "honda_cars_india",
@@ -134,7 +134,7 @@
       "categories": [
         "two_wheeler"
       ],
-      "record_count": 1
+      "record_count": 4
     },
     {
       "id": "hyundai_india",
@@ -146,7 +146,7 @@
       "categories": [
         "passenger_vehicle"
       ],
-      "record_count": 1
+      "record_count": 3
     },
     {
       "id": "isuzu_india",
@@ -231,7 +231,7 @@
         "commercial_vehicle",
         "passenger_vehicle"
       ],
-      "record_count": 2
+      "record_count": 5
     },
     {
       "id": "mahindra_mlmm",
@@ -256,7 +256,7 @@
       "categories": [
         "agricultural"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "maruti_suzuki",
@@ -269,7 +269,7 @@
         "commercial_vehicle",
         "passenger_vehicle"
       ],
-      "record_count": 7
+      "record_count": 10
     },
     {
       "id": "ola_electric",
@@ -293,7 +293,19 @@
       "categories": [
         "three_wheeler"
       ],
-      "record_count": 2
+      "record_count": 3
+    },
+    {
+      "id": "revolt_motors",
+      "name": "Revolt Intellicorp Private Limited",
+      "brand": "Revolt",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://www.revoltmotors.com/",
+      "categories": [
+        "two_wheeler"
+      ],
+      "record_count": 1
     },
     {
       "id": "royal_enfield",
@@ -305,7 +317,7 @@
       "categories": [
         "two_wheeler"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "sonalika_itl",
@@ -341,7 +353,7 @@
       "categories": [
         "agricultural"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "tafe_eicher",
@@ -389,7 +401,7 @@
       "categories": [
         "passenger_vehicle"
       ],
-      "record_count": 1
+      "record_count": 3
     },
     {
       "id": "tata_motors_pv",
@@ -401,7 +413,7 @@
       "categories": [
         "passenger_vehicle"
       ],
-      "record_count": 1
+      "record_count": 4
     },
     {
       "id": "toyota_kirloskar",
@@ -426,7 +438,19 @@
         "three_wheeler",
         "two_wheeler"
       ],
-      "record_count": 5
+      "record_count": 6
+    },
+    {
+      "id": "vecv_eicher",
+      "name": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "brand": "Eicher",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://www.eichertrucksandbuses.com/",
+      "categories": [
+        "commercial_vehicle"
+      ],
+      "record_count": 1
     },
     {
       "id": "vst_tillers",

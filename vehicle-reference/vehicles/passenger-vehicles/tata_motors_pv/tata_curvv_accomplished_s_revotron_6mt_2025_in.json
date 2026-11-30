@@ -1,0 +1,210 @@
+{
+  "id": "tata_curvv_accomplished_s_revotron_6mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_pv",
+    "name": "Tata Motors Passenger Vehicles Limited",
+    "brand": "Tata Motors"
+  },
+  "model": {
+    "id": "curvv",
+    "name": "Curvv",
+    "official_product_name": "Tata Curvv Accomplished S 1.2L Revotron Turbo Petrol 6MT",
+    "variant": "Accomplished S 1.2L Revotron Turbo Petrol 6MT",
+    "generation": "1st Gen (ATLAS, pre-Sep 2026 Series X)",
+    "year": 2025,
+    "model_years": [
+      2024,
+      2025
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "SUV Coupé"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.2L Revotron Turbocharged Petrol",
+    "engine_code": "Revotron 1.2L Turbo",
+    "engine_displacement_cc": 1199.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Turbocharged (valvetrain 2V vs 4V/cyl conflicted across portals)",
+    "power": 88.2,
+    "power_unit": "kW",
+    "power_alt": "120 PS (118 bhp) @ 5,500 rpm",
+    "power_rpm": 5500,
+    "torque": 170.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1750,
+    "torque_notes": "170 Nm @ 1,750-4,000 rpm",
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 44.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 500.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2560,
+    "length_mm": 4308,
+    "width_mm": 1810,
+    "height_mm": 1630,
+    "ground_clearance_mm": 208,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/55 R18",
+    "tire_size_rear": "215/55 R18",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 15000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "15,000 km / 12 months oil & filter (ACKO Drive; conflict with 10,000 km on Ride N Repair)",
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://www.tatamotors.com/wp-content/uploads/2024/09/Tata-Curvv_Product-Note-Spec-Sheet.pdf"
+  },
+  "aliases": [
+    "Curvv Accomplished S Petrol MT",
+    "Tata Curvv 1.2 Turbo Petrol 6MT",
+    "Curvv ICE Revotron 6MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0283",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Curvv Official Product Note & Spec Sheet (Sep 2024)",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2024/09/Tata-Curvv_Product-Note-Spec-Sheet.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0284",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Curvv ICE Official Specifications",
+      "url": "https://tata.cars/curvv/ice/specifications.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0285",
+      "publisher": "CarDekho",
+      "title": "Tata Curvv Accomplished S Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Curvv/Tata_Curvv_Accomplished_S.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0286",
+      "publisher": "CarWale",
+      "title": "Tata Curvv Smart Specifications (E20 & Valvetrain Cross-Check)",
+      "url": "https://www.carwale.com/tata-cars/curvv/smart/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0287",
+      "publisher": "ACKO Drive",
+      "title": "Tata Curvv Service Schedule & Maintenance Costs",
+      "url": "https://ackodrive.com/car-guide/tata-curvv-service-schedule-and-maintenance-costs/",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0288",
+      "publisher": "Ride N Repair",
+      "title": "Tata Curvv Service Cost & Schedule 2026",
+      "url": "https://www.ridenrepair.com/blog-details/tata-curvv-service-cost-2026",
+      "source_type": "secondary_service_guide",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.engine_configuration",
+      "adopted_value": "Inline-3 Turbocharged (valvetrain omitted by OEM)",
+      "conflicting_value": "2 Valves/Cyl SOHC (CarWale) vs 4 Valves/Cyl (CarDekho)",
+      "adopted_source_url": "https://www.tatamotors.com/wp-content/uploads/2024/09/Tata-Curvv_Product-Note-Spec-Sheet.pdf",
+      "conflicting_source_url": "https://www.carwale.com/tata-cars/curvv/smart/",
+      "resolution_status": "unresolved",
+      "notes": "Official Tata spec sheet omits valve count; portals conflict between 2V/cyl and 4V/cyl."
+    },
+    {
+      "field": "maintenance.service_interval_value",
+      "adopted_value": "15,000 km / 12 months (ACKO Drive)",
+      "conflicting_value": "10,000 km / 12 months (Ride N Repair)",
+      "adopted_source_url": "https://ackodrive.com/car-guide/tata-curvv-service-schedule-and-maintenance-costs/",
+      "conflicting_source_url": "https://www.ridenrepair.com/blog-details/tata-curvv-service-cost-2026",
+      "resolution_status": "unresolved",
+      "notes": "Tata Motors does not publish ARAI mileage or full periodic service table on the public Curvv spec sheet; official owner's manual verification pending."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Official ARAI fuel economy and kerb weight are unpublished by Tata Motors; kept empty/null rather than inserting user-reported figures."
+  }
+}

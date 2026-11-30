@@ -1,0 +1,190 @@
+{
+  "id": "mahindra_bolero_b6_o_mhawk75_5mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_auto",
+    "name": "Mahindra & Mahindra Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "bolero",
+    "name": "Bolero",
+    "official_product_name": "New Mahindra Bolero B6 (O) 1.5L mHawk75 Diesel 5MT",
+    "variant": "B6 (O) 1.5L mHawk75 Diesel 5MT",
+    "generation": "1st-Gen Platform (Oct 2025 RideFlo Facelift)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Ladder-Frame Utility SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "mHawk75 BSVI Diesel with Micro Hybrid (Start/Stop)",
+    "engine_code": "mHawk75",
+    "engine_displacement_cc": 1493.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Fixed-Geometry Turbocharged Diesel, 4 valves/cyl, SOHC",
+    "power": 55.9,
+    "power_unit": "kW",
+    "power_alt": "76 PS (75 bhp) @ 3,600 rpm",
+    "power_rpm": 3600,
+    "torque": 210.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1600,
+    "torque_notes": "210 Nm @ 1,600-2,200 rpm",
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "RWD",
+    "aftertreatment": "SCR (DEF/AdBlue) + DPF",
+    "motor": null,
+    "hybrid_configuration": "Micro Hybrid (Engine Start/Stop)",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 7,
+    "seating_layout": "7 seats (5+2 side-facing jump seats)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2680,
+    "length_mm": 3995,
+    "width_mm": 1745,
+    "height_mm": 1880,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 16.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "ARAI certified figure per ZigWheels spec table",
+        "source_url": "https://www.zigwheels.com/mahindra-cars/bolero/specifications/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/75 R15",
+    "tire_size_rear": "215/75 R15",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwd7498646/Bolero/BoleroBrochure_220926.pdf"
+  },
+  "aliases": [
+    "Bolero B6 Optional",
+    "Mahindra Bolero B6(O)",
+    "Bolero Classic B6 (O)"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0302",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "New Mahindra Bolero Official Brochure (Sep 2026)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwd7498646/Bolero/BoleroBrochure_220926.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0303",
+      "publisher": "CarWale",
+      "title": "Mahindra Bolero B6 (O) Specifications",
+      "url": "https://www.carwale.com/mahindra-cars/bolero/b6-o/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0304",
+      "publisher": "ZigWheels",
+      "title": "Mahindra Bolero Technical Specifications",
+      "url": "https://www.zigwheels.com/mahindra-cars/bolero/specifications/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0305",
+      "publisher": "ProSensor Parts Reference",
+      "title": "Mahindra BS6 Bolero Urea Tank Assembly (#0906AAB00261N)",
+      "url": "https://prosensor.in/product/mahindra-bs6-urea-tank",
+      "source_type": "secondary_portal",
+      "covers_fields": [
+        "powertrain"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.height_mm",
+      "adopted_value": "1,880 mm (Official Sep 2026 Brochure)",
+      "conflicting_value": "1,885 mm (Wikipedia)",
+      "adopted_source_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwd7498646/Bolero/BoleroBrochure_220926.pdf",
+      "conflicting_source_url": "https://en.wikipedia.org/wiki/Mahindra_Bolero",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained official Mahindra brochure height (1,880 mm); DEF tank capacity and ground clearance kept null as unpublished in OEM brochure."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Sep 2026 Mahindra Bolero brochure; 2025/2026 ground clearance and DEF volume kept null."
+  }
+}

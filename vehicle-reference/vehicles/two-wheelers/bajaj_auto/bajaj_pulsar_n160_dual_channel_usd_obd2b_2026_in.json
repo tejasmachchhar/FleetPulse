@@ -1,0 +1,179 @@
+{
+  "id": "bajaj_pulsar_n160_dual_channel_usd_obd2b_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "pulsar_n160",
+    "name": "Pulsar N160",
+    "official_product_name": "Bajaj Pulsar N160 (Dual Channel Split Seat USD)",
+    "variant": "Dual Channel Split Seat USD (2V, OBD2B)",
+    "generation": "1st Gen (2025/2026 USD OBD2B Update)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Street Naked Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-stroke, single-cylinder, 2-valve, air-cooled, FI",
+    "engine_code": null,
+    "engine_displacement_cc": 164.82,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (58.0 x 62.38 mm)",
+    "power": 11.77,
+    "power_unit": "kW",
+    "power_alt": "16 PS (15.68 bhp) @ 8,750 rpm",
+    "power_rpm": 8750,
+    "torque": 14.65,
+    "torque_unit": "Nm",
+    "torque_rpm": 6750,
+    "transmission": "5-Speed Constant Mesh Manual (Assist & Slipper Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 14.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 152.0,
+    "gross_weight_kg": 302.0,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1348,
+    "length_mm": 1990,
+    "width_mm": 745,
+    "height_mm": 1050,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 795
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 51.6,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Autocar India claimed figure (omitted from Bajaj manual)",
+        "source_url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "Bajaj DTS-i 10000 / BGO SAE 20W-50 (API SN, JASO MA2)",
+    "engine_oil_capacity_liters": 1.25,
+    "engine_oil_capacity_notes": "1.25 L service refill; 1.45 L overhaul",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-17 52P Tubeless",
+    "tire_size_rear": "130/70-17 62P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "28 (solo) / 32 (pillion)",
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "1st at 500-750 km; subsequent every 5,000 km or 120 days (oil & filter every 10,000 km)",
+    "warranty": "5 years / 75,000 km",
+    "handbook_url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-n160_dual_channel_abs_usd.pdf"
+  },
+  "aliases": [
+    "Pulsar N160 USD",
+    "Pulsar N160 Dual ABS",
+    "Bajaj N160 2V USD"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0249",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar N160 Dual Channel ABS USD Owner's Manual (Rev. 04 Jan 2026)",
+      "url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-n160_dual_channel_abs_usd.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0250",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar N160 Official Digital Brochure (PDF)",
+      "url": "https://www.bajajauto.com/-/media/Assets/bajajauto/bikes/n160-broucher/pulsar-n160-digital-brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "dimensions",
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0251",
+      "publisher": "Autocar India",
+      "title": "Bajaj Pulsar N160 vs Royal Enfield Hunter 350 Comparison",
+      "url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.engine_type",
+      "adopted_value": "2-valve air-cooled 164.82 cc, 11.77 kW (2V USD OBD2B)",
+      "conflicting_value": "2026 Pulsar N160 4V oil-cooled 164.9 cc, 18.2 hp",
+      "adopted_source_url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-n160_dual_channel_abs_usd.pdf",
+      "conflicting_source_url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-n160-vs-royal-enfield-hunter-350",
+      "resolution_status": "split_sku_recommended",
+      "notes": "2026 Pulsar N160 4V oil-cooled is a separate powertrain SKU; this record locks the 2V air-cooled USD variant per Jan 2026 Owner's Manual."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Jan 2026 Owner's Manual and Digital Brochure."
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "id": "bajaj_maxima_z_cng_236_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "maxima_z",
+    "name": "Maxima Z",
+    "official_product_name": "Bajaj Maxima Z - CNG",
+    "variant": "Maxima Z CNG 236.2 cc (D+3, OBD-2B)",
+    "generation": "BS6 / OBD-2B Update",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "MC-IN-MAXIMA-Z-CNG-24"
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "passenger_auto_rickshaw",
+    "vehicle_class": "L5M",
+    "vehicle_type": "Heavy-Duty Passenger Auto-Rickshaw"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "cng",
+    "e20_compliant": null,
+    "engine_type": "4-stroke, Spark Ignition (S.I.), oil-cooled, single-cylinder",
+    "engine_code": null,
+    "engine_displacement_cc": 236.2,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, oil-cooled (CR 9.8:1)",
+    "power": 7.6,
+    "power_unit": "kW",
+    "power_alt": "10.19 HP @ 4,750 rpm",
+    "power_rpm": 4750,
+    "torque": 17.7,
+    "torque_unit": "Nm",
+    "torque_rpm": 3500,
+    "transmission": "Manual Constant Mesh (4 Forward + 1 Reverse, Wet Multiplate Clutch)",
+    "gear_count": 4,
+    "drive_type": "RWD (3W)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": 40.0,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 482.0,
+    "gross_weight_kg": 812.0,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "Driver + 3 Passengers",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "1F + 2R",
+    "wheelbase_mm": 2000,
+    "length_mm": 2835,
+    "width_mm": 1350,
+    "height_mm": 1780,
+    "ground_clearance_mm": 194,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 / OBD-2B (L5M)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 35.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_kg",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TrucksDekho CNG mileage estimate (Bajaj India page omits certified km/kg)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/bajaj/maxima"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "4.00-10 6PR",
+    "tire_size_rear": "4.00-10 6PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "Up to 3 years / 1,00,000 km",
+    "handbook_url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-z"
+  },
+  "aliases": [
+    "Bajaj RE Maxima Z CNG",
+    "Maxima Z 4-Seater CNG",
+    "Bajaj Maxima Z CNG"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0268",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Maxima Z Official Product & Specifications Page",
+      "url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-z",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0269",
+      "publisher": "91Trucks",
+      "title": "Bajaj Maxima Z 4-Seater CNG Specifications",
+      "url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-z/4seater-cng",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0270",
+      "publisher": "TrucksDekho",
+      "title": "Bajaj Maxima Z CNG Specifications & Mileage",
+      "url": "https://trucks.cardekho.com/en/trucks/bajaj/maxima",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "7.60 kW @ 4,750 rpm / 17.70 Nm @ 3,500 rpm (Bajaj Live Spec Table)",
+      "conflicting_value": "7.1 kW @ 4,500 rpm (Bajaj page FAQ & 91Trucks) / 7.3 kW (TrucksDekho)",
+      "adopted_source_url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-z",
+      "conflicting_source_url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-z/4seater-cng",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked live Bajaj Auto spec table values (7.60 kW / 17.70 Nm); older FAQ text still cites 7.1 kW."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Powertrain, seating, and warranty from official Bajaj Auto page; weights/dimensions/40 L tank cross-checked across 91Trucks and TrucksDekho."
+  }
+}
