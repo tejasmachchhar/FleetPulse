@@ -2,6 +2,7 @@ package com.fleetpulse.app.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,9 +15,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -41,6 +44,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,10 +57,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,12 +87,39 @@ import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
+import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import java.time.LocalDate
 
-private enum class SetupStep(val index: Int) {
-    Find(0), Manufacturer(1), Model(2), Details(3)
+internal enum class SetupStep(val index: Int, val label: String, val shortLabel: String) {
+    Find(0, "Find a vehicle", "Find"),
+    Manufacturer(1, "Manufacturer", "Brand"),
+    Model(2, "Model", "Model"),
+    Details(3, "Details", "Details"),
+}
+
+/**
+ * Which step tabs may be opened from the current selection. Steps already
+ * answered stay reachable so the user can go back and change them; a step is
+ * never reachable before its prerequisites exist.
+ */
+internal fun wizardStepReachable(
+    target: Int,
+    isManual: Boolean,
+    hasCategory: Boolean,
+    hasManufacturer: Boolean,
+    hasModel: Boolean,
+): Boolean = when {
+    target <= SetupStep.Find.index -> true
+    !hasCategory -> false
+    isManual -> target == SetupStep.Details.index
+    else -> when (target) {
+        SetupStep.Manufacturer.index -> true
+        SetupStep.Model.index -> hasManufacturer
+        SetupStep.Details.index -> hasModel
+        else -> false
+    }
 }
 
 private val supportedEnergySources = listOf(
@@ -110,6 +143,7 @@ private fun editableNumber(value: Double): String =
 private fun fuelLabel(fuelType: String): String =
     fuelType.replace('_', ' ').trim().replaceFirstChar { it.uppercase() }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VehicleSetupWizard(
     vm: MainViewModel,
@@ -379,6 +413,22 @@ fun VehicleSetupWizard(
         error = null
     }
 
+    fun reachable(target: Int): Boolean = wizardStepReachable(
+        target = target,
+        isManual = isManual,
+        hasCategory = categoryId.isNotBlank(),
+        hasManufacturer = manufacturerId.isNotBlank(),
+        hasModel = selectedEntry != null && referenceRecord != null,
+    )
+
+    fun jumpTo(target: Int) {
+        if (isSaving || !reachable(target)) return
+        // Tab navigation is deliberate: a later Back from Details should walk
+        // the normal step order instead of returning to the search result list.
+        cameFromSearch = false
+        moveTo(target)
+    }
+
     fun resetDependents() {
         manufacturerId = ""
         modelId = ""
@@ -569,7 +619,12 @@ fun VehicleSetupWizard(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true),
     ) {
         BackHandler(onBack = { if (!isSaving) goBack() })
-        Card(Modifier.fillMaxSize().imePadding()) {
+        Card(
+            Modifier.fillMaxSize().imePadding(),
+            // Sticky headers paint in `surface`; the dialog card must match so
+            // pinned headers never show a differently coloured block.
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -578,12 +633,19 @@ fun VehicleSetupWizard(
             ) {
                 ScreenHeader(
                     title = "Add your vehicle",
-                    subtitle = when {
-                        trackedStep == SetupStep.Details.index && cameFromSearch -> "Details"
-                        trackedStep == SetupStep.Find.index -> "Search the database or browse by category"
-                        else -> "Step ${trackedStep + 1} of ${SetupStep.entries.size}"
+                    subtitle = when (trackedStep) {
+                        SetupStep.Find.index -> "Search the database or browse by category"
+                        SetupStep.Manufacturer.index -> category?.name ?: "Choose a manufacturer"
+                        SetupStep.Model.index -> manufacturer?.name ?: "Choose a model"
+                        else -> if (isManual) "Enter the details manually" else "Review the details and save"
                     },
                     onBack = { goBack() },
+                )
+
+                WizardStepTabs(
+                    current = trackedStep,
+                    isReachable = ::reachable,
+                    onSelect = ::jumpTo,
                 )
 
                 LazyColumn(
@@ -596,8 +658,8 @@ fun VehicleSetupWizard(
                 ) {
                     when (trackedStep) {
                         SetupStep.Find.index -> {
-                            item {
-                                WizardSearchField(
+                            stickyHeader(key = "find-search") {
+                                WizardStickySearch(
                                     value = globalQuery,
                                     onValueChange = { globalQuery = it },
                                     label = "Search brand, model or variant",
@@ -664,8 +726,8 @@ fun VehicleSetupWizard(
                         }
 
                         SetupStep.Manufacturer.index -> {
-                            item {
-                                WizardSearchField(
+                            stickyHeader(key = "manufacturer-search") {
+                                WizardStickySearch(
                                     value = manufacturerSearch,
                                     onValueChange = { manufacturerSearch = it },
                                     label = "Search manufacturers",
@@ -705,8 +767,8 @@ fun VehicleSetupWizard(
                         }
 
                         SetupStep.Model.index -> {
-                            item {
-                                WizardSearchField(
+                            stickyHeader(key = "model-search") {
+                                WizardStickySearch(
                                     value = modelSearch,
                                     onValueChange = { modelSearch = it },
                                     label = "Search models",
@@ -775,83 +837,81 @@ fun VehicleSetupWizard(
                         }
 
                         SetupStep.Details.index -> {
-                            item {
-                                // Live break-even preview from the values being
-                                // typed. A new vehicle has no history yet, so the
-                                // estimate uses the rated efficiency until valid
-                                // charges exist.
-                                val bepPreview = if (!isElectricSelection) {
-                                    null
-                                } else {
-                                    snapshot?.let { snap ->
-                                        CalcEngine.breakEvenPlan(
-                                            vehicle = Vehicle(
-                                                id = "preview",
-                                                name = "",
-                                                type = "",
-                                                energySource = SOURCE_ELECTRICITY,
-                                                batteryCapacity = referenceRecord?.batteryCapacityKwh
-                                                    ?: positive(manualBatteryCapacity),
-                                                batteryRate = positive(batteryRate),
-                                                batteryLifeYears = positive(batteryLifeYears),
-                                                chargeCycles = positive(chargeCycles)?.toInt(),
-                                                ratedKmPerCharge = positive(ratedKmPerCharge),
-                                                dailyKmPlan = positive(dailyKmPlan),
-                                                acquisitionPriceInr = positive(acquisitionPrice),
-                                                comparablePetrolKmL = positive(comparablePetrolKmL),
-                                                bepHorizonMonths = positive(bepHorizonMonths),
-                                            ),
-                                            allTime = null,
-                                            priceHistory = snap.state.priceHistory,
-                                            referenceDate = LocalDate.now(),
-                                        )
-                                    }
+                            // Live break-even preview from the values being
+                            // typed. A new vehicle has no history yet, so the
+                            // estimate uses the rated efficiency until valid
+                            // charges exist.
+                            val bepPreview = if (!isElectricSelection) {
+                                null
+                            } else {
+                                snapshot?.let { snap ->
+                                    CalcEngine.breakEvenPlan(
+                                        vehicle = Vehicle(
+                                            id = "preview",
+                                            name = "",
+                                            type = "",
+                                            energySource = SOURCE_ELECTRICITY,
+                                            batteryCapacity = referenceRecord?.batteryCapacityKwh
+                                                ?: positive(manualBatteryCapacity),
+                                            batteryRate = positive(batteryRate),
+                                            batteryLifeYears = positive(batteryLifeYears),
+                                            chargeCycles = positive(chargeCycles)?.toInt(),
+                                            ratedKmPerCharge = positive(ratedKmPerCharge),
+                                            dailyKmPlan = positive(dailyKmPlan),
+                                            acquisitionPriceInr = positive(acquisitionPrice),
+                                            comparablePetrolKmL = positive(comparablePetrolKmL),
+                                            bepHorizonMonths = positive(bepHorizonMonths),
+                                        ),
+                                        allTime = null,
+                                        priceHistory = snap.state.priceHistory,
+                                        referenceDate = LocalDate.now(),
+                                    )
                                 }
-                                DetailsStep(
-                                    isManual = isManual,
-                                    categories = categories,
-                                    category = category,
-                                    selectedEntry = selectedEntry,
-                                    record = referenceRecord,
-                                    recordLoading = recordLoading,
-                                    energySource = energySource,
-                                    manualBatteryCapacity = manualBatteryCapacity,
-                                    batteryRate = batteryRate,
-                                    batteryLifeYears = batteryLifeYears,
-                                    chargeCycles = chargeCycles,
-                                    ratedKmPerCharge = ratedKmPerCharge,
-                                    dailyKmPlan = dailyKmPlan,
-                                    acquisitionPrice = acquisitionPrice,
-                                    comparablePetrolKmL = comparablePetrolKmL,
-                                    bepHorizonMonths = bepHorizonMonths,
-                                    bepPreview = bepPreview,
-                                    nickname = nickname,
-                                    regNo = regNo,
-                                    purchaseDate = purchaseDate,
-                                    odometer = odometer,
-                                    operatingHours = operatingHours,
-                                    isSaving = isSaving,
-                                    onNickname = { nickname = it },
-                                    onRegNo = { regNo = it },
-                                    onPurchaseDate = { purchaseDate = it },
-                                    onOdometer = { odometer = it },
-                                    onOperatingHours = { operatingHours = it },
-                                    onCategorySelect = { id ->
-                                        categoryId = id
-                                        isManual = true
-                                    },
-                                    onEnergySelect = { energySource = it },
-                                    onManualBatteryCapacity = { manualBatteryCapacity = it },
-                                    onBatteryRate = { batteryRate = it },
-                                    onBatteryLifeYears = { batteryLifeYears = it },
-                                    onChargeCycles = { chargeCycles = it },
-                                    onRatedKmPerCharge = { ratedKmPerCharge = it },
-                                    onDailyKmPlan = { dailyKmPlan = it },
-                                    onAcquisitionPrice = { acquisitionPrice = it },
-                                    onComparablePetrolKmL = { comparablePetrolKmL = it },
-                                    onBepHorizonMonths = { bepHorizonMonths = it },
-                                )
                             }
+                            detailsStep(
+                                isManual = isManual,
+                                categories = categories,
+                                category = category,
+                                selectedEntry = selectedEntry,
+                                record = referenceRecord,
+                                recordLoading = recordLoading,
+                                energySource = energySource,
+                                manualBatteryCapacity = manualBatteryCapacity,
+                                batteryRate = batteryRate,
+                                batteryLifeYears = batteryLifeYears,
+                                chargeCycles = chargeCycles,
+                                ratedKmPerCharge = ratedKmPerCharge,
+                                dailyKmPlan = dailyKmPlan,
+                                acquisitionPrice = acquisitionPrice,
+                                comparablePetrolKmL = comparablePetrolKmL,
+                                bepHorizonMonths = bepHorizonMonths,
+                                bepPreview = bepPreview,
+                                nickname = nickname,
+                                regNo = regNo,
+                                purchaseDate = purchaseDate,
+                                odometer = odometer,
+                                operatingHours = operatingHours,
+                                isSaving = isSaving,
+                                onNickname = { nickname = it },
+                                onRegNo = { regNo = it },
+                                onPurchaseDate = { purchaseDate = it },
+                                onOdometer = { odometer = it },
+                                onOperatingHours = { operatingHours = it },
+                                onCategorySelect = { id ->
+                                    categoryId = id
+                                    isManual = true
+                                },
+                                onEnergySelect = { energySource = it },
+                                onManualBatteryCapacity = { manualBatteryCapacity = it },
+                                onBatteryRate = { batteryRate = it },
+                                onBatteryLifeYears = { batteryLifeYears = it },
+                                onChargeCycles = { chargeCycles = it },
+                                onRatedKmPerCharge = { ratedKmPerCharge = it },
+                                onDailyKmPlan = { dailyKmPlan = it },
+                                onAcquisitionPrice = { acquisitionPrice = it },
+                                onComparablePetrolKmL = { comparablePetrolKmL = it },
+                                onBepHorizonMonths = { bepHorizonMonths = it },
+                            )
                         }
                     }
 
@@ -917,8 +977,13 @@ private fun specPreview(record: VehicleReferenceVehicleRecord): String = listOfN
     record.fuelTankLiters?.let { "Tank ${it.toInt()} L" },
 ).joinToString(" · ")
 
-@Composable
-private fun DetailsStep(
+/**
+ * Details is the longest step, so it is emitted as separate lazy items with
+ * sticky section headers: the section context stays visible while the form
+ * scrolls, and the final Summary card repeats exactly what will be saved.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private fun LazyListScope.detailsStep(
     isManual: Boolean,
     categories: List<VehicleCategoryOption>,
     category: VehicleCategoryOption?,
@@ -976,47 +1041,60 @@ private fun DetailsStep(
     val isElectric = energy == SOURCE_ELECTRICITY
     val catalogueCapacity = record?.batteryCapacityKwh
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-            value = nickname,
-            onValueChange = onNickname,
-            label = { Text("Vehicle name") },
-            placeholder = { Text("e.g. My bike") },
-            singleLine = true,
-            enabled = !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewOnIme(),
-        )
+    stickyHeader(key = "details-vehicle-header") {
+        WizardSectionHeader("Vehicle", "Name shown across the app")
+    }
+    item(key = "details-vehicle") {
+        SectionCard {
+            OutlinedTextField(
+                value = nickname,
+                onValueChange = onNickname,
+                label = { Text("Vehicle name") },
+                placeholder = { Text("e.g. My bike") },
+                singleLine = true,
+                enabled = !isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
+            )
+        }
+    }
 
+    stickyHeader(key = "details-reference-header") {
         if (isManual) {
-            Text("Category (required)", style = MaterialTheme.typography.labelMedium)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(categories, key = { it.id }) { option ->
-                    FilterChip(
-                        selected = option.id == category?.id,
-                        onClick = { onCategorySelect(option.id) },
-                        label = { Text(option.name) },
-                        enabled = !isSaving,
-                    )
+            WizardSectionHeader("Category & energy", "Required when no catalogue record is used")
+        } else {
+            WizardSectionHeader("Reference data", "Read-only values from the vehicle database")
+        }
+    }
+    item(key = "details-reference") {
+        if (isManual) {
+            SectionCard {
+                Text("Category (required)", style = MaterialTheme.typography.labelMedium)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categories, key = { it.id }) { option ->
+                        FilterChip(
+                            selected = option.id == category?.id,
+                            onClick = { onCategorySelect(option.id) },
+                            label = { Text(option.name) },
+                            enabled = !isSaving,
+                        )
+                    }
                 }
-            }
-            Text("Energy source (required)", style = MaterialTheme.typography.labelMedium)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(supportedEnergySources, key = { it }) { source ->
-                    FilterChip(
-                        selected = energySource == source,
-                        onClick = { onEnergySelect(source) },
-                        label = { Text(source) },
-                        enabled = !isSaving,
-                    )
+                Text("Energy source (required)", style = MaterialTheme.typography.labelMedium)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(supportedEnergySources, key = { it }) { source ->
+                        FilterChip(
+                            selected = energySource == source,
+                            onClick = { onEnergySelect(source) },
+                            label = { Text(source) },
+                            enabled = !isSaving,
+                        )
+                    }
                 }
             }
         } else if (selectedEntry != null) {
-            SectionCard(
-                title = "Reference data",
-                subtitle = "From the vehicle database",
-            ) {
+            SectionCard {
                 LabelValueRow("Category", category?.name ?: selectedEntry.category.replace('_', ' '))
                 LabelValueRow("Manufacturer", record?.manufacturerName ?: selectedEntry.manufacturer)
                 LabelValueRow("Model", selectedEntry.variant.ifBlank { selectedEntry.model })
@@ -1037,12 +1115,14 @@ private fun DetailsStep(
                 }
             }
         }
+    }
 
-        if (isElectric) {
-            SectionCard(
-                title = "Your values",
-                subtitle = "Used for battery wear and cost estimates",
-            ) {
+    if (isElectric) {
+        stickyHeader(key = "details-electric-header") {
+            WizardSectionHeader("Battery & running costs", "Used for battery wear and cost estimates")
+        }
+        item(key = "details-electric") {
+            SectionCard {
                 if (isManual || catalogueCapacity == null) {
                     DecimalField(
                         label = "Battery capacity (kWh)",
@@ -1109,39 +1189,228 @@ private fun DetailsStep(
                     enabled = !isSaving,
                 )
             }
-            bepPreview?.let { BreakEvenPreviewCard(it) }
         }
+        bepPreview?.let { preview ->
+            item(key = "details-bep") { BreakEvenPreviewCard(preview) }
+        }
+    }
 
-        OutlinedTextField(
-            value = regNo,
-            onValueChange = onRegNo,
-            label = { Text("Registration number (optional)") },
-            singleLine = true,
-            enabled = !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewOnIme(),
+    stickyHeader(key = "details-ownership-header") {
+        WizardSectionHeader("Ownership", "Registration and starting readings")
+    }
+    item(key = "details-ownership") {
+        SectionCard {
+            OutlinedTextField(
+                value = regNo,
+                onValueChange = onRegNo,
+                label = { Text("Registration number (optional)") },
+                singleLine = true,
+                enabled = !isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
+            )
+            AppDateField("Purchase date", purchaseDate, onPurchaseDate, Modifier.fillMaxWidth())
+            OutlinedTextField(
+                value = odometer,
+                onValueChange = onOdometer,
+                label = { Text("Current odometer (km)") },
+                singleLine = true,
+                enabled = !isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
+            )
+            OutlinedTextField(
+                value = operatingHours,
+                onValueChange = onOperatingHours,
+                label = { Text("Current operating hours (optional)") },
+                singleLine = true,
+                enabled = !isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
+            )
+        }
+    }
+
+    stickyHeader(key = "details-summary-header") {
+        WizardSectionHeader("Summary", "Check these values before saving")
+    }
+    item(key = "details-summary") {
+        WizardSummaryCard(
+            rows = buildList {
+                add("Name" to nickname.trim().ifBlank { "—" })
+                add("Category" to (category?.name ?: "—"))
+                add(
+                    "Model" to when {
+                        isManual -> "Manual entry"
+                        selectedEntry == null -> "—"
+                        else -> listOf(
+                            selectedEntry.brand,
+                            selectedEntry.model,
+                            selectedEntry.variant,
+                        ).filter { it.isNotBlank() }.joinToString(" · ")
+                    },
+                )
+                add("Energy source" to energy.ifBlank { "—" })
+                add("Source" to if (isManual) "Entered manually" else "Vehicle database")
+                regNo.trim().takeIf { it.isNotBlank() }?.let { add("Registration" to it) }
+                purchaseDate.takeIf { it.isNotBlank() }?.let {
+                    add("Purchase date" to formatDate(it))
+                }
+                odometer.trim().toDoubleOrNull()?.let { add("Odometer" to formatNum(it, 0) + " km") }
+                operatingHours.trim().toDoubleOrNull()?.let {
+                    add("Operating hours" to formatNum(it, 0) + " h")
+                }
+                if (isElectric) {
+                    (catalogueCapacity ?: positive(manualBatteryCapacity))?.let {
+                        add("Battery capacity" to formatNum(it, 2) + " kWh")
+                    }
+                    positive(batteryRate)?.let {
+                        add("Battery replacement" to formatINR(it, 0) + "/kWh")
+                    }
+                    positive(batteryLifeYears)?.let {
+                        add("Expected battery life" to formatNum(it, 1) + " years")
+                    }
+                    positive(chargeCycles)?.let { add("Charge cycles" to formatNum(it, 0)) }
+                    positive(ratedKmPerCharge)?.let {
+                        add("Rated range" to formatNum(it, 0) + " km")
+                    }
+                    positive(dailyKmPlan)?.let {
+                        add("Planned daily use" to formatNum(it, 1) + " km/day")
+                    }
+                    positive(acquisitionPrice)?.let {
+                        add("Purchase price" to formatINR(it, 0))
+                    }
+                    positive(comparablePetrolKmL)?.let {
+                        add("Comparable petrol" to formatNum(it, 1) + " km/L")
+                    }
+                    positive(bepHorizonMonths)?.let {
+                        add("Break-even horizon" to formatNum(it, 0) + " months")
+                    }
+                }
+            },
         )
-        AppDateField("Purchase date", purchaseDate, onPurchaseDate, Modifier.fillMaxWidth())
-        OutlinedTextField(
-            value = odometer,
-            onValueChange = onOdometer,
-            label = { Text("Current odometer (km)") },
-            singleLine = true,
-            enabled = !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewOnIme(),
-        )
-        OutlinedTextField(
-            value = operatingHours,
-            onValueChange = onOperatingHours,
-            label = { Text("Current operating hours (optional)") },
-            singleLine = true,
-            enabled = !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewOnIme(),
+    }
+}
+
+@Composable
+private fun WizardStepTabs(
+    current: Int,
+    isReachable: (Int) -> Boolean,
+    onSelect: (Int) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        SetupStep.entries.forEach { step ->
+            val selected = step.index == current
+            val reachable = isReachable(step.index)
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .selectable(
+                        selected = selected,
+                        enabled = reachable,
+                        role = Role.Tab,
+                        onClick = { onSelect(step.index) },
+                    ),
+                shape = RoundedCornerShape(10.dp),
+                color = when {
+                    selected -> MaterialTheme.colorScheme.primaryContainer
+                    reachable -> MaterialTheme.colorScheme.surfaceVariant
+                    else -> MaterialTheme.colorScheme.surface
+                },
+                border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (step.index < current) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = "Completed",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    } else {
+                        Text(
+                            "${step.index + 1}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    Text(
+                        step.shortLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = when {
+                            selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                            reachable -> MaterialTheme.colorScheme.onSurface
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WizardSectionHeader(title: String, subtitle: String? = null) {
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(top = 6.dp, bottom = 6.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WizardStickySearch(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(bottom = 4.dp)) {
+            WizardSearchField(value, onValueChange, label)
+        }
+    }
+}
+
+@Composable
+private fun WizardSummaryCard(rows: List<Pair<String, String>>) {
+    SectionCard(
+        title = "Ready to add",
+        subtitle = "You can edit all of this later from Vehicles",
+    ) {
+        rows.forEach { (label, value) -> LabelValueRow(label, value) }
+        Text(
+            "Saving adds this vehicle with no usage history. Log its first reading from the + button.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
