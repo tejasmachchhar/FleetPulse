@@ -341,5 +341,5 @@ CSV exports are evaluated views, not backups. They contain computed fields and s
 - FleetPulse does **not** use SQLCipher or application-level database encryption. A rooted device or a backup of the app's private data can expose the database, as with most local Android databases.
 - Android auto-backup is disabled (`android:allowBackup="false"`), so the database is not copied to Google's auto-backup service.
 - Exported JSON and CSV files are outside the app's sandbox once the user chooses a destination. Their protection is the responsibility of the destination and the user.
-- The app declares no `INTERNET` permission.
+- The app declares the `INTERNET` permission solely for the optional vehicle-reference update check (anonymous HTTPS GETs to this project's public GitHub repository); no user data is transmitted. See [PRIVACY.md](../PRIVACY.md).
 - Never commit a real `fleetpulse.db`, exported backup, CSV, or screenshot containing personal data.

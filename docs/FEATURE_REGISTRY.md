@@ -1,0 +1,140 @@
+# Feature Implementation Registry
+
+Per-feature implementation status with source paths, tests, and known
+limitations. This is the authoritative answer to "what is implemented?".
+
+- Statuses and coordination rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md)
+- Architecture detail: [ARCHITECTURE.md](ARCHITECTURE.md) · Code navigation: [CODEBASE_INDEX.md](CODEBASE_INDEX.md)
+- Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
+- Release notes: [../CHANGELOG.md](../CHANGELOG.md)
+
+> **Last reviewed: 2026-11-30 against `HEAD = ead42c4` (v5.3.1).** Verification
+> level per feature is stated explicitly; "JVM-verified" means the JVM unit
+> suite (134 tests, green per CHANGELOG 5.3.1) plus compile/lint. A full
+> runtime device pass has **not** been completed — see "Known issues & gaps".
+> Update this file whenever a feature's behaviour or status changes.
+
+## Status vocabulary
+
+| Status | Meaning |
+|---|---|
+| ✅ Implemented & verified | Compiles + JVM tests + lint cover it; behaviour asserted by tests |
+| ☑️ Implemented, device pass pending | Compiles + JVM-verified where possible; runtime/device behaviour not yet exercised |
+| 🚧 Partially implemented | Some paths work, others missing — described in Notes |
+| 🔜 Planned | Agreed intention, no implementation |
+| ⛔ Deprecated | Superseded; kept only for compatibility |
+| ⚠️ Known issue | Implemented but with a tracked defect or limitation |
+
+## Verification levels
+
+1. **Source-verified** — compiles (`assembleDebug`).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (134 tests as of 5.3.1).
+3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
+4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
+
+## Core calculation & domain
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Full-to-full mileage engine (verified/provisional, eligibility flag, ERROR invalidation) | ✅ | `domain/CalcEngine.kt` (`evaluate`) | `CalcEngineTest`, `VerificationSuiteTest` | Reference values pinned in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); UI must keep Verified/Provisional labelling |
+| EV energy: metered & voltage-derived (calibration interpolation) | ✅ | `CalcEngine.kt`, `domain/NumberText.kt` | `CalcEngineTest` | Missing curve = ERROR; out-of-range voltage = CHECK with clamped use |
+| Petrol two-of-three pricing helper | ✅ | `domain/PetrolPricing.kt` | `PetrolPricingTest` | Rejects null/non-finite/zero |
+| Battery wear allowance model | ✅ | `CalcEngine.kt` | `CalcEngineTest` | Separate from cash costs; Actual-vs-Rated source label |
+| Tariff resolution (date-effective history) | ✅ | `CalcEngine.kt` (`getEffectivePrice`, `currentTariffs`) | `TariffCoverageTest` | New tariffs never rewrite past costs |
+| Tariff coverage warnings (Settings + entry form) | ✅ | `CalcEngine.kt` (`missingTariffSources`), `ui/screens/SettingsScreen.kt`, `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | `TariffCoverageTest` (7) | Entry stays saveable with zero cost + warning |
+| Break-even planning (prospective) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (9) | Missing inputs named; "not viable" guard; distinct from measured savings |
+| Maintenance reminders (Overdue/Due Soon/OK/Logged, latest-per-category retirement) | ✅ | `CalcEngine.kt`, `notifications/ReminderWorker.kt` | `CalcEngineTest` | Km reminders use latest logged odometer only |
+| Calibration curve checks (duplicates, flat/falling, out-of-range) | ✅ | `CalcEngine.kt` (`CalibrationCheck`) | `CalcEngineTest` | Duplicate voltage = ERROR on check |
+| Data-quality model (OK / CHECK / ERROR) | ✅ | `CalcEngine.kt` | `CalcEngineTest` | ERROR entries blocked for new saves; existing retained |
+| Demo dataset (reference workbook parity) | ✅ | `domain/SampleData.kt` | via `CalcEngineTest`, `VerificationSuiteTest` | Numeric records are reference values; labels are demo-only |
+| In-app Calculation Verification screen | ✅ | `domain/VerificationSuite.kt`, `ui/screens/VerificationScreen.kt` | `VerificationSuiteTest` | Same suite as JVM tests |
+
+## Persistence, backup & reference data
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Room database schema v5 (7 entities, cascading FKs) | ✅ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | manual migration SQL runs (5.3.0); no automated migration test ⚠️ | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Non-destructive migrations 1→5 | ✅ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_4_5`) | none automated ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
+| Repository flows & transactional restore | ✅ | `data/repo/FleetRepository.kt` (`state`, `restoreAll`, `replaceCalibration`, `clearCalibration`) | indirect via backup tests | Restore replaces all tables in one transaction |
+| JSON backup v4 export/import (preview → confirm) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 4`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (17) | Imports versions 1–4; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Legacy FleetPulse v4 web-state import | ✅ | `BackupManager.kt` | `BackupManagerTest` | Normalised into `BackupPayload` |
+| CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
+| Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
+| Vehicle reference database v1.1.0-batch2 (bundled, 60 records) | ✅ | `vehicle-reference/`, `app/src/main/assets/vehicle-reference/`, `data/repo/VehicleReferenceRepository.kt` | `VehicleReferenceRepositoryTest` | CI validates root↔assets sync (`diff -r`) |
+| Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; sole network use — see [PRIVACY.md](../PRIVACY.md) |
+| Catalogue search (normalise, token match, manufacturer filter) | ✅ | `data/repo/VehicleCatalogSearch.kt` | `VehicleCatalogSearchTest` (24) | Pure module; JVM-testable |
+
+## UI & navigation
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Single-activity Compose shell, 6 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
+| Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
+| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest` | Single host per decision D-012; break-even live preview in Details |
+| Dashboard (KPIs, filters, charts, sample-mode banner) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/components/Charts.kt` | none (aggregates covered by engine tests) | Canvas charts, no chart library |
+| Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | engine-level coverage | IME-safe forms |
+| Usage log (filters, quality explanations, edit/delete) | ☑️ | `ui/screens/UsageLogScreen.kt` | engine-level coverage | — |
+| Analysis (mileage/cost/energy tabs, verified-vs-provisional, tariff history) | ☑️ | `ui/screens/AnalysisScreen.kt` | engine-level coverage | Never mixes EV and petrol series |
+| Maintenance screen (records, states, categories) | ☑️ | `ui/screens/MaintenanceScreen.kt` | engine-level coverage | — |
+| Calibration screen (curve editor, templates, confirmed replace, per-vehicle clear, paste import) | ☑️ | `ui/screens/CalibrationScreen.kt`, `ui/MainViewModel.kt` | `CalibrationImportTest` (7), `CalibrationTemplatesTest` (11) | 5.3.1: transactional replace + cleaning rules |
+| Settings (bands, thresholds, categories, theme, tariffs grouped + "Default now", coverage warnings) | ☑️ | `ui/screens/SettingsScreen.kt`, `data/prefs/AppPreferences.kt` | indirect | — |
+| Data management screen (backup/CSV/sample) | ☑️ | `ui/screens/DataManagementScreen.kt` | via `BackupManagerTest` | SAF pickers; device pass pending |
+| Universal vehicle support (distance & operating-hours tracking) | ✅ | `Vehicle.trackingBasis`, `UsageEntry.distanceKm/hoursUsed`, engine | `CalcEngineTest` | Hours-tracked vehicles: agricultural/construction |
+
+## Support, feedback & platform
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Feedback & Support hub (bug/feature/general/email, consent gate, preview) | ☑️ | `ui/screens/FeedbackHubScreen.kt` + 4 form screens, `support/DiagnosticReport.kt` | `FeedbackSupportTest` (12) | No auto-submission; device hand-offs pending |
+| Diagnostics logger + redaction | ✅ | `support/DiagnosticsLogger.kt`, `support/DiagnosticsRedactor.kt` | `FeedbackSupportTest` | 2×64 KiB rotated, redacted, never uploaded |
+| About screen (verified links, build info) | ☑️ | `ui/screens/AboutScreen.kt` | via `FeedbackSupportTest` | Links from `SupportConfig.kt` |
+| Support FleetPulse (UPI `tejasmachchhar1@axl`, QR, chooser, disclaimers) | ☑️ | `ui/screens/SupportFleetPulseScreen.kt`, `ui/components/QrCode.kt`, `support/SupportActions.kt` | `FeedbackSupportTest` | No payment verification; fallbacks when no UPI app |
+| Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
+| Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
+
+## Planned (no implementation yet)
+
+| Item | Status | Where it would land |
+|---|---|---|
+| Genuine device screenshots + full device acceptance pass | 🔜 | `docs/screenshots/`, `scripts/capture-screenshots.sh` |
+| Instrumented Compose tests (wizard, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (directory does not exist yet) |
+| Automated Room migration tests (`MigrationTestHelper`) | 🔜 | `app/src/androidTest/` |
+| Backup import-validation fuzz tests | 🔜 | `app/src/test/` |
+| Accessibility & localization review (TalkBack, RTL) | 🔜 | UI-wide |
+| AGP 9 / compileSdk 37 evaluation | 🔜 | `app/build.gradle.kts`, CI |
+
+## Deprecated / historical
+
+| Item | Status | Note |
+|---|---|---|
+| `reference/FleetPulse-v4.html` prototype | ⛔ historical | Kept for parity/history; **not** part of the Android build |
+| Backup format versions 1–2 writers | ⛔ superseded | v4 reader imports versions 1–4 (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
+| Multi-instance vehicle wizard | ⛔ superseded | Replaced by single `AppRoot` host (5.1.0) |
+
+## Business rules that must be preserved (quick list)
+
+The formulas live in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); these are the
+invariants agents most often break:
+
+1. Partial fills never produce independent mileage; they accumulate into the next full-to-full stretch.
+2. `includeInMileage = false` → no energy in the denominator, never a boundary; distance/cost/history kept.
+3. ERROR inside an interval invalidates the stretch; next full fill starts a fresh baseline.
+4. `distanceKm`/`hoursUsed` `null` is meaningful (derive/show odometer) — never coerce to `0.0` on restore.
+5. Per-entry cost rounding is JS-compatible (`jsRound2`) before period sums.
+6. Verified vs Provisional vs unavailable is always labelled; no fake zeroes.
+7. Battery wear is an allowance, separate from energy cost; `runningCostPerKm` ≠ `totalRunningCost`.
+8. Tariffs are date-effective history; adding one never rewrites past entries.
+9. Km reminders use the latest logged odometer; never calendar-estimated.
+10. Latest service record per category retires older reminders as Completed.
+11. `last_30`/`last_90` windows include both endpoints.
+12. Break-even uses the same wear model and effective tariffs as the dashboard; nothing invented.
+13. Calibration replacement is one transaction; imports are cleaned before writing.
+14. Sample rows are flagged `isSample` and removed without touching genuine data.
+
+## Known issues & gaps (2026-11-30, v5.3.1)
+
+- ⚠️ No automated Room migration tests; migration SQL was executed manually against exported v1–v4 schemas for 5.3.0.
+- ⚠️ No instrumented (device) tests at all; CI is JVM-only.
+- ⚠️ Runtime UI, UPI hand-off, notification delivery, and IME behaviour have not been device-verified in the preparation environment (aarch64 phone host; Robolectric unsupported).
+- ⚠️ README still carries a 5.0.0-era verification narrative pending a full refresh (partially corrected in the 2026-11-30 documentation pass).
+- ⚠️ `BackupManager` source comment mentions `"version": 2` while `VERSION = 4` — comment-only drift; do not "fix" it by changing code semantics without a backup-format decision.

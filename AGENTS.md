@@ -1,9 +1,49 @@
-# Autonomous Android Development & Testing Workflow
+# FleetPulse — Agent Instructions
 
 > **Scope note:** this project-level file describes the real device setup for FleetPulse.
 > It supersedes the generic phone-context line in the global `AGENTS.md` that says
 > “there is no adb connection to this phone from here”. ADB over loopback is verified
 > working here at `127.0.0.1:5555`.
+
+## 0. Multi-Agent Coordination — mandatory for every session
+
+Several AI agents may work on this repository at the same time from separate
+chats/sessions. Sessions do not share conversational memory; they share the
+repository. Full protocol: [`docs/development/AGENT_WORKFLOW.md`](docs/development/AGENT_WORKFLOW.md).
+Which document is authoritative for what: [`docs/development/DOCUMENTATION_MAP.md`](docs/development/DOCUMENTATION_MAP.md).
+
+Before any edit, every agent must:
+
+1. Read this file, then the relevant docs under `docs/` (start with
+   [`docs/FEATURE_REGISTRY.md`](docs/FEATURE_REGISTRY.md) and
+   [`docs/CODEBASE_INDEX.md`](docs/CODEBASE_INDEX.md) for navigation).
+2. Inspect shared state: `git status --short`, `git branch --show-current`,
+   `git rev-parse HEAD`, `git log --oneline -10`. Uncommitted changes may be
+   another agent's or the user's live work — never assume they are abandoned.
+3. Read the task ledger
+   ([`docs/development/AGENT_TASK_LEDGER.md`](docs/development/AGENT_TASK_LEDGER.md))
+   and check [`docs/development/FILE_OWNERSHIP.md`](docs/development/FILE_OWNERSHIP.md)
+   for work already in progress on your files.
+4. **Register your task in the ledger before your first edit** — status, file
+   scope, branch — and keep it current.
+
+While working and committing:
+
+5. Never overwrite, revert, stash, "clean", or stage another agent's changes.
+   Stage explicit paths only (`git add <file>`, never `git add .` / `-A` / `-u`).
+6. Recheck `git status`, `HEAD`, and recent commits immediately before
+   committing; review the full diff; run the relevant verification.
+7. After committing: record the commit hash, files, and test results in the
+   ledger, and update the documentation your change made stale
+   ([update-trigger matrix](docs/development/DOCUMENTATION_MAP.md)).
+8. Report exactly what you changed, tested, and committed. Do not push or
+   force-push without explicit user authorization.
+
+Hard-forbidden without explicit user approval: `git reset --hard`,
+`git clean -fd`, `git checkout -- .`, `git restore .`, `git stash` on the
+shared tree, broad staging, force-push, and uninstalling/clearing the app's
+data. The ledger is advisory, not a lock — only checking Git before and after
+editing prevents conflicts.
 
 ## 1. Environment & Device Context
 

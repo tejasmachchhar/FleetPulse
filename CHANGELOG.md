@@ -18,6 +18,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - The manifest now declares the `INTERNET` permission, used solely for the optional reference-database update check against this project's public GitHub repository (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
 - The More screen's privacy note and the README/PRIVACY documents were updated to describe the new permission and the refresh behaviour.
 
+### Documentation
+
+- Added a multi-agent coordination system and reference indexes (no application code changed): `docs/development/` now holds `AGENT_WORKFLOW.md` (mandatory Git-inspection/commit protocol, six reusable task workflows, Git safety rules), `AGENT_TASK_LEDGER.md` (live task registration), `FILE_OWNERSHIP.md`, `DECISION_LOG.md`, `RELEASE_HISTORY.md`, and `DOCUMENTATION_MAP.md` (single-source-of-truth map and update triggers). New `docs/FEATURE_REGISTRY.md` and `docs/CODEBASE_INDEX.md` index feature status and code navigation.
+- Corrected factual drift against the code: ARCHITECTURE and DATABASE_SCHEMA no longer claim "no INTERNET permission"; DEVELOPMENT now describes backup format v4 and the full test-suite list; RELEASE_PROCESS points at `app/build.gradle.kts` for the live version instead of a stale 4.3.0 baseline; README's verification narrative, backup example, and test table now match v5.3.1 (134 tests).
+- Root `AGENTS.md` gained a mandatory "Multi-Agent Coordination" section; the device testing workflow it contains is unchanged.
+
 ### Planned
 
 - Genuine device screenshots and a full device acceptance pass.

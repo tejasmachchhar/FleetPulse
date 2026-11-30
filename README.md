@@ -26,7 +26,7 @@ The app is deliberately local-first:
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
 - The only network request is an optional check for vehicle-reference database updates from this GitHub repository (`More → Refresh reference data`); every feature keeps working offline from the bundled dataset
 
-> **Verification status:** version 5.0.0 is source-, unit-test-, lint-, and debug-build-verified. The build environment used for this publication has no Android emulator or connected device, so runtime UI, UPI hand-off, and notification behaviour have not been exercised here. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
+> **Verification status:** version 5.3.1 is source-, unit-test- (134 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). The preparation environment has no Android emulator or connected device, so runtime UI, UPI hand-off, and notification behaviour have not been device-exercised. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
 ## Contents
 
@@ -124,7 +124,7 @@ The script captures the Dashboard, Vehicles, Usage Log, Analysis, Maintenance, S
 ### Data management
 
 - JSON backup export/import through Android's Storage Access Framework.
-- Backup format v2 plus legacy FleetPulse v4 web-state import.
+- Backup format v4 (`BackupManager.VERSION = 4`); the reader also imports older Android backups (v1–v4) and the legacy FleetPulse v4 web-state.
 - Import is parsed and previewed before any write; restore replaces the dataset in one Room transaction.
 - Evaluated CSV exports for usage and maintenance.
 - Sample-data load/removal with `isSample` separation.
@@ -403,8 +403,8 @@ Backup format:
 ```json
 {
   "format": "fleetpulse-backup",
-  "version": 2,
-  "exportedAt": "2026-11-17T10:00:00Z",
+  "version": 4,
+  "exportedAt": "2026-11-30T10:00:00Z",
   "data": {
     "vehicles": [],
     "usageEntries": [],
@@ -416,13 +416,9 @@ Backup format:
 }
 ```
 
-Each usage entry may carry `"includeInMileage": true|false` (optional). Older v2 and legacy v4 files without the field import as `true`. The Room schema moved from version 1 to 2 with the additive migration:
+Each usage entry may carry `"includeInMileage": true|false` (optional). Older files without the field import as `true`. Absent or `null` nullable fields are restored as `null`, never coerced to `0.0` — `distanceKm = null` means "derive from odometer deltas" and coercing it would falsify restored history. The Room schema is at version 5 with non-destructive migrations 1→2 … 4→5.
 
-```sql
-ALTER TABLE usage_entries ADD COLUMN includeInMileage INTEGER NOT NULL DEFAULT 1;
-```
-
-See [PRIVACY.md](PRIVACY.md) and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md).
+See [PRIVACY.md](PRIVACY.md) and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full field mapping, migration history, and restore rules.
 
 ## Feedback and diagnostics
 
@@ -462,27 +458,30 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **54 tests**:
+The repository's JVM suite contains **134 tests** (12 files, as of v5.3.1 — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
-| `CalcEngineTest` | 25 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration |
-| `BackupManagerTest` | 9 | JSON v2 round-trip, legacy import, eligibility, rejection |
-| `NumberTextTest` | 3 | Editable-number parsing and formatting |
-| `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
-| `VerificationSuiteTest` | 1 | All in-app verification cases pass |
+| `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
+| `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
+| `BackupManagerTest` | 17 | JSON v4 round-trip, legacy import (v1–v4 + web-state), null semantics, rejection |
 | `FeedbackSupportTest` | 12 | Central links and email, UPI URI, report opt-outs, email drafts, GitHub URL encoding and length guard, safe stack traces, redaction |
+| `CalibrationTemplatesTest` | 11 | Standard 16S/13S NMC template curves |
+| `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
+| `BreakEvenTest` | 9 | Break-even planning arithmetic, missing-input naming, not-viable guards |
+| `TariffCoverageTest` | 7 | Tariff coverage warnings mirroring the per-entry lookup |
+| `CalibrationImportTest` | 7 | Pasted-curve import cleaning rules |
+| `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
+| `NumberTextTest` | 3 | Editable-number parsing and formatting |
+| `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Last verified locally:
+Latest recorded verification (v5.3.1, from the [changelog](CHANGELOG.md)):
 
-- `:app:testDebugUnitTest` — 54 tests, 0 failures
-- `:app:lintDebug` — 0 errors, 18 non-blocking dependency/legacy warnings
-- `:app:assembleDebug` — debug APK produced with versionName 5.0.0 and versionCode 8
-- `:app:assembleRelease` and `:app:bundleRelease` — succeeded; release APK signed with the dedicated FleetPulse release key and published as the stable GitHub Release `v5.0.0`
-- Stable release APK: `FleetPulse-5.0.0-release.apk`, SHA-256 `e0fdb364cb4bed3e8ed8d2f67e102ddf785179472707ddf7e3748b3dcde0b936`
-- Feedback, email, About, and UPI flows are compile-, lint-, and JVM-test-verified; actual GitHub, browser, share-sheet, email, and UPI app hand-offs require a device pass
+- `:app:testDebugUnitTest` — 134 tests, 0 failures
+- `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)
+- Per-release artifact checksums and signing state are published with each [GitHub Release](https://github.com/tejasmachchhar/FleetPulse/releases) and indexed in [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md)
 
-The debug APK is **not runtime-verified** in the publication environment because there is no emulator or connected device. Device acceptance (install, first-launch choice, form entry, notification delivery, SAF pickers, keyboard behaviour, GitHub/UPI hand-offs, and visual review) still needs one manual pass on the target phone. The feedback screens have no instrumented UI test in this environment.
+The debug APK is **not runtime-verified** in the preparation environment because there is no emulator or connected device. Device acceptance (install, first-launch choice, form entry, notification delivery, SAF pickers, keyboard behaviour, GitHub/UPI hand-offs, and visual review) still needs one manual pass on the target phone. The feedback screens have no instrumented UI test in this environment.
 
 ## Roadmap
 
@@ -499,7 +498,7 @@ These are maintenance intentions, not promises or dated commitments:
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please:
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. AI coding agents: read [AGENTS.md](AGENTS.md) first, then follow [docs/development/AGENT_WORKFLOW.md](docs/development/AGENT_WORKFLOW.md) — inspect Git state and register your task in the ledger before editing. Please:
 
 - Use a synthetic dataset when reporting a calculation issue.
 - Never post a real registration number, address, backup file, keystore, or token.

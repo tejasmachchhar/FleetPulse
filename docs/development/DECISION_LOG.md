@@ -1,0 +1,133 @@
+# Decision Log
+
+Significant technical decisions that future agents must respect or consciously
+change. This is not a changelog (see [../../CHANGELOG.md](../../CHANGELOG.md))
+and not a list of implementation details — only choices that constrain future
+work or that someone might be tempted to "simplify" incorrectly.
+
+## Format
+
+```markdown
+### D-NNN — <title>
+- **Date:** YYYY-MM (month the decision landed; `Amended:` lines update it)
+- **Context:** the problem or constraint
+- **Options considered:** brief alternatives
+- **Decision:** what was chosen
+- **Reason:** why
+- **Consequences:** what this forces on future work
+- **Evidence:** files / commits / docs
+```
+
+Record a new entry when a choice is (a) architectural, (b) about data
+semantics, (c) about user trust/privacy, or (d) corrects a previous decision.
+Do not record routine implementation choices.
+
+---
+
+### D-001 — Calculation engine stays pure Kotlin
+- **Date:** project baseline (pre-4.1.1)
+- **Context:** mileage/cost/battery-wear rules must be testable and must never drift between UI and background worker.
+- **Options considered:** calculations inside Compose/ViewModel code; Android service; pure Kotlin object.
+- **Decision:** all evaluation lives in `object CalcEngine` under `domain/`, with no Android imports; the UI and `ReminderWorker` both consume its results.
+- **Reason:** JVM-testable without Robolectric (important on the aarch64 host, where Robolectric does not run); one source of truth for formulas; the same suite powers the in-app Calculation Verification screen.
+- **Consequences:** no Android context, logging, or date classes beyond `java.time` in `domain/`; new calculations belong in `CalcEngine` (or a sibling pure file), not in screens.
+- **Evidence:** `app/src/main/java/com/fleetpulse/app/domain/CalcEngine.kt`; [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md); [../ARCHITECTURE.md](../ARCHITECTURE.md) "Testing boundaries".
+
+### D-002 — Local-first storage; INTERNET permission only for reference-data refresh
+- **Date:** baseline; **Amended:** 2026-11 (batch 2 reference release)
+- **Context:** the app must never leak vehicle/expense data; originally this meant "no INTERNET permission at all".
+- **Options considered:** stay fully permission-less (refresh impossible); add a network stack; add one narrow permission for catalogue updates.
+- **Decision:** data stays in Room/DataStore; auto-backup disabled; the only network use is optional anonymous HTTPS GETs to this repository for vehicle-reference updates (`VehicleReferenceRepository`), fully offline-safe.
+- **Reason:** keeps the privacy promise while letting catalogue batches reach installed apps without a new APK.
+- **Consequences:** no analytics/ads/crash SDKs may be added; any new network use is a privacy-relevant decision requiring PRIVACY.md updates and user-visible disclosure.
+- **Evidence:** `AndroidManifest.xml` (`INTERNET`, `POST_NOTIFICATIONS` only); [../../PRIVACY.md](../../PRIVACY.md); commit `20bd40a`; ARCHITECTURE.md previously claimed "no INTERNET permission" — that claim was corrected when the permission was introduced.
+
+### D-003 — Sample data is flag-separated, never deleted as collateral
+- **Date:** baseline
+- **Context:** demo data must be explorable and removable without touching user records.
+- **Options considered:** separate database; delete-and-reseed; `isSample` column on every table.
+- **Decision:** every table carries `isSample`; `removeSampleData()` deletes only flagged rows; demo vehicles are removed only when no genuine record references them.
+- **Reason:** one database, honest removal, no risk to user history.
+- **Consequences:** new entities must carry `isSample` from day one; queries that aggregate costs must consider whether to include sample rows.
+- **Evidence:** `data/db/Entities.kt`; `FleetRepository.loadDemoData/removeSampleData`; [../ARCHITECTURE.md](../ARCHITECTURE.md) "Goals".
+
+### D-004 — Null is meaningful: backup/restore never coerces missing values
+- **Date:** 2026-11 (fixed in 5.2.2 after a real regression)
+- **Context:** `distanceKm = null` means "derive from odometer deltas"; `hoursUsed = null` means "show odometer". Early restore code coerced absent values to `0.0` (and org.json wrote the literal text `"null"` into nullable string columns), corrupting restored data.
+- **Options considered:** coerce to `0.0`; require fields on import; preserve absent/null exactly and treat the literal `"null"` text as absent.
+- **Decision:** JSON `null`/absent restores as `null`; the literal `"null"` string is read back as absent so re-importing an affected backup repairs it; restore replaces the whole dataset in one transaction, which is the repair mechanism.
+- **Reason:** a 0.0 distance or 0 operating hours is a *different fact* from "not recorded"; coercion silently falsifies history.
+- **Consequences:** every new nullable column must get the same treatment in `BackupManager` (build + parse) and its tests; "re-import the backup" is the documented repair path.
+- **Evidence:** `data/backup/BackupManager.kt`; commits `e6a5837`, `c7f948f`; [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) "Backup mapping".
+
+### D-005 — Migrations are additive and never rewritten; destructive fallback is downgrade-only
+- **Date:** baseline; **Amended:** 5.2.1 (2→3 correction)
+- **Context:** user databases must survive every upgrade; a superseded migration once added `initialOperatingHours` in 2→3 (not part of schema 3), crashing upgrades.
+- **Options considered:** destructive fallback on upgrade (fast, loses data); careful additive migrations with forward-only fixes.
+- **Decision:** only `fallbackToDestructiveMigrationOnDowngrade()`; every upgrade migration is explicit `ALTER TABLE` SQL registered in `FleetPulseApp`; broken migrations are corrected forward (3→4 checks `PRAGMA table_info` first), never edited in place once shipped.
+- **Reason:** deleting user data is unacceptable for a record-keeping app; shipped migrations must keep working for devices that already ran them.
+- **Consequences:** new schema changes follow the checklist in [../DEVELOPMENT.md](../DEVELOPMENT.md) "Schema changes"; migration tests are still missing (roadmap) — until then, migration SQL is executed manually against exported schemas before release.
+- **Evidence:** `data/db/FleetDatabase.kt`; [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) "Migration history" (incl. 5.2.1 correction note); commit `761cb0b`.
+
+### D-006 — Full-to-full mileage state machine with per-entry eligibility
+- **Date:** baseline; eligibility column added schema v2
+- **Context:** partial charges/refills must not produce fake per-fill efficiency; some entries (e.g. a baseline top-up) should not contribute energy to averages.
+- **Options considered:** per-entry efficiency; moving average; full-to-full stretch accumulation with `includeInMileage` flag.
+- **Decision:** verified efficiency only from complete full-to-full stretches; an eligible full fill opens/closes the interval; `includeInMileage = false` entries keep distance/cost/history but contribute no energy and never bound a stretch; ERROR inside an interval invalidates it; partials accumulate into the next stretch.
+- **Reason:** matches the reference workbook the project preserves parity with; avoids inventing numbers from incomplete intervals.
+- **Consequences:** UI must label Verified vs Provisional vs unavailable and never merge measured/estimated series; any new entry type must define its behaviour in this state machine and in tests.
+- **Evidence:** [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Full-to-full interval state machine"; `CalcEngineTest`; reference values (254.0 km / 5.43 kWh / 46.7 km/kWh).
+
+### D-007 — Battery wear is an allowance, reported separately from cash costs
+- **Date:** baseline
+- **Context:** EV battery degradation is a real cost but not a transaction.
+- **Options considered:** fold into running cost silently; omit; show as a separate labelled allowance.
+- **Decision:** wear = battery price / min(cycle capacity, age capacity) per km, shown separately; `runningCostPerKm` (verified-basis rate) and `totalRunningCost` (period cash + wear) are distinct labelled figures (reference: ₹1.79/km vs ₹477.75).
+- **Reason:** the two figures answer different questions; hiding or merging them misrepresents either cash or depreciation.
+- **Consequences:** dashboards must state the wear source (Actual N valid charges vs Rated); savings comparisons use running cost including wear.
+- **Evidence:** [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Battery wear" and "Why ₹477.75 is not ₹1.79 × 254".
+
+### D-008 — Tariffs are date-effective history
+- **Date:** baseline; coverage warnings added 5.3.1
+- **Context:** energy prices change; older entries must keep their historical cost.
+- **Options considered:** single current price; edit-in-place; date-effective `price_history` with per-entry lookup.
+- **Decision:** effective price = latest row with `effectiveFrom <= entry.date` unless the entry pins an explicit `unitPrice`; adding a tariff never rewrites past entries. 5.3.1 added `currentTariffs` / `missingTariffSources` so Settings and the entry form can warn when an active vehicle's source has no effective tariff.
+- **Reason:** historical cost truthfulness; explicit coverage warnings prevent silent zero-cost entries.
+- **Consequences:** new cost logic must use `CalcEngine.getEffectivePrice`/`currentTariffs`, not "the latest price"; sample tariffs are retained while genuine usage still depends on them.
+- **Evidence:** [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Price and entry cost"; commit `cd6fb70`; `TariffCoverageTest`.
+
+### D-009 — Break-even planning is prospective and conservative
+- **Date:** 5.3.0
+- **Context:** users want to know when an EV's premium pays off; measured savings and prospective planning are different questions.
+- **Options considered:** dashboard-only measured savings; a separate prospective model; reusing measured data for planning.
+- **Decision:** `CalcEngine.breakEvenPlan` uses configured inputs (purchase price, comparable petrol km/L, horizon) + the same battery-wear model and effective tariffs; nothing is invented — missing inputs are named, zero/negative saving means "not viable"; it is displayed separately from measured EV-vs-petrol savings.
+- **Reason:** a planning estimate that disagrees with the dashboard's cost model would undermine both; inventing numbers violates the project's honesty rules.
+- **Consequences:** schema v5 added three nullable `vehicles` columns (`acquisitionPriceInr`, `comparablePetrolKmL`, `bepHorizonMonths`); backup v4 carries them; the estimate appears only when all inputs and tariffs exist.
+- **Evidence:** `CalcEngine.BreakEvenPlan`; [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Break-even planning"; `BreakEvenTest`; commits `dc41158`, `49d4067`.
+
+### D-010 — Calibration curve replacement is transactional and confirmed
+- **Date:** 5.3.1
+- **Context:** applying a template or pasted import previously wrote points one-by-one; an interrupted write left a half-replaced curve.
+- **Options considered:** keep per-point writes; delete-then-insert without confirmation; single-transaction replace after explicit confirmation, with import cleaning.
+- **Decision:** `FleetRepository.replaceCalibration` runs delete+insert in one Room transaction; both template apply and pasted import confirm first and report the point count; imports are cleaned (clamp 0–100 %, drop non-positive voltages/incomplete objects, duplicate voltages keep the last value); a per-vehicle "clear curve" action exists.
+- **Reason:** a calibration curve is only valid as a whole; half-written curves produce ERROR entries.
+- **Consequences:** any new bulk write should follow the same transactional pattern; curve-cleaning rules are tested in `CalibrationImportTest`.
+- **Evidence:** `data/repo/FleetRepository.kt` (`replaceCalibration`, `clearCalibration`); commit `cd6fb70`; `CalibrationImportTest`, `CalibrationTemplatesTest`.
+
+### D-011 — Support/external destinations are centralized and verified only
+- **Date:** baseline (feedback era)
+- **Context:** scattered URLs invite typos, dead links, and unverified payment destinations.
+- **Options considered:** hardcode per screen; centralize in one config with nullable unverified fields.
+- **Decision:** all repository/doc/issue/UPI/email/BMC/Sponsors destinations live in `support/SupportConfig.kt`; unverified destinations stay `null` and are hidden; no payment SDK; external actions are intent-only and consent-gated.
+- **Reason:** privacy, honesty, and one place to audit.
+- **Consequences:** new destinations require a verified value + `FeedbackSupportTest` update; screens must not embed URLs.
+- **Evidence:** `support/SupportConfig.kt`; [../DEVELOPMENT.md](../DEVELOPMENT.md) "Code style"; `FeedbackSupportTest`.
+
+### D-012 — One wizard host, one navigation back-stack pattern
+- **Date:** 5.1.0 (wizard hosted once), refined with the four-step flow
+- **Context:** the add-vehicle wizard was historically reachable from multiple hosts, risking duplicate instances and inconsistent back-stack behaviour.
+- **Options considered:** per-screen wizard instances; a single host driven by a `creating` flag with the `NavHostController` hoisted to `AppRoot`.
+- **Decision:** `VehicleSetupWizard` is hosted once at `AppRoot` while `vm.creating` is true; `VehiclesScreen` only raises the flag; bottom destinations use a single back-stack pattern (`popUpTo` start, `launchSingleTop`, `restoreState`).
+- **Reason:** prevents duplicate wizard instances and duplicate back-stack entries; closing the wizard returns to the screen that opened it.
+- **Consequences:** new top-level screens must follow the same navigation pattern; do not add a second wizard entry point.
+- **Evidence:** commit `95f0a3f`; [../ARCHITECTURE.md](../ARCHITECTURE.md) "Navigation and entry flow" and "Universal vehicle support".

@@ -1,13 +1,13 @@
 # Release Process
 
-FleetPulse uses Semantic Versioning for the public version name and a separate, monotonically increasing Android `versionCode`. The current baseline is:
+FleetPulse uses Semantic Versioning for the public version name and a separate, monotonically increasing Android `versionCode`. The version lives in exactly one place: `app/build.gradle.kts`. Always read it from there — never from docs. As a reference point, at the 2026-11-30 documentation review (release `v5.3.1`) it was:
 
 ```text
-versionName = "4.3.0"
-versionCode = 5
+versionName = "5.3.1"
+versionCode = 14
 ```
 
-The first public tag should be `v4.1.1`. Do not invent older release tags or back-date history that was not published.
+The first public tag was `v4.1.1`; the full tag→commit index is [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). Do not invent older release tags or back-date history that was not published.
 
 ## Versioning rules
 

@@ -2,6 +2,8 @@
 
 This guide is for contributors building, testing, and changing FleetPulse. Read [ARCHITECTURE.md](ARCHITECTURE.md), [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md), and [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) before changing data or formulas.
 
+AI coding agents: before editing anything, follow [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md) — inspect Git state, register in [development/AGENT_TASK_LEDGER.md](development/AGENT_TASK_LEDGER.md), and declare your file scope. For fast code navigation use [CODEBASE_INDEX.md](CODEBASE_INDEX.md).
+
 ## Toolchain
 
 | Component | Required version |
@@ -89,7 +91,7 @@ On a normal desktop, you can raise `-Xmx` and `org.gradle.workers.max` in your u
 | `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt` | Application bootstrap, Room, DataStore, WorkManager |
 | `app/src/main/java/com/fleetpulse/app/data/db/` | Entities, DAOs, database, migration |
 | `app/src/main/java/com/fleetpulse/app/data/repo/` | Repository flows, demo data, transactional restore |
-| `app/src/main/java/com/fleetpulse/app/data/backup/` | JSON v2, legacy import, CSV |
+| `app/src/main/java/com/fleetpulse/app/data/backup/` | JSON backup v4, legacy import (v1–v4 + web-state), CSV |
 | `app/src/main/java/com/fleetpulse/app/data/prefs/` | DataStore preferences |
 | `app/src/main/java/com/fleetpulse/app/domain/` | Pure calculation, parsing, verification, sample data |
 | `app/src/main/java/com/fleetpulse/app/notifications/` | Daily reminder worker |
@@ -125,13 +127,18 @@ The JVM suite is the main safety net:
 Test suites:
 
 - `CalcEngineTest` — workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods.
-- `BackupManagerTest` — JSON v2 round-trip, legacy v4 import, eligibility defaults, rejection of malformed input.
+- `BackupManagerTest` — JSON v4 round-trip, legacy import (v1–v4 + web-state), null-semantics, eligibility defaults, rejection of malformed input.
+- `BreakEvenTest` — break-even planning arithmetic, missing-input naming, not-viable guards, tariff resolution.
+- `TariffCoverageTest` — tariff coverage warnings mirroring the per-entry lookup.
+- `CalibrationImportTest`, `CalibrationTemplatesTest` — import cleaning rules and standard template curves.
 - `NumberTextTest` — editable-number parsing/formatting.
 - `PetrolPricingTest` — two-of-three formulas and zero/non-finite input.
 - `VerificationSuiteTest` — all in-app verification cases pass.
 - `FeedbackSupportTest` — central link/UPI/email config, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, categories, and redaction.
 - `VehicleCatalogSearchTest` — normalisation, token matching, ranking, and manufacturer filtering against the bundled reference indexes.
 - `VehicleReferenceRepositoryTest` — parser and cache behaviour for bundled reference assets.
+
+Counts per suite are listed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md); the CHANGELOG's Verification sections record the total as of each release (134 as of v5.3.1).
 
 When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests; the bundled reference indexes are seed data and are fine for search tests.
 
@@ -158,9 +165,13 @@ When changing the database schema, see [Schema changes](#schema-changes).
 
 ## Backup format changes
 
-The current format is `"format": "fleetpulse-backup"`, `"version": 2`.
+The current format is `"format": "fleetpulse-backup"`, `"version": 4`
+(`BackupManager.VERSION = 4`); the reader accepts versions 1–4 plus the legacy
+FleetPulse v4 web-state. Format details and the null-semantics contract:
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 - Keep old files importable. If a field is optional, default it on import.
+- Preserve the null semantics: absent/`null` restores as `null`, never `0.0` or `""` — new nullable fields need the same treatment and tests.
 - Bump `BackupManager.VERSION` only when the change is incompatible or needs explicit versioning.
 - Update `BackupManagerTest` with both new and legacy payloads.
 - Update `README.md`, [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [USER_GUIDE.md](USER_GUIDE.md).
@@ -244,7 +255,7 @@ If no device is available, leave the screenshot section honest and pending. Do n
 ## Debugging
 
 - Use Android Studio's Logcat for runtime issues.
-- The app has no network calls; there is no remote logging.
+- There is no analytics and no remote logging. The only network use is the optional vehicle-reference update check (see [PRIVACY.md](../PRIVACY.md)).
 - To inspect the database on a debug build, use Android Studio's Database Inspector or `adb exec-out run-as com.fleetpulse.app cat databases/fleetpulse.db > /tmp/fleetpulse.db`. Treat the extracted database as personal data and delete it afterwards.
 - To inspect DataStore, use the Device File Explorer under `files/datastore/`.
 - To reset the app, clear app storage or uninstall/reinstall. This deletes the local database and preferences.

@@ -1,0 +1,173 @@
+# Codebase Index
+
+Fast navigation from question → file → symbol. Exact paths verified
+2026-11-30 at `HEAD = ead42c4` (v5.3.1). If code moves, update this file (see
+[development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
+
+Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
+
+## 1. Package map
+
+| Path | Responsibility | Key symbols |
+|---|---|---|
+| `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, FAB sheet, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
+| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker | `FleetPulseApp` |
+| `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
+| `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
+| `…/data/backup/` | JSON backup v4 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 4`) |
+| `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
+| `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
+| `…/notifications/` | Daily reminder worker | `ReminderWorker` |
+| `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
+| `…/ui/` | View model, components, theme, screens | `MainViewModel`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
+| `app/schemas/` | Exported Room schemas v1–v5 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+
+## 2. Navigation route index (from `MainActivity.kt`)
+
+| Route | Screen |
+|---|---|
+| `dashboard` | `DashboardScreen` |
+| `vehicles` | `VehiclesScreen` |
+| `usage` | `UsageLogScreen` |
+| `analysis` | `AnalysisScreen` |
+| `maintenance` | `MaintenanceScreen` |
+| `more` | `MoreScreen` |
+| `calibration` | `CalibrationScreen` |
+| `settings` | `SettingsScreen` |
+| `data` | `DataManagementScreen` |
+| `guide` | `UserGuideScreen` |
+| `verification` | `VerificationScreen` |
+| `feedback` | `FeedbackHubScreen` |
+| `feedback/email` | `EmailFeedbackScreen` |
+| `feedback/bug?origin={origin}` | `BugReportScreen` |
+| `feedback/feature?origin={origin}` | `FeatureRequestScreen` |
+| `feedback/general?origin={origin}` | `GeneralFeedbackScreen` |
+| `about` | `AboutScreen` |
+| `support` | `SupportFleetPulseScreen` |
+| `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
+
+Wizard is **not** a route: `VehicleSetupWizard` is hosted once at `AppRoot`
+while `MainViewModel.creating` is true (decision D-012 in
+[development/DECISION_LOG.md](development/DECISION_LOG.md)).
+
+## 3. Screen → ViewModel → Repository → DAO → Entity map
+
+All writes go through `MainViewModel` → `FleetRepository` → DAO. Screens never
+touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
+(combined `EngineState`) → `MainViewModel.snapshot` (`UiSnapshot` = engine
+`EvalResult` + filter) → screens.
+
+| Screen | ViewModel entry points | Repository | DAO | Entity/table |
+|---|---|---|---|---|
+| Dashboard | `snapshot`, `setVehicleFilter`, `setPeriodFilter`, `setCustomRange` | `state` | all (combined) | all |
+| Vehicles | `nextVehicleId`, `saveVehicle`, `setVehicleArchived`, `deleteVehicleCascade`, `startCreateVehicle`, `setCreating` | `saveVehicle`, `setVehicleArchived`, `deleteVehicle`, `vehicleCount` | `VehicleDao` | `Vehicle` → `vehicles` |
+| Setup wizard | `startCreateVehicle`, `setCreating`, `saveVehicle`, break-even preview via `snapshot`/engine | `saveVehicle` | `VehicleDao` | `Vehicle` |
+| Quick entry | `saveUsage`, `deleteUsage`, `isDuplicateOdometer`, `previousFullEntry`, `currentOdometer`, `setLastEntryMode` | `saveUsage`, `deleteUsage` | `UsageDao` | `UsageEntry` → `usage_entries` |
+| Usage log | `snapshot`, `deleteUsage` | `saveUsage`, `deleteUsage` | `UsageDao` | `UsageEntry` |
+| Analysis | `snapshot` (engine output) | `state` | all | derived |
+| Maintenance | `saveMaintenance`, `deleteMaintenance` | `saveMaintenance`, `deleteMaintenance` | `MaintenanceDao` | `MaintenanceEntry` → `maintenance_entries` |
+| Calibration | `saveCalibration`, `deleteCalibration`, `applyCalibrationTemplate`, `importCalibrationCurve`, `clearCalibrationCurve` | `saveCalibration`, `saveCalibrationBatch`, `deleteCalibration`, `replaceCalibration`, `clearCalibration` | `CalibrationDao` | `CalibrationPoint` → `calibration_points` |
+| Settings | `saveSettings`, `setThemeMode`, `setNotificationsEnabled` | `saveSettings`, `ensureSettings` | `SettingsDao` | `SettingsEntity` → `app_settings` |
+| Tariffs (inside Settings) | `savePrice`, `deletePrice` | `savePrice`, `deletePrice` | `PriceDao` | `PriceEntry` → `price_history` |
+| Data management | `buildBackup`, `previewImport`, `confirmImport`, `clearImportPreview`, `usageCsv`, `maintenanceCsv`, `loadDemoData`, `removeSampleData`, `sampleCounts` | `restoreAll`, `loadDemoData`, `removeSampleData`, `snapshot*` | all (transaction) | all |
+| More / About / Feedback / Support | `toast`, `refreshReferenceData` | `VehicleReferenceRepository` | own DataStore/Room cache | reference cache |
+| Verification | `runVerification`, `verification` | — (pure engine) | — | — |
+
+## 4. Database entity & DAO index
+
+Entities (`data/db/Entities.kt`) → tables: `Vehicle` → `vehicles`;
+`UsageEntry` → `usage_entries`; `MaintenanceEntry` → `maintenance_entries`;
+`PriceEntry` → `price_history`; `CalibrationPoint` → `calibration_points`;
+`SettingsEntity` → `app_settings` (single row `id = 1`); `MetaEntity` →
+`app_meta` (`restoredAt`).
+
+DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
+`MaintenanceDao`, `PriceDao`, `CalibrationDao`, `SettingsDao`, `MetaDao`.
+`FleetDatabase` version = **5**; migrations `MIGRATION_1_2`…`MIGRATION_4_5`
+registered in `FleetPulseApp`. Column-level detail:
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+
+Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
+`calibration_points` (`ON DELETE CASCADE`). `price_history` is independent
+(matched by `energySource` + date).
+
+## 5. Business-logic entry points (`domain/CalcEngine.kt`)
+
+| Symbol | Purpose |
+|---|---|
+| `evaluate(state, options)` | Main evaluation: distances, energy, costs, stretches, wear, reminders, period stats → `EvalResult` |
+| `getPeriodBounds(periodKey, ref, customFrom, customTo)` | Period windows (`all`, `current_month`, `last_30`, `last_90`, `current_fy`, `prev_fy`, `custom`) |
+| `interpolateVoltage(...)` | Calibration curve lookup (`VoltageResult`) |
+| `getEffectivePrice(...)` | Date-effective tariff lookup |
+| `currentTariffs(...)`, `missingTariffSources(...)` | Tariff-in-force snapshot + coverage warnings (5.3.1) |
+| `breakEvenPlan(...)` | Prospective EV break-even (`BreakEvenPlan`, `Insufficient`, `NotViable`) |
+| `fleetTotals(stats)` | Fleet aggregates + EV-vs-petrol savings |
+| `monthWindow(startMonth, count)` | Chart month slots |
+| `jsRound2(value)` | JS-compatible 2-decimal rounding — **the** cost rounding rule |
+
+Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
+(parsing/formatting), `domain/VerificationSuite.kt` (in-app parity suite),
+`domain/SampleData.kt` (demo dataset).
+
+## 6. Backup & support entry points
+
+- `data/backup/BackupManager.kt`: `VERSION = 4`, build/parse (accepts versions
+  1–4 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
+  contract — see decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
+- `support/SupportConfig.kt`: every external URL/UPI ID/email. Screens must not
+  hardcode destinations.
+- `support/DiagnosticsLogger.kt` / `DiagnosticsRedactor.kt`: local rotated logs,
+  redaction rules.
+- `support/SupportActions.kt`: browser/share/clipboard/email/UPI intents.
+
+## 7. Test file index (`app/src/test/java/com/fleetpulse/app/`)
+
+| Test | @Test count | Covers |
+|---|---:|---|
+| `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
+| `data/backup/BackupManagerTest.kt` | 17 | v4 round-trip, legacy import, null semantics, rejection |
+| `data/repo/VehicleCatalogSearchTest.kt` | 24 | Normalisation, matching, ranking, manufacturer filter |
+| `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |
+| `ui/screens/CalibrationTemplatesTest.kt` | 11 | Template curves (16S/13S NMC) |
+| `data/repo/VehicleReferenceRepositoryTest.kt` | 10 | Reference parsing/caching |
+| `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
+| `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
+| `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
+| `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
+| `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
+| `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
+| **Total** | **134** | (5.3.1, per CHANGELOG verification section) |
+
+There is no `androidTest/` source set; CI is JVM-only.
+
+## 8. Build & verification command reference
+
+Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
+`app/build.gradle.kts` (versionName 5.3.1 / versionCode 14, minSdk 26,
+compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
+
+```bash
+./scripts/verify.sh                        # CI parity: unit tests + lint + debug APK
+./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :app:installDebug                # device install (adb)
+./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease   # release-grade set
+python3 vehicle-reference/scripts/validate_database.py               # reference data check
+./scripts/capture-screenshots.sh docs/screenshots                    # needs a device
+```
+
+Reports: `app/build/reports/tests/testDebugUnitTest/`, `app/build/reports/lint-results-debug.html`,
+APK: `app/build/outputs/apk/debug/app-debug.apk`. arm64 host notes and memory
+tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](../AGENTS.md).
+
+## 9. Known hotspots (read before touching)
+
+| Hotspot | Why |
+|---|---|
+| `domain/CalcEngine.kt` | Single point of truth for every number; changes must keep the reference values in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) green |
+| `data/backup/BackupManager.kt` | Null semantics (D-004) and legacy import compatibility; every new field needs build+parse+tests |
+| `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
+| `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation lives here |
+| `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
+| `data/repo/VehicleReferenceRepository.kt` | The only network path; privacy-relevant (D-002) |
+| `vehicle-reference/` + `app/src/main/assets/vehicle-reference/` | Must stay byte-identical; CI diffs them |
+| `support/SupportConfig.kt` | Verified destinations only; unverified stays `null` (D-011) |

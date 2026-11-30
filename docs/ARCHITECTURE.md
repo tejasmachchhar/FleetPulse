@@ -1,6 +1,8 @@
 # Architecture
 
-FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-only: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check. There is no HTTP client, no backend, and no `INTERNET` permission.
+FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check. There is no backend and no analytics; user data never leaves the device unless the user exports it. The app declares the `INTERNET` permission for exactly one purpose — the optional vehicle-reference update check against this project's public GitHub repository (see [Universal vehicle support](#universal-vehicle-support) and [PRIVACY.md](../PRIVACY.md)); the app remains fully usable offline.
+
+Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) (schema and backups), [CODEBASE_INDEX.md](CODEBASE_INDEX.md) (navigation), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) (feature status). Multi-agent working rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md).
 
 ## Goals
 
@@ -238,7 +240,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. The suite has 54 JVM tests.
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. As of v5.3.1 the JVM suite has **134 tests** across 12 files; the CHANGELOG's Verification sections track the current count.
 - No instrumented tests are required for the CI build. Device/UI tests (including preview consent, GitHub hand-off, UPI chooser, email chooser, share sheet, and the About screen) would need an emulator or physical device and are listed as a future improvement.
 
 ## Deliberate non-goals
