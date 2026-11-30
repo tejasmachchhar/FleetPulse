@@ -61,6 +61,11 @@ data class Vehicle(
     val chargeCycles: Int? = null,
     val ratedKmPerCharge: Double? = null,
     val dailyKmPlan: Double? = null,
+    // Break-even planning inputs (v5). All optional: the estimate is only
+    // shown when every input and tariff is present.
+    val acquisitionPriceInr: Double? = null,
+    val comparablePetrolKmL: Double? = null,
+    val bepHorizonMonths: Double? = null,
     val tankCapacity: Double? = null,
     val tankCapacityLiters: Double? = null,
     val cargoCapacityLiters: Double? = null,

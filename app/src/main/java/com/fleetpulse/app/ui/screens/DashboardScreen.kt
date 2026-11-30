@@ -51,6 +51,7 @@ import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.domain.PeriodFilter
@@ -77,6 +78,7 @@ import com.fleetpulse.app.ui.components.ChartSeries
 import com.fleetpulse.app.ui.theme.ElectricColor
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetGreen
+import java.time.LocalDate
 import com.fleetpulse.app.ui.theme.FleetRed
 import com.fleetpulse.app.ui.theme.FleetViolet
 import com.fleetpulse.app.ui.theme.PetrolColor
@@ -243,6 +245,25 @@ fun DashboardScreen(
                     MetricCell("Latest", st?.latestValidMileage?.let { formatNum(it, 1) } ?: "—", Modifier.weight(1f))
                     MetricCell("All-time avg", st?.allTimeAvgKmPerCharge?.let { formatNum(it, 1) } ?: "—", Modifier.weight(1f))
                     MetricCell("Results", st?.validStretchesCount?.toString() ?: "0", Modifier.weight(1f))
+                }
+                // Prospective break-even plan: shown only when every input,
+                // tariff and efficiency figure is present. The wizard's
+                // preview explains missing inputs; the dashboard stays quiet.
+                if (isEv) {
+                    val bep = CalcEngine.breakEvenPlan(v, st, snapshot.state.priceHistory, LocalDate.now())
+                    if (bep is BreakEvenResult.Plan) {
+                        val p = bep.plan
+                        Text(
+                            "Break-even ≈ " + formatNum(p.suggestedDailyKm, 1) + " km/day · " +
+                                formatNum(p.bepDistanceKm, 0) + " km over " +
+                                formatNum(p.horizonMonths, 0) + " months (" +
+                                formatINR(p.evCostPerKm, 2) + "/km vs " +
+                                formatINR(p.petrolCostPerKm, 2) + "/km petrol)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FleetGreen,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                 }
             }
         }

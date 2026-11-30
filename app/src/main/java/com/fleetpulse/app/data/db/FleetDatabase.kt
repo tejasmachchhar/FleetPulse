@@ -185,7 +185,7 @@ interface MetaDao {
         SettingsEntity::class,
         MetaEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -254,6 +254,19 @@ abstract class FleetDatabase : RoomDatabase() {
                 db.execSQL(
                     "ALTER TABLE usage_entries ADD COLUMN includeInMileage INTEGER NOT NULL DEFAULT 1",
                 )
+            }
+        }
+
+        /**
+         * Break-even planning inputs for electric vehicles. All nullable:
+         * existing vehicles keep working unchanged and the estimate only
+         * appears once every input and tariff is present.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN acquisitionPriceInr REAL")
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN comparablePetrolKmL REAL")
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN bepHorizonMonths REAL")
             }
         }
 

@@ -25,7 +25,12 @@ class FleetPulseApp : Application() {
         super.onCreate()
         DiagnosticsLogger.install(this)
         database = Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
-            .addMigrations(FleetDatabase.MIGRATION_1_2, FleetDatabase.MIGRATION_2_3, FleetDatabase.MIGRATION_3_4)
+            .addMigrations(
+                FleetDatabase.MIGRATION_1_2,
+                FleetDatabase.MIGRATION_2_3,
+                FleetDatabase.MIGRATION_3_4,
+                FleetDatabase.MIGRATION_4_5,
+            )
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
         repository = FleetRepository(database)

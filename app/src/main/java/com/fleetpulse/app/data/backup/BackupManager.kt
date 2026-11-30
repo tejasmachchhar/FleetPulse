@@ -50,7 +50,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 3
+    const val VERSION = 4
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -108,6 +108,9 @@ object BackupManager {
                 chargeCycles = o.nullableInt("chargeCycles"),
                 ratedKmPerCharge = o.nullableDouble("ratedKmPerCharge"),
                 dailyKmPlan = o.nullableDouble("dailyKmPlan"),
+                acquisitionPriceInr = o.nullableDouble("acquisitionPriceInr"),
+                comparablePetrolKmL = o.nullableDouble("comparablePetrolKmL"),
+                bepHorizonMonths = o.nullableDouble("bepHorizonMonths"),
                 tankCapacity = o.nullableDouble("tankCapacity"),
                 tankCapacityLiters = o.nullableDouble("tankCapacityLiters"),
                 cargoCapacityLiters = o.nullableDouble("cargoCapacityLiters"),
@@ -348,6 +351,9 @@ object BackupManager {
         put("chargeCycles", v.chargeCycles ?: JSONObject.NULL)
         put("ratedKmPerCharge", v.ratedKmPerCharge ?: JSONObject.NULL)
         put("dailyKmPlan", v.dailyKmPlan ?: JSONObject.NULL)
+        put("acquisitionPriceInr", v.acquisitionPriceInr ?: JSONObject.NULL)
+        put("comparablePetrolKmL", v.comparablePetrolKmL ?: JSONObject.NULL)
+        put("bepHorizonMonths", v.bepHorizonMonths ?: JSONObject.NULL)
         put("tankCapacity", v.tankCapacity ?: JSONObject.NULL)
         put("tankCapacityLiters", v.tankCapacityLiters ?: JSONObject.NULL)
         put("cargoCapacityLiters", v.cargoCapacityLiters ?: JSONObject.NULL)

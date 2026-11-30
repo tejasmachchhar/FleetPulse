@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fleetpulse.app.data.db.SOURCE_CNG
 import com.fleetpulse.app.data.db.SOURCE_DIESEL
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -71,6 +72,8 @@ import com.fleetpulse.app.data.repo.VehicleCatalogSearch
 import com.fleetpulse.app.data.repo.VehicleReferenceCatalogEntry
 import com.fleetpulse.app.data.repo.VehicleReferenceManufacturer
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
+import com.fleetpulse.app.domain.BreakEvenResult
+import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
@@ -78,7 +81,9 @@ import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
+import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
+import java.time.LocalDate
 
 private enum class SetupStep(val index: Int) {
     Find(0), Manufacturer(1), Model(2), Details(3)
@@ -112,6 +117,7 @@ fun VehicleSetupWizard(
 ) {
     val context = LocalContext.current
     val categories = remember { context.loadVehicleTaxonomy() }
+    val snapshot by vm.snapshot.collectAsStateWithLifecycle()
 
     var step by rememberSaveable { mutableIntStateOf(SetupStep.Find.index) }
     var categoryId by rememberSaveable { mutableStateOf("") }
@@ -132,6 +138,9 @@ fun VehicleSetupWizard(
     var ratedKmPerCharge by rememberSaveable { mutableStateOf("") }
     var dailyKmPlan by rememberSaveable { mutableStateOf(editableNumber(DEFAULT_DAILY_KM)) }
     var ratedPrefillModelId by rememberSaveable { mutableStateOf("") }
+    var acquisitionPrice by rememberSaveable { mutableStateOf("") }
+    var comparablePetrolKmL by rememberSaveable { mutableStateOf("") }
+    var bepHorizonMonths by rememberSaveable { mutableStateOf("") }
 
     var nickname by rememberSaveable { mutableStateOf("") }
     var regNo by rememberSaveable { mutableStateOf("") }
@@ -465,6 +474,9 @@ fun VehicleSetupWizard(
                     chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
                     ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
                     dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+                    acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
+                    comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
+                    bepHorizonMonths = if (electric) positive(bepHorizonMonths) else null,
                 ),
             )
             return
@@ -509,6 +521,9 @@ fun VehicleSetupWizard(
                 chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
                 ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
                 dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+                acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
+                comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
+                bepHorizonMonths = if (electric) positive(bepHorizonMonths) else null,
                 tankCapacity = record?.fuelTankLiters,
                 tankCapacityLiters = record?.fuelTankLiters,
                 powerKw = record?.powerKw,
@@ -761,6 +776,37 @@ fun VehicleSetupWizard(
 
                         SetupStep.Details.index -> {
                             item {
+                                // Live break-even preview from the values being
+                                // typed. A new vehicle has no history yet, so the
+                                // estimate uses the rated efficiency until valid
+                                // charges exist.
+                                val bepPreview = if (!isElectricSelection) {
+                                    null
+                                } else {
+                                    snapshot?.let { snap ->
+                                        CalcEngine.breakEvenPlan(
+                                            vehicle = Vehicle(
+                                                id = "preview",
+                                                name = "",
+                                                type = "",
+                                                energySource = SOURCE_ELECTRICITY,
+                                                batteryCapacity = referenceRecord?.batteryCapacityKwh
+                                                    ?: positive(manualBatteryCapacity),
+                                                batteryRate = positive(batteryRate),
+                                                batteryLifeYears = positive(batteryLifeYears),
+                                                chargeCycles = positive(chargeCycles)?.toInt(),
+                                                ratedKmPerCharge = positive(ratedKmPerCharge),
+                                                dailyKmPlan = positive(dailyKmPlan),
+                                                acquisitionPriceInr = positive(acquisitionPrice),
+                                                comparablePetrolKmL = positive(comparablePetrolKmL),
+                                                bepHorizonMonths = positive(bepHorizonMonths),
+                                            ),
+                                            allTime = null,
+                                            priceHistory = snap.state.priceHistory,
+                                            referenceDate = LocalDate.now(),
+                                        )
+                                    }
+                                }
                                 DetailsStep(
                                     isManual = isManual,
                                     categories = categories,
@@ -775,6 +821,10 @@ fun VehicleSetupWizard(
                                     chargeCycles = chargeCycles,
                                     ratedKmPerCharge = ratedKmPerCharge,
                                     dailyKmPlan = dailyKmPlan,
+                                    acquisitionPrice = acquisitionPrice,
+                                    comparablePetrolKmL = comparablePetrolKmL,
+                                    bepHorizonMonths = bepHorizonMonths,
+                                    bepPreview = bepPreview,
                                     nickname = nickname,
                                     regNo = regNo,
                                     purchaseDate = purchaseDate,
@@ -797,6 +847,9 @@ fun VehicleSetupWizard(
                                     onChargeCycles = { chargeCycles = it },
                                     onRatedKmPerCharge = { ratedKmPerCharge = it },
                                     onDailyKmPlan = { dailyKmPlan = it },
+                                    onAcquisitionPrice = { acquisitionPrice = it },
+                                    onComparablePetrolKmL = { comparablePetrolKmL = it },
+                                    onBepHorizonMonths = { bepHorizonMonths = it },
                                 )
                             }
                         }
@@ -879,6 +932,10 @@ private fun DetailsStep(
     chargeCycles: String,
     ratedKmPerCharge: String,
     dailyKmPlan: String,
+    acquisitionPrice: String,
+    comparablePetrolKmL: String,
+    bepHorizonMonths: String,
+    bepPreview: BreakEvenResult?,
     nickname: String,
     regNo: String,
     purchaseDate: String,
@@ -898,6 +955,9 @@ private fun DetailsStep(
     onChargeCycles: (String) -> Unit,
     onRatedKmPerCharge: (String) -> Unit,
     onDailyKmPlan: (String) -> Unit,
+    onAcquisitionPrice: (String) -> Unit,
+    onComparablePetrolKmL: (String) -> Unit,
+    onBepHorizonMonths: (String) -> Unit,
 ) {
     val entryEnergy = when {
         record?.propulsion == "bev" || record?.fuelType == "electric" ||
@@ -1027,7 +1087,29 @@ private fun DetailsStep(
                     suffix = "km/day",
                     enabled = !isSaving,
                 )
+                DecimalField(
+                    label = "Vehicle purchase price (optional)",
+                    value = acquisitionPrice,
+                    onValueChange = onAcquisitionPrice,
+                    suffix = "₹",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = "Comparable petrol vehicle (optional)",
+                    value = comparablePetrolKmL,
+                    onValueChange = onComparablePetrolKmL,
+                    suffix = "km/L",
+                    enabled = !isSaving,
+                )
+                DecimalField(
+                    label = "Break-even horizon (optional)",
+                    value = bepHorizonMonths,
+                    onValueChange = onBepHorizonMonths,
+                    suffix = "months",
+                    enabled = !isSaving,
+                )
             }
+            bepPreview?.let { BreakEvenPreviewCard(it) }
         }
 
         OutlinedTextField(
@@ -1277,4 +1359,64 @@ private fun iconForCategory(category: VehicleCategoryOption): ImageVector = when
     "construction" -> Icons.Default.Construction
     "public_transport" -> Icons.Default.DirectionsBus
     else -> Icons.Default.Storage
+}
+
+@Composable
+private fun BreakEvenPreviewCard(result: BreakEvenResult) {
+    SectionCard(
+        title = "Break-even preview",
+        subtitle = "Planning estimate — measured savings on the dashboard can differ",
+    ) {
+        when (result) {
+            is BreakEvenResult.Plan -> {
+                val p = result.plan
+                LabelValueRow(
+                    "Petrol cost",
+                    formatINR(p.petrolCostPerKm, 2) + "/km · " + formatNum(p.petrolKmL, 1) + " km/L",
+                )
+                LabelValueRow(
+                    "Electric cost",
+                    formatINR(p.evCostPerKm, 2) + "/km · " + p.evEfficiencyBasis,
+                )
+                if (p.batteryWearPerKm > 0) {
+                    LabelValueRow("…of which battery wear", formatINR(p.batteryWearPerKm, 2) + "/km")
+                }
+                LabelValueRow("Break-even distance", formatNum(p.bepDistanceKm, 0) + " km")
+                LabelValueRow(
+                    "Suggested average",
+                    formatNum(p.suggestedDailyKm, 1) + " km/day over " +
+                        formatNum(p.horizonMonths, 0) + " months",
+                )
+                Text(
+                    "Assumes " + formatINR(p.electricityPrice, 2) + "/kWh, " + formatINR(p.petrolPrice, 2) +
+                        "/L and a purchase price of " + formatINR(p.pricePremium, 0) +
+                        ". Electric cost uses the " + p.evEfficiencyBasis.lowercase() +
+                        " figure and the same battery-wear model as running cost.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            is BreakEvenResult.Insufficient -> Text(
+                "Add " + namedJoin(result.missing) +
+                    " to see when this vehicle pays for itself. No estimate is invented while data is missing.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            is BreakEvenResult.NotViable -> Text(
+                "At these inputs the electric vehicle costs " + formatINR(result.evCostPerKm, 2) +
+                    "/km versus " + formatINR(result.petrolCostPerKm, 2) +
+                    "/km for the comparable petrol vehicle, so the purchase premium is never recovered " +
+                    "through running-cost savings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private fun namedJoin(items: List<String>): String = when (items.size) {
+    0 -> ""
+    1 -> items[0]
+    2 -> items[0] + " and " + items[1]
+    else -> items.dropLast(1).joinToString(", ") + " and " + items.last()
 }

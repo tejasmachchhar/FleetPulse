@@ -172,6 +172,33 @@ data class EvalResult(
     val checkCount: Int get() = evaluatedUsage.count { it.status == STATUS_CHECK }
 }
 
+/** A computable break-even plan. All figures are planning estimates. */
+data class BreakEvenPlan(
+    val evCostPerKm: Double,
+    val petrolCostPerKm: Double,
+    val savingsPerKm: Double,
+    val pricePremium: Double,
+    val bepDistanceKm: Double,
+    val horizonMonths: Double,
+    val suggestedDailyKm: Double,
+    val evEfficiencyKmPerKwh: Double,
+    val evEfficiencyBasis: String,
+    val electricityPrice: Double,
+    val petrolPrice: Double,
+    val batteryWearPerKm: Double,
+    val petrolKmL: Double,
+)
+
+sealed interface BreakEvenResult {
+    data class Plan(val plan: BreakEvenPlan) : BreakEvenResult
+
+    /** Names every input still needed; no figure is invented. */
+    data class Insufficient(val missing: List<String>) : BreakEvenResult
+
+    /** Petrol is not more expensive per km, so a price premium is never recovered. */
+    data class NotViable(val evCostPerKm: Double, val petrolCostPerKm: Double) : BreakEvenResult
+}
+
 object CalcEngine {
 
     // ---------------------------------------------------------------------
@@ -264,6 +291,101 @@ object CalcEngine {
             .sortedBy { it.effectiveFrom }
         return applicable.lastOrNull()?.price
     }
+
+    // ---------------------------------------------------------------------
+    // Break-even planning (prospective — v5)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Prospective break-even plan for an EV against the comparable petrol
+     * vehicle the user describes. EV cost/km = effective electricity price /
+     * efficiency + battery wear per km (the same wear model the running-cost
+     * calculations use); petrol cost/km = effective petrol price / the
+     * user's comparable km/L. Break-even distance = price premium / per-km
+     * saving, and the suggested daily distance spreads it over the horizon
+     * in 30.4-day months.
+     *
+     * Deliberately prospective: the dashboard's measured EV-vs-petrol savings
+     * use actual logged costs and can differ from this estimate.
+     */
+    fun breakEvenPlan(
+        vehicle: Vehicle,
+        allTime: VehicleAllTimeStats?,
+        electricityPrice: Double?,
+        petrolPrice: Double?,
+    ): BreakEvenResult {
+        val premium = vehicle.acquisitionPriceInr ?: 0.0
+        val missing = buildList {
+            if (premium <= 0) add("the vehicle purchase price")
+            if (vehicle.comparablePetrolKmL == null || vehicle.comparablePetrolKmL <= 0) {
+                add("the comparable petrol vehicle's km/L")
+            }
+            if (vehicle.bepHorizonMonths == null || vehicle.bepHorizonMonths <= 0) {
+                add("the break-even horizon in months")
+            }
+            if (vehicle.batteryCapacity == null || vehicle.batteryCapacity <= 0) {
+                add("the battery capacity")
+            }
+            if (electricityPrice == null || electricityPrice <= 0) add("an effective electricity tariff")
+            if (petrolPrice == null || petrolPrice <= 0) add("an effective petrol price")
+        }
+        if (missing.isNotEmpty()) return BreakEvenResult.Insufficient(missing)
+
+        // Efficiency: the engine's km-per-charge figure (verified average when
+        // valid stretches exist, rated otherwise) over the pack capacity —
+        // exactly the figure the battery-wear model uses.
+        val kmPerChargeUsed = allTime?.kmPerChargeUsed?.takeIf { it > 0 }
+        val kmPerCharge = kmPerChargeUsed ?: vehicle.ratedKmPerCharge?.takeIf { it > 0 }
+        if (kmPerCharge == null) {
+            return BreakEvenResult.Insufficient(missing + "an efficiency figure (valid charge history or rated km per charge)")
+        }
+        val basis = kmPerChargeUsed
+            ?.let { allTime?.kmPerChargeSource?.takeIf { s -> s.isNotBlank() } }
+            ?: "Rated (no valid charge yet)"
+        val efficiencyKmPerKwh = kmPerCharge / vehicle.batteryCapacity!!
+        if (efficiencyKmPerKwh <= 0) {
+            return BreakEvenResult.Insufficient(missing + "a positive efficiency figure")
+        }
+
+        val wear = allTime?.batteryWearCostPerKm ?: 0.0
+        val evCostPerKm = electricityPrice!! / efficiencyKmPerKwh + wear
+        val petrolCostPerKm = petrolPrice!! / vehicle.comparablePetrolKmL!!
+        val savingsPerKm = petrolCostPerKm - evCostPerKm
+        if (savingsPerKm <= 0) return BreakEvenResult.NotViable(evCostPerKm, petrolCostPerKm)
+
+        val bepDistanceKm = premium / savingsPerKm
+        val horizonMonths = vehicle.bepHorizonMonths!!
+        return BreakEvenResult.Plan(
+            BreakEvenPlan(
+                evCostPerKm = evCostPerKm,
+                petrolCostPerKm = petrolCostPerKm,
+                savingsPerKm = savingsPerKm,
+                pricePremium = premium,
+                bepDistanceKm = bepDistanceKm,
+                horizonMonths = horizonMonths,
+                suggestedDailyKm = bepDistanceKm / (horizonMonths * 30.4),
+                evEfficiencyKmPerKwh = efficiencyKmPerKwh,
+                evEfficiencyBasis = basis,
+                electricityPrice = electricityPrice,
+                petrolPrice = petrolPrice,
+                batteryWearPerKm = wear,
+                petrolKmL = vehicle.comparablePetrolKmL!!,
+            ),
+        )
+    }
+
+    /** Convenience overload resolving effective tariffs as of [referenceDate]. */
+    fun breakEvenPlan(
+        vehicle: Vehicle,
+        allTime: VehicleAllTimeStats?,
+        priceHistory: List<PriceEntry>,
+        referenceDate: LocalDate,
+    ): BreakEvenResult = breakEvenPlan(
+        vehicle = vehicle,
+        allTime = allTime,
+        electricityPrice = getEffectivePrice(SOURCE_ELECTRICITY, referenceDate.toString(), priceHistory),
+        petrolPrice = getEffectivePrice(SOURCE_PETROL, referenceDate.toString(), priceHistory),
+    )
 
     // ---------------------------------------------------------------------
     // Main evaluation — line-for-line port of evaluateAllData()
