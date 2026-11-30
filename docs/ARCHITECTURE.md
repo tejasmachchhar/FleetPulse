@@ -78,7 +78,7 @@ The view model also owns validation that needs the full dataset, such as duplica
 
 The domain layer has no Android dependencies.
 
-- `CalcEngine` evaluates entries in date order, computes distances, energy, costs, full-to-full stretches, all-time statistics, battery wear, maintenance states, period metrics, and calibration checks.
+- `CalcEngine` evaluates entries in date order, computes distances, energy, costs, full-to-full stretches, all-time statistics, battery wear, maintenance states, period metrics, and calibration checks. It also resolves the tariff in force per energy source (`currentTariffs`) and reports sources used by active vehicles with no effective tariff (`missingTariffSources`), which Settings and the entry form use for coverage warnings.
 - `PetrolPricing` implements the two-of-three quantity/unit-price/amount relationships.
 - `NumberText` parses and formats editable decimal text without locale-dependent commas or silent coercion.
 - `VerificationSuite` runs the same reference cases shown in the in-app verification screen.
@@ -90,7 +90,7 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 
 - `FleetDatabase` is a Room database with seven entities: vehicles, usage entries, maintenance entries, price history, calibration points, app settings, and app metadata.
 - DAOs expose `Flow` queries for observation and `suspend` queries for writes/reads. Writes use `@Upsert` where appropriate.
-- Foreign keys cascade from vehicles to usage, maintenance, and calibration. A vehicle deletion therefore removes its dependent records in one database operation.
+- Foreign keys cascade from vehicles to usage, maintenance, and calibration. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
 - `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
 - `BackupManager` builds and parses the JSON v4 backup, normalises legacy v4 state, preserves nullable fields (`distanceKm`, `hoursUsed`, …) exactly as absent, and generates evaluated CSV text.
 - `AppPreferences` stores theme mode, onboarding completion, and notification enablement in DataStore Preferences.

@@ -26,6 +26,21 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
 
+## [5.3.1] - 2026-11-30
+
+### Changed
+
+- **Calibration management.** Applying a standard template now asks for confirmation and states how many existing points will be replaced; template apply and pasted-curve import run in a single database transaction, so an interrupted write cannot leave a half-copied curve. A new **Clear this vehicle's curve** action deletes every point for the selected vehicle (and only that vehicle) after confirmation.
+- **Import feedback.** The paste/import section now confirms before replacing the curve, reports how many points were imported with a toast, and explains when nothing usable was found. Imported data is cleaned: percentages clamp to 0–100, non-positive voltages and incomplete objects are dropped, and duplicate voltages keep the last supplied value so a copied table never imports as ERROR points.
+- **Tariff defaults.** Settings groups tariffs by energy source and marks the row in force today with a **Default now** badge, so the tariff that applies to new entries is explicit.
+- **Vehicle ↔ tariff coverage.** Settings warns when an active vehicle's energy source has no tariff effective today, naming the source and vehicles. Saving such a vehicle raises the same warning, and the entry form shows it inline next to the price field with a shortcut to Settings (the entry stays saveable but adds no cost).
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 134 tests, 0 failures (7 new tariff-coverage and 7 new calibration-import tests).
+- Tariff coverage is tested against the same per-entry lookup it must mirror, including future tariffs, same-day revisions, archived vehicles and duplicate sources.
+- `./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs).
+
 ## [5.3.0] - 2026-11-30
 
 ### Added

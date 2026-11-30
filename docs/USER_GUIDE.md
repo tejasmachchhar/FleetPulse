@@ -144,7 +144,7 @@ Enter the quantity in litres and optionally the unit price or total amount. The 
 - amount + quantity → unit price
 - amount + unit price → quantity
 
-The derived field is labelled. Leaving the unit price blank lets the historical tariff apply automatically.
+The derived field is labelled. Leaving the unit price blank lets the historical tariff apply automatically. If no tariff is effective on the chosen date, the form says so and offers a shortcut to Settings; the entry can still be saved, but it will not add a cost.
 
 ### Ride/odometer only
 
@@ -288,6 +288,12 @@ Rules:
 
 The demo curve is a typical example, not a measurement of your pack. Replace it with your own data.
 
+### Templates, import and clearing
+
+- **Apply template** copies a standard 60V (16S NMC) or 48V (13S NMC) curve to the selected vehicle. A confirmation first states how many existing points will be replaced — the replacement happens in one transaction, so an interrupted apply cannot leave half a curve.
+- **Import** accepts pasted JSON (an array or one object per line) and replaces the selected vehicle's curve after confirmation. Percentages are clamped to 0–100, non-positive voltages and incomplete objects are dropped, duplicate voltages keep the last supplied value, and the result is reported as a toast. If nothing valid was found, the app says so instead of importing an empty curve.
+- **Clear this vehicle's curve** deletes every point for the selected vehicle after confirmation. Only that vehicle is affected; other vehicles keep their curves.
+
 ## Settings
 
 Settings contains:
@@ -298,9 +304,9 @@ Settings contains:
 - **Chart start month** — the first month shown in charts.
 - **Maintenance categories** — one category per line.
 - **Appearance and notifications** — theme and local reminders.
-- **Tariffs** — historical ₹/kWh and ₹/L prices with effective dates.
+- **Tariffs** — historical ₹/kWh and ₹/L prices with effective dates. Rows are grouped by energy source, and the row applied today carries a **Default now** badge. If an active vehicle's energy source has no tariff effective today, the section names the source and vehicle so missing costs are easy to spot.
 
-Changing a tariff does not rewrite old entry costs. An explicit unit price on an entry always wins over the tariff.
+Changing a tariff does not rewrite old entry costs. An explicit unit price on an entry always wins over the tariff. Saving a vehicle whose energy source has no effective tariff also warns you, and the entry form shows the same warning next to the price field with a shortcut to Settings.
 
 ## Data management
 
