@@ -6,7 +6,7 @@ Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
 Last structural review: **2026-11-30** (documentation task
 `AGENT-20261130-DOCS-01` in [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)),
-against `HEAD = ead42c4` (v5.3.1).
+against v5.4.0.
 
 ## 1. Authoritative sources
 

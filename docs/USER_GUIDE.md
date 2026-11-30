@@ -54,6 +54,8 @@ Open **Vehicles → Add vehicle**.
 3. **Model** — search and pick a variant. Its record loads in the background.
 4. **Details** — review the reference data, then fill in your own values.
 
+A step strip above the form shows **Find → Brand → Model → Details**. Completed steps are ticked; tap any reachable step to go back and change it. A step stays disabled until the choices it needs exist (for example, Model needs a brand). Search fields stay pinned while you scroll long result lists, and Details keeps its section header visible as you move through the form.
+
 ### Add a vehicle manually
 
 Use the manual card on **Find**, or **Enter this vehicle manually** from an empty manufacturer or model list. Manual entry skips straight to Details and asks you to choose the category and energy source yourself.
@@ -63,6 +65,7 @@ Use the manual card on **Find**, or **Enter this vehicle manually** from an empt
 - **Reference data** is read-only and comes from the catalogue record.
 - **Your values** holds the name, registration, purchase date, odometer or operating hours, and EV wear inputs.
 - EV wear inputs (replacement rate, expected life, charge cycles, daily km) are required and prefilled with editable defaults. Rated range is prefilled from the record and stays optional for manual EVs.
+- **Summary** at the end repeats every value that will be saved, including the electric-vehicle wear and break-even inputs you set. Check it before saving; you can edit everything later.
 - Validation messages appear above the buttons, and the form scrolls to them.
 - Saving a catalogue vehicle records its reference id, database version, and raw record so later edits keep their provenance. Manual vehicles store no reference data.
 

@@ -94,6 +94,33 @@ its files — coordinate via a new note in your own entry or ask the user.
     whether signing secrets are configured in GitHub repo settings cannot be
     verified from the repository alone.
 
+### AGENT-20261130-WIZ-01 — Wizard step tabs, sticky headers and save summary
+- **Agent/session:** OpenCode Mobile session (roadmap chunk 7)
+- **Status:** In progress
+- **Started:** 2026-11-30 (device-local)
+- **Branch:** `main`
+- **Files in scope:**
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/VehicleSetupWizard.kt`
+  - new: `app/src/test/java/com/fleetpulse/app/ui/screens/WizardStepNavigationTest.kt`
+  - `app/build.gradle.kts` (version bump at release only)
+  - `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`,
+    `docs/FEATURE_REGISTRY.md`, this ledger
+- **Objective:** make the four-step add-vehicle wizard navigable through a
+  visible step-tab strip (jump back to any reachable step), pin the search field
+  and Details section headers while scrolling, and add a read-only Summary card
+  on Details showing exactly what will be saved.
+- **Depends on:** —
+- **Latest commit:** `bc570dc` — feat(wizard): step tabs, sticky headers and save summary
+- **Tests/verification:** `./gradlew :app:testDebugUnitTest` — 141 tests, 0
+  failures (7 new); `./gradlew :app:lintRelease` — green. Release build and
+  device smoke test pending.
+- **Docs updated:** `CHANGELOG.md` (5.4.0), `README.md` (test table/count),
+  `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Outstanding risks / notes:** no schema, backup-format or calculation change.
+  Device check still required for tab taps, sticky headers and summary values.
+
 <!-- Register new tasks above this line. -->
 
 ---

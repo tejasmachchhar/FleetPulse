@@ -1,7 +1,7 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-11-30 at `HEAD = ead42c4` (v5.3.1). If code moves, update this file (see
+2026-11-30 at v5.4.0. If code moves, update this file (see
 [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -132,11 +132,12 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 | `data/repo/VehicleReferenceRepositoryTest.kt` | 10 | Reference parsing/caching |
 | `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
+| `ui/screens/WizardStepNavigationTest.kt` | 7 | Wizard step-tab reachability and manual-entry navigation |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **134** | (5.3.1, per CHANGELOG verification section) |
+| **Total** | **141** | (5.4.0, per CHANGELOG verification section) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 

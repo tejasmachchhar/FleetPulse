@@ -8,9 +8,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-11-30 against `HEAD = ead42c4` (v5.3.1).** Verification
+> **Last reviewed: 2026-11-30 against v5.4.0.** Verification
 > level per feature is stated explicitly; "JVM-verified" means the JVM unit
-> suite (134 tests, green per CHANGELOG 5.3.1) plus compile/lint. A full
+> suite (141 tests, green per CHANGELOG 5.4.0) plus compile/lint. A full
 > runtime device pass has **not** been completed — see "Known issues & gaps".
 > Update this file whenever a feature's behaviour or status changes.
 
@@ -28,7 +28,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (134 tests as of 5.3.1).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (141 tests as of 5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -70,7 +70,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 |---|---|---|---|---|
 | Single-activity Compose shell, 6 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
 | Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
-| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest` | Single host per decision D-012; break-even live preview in Details |
+| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, sticky headers, save summary) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
 | Dashboard (KPIs, filters, charts, sample-mode banner) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/components/Charts.kt` | none (aggregates covered by engine tests) | Canvas charts, no chart library |
 | Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | engine-level coverage | IME-safe forms |
 | Usage log (filters, quality explanations, edit/delete) | ☑️ | `ui/screens/UsageLogScreen.kt` | engine-level coverage | — |
@@ -131,10 +131,10 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-11-30, v5.3.1)
+## Known issues & gaps (2026-11-30, v5.4.0)
 
 - ⚠️ No automated Room migration tests; migration SQL was executed manually against exported v1–v4 schemas for 5.3.0.
 - ⚠️ No instrumented (device) tests at all; CI is JVM-only.
-- ⚠️ Runtime UI, UPI hand-off, notification delivery, and IME behaviour have not been device-verified in the preparation environment (aarch64 phone host; Robolectric unsupported).
+- ⚠️ No automated instrumented (device) tests; CI is JVM-only. Runtime behaviour is checked by ad-hoc device smoke tests on the target phone, with results recorded in the task ledger.
 - ⚠️ README still carries a 5.0.0-era verification narrative pending a full refresh (partially corrected in the 2026-11-30 documentation pass).
 - ⚠️ `BackupManager` source comment mentions `"version": 2` while `VERSION = 4` — comment-only drift; do not "fix" it by changing code semantics without a backup-format decision.

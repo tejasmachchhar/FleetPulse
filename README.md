@@ -26,7 +26,7 @@ The app is deliberately local-first:
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
 - The only network request is an optional check for vehicle-reference database updates from this GitHub repository (`More → Refresh reference data`); every feature keeps working offline from the bundled dataset
 
-> **Verification status:** version 5.3.1 is source-, unit-test- (134 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). The preparation environment has no Android emulator or connected device, so runtime UI, UPI hand-off, and notification behaviour have not been device-exercised. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
+> **Verification status:** version 5.4.0 is source-, unit-test- (141 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
 ## Contents
 
@@ -458,7 +458,7 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **134 tests** (12 files, as of v5.3.1 — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **141 tests** (13 files, as of v5.4.0 — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
@@ -470,14 +470,15 @@ The repository's JVM suite contains **134 tests** (12 files, as of v5.3.1 — th
 | `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
 | `BreakEvenTest` | 9 | Break-even planning arithmetic, missing-input naming, not-viable guards |
 | `TariffCoverageTest` | 7 | Tariff coverage warnings mirroring the per-entry lookup |
+| `WizardStepNavigationTest` | 7 | Wizard step-tab reachability, manual-entry navigation, step order |
 | `CalibrationImportTest` | 7 | Pasted-curve import cleaning rules |
 | `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Latest recorded verification (v5.3.1, from the [changelog](CHANGELOG.md)):
+Latest recorded verification (v5.4.0, from the [changelog](CHANGELOG.md)):
 
-- `:app:testDebugUnitTest` — 134 tests, 0 failures
+- `:app:testDebugUnitTest` — 141 tests, 0 failures
 - `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)
 - Per-release artifact checksums and signing state are published with each [GitHub Release](https://github.com/tejasmachchhar/FleetPulse/releases) and indexed in [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md)
 

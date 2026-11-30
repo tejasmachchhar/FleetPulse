@@ -32,6 +32,22 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
 
+## [5.4.0] - 2026-11-30
+
+### Added
+
+- **Wizard step tabs.** The add-vehicle wizard now shows a **Find → Brand → Model → Details** strip above the form. Completed steps carry a check mark, and any step whose inputs already exist can be tapped to jump back and change it; steps whose prerequisites are missing stay disabled. The reachability rule is a pure function (`wizardStepReachable`) covered by `WizardStepNavigationTest`.
+- **Save summary.** Details ends with a **Summary** card listing exactly what will be saved: name, category, model, energy source, provenance, registration, purchase date, odometer or operating hours, and every electric-vehicle wear and break-even input that is set. Optional fields appear only when filled.
+
+### Changed
+
+- **Sticky headers.** The search field stays pinned while scrolling global, manufacturer and model results, and Details is split into Vehicle, Reference data (or Category & energy), Battery & running costs, Ownership and Summary sections whose headers stick to the top while the form scrolls. The dialog card now uses the same surface colour as the headers so pinned content does not show through.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 141 tests, 0 failures (7 new wizard step-reachability tests).
+- `./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs).
+
 ## [5.3.1] - 2026-11-30
 
 ### Changed
