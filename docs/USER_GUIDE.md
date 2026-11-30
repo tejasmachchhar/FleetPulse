@@ -92,6 +92,18 @@ Use the manual card on **Find**, or **Enter this vehicle manually** from an empt
 
 Battery wear is an allowance based on these values; it is not a real replacement invoice.
 
+### Break-even planning (electric vehicles)
+
+Three optional fields — **Vehicle purchase price**, **Comparable petrol vehicle (km/L)** and **Break-even horizon (months)** — enable a planning estimate. While you type them in the add-vehicle wizard, a **Break-even preview** shows:
+
+- petrol cost per km and electric cost per km (electric cost includes battery wear and states whether it uses your verified average or the rated figure);
+- the break-even distance: how many kilometres recover the purchase premium;
+- the suggested daily average over your chosen horizon.
+
+The estimate appears only when every input plus an effective electricity and petrol tariff is present — FleetPulse names exactly what is missing instead of inventing numbers. If the comparable petrol vehicle is not more expensive per kilometre, the screen says the premium is never recovered rather than showing a meaningless figure. The vehicle's Dashboard card shows the same estimate once it is computable.
+
+These are planning figures: the **Analysis** screen's EV-vs-petrol savings use your actual logged costs and can differ.
+
 ### Petrol vehicle fields
 
 - **Tank capacity (L)** — used for a plausibility check when a refill exceeds the tank.
@@ -296,7 +308,7 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
-Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v3. `includeInMileage` is included.
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v4. `includeInMileage` is included.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 
@@ -306,7 +318,7 @@ Back up regularly. A local database can be lost if the phone is lost, reset, or 
 2. Review the preview: vehicles, usage, maintenance, prices, calibration, and settings.
 3. Confirm the restore.
 
-Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v3 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing, null, or contains the leftover text `null` from an older restore — such as distance on an odometer-based vehicle — is restored as missing, not as `0` or the text `null`, so usage logs keep showing the real odometer and derived distance after a restore.
+Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v4 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing, null, or contains the leftover text `null` from an older restore — such as distance on an odometer-based vehicle — is restored as missing, not as `0` or the text `null`, so usage logs keep showing the real odometer and derived distance after a restore.
 
 Importing a backup replaces current data. Export a fresh backup first if you are unsure.
 

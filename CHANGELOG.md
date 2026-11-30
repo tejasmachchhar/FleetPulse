@@ -26,6 +26,24 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
 - Accessibility and localization review.
 
+## [5.3.0] - 2026-11-30
+
+### Added
+
+- Break-even planning for electric vehicles. Three optional vehicle inputs — purchase price, comparable petrol km/L, and a horizon in months — feed a prospective estimate: petrol vs electric cost per kilometre (electric cost includes battery wear and the effective tariffs), the distance that recovers the purchase premium, and the suggested daily average over the chosen horizon. A live preview appears in the add-vehicle wizard while you type, the estimate shows on the vehicle's Dashboard card once computable, and the vehicle editor can change the inputs later.
+- Missing inputs are named explicitly instead of inventing numbers, and a zero-or-negative saving per kilometre is reported as never recovering the premium rather than showing a meaningless figure.
+- `CalcEngine.breakEvenPlan` pure domain function with JVM coverage: plan arithmetic, verified-vs-rated efficiency basis, battery-wear inclusion, missing-input naming, not-viable guards (cheaper petrol and an exact tie), tariff resolution by effective date, and zero/negative input handling.
+
+### Changed
+
+- Database schema v5 — three nullable `vehicles` columns with a non-destructive `MIGRATION_4_5`; backup format v4 carries the new fields and still imports v3-and-earlier files.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 122 tests, 0 failures (8 new break-even tests, 2 new backup round-trip/legacy tests).
+- Migration SQL executed against real SQLite databases built from the exported v1–v4 schemas: every upgrade path (1→5, 2→5, 3→5, 4→5, and the historically stray v3) reproduces the schema v5 column set exactly.
+- `./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs).
+
 ## [5.2.2] - 2026-11-29
 
 ### Fixed

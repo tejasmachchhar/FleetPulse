@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **4**
+- Current version: **5**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `4.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `5.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -65,6 +65,9 @@ app_meta            (independent key/value metadata)
 | `chargeCycles` | `INTEGER` | yes | Expected full-charge cycles |
 | `ratedKmPerCharge` | `REAL` | yes | Manufacturer/rated km per charge |
 | `dailyKmPlan` | `REAL` | yes | Planned daily km for age-capacity modelling |
+| `acquisitionPriceInr` | `REAL` | yes | EV purchase price for break-even planning |
+| `comparablePetrolKmL` | `REAL` | yes | km/L of the petrol vehicle used for comparison |
+| `bepHorizonMonths` | `REAL` | yes | Months over which the premium should be recovered |
 | `tankCapacity` | `REAL` | yes | Petrol tank capacity in litres (legacy field) |
 | `tankCapacityLiters` | `REAL` | yes | Petrol/CNG tank capacity in litres |
 | `cargoCapacityLiters` | `REAL` | yes | Cargo volume for commercial vehicles |
@@ -259,6 +262,18 @@ ADD COLUMN initialOperatingHours REAL;
 
 Nullable; existing users default to `null` and keep their previous behaviour. The migration first checks `PRAGMA table_info(vehicles)` and only alters when the column is missing, so a database that already carries the stray column written by the superseded 2→3 statement upgrades cleanly instead of crashing.
 
+### Version 4 → 5
+
+Break-even planning inputs for electric vehicles — `acquisitionPriceInr`, `comparablePetrolKmL`, `bepHorizonMonths` on `vehicles`:
+
+```sql
+ALTER TABLE vehicles ADD COLUMN acquisitionPriceInr REAL;
+ALTER TABLE vehicles ADD COLUMN comparablePetrolKmL REAL;
+ALTER TABLE vehicles ADD COLUMN bepHorizonMonths REAL;
+```
+
+All nullable: existing vehicles keep working unchanged, and the break-even estimate only appears once every input and tariff is present.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -267,6 +282,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_1_2,
         FleetDatabase.MIGRATION_2_3,
         FleetDatabase.MIGRATION_3_4,
+        FleetDatabase.MIGRATION_4_5,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
@@ -294,7 +310,7 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 
 ## Backup mapping
 
-JSON v3 (`format: "fleetpulse-backup"`, `version: 3`) maps to the tables as follows:
+JSON v4 (`format: "fleetpulse-backup"`, `version: 4`) maps to the tables as follows:
 
 | JSON section | Table |
 |---|---|
