@@ -1,0 +1,167 @@
+{
+  "id": "mahindra_xuv_7xo_ax5_diesel_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_auto",
+    "name": "Mahindra & Mahindra Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "xuv_7xo",
+    "name": "XUV 7XO",
+    "official_product_name": "Mahindra XUV 7XO AX5 2.2L mHawk Diesel 6MT (7-Seater)",
+    "variant": "AX5 2.2L mHawk Diesel 6MT (7-Seater, FWD)",
+    "generation": "2026 Facelift (Renamed from XUV700, Launched Jan 5, 2026)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "X7XOM094118044810"
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "3-Row Mid-Size / Full-Size SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "2.2L mHawk CRDe 4-Cylinder Turbo Diesel",
+    "engine_code": "mHawk 2.2L CRDe",
+    "engine_displacement_cc": 2184.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, CRDe Turbo Diesel",
+    "power": 137.0,
+    "power_unit": "kW",
+    "power_alt": "186.3 PS (183.7 bhp) @ 3,500 rpm",
+    "power_rpm": 3500,
+    "torque": 420.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1600,
+    "torque_notes": "420 Nm @ 1,600-2,800 rpm (6MT; 6AT produces 450 Nm)",
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": "SCR / DEF + DPF",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 7,
+    "seating_layout": "7 seats (3 rows)",
+    "cargo_capacity_liters": 240.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2750,
+    "length_mm": 4695,
+    "width_mm": 1890,
+    "height_mm": 1755,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "235/65 R17",
+    "tire_size_rear": "235/65 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": null,
+    "handbook_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw79d0b384/XUV-7XO/brochures/XUV-7XO-Brochure.pdf"
+  },
+  "aliases": [
+    "Mahindra XUV700",
+    "Mahindra XUV 7XO AX5 Diesel",
+    "XUV700 AX5 7-Seater"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0392",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra XUV 7XO AX5 Diesel Official Specifications",
+      "url": "https://auto.mahindra.com/suv/xuv-7xo-ax5-diesel/X7XOM094118044810.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0393",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra XUV 7XO Official Brochure (PDF)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw79d0b384/XUV-7XO/brochures/XUV-7XO-Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0394",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra XUV 7XO Launch Details (Jan 5, 2026)",
+      "url": "https://auto.mahindra.com/blog/mahindra-xuv-7xo-launched-price-variants-features-and-booking-details.html",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "model",
+        "powertrain"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "model.name",
+      "adopted_value": "Mahindra XUV 7XO (137 kW @ 3,500 rpm; renamed from XUV700 on Jan 5, 2026)",
+      "conflicting_value": "Legacy XUV700 (136 kW / 182 bhp; discontinued)",
+      "adopted_source_url": "https://auto.mahindra.com/suv/xuv-7xo-ax5-diesel/X7XOM094118044810.html",
+      "conflicting_source_url": "https://www.autocarindia.com/auto-features/what-to-expect-from-the-mahindra-xuv700-facelift-called-the-xuv-7xo-439632",
+      "resolution_status": "resolved_primary",
+      "notes": "H1 2026 #20 best-selling car in India (55,667 units); XUV700 preserved as alias for onboarding search."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Kerb weight, GVW, GC, and ARAI diesel mileage unpublished by Mahindra."
+  }
+}

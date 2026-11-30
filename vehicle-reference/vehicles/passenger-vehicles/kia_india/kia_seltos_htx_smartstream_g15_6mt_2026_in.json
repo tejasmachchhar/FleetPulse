@@ -1,0 +1,166 @@
+{
+  "id": "kia_seltos_htx_smartstream_g15_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "kia_india",
+    "name": "Kia India Private Limited",
+    "brand": "Kia"
+  },
+  "model": {
+    "id": "seltos",
+    "name": "Seltos",
+    "official_product_name": "The All-New Kia Seltos HTX 1.5L Smartstream G1.5 Petrol 6MT",
+    "variant": "HTX 1.5L Smartstream G1.5 Petrol 6MT",
+    "generation": "2nd Gen All-New Seltos (K3 Platform, 2026)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Mid-Size 5-Seater SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Smartstream G1.5 Naturally Aspirated MPi Petrol",
+    "engine_code": "Smartstream G1.5",
+    "engine_displacement_cc": 1497.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC, MPi",
+    "power": 84.4,
+    "power_unit": "kW",
+    "power_alt": "114.75 PS (113.2 bhp) @ 6,300 rpm",
+    "power_rpm": 6300,
+    "torque": 144.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4500,
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 47.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 447.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2690,
+    "length_mm": 4460,
+    "width_mm": 1830,
+    "height_mm": 1635,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R17",
+    "tire_size_rear": "215/60 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / Unlimited km (extendable up to 7 years / 1,60,000 km)",
+    "handbook_url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/new-seltos/showroom/brochure/Kia_Seltos_Brochure_Desktop_2026.pdf"
+  },
+  "aliases": [
+    "Kia Seltos HTX Petrol MT",
+    "All-New Kia Seltos 2026",
+    "Seltos 1.5 Petrol 6MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0389",
+      "publisher": "Kia India Private Limited",
+      "title": "The All-New Kia Seltos Official 2026 Brochure (PDF)",
+      "url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/new-seltos/showroom/brochure/Kia_Seltos_Brochure_Desktop_2026.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0390",
+      "publisher": "Kia India Private Limited",
+      "title": "Kia Seltos Owner's Manual (E20 Compliance)",
+      "url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/showroom/owner-manual/Kia-Seltos-Owners-Manual.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0391",
+      "publisher": "CarWale",
+      "title": "Kia Seltos 2026 Specifications & Comparison",
+      "url": "https://www.carwale.com/compare-cars/kia-seltos-vs-mahindra-xuv-3xo/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm",
+      "adopted_value": "4,460 x 1,830 x 1,635 mm, 2,690 mm WB, 447 L boot, 47 L tank (2026 2nd-Gen K3 Seltos)",
+      "conflicting_value": "4,365 x 1,800 x 1,645 mm, 2,610 mm WB, 433 L boot, 50 L tank (2023-2025 1st-Gen Seltos)",
+      "adopted_source_url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/new-seltos/showroom/brochure/Kia_Seltos_Brochure_Desktop_2026.pdf",
+      "conflicting_source_url": "https://www.carwale.com/kia-cars/old-generation-seltos-2024/",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Locked to All-New 2026 2nd-Gen K3 Seltos; ARAI mileage, kerb weight, and GC omitted by Kia India."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "H1 2026 #17 best-selling car in India (62,805 units, +70% YoY)."
+  }
+}

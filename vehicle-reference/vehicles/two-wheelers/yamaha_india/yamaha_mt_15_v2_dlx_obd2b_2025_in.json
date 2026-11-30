@@ -1,0 +1,169 @@
+{
+  "id": "yamaha_mt_15_v2_dlx_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "yamaha_india",
+    "name": "India Yamaha Motor Pvt. Ltd.",
+    "brand": "Yamaha"
+  },
+  "model": {
+    "id": "mt_15_v2",
+    "name": "MT-15 Ver 2.0",
+    "official_product_name": "Yamaha MT-15 Ver 2.0 DLX (OBD2B)",
+    "variant": "DLX (Color TFT + TBT Navigation, OBD2B, E20)",
+    "generation": "Ver 2.0 (2025/2026 Color TFT Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "155cc Naked Streetfighter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Liquid-Cooled, 4-Stroke, SOHC, 4-Valve, VVA Fuel Injection",
+    "engine_code": null,
+    "engine_displacement_cc": 155.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 4-valve VVA, liquid-cooled (58.0 x 58.7 mm)",
+    "power": 13.5,
+    "power_unit": "kW",
+    "power_alt": "18.4 PS @ 10,000 rpm",
+    "power_rpm": 10000,
+    "torque": 14.1,
+    "torque_unit": "Nm",
+    "torque_rpm": 7500,
+    "transmission": "6-Speed Constant Mesh Manual (Assist & Slipper Clutch)",
+    "gear_count": 6,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 10.0,
+    "fuel_reserve_liters": 1.6,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 141.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (uni-level seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1325,
+    "length_mm": 2015,
+    "width_mm": 800,
+    "height_mm": 1070,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": 810
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 47.94,
+        "value_min": 47.94,
+        "value_max": 56.87,
+        "unit": "km_per_liter",
+        "test_cycle": "BikeDekho Road Test",
+        "source_type": "independently_tested",
+        "conditions": "56.87 km/L city / 47.94 km/L highway tested (Yamaha omits official ARAI)",
+        "source_url": "https://www.bikedekho.com/yamaha/mt-15-v2/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-40 Full Synthetic (Yamalube)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L periodic; 1.05 L with filter",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-17M/C 52P Tubeless",
+    "tire_size_rear": "140/70R-17M/C 66H Radial Tubeless",
+    "tire_pressure_front_psi": 32,
+    "tire_pressure_rear_psi": "36 (solo) / 39 (pillion)",
+    "service_interval_value": 4000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "1st at 1,000 km; subsequent every 4,000 km or 4 months",
+    "warranty": "2 years / 30,000 km standard (+ 8 yr / 40,000 km extended)",
+    "handbook_url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/MT-15_Brochure%202025_July.pdf?v=115"
+  },
+  "aliases": [
+    "Yamaha MT-15 V2",
+    "MT-15 Ver 2.0 DLX",
+    "Yamaha MT 15 DLX"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0374",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha MT-15 Ver 2.0 Official Product Page",
+      "url": "https://www.yamaha-motor-india.com/yamaha-mt-15-v2.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0375",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha MT-15 Official Brochure (Jul 2025 PDF)",
+      "url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/MT-15_Brochure%202025_July.pdf?v=115",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0376",
+      "publisher": "BikeDekho",
+      "title": "Yamaha MT-15 V2 Specifications",
+      "url": "https://www.bikedekho.com/yamaha/mt-15-v2/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Equipped with Bosch Dual-Channel ABS, TCS, and Color TFT with Turn-by-Turn navigation."
+  }
+}

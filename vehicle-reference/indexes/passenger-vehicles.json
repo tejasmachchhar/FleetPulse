@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.2.0-batch3",
+  "database_version": "1.3.0-batch4",
   "category_slug": "passenger-vehicles",
-  "record_count": 26,
+  "record_count": 40,
   "records": [
     {
       "id": "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
@@ -83,6 +83,46 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "hyundai_exter_sx_kappa_5mt_2025_in",
+      "manufacturer_id": "hyundai_india",
+      "manufacturer_name": "Hyundai Motor India Limited",
+      "brand": "Hyundai",
+      "model": "Exter",
+      "variant": "SX 1.2L Kappa Petrol 5MT (MY2025 Pre-Facelift)",
+      "year": 2025,
+      "model_years": [
+        2025
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Hyundai Exter SX",
+        "Exter 1.2 Petrol 5MT",
+        "Exter SX MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "5mt",
+        "compact",
+        "exter",
+        "facelift",
+        "hyundai",
+        "kappa",
+        "mt",
+        "my2025",
+        "petrol",
+        "pre",
+        "suv",
+        "sx"
+      ],
+      "record_path": "vehicles/passenger-vehicles/hyundai_india/hyundai_exter_sx_kappa_5mt_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
       "id": "hyundai_grand_i10_nios_sportz_kappa_5mt_2026_in",
       "manufacturer_id": "hyundai_india",
       "manufacturer_name": "Hyundai Motor India Limited",
@@ -122,6 +162,43 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "hyundai_i20_sportz_kappa_5mt_2025_in",
+      "manufacturer_id": "hyundai_india",
+      "manufacturer_name": "Hyundai Motor India Limited",
+      "brand": "Hyundai",
+      "model": "i20",
+      "variant": "Sportz 1.2L Kappa Petrol 5MT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Hyundai i20 Sportz",
+        "i20 1.2 Kappa 5MT",
+        "Elite i20 Sportz"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "5mt",
+        "elite",
+        "hatchback",
+        "hyundai",
+        "i20",
+        "kappa",
+        "petrol",
+        "sportz"
+      ],
+      "record_path": "vehicles/passenger-vehicles/hyundai_india/hyundai_i20_sportz_kappa_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "hyundai_venue_sx_kappa_5mt_2025_in",
       "manufacturer_id": "hyundai_india",
       "manufacturer_name": "Hyundai Motor India Limited",
@@ -156,6 +233,45 @@
         "venue"
       ],
       "record_path": "vehicles/passenger-vehicles/hyundai_india/hyundai_venue_sx_kappa_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "kia_seltos_htx_smartstream_g15_6mt_2026_in",
+      "manufacturer_id": "kia_india",
+      "manufacturer_name": "Kia India Private Limited",
+      "brand": "Kia",
+      "model": "Seltos",
+      "variant": "HTX 1.5L Smartstream G1.5 Petrol 6MT",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Kia Seltos HTX Petrol MT",
+        "All-New Kia Seltos 2026",
+        "Seltos 1.5 Petrol 6MT"
+      ],
+      "search_tokens": [
+        "2026",
+        "5l",
+        "6mt",
+        "all",
+        "g1",
+        "htx",
+        "kia",
+        "mt",
+        "new",
+        "petrol",
+        "seltos",
+        "smartstream",
+        "suv"
+      ],
+      "record_path": "vehicles/passenger-vehicles/kia_india/kia_seltos_htx_smartstream_g15_6mt_2026_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -280,6 +396,47 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "mahindra_thar_og_lxt_diesel_4wd_6mt_2026_in",
+      "manufacturer_id": "mahindra_auto",
+      "manufacturer_name": "Mahindra & Mahindra Limited",
+      "brand": "Mahindra",
+      "model": "Thar OG",
+      "variant": "LXT Hard Top 2.2L mHawk Diesel 4WD 6MT",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Mahindra Thar 3-Door",
+        "Thar OG LXT 4WD Diesel",
+        "Mahindra Thar LXT 4x4"
+      ],
+      "search_tokens": [
+        "2026",
+        "2l",
+        "4wd",
+        "4x4",
+        "6mt",
+        "diesel",
+        "door",
+        "hard",
+        "lxt",
+        "mahindra",
+        "mhawk",
+        "og",
+        "suv",
+        "thar",
+        "top"
+      ],
+      "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_thar_og_lxt_diesel_4wd_6mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in",
       "manufacturer_id": "mahindra_auto",
       "manufacturer_name": "Mahindra & Mahindra Limited",
@@ -316,6 +473,45 @@
         "xuv"
       ],
       "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_xuv_3xo_ax5_tcmpfi_6mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "mahindra_xuv_7xo_ax5_diesel_6mt_2026_in",
+      "manufacturer_id": "mahindra_auto",
+      "manufacturer_name": "Mahindra & Mahindra Limited",
+      "brand": "Mahindra",
+      "model": "XUV 7XO",
+      "variant": "AX5 2.2L mHawk Diesel 6MT (7-Seater, FWD)",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Mahindra XUV700",
+        "Mahindra XUV 7XO AX5 Diesel",
+        "XUV700 AX5 7-Seater"
+      ],
+      "search_tokens": [
+        "2026",
+        "2l",
+        "6mt",
+        "7xo",
+        "ax5",
+        "diesel",
+        "fwd",
+        "mahindra",
+        "mhawk",
+        "seater",
+        "suv",
+        "xuv",
+        "xuv700"
+      ],
+      "record_path": "vehicles/passenger-vehicles/mahindra_auto/mahindra_xuv_7xo_ax5_diesel_6mt_2026_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -609,6 +805,48 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "maruti_suzuki_grand_vitara_zeta_smart_hybrid_5mt_2025_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Grand Vitara",
+      "variant": "Zeta 1.5L K15C Smart Hybrid 5MT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "mild_hybrid",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Grand Vitara Zeta MT",
+        "Maruti Grand Vitara Smart Hybrid",
+        "NEXA Grand Vitara 1.5 5MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "5l",
+        "5mt",
+        "grand",
+        "hybrid",
+        "k15c",
+        "maruti",
+        "mt",
+        "nexa",
+        "petrol",
+        "smart",
+        "suv",
+        "suzuki",
+        "vitara",
+        "zeta"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_grand_vitara_zeta_smart_hybrid_5mt_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
       "id": "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in",
       "manufacturer_id": "maruti_suzuki",
       "manufacturer_name": "Maruti Suzuki India Limited",
@@ -647,6 +885,45 @@
         "zxi"
       ],
       "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "maruti_suzuki_victoris_zxi_smart_hybrid_5mt_2026_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Victoris",
+      "variant": "ZXi 1.5L K15C Smart Hybrid 5MT",
+      "year": 2026,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "mild_hybrid",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Maruti Victoris ZXi",
+        "Victoris 1.5 Smart Hybrid 5MT",
+        "Maruti Suzuki VICTORIS"
+      ],
+      "search_tokens": [
+        "2026",
+        "5l",
+        "5mt",
+        "hybrid",
+        "k15c",
+        "maruti",
+        "petrol",
+        "smart",
+        "suv",
+        "suzuki",
+        "victoris",
+        "zxi"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_victoris_zxi_smart_hybrid_5mt_2026_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -690,6 +967,47 @@
         "wagonr"
       ],
       "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "mg_comet_ev_excite_17_3_kwh_2025_in",
+      "manufacturer_id": "jsw_mg_india",
+      "manufacturer_name": "JSW MG Motor India Pvt. Ltd.",
+      "brand": "MG",
+      "model": "Comet EV",
+      "variant": "Excite (17.3 kWh, 3.3 kW AC, Non-FC)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "MG Comet EV Excite",
+        "Comet EV 17.3 kWh",
+        "JSW MG Comet EV"
+      ],
+      "search_tokens": [
+        "17",
+        "2025",
+        "ac",
+        "comet",
+        "electric",
+        "ev",
+        "excite",
+        "fc",
+        "hatchback",
+        "jsw",
+        "kw",
+        "kwh",
+        "mg",
+        "non"
+      ],
+      "record_path": "vehicles/passenger-vehicles/jsw_mg_india/mg_comet_ev_excite_17_3_kwh_2025_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -929,6 +1247,85 @@
       "verification_status": "secondary_source"
     },
     {
+      "id": "tata_punch_ev_empowered_plus_s_40kwh_2026_in",
+      "manufacturer_id": "tata_motors_ev",
+      "manufacturer_name": "Tata Passenger Electric Mobility Limited",
+      "brand": "Tata.ev",
+      "model": "Punch.ev",
+      "variant": "Empowered+ S 40 (40 kWh LR, MY2026 Facelift)",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Tata Punch EV 40 kWh",
+        "Punch.ev Empowered+ S 40",
+        "Punch EV 2026 LR"
+      ],
+      "search_tokens": [
+        "2026",
+        "40",
+        "compact",
+        "electric",
+        "empowered",
+        "ev",
+        "facelift",
+        "kwh",
+        "lr",
+        "my2026",
+        "punch",
+        "suv",
+        "tata"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_ev/tata_punch_ev_empowered_plus_s_40kwh_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_sierra_pure_revotron_petrol_6mt_2026_in",
+      "manufacturer_id": "tata_motors_pv",
+      "manufacturer_name": "Tata Motors Passenger Vehicles Limited",
+      "brand": "Tata Motors",
+      "model": "Sierra",
+      "variant": "Pure 1.5L NA Revotron Petrol 6MT",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Tata Sierra ICE",
+        "Sierra Pure 1.5 Petrol 6MT",
+        "All-New Tata Sierra 2026"
+      ],
+      "search_tokens": [
+        "2026",
+        "5l",
+        "6mt",
+        "all",
+        "ice",
+        "motors",
+        "na",
+        "new",
+        "petrol",
+        "pure",
+        "revotron",
+        "sierra",
+        "suv",
+        "tata"
+      ],
+      "record_path": "vehicles/passenger-vehicles/tata_motors_pv/tata_sierra_pure_revotron_petrol_6mt_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "tata_tiago_ev_xz_plus_tech_lux_lr_24kwh_2025_in",
       "manufacturer_id": "tata_motors_ev",
       "manufacturer_name": "Tata Passenger Electric Mobility Limited",
@@ -1006,6 +1403,80 @@
       "verification_status": "officially_verified"
     },
     {
+      "id": "toyota_fortuner_4x2_diesel_6at_2025_in",
+      "manufacturer_id": "toyota_kirloskar",
+      "manufacturer_name": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "brand": "Toyota",
+      "model": "Fortuner",
+      "variant": "4x2 2.8L Diesel 6AT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Toyota Fortuner 4x2 AT",
+        "Fortuner 2.8 Diesel Automatic",
+        "Fortuner 4x2 Diesel AT"
+      ],
+      "search_tokens": [
+        "2025",
+        "4x2",
+        "6at",
+        "8l",
+        "at",
+        "automatic",
+        "diesel",
+        "fortuner",
+        "suv",
+        "toyota"
+      ],
+      "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_fortuner_4x2_diesel_6at_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "toyota_innova_crysta_gx_plus_diesel_5mt_2025_in",
+      "manufacturer_id": "toyota_kirloskar",
+      "manufacturer_name": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "brand": "Toyota",
+      "model": "Innova Crysta",
+      "variant": "GX+ 2.4L Diesel 5MT (7-Seater)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "mpv",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Innova Crysta GX+",
+        "Toyota Innova Crysta Diesel",
+        "Innova Crysta 2.4 5MT"
+      ],
+      "search_tokens": [
+        "2025",
+        "4l",
+        "5mt",
+        "crysta",
+        "diesel",
+        "gx",
+        "innova",
+        "mpv",
+        "seater",
+        "toyota"
+      ],
+      "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_innova_crysta_gx_plus_diesel_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in",
       "manufacturer_id": "toyota_kirloskar",
       "manufacturer_name": "Toyota Kirloskar Motor Pvt. Ltd. (TKM)",
@@ -1043,6 +1514,84 @@
         "zx"
       ],
       "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "toyota_urban_cruiser_hyryder_v_hybrid_ecvt_2025_in",
+      "manufacturer_id": "toyota_kirloskar",
+      "manufacturer_name": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "brand": "Toyota",
+      "model": "Urban Cruiser Hyryder",
+      "variant": "V Hybrid e-Drive (1.5L Strong Hybrid e-CVT)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "suv",
+      "propulsion": "strong_hybrid",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Toyota Hyryder V Hybrid",
+        "Urban Cruiser Hyryder Strong Hybrid",
+        "Hyryder Hybrid e-CVT"
+      ],
+      "search_tokens": [
+        "2025",
+        "5l",
+        "cruiser",
+        "cvt",
+        "drive",
+        "hybrid",
+        "hyryder",
+        "petrol",
+        "strong",
+        "suv",
+        "toyota",
+        "urban"
+      ],
+      "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_urban_cruiser_hyryder_v_hybrid_ecvt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "toyota_urban_cruiser_taisor_s_plus_petrol_5mt_2025_in",
+      "manufacturer_id": "toyota_kirloskar",
+      "manufacturer_name": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "brand": "Toyota",
+      "model": "Urban Cruiser Taisor",
+      "variant": "S+ 1.2L Petrol 5MT",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "compact_suv",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Toyota Taisor S+",
+        "Urban Cruiser Taisor 1.2 MT",
+        "Taisor S Plus Petrol"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "5mt",
+        "compact",
+        "cruiser",
+        "mt",
+        "petrol",
+        "plus",
+        "suv",
+        "taisor",
+        "toyota",
+        "urban"
+      ],
+      "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_urban_cruiser_taisor_s_plus_petrol_5mt_2025_in.json",
       "verification_status": "officially_verified"
     }
   ]

@@ -1,0 +1,169 @@
+{
+  "id": "suzuki_gixxer_155_ride_connect_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "suzuki_smipl",
+    "name": "Suzuki Motorcycle India Pvt. Ltd.",
+    "brand": "Suzuki"
+  },
+  "model": {
+    "id": "gixxer_155",
+    "name": "GIXXER (155)",
+    "official_product_name": "Suzuki GIXXER Ride Connect Edition (OBD2B)",
+    "variant": "Ride Connect Edition (Naked Street, OBD2B)",
+    "generation": "2nd Gen BS6 Phase 2 OBD2B",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "155cc Naked Street Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Cycle, 1-Cylinder, Air-Cooled, SOHC, SEP Fuel Injection",
+    "engine_code": null,
+    "engine_displacement_cc": 155.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 2-valve, air-cooled (56.0 x 62.9 mm)",
+    "power": 13.6,
+    "power_unit": "PS",
+    "power_alt": "13.6 PS @ 8,000 rpm",
+    "power_rpm": 8000,
+    "torque": 13.8,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "5-Speed Manual (Wet Multiplate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 12.0,
+    "fuel_reserve_liters": 2.4,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 3.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 141.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1335,
+    "length_mm": 2020,
+    "width_mm": 800,
+    "height_mm": 1035,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 795
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 45.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "BikeWale / BikersDunia figure (BikeDekho lists 38 km/L overall)",
+        "source_url": "https://www.bikersdunia.com/suzuki/gixxer"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-17M/C 52P Tubeless",
+    "tire_size_rear": "140/60R17M/C 63P Radial Tubeless",
+    "tire_pressure_front_psi": 29,
+    "tire_pressure_rear_psi": 33,
+    "service_interval_value": 4000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "Every 4,000 km or 4 months",
+    "warranty": "2 years / 30,000 km",
+    "handbook_url": "https://www.suzukimotorcycle.co.in/product-details/gixxer-sf"
+  },
+  "aliases": [
+    "Suzuki Gixxer 155",
+    "Gixxer Naked Ride Connect",
+    "Suzuki Gixxer OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0365",
+      "publisher": "Suzuki Motorcycle India Pvt. Ltd.",
+      "title": "Suzuki GIXXER & GIXXER SF Official Specifications Page",
+      "url": "https://www.suzukimotorcycle.co.in/product-details/gixxer-sf",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0366",
+      "publisher": "BikeDekho",
+      "title": "Suzuki Gixxer 155 Specifications",
+      "url": "https://www.bikedekho.com/suzuki/gixxer/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0367",
+      "publisher": "BikersDunia",
+      "title": "Suzuki Gixxer Mileage & Specifications",
+      "url": "https://www.bikersdunia.com/suzuki/gixxer",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Locked to naked GIXXER 155 (141 kg, 800 mm width); distinct from faired GIXXER SF (148 kg)."
+  }
+}

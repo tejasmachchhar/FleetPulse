@@ -1,0 +1,181 @@
+{
+  "id": "toyota_urban_cruiser_hyryder_v_hybrid_ecvt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "toyota_kirloskar",
+    "name": "Toyota Kirloskar Motor Pvt. Ltd.",
+    "brand": "Toyota"
+  },
+  "model": {
+    "id": "urban_cruiser_hyryder",
+    "name": "Urban Cruiser Hyryder",
+    "official_product_name": "Toyota Urban Cruiser Hyryder V Hybrid e-Drive (1.5L Strong Hybrid e-CVT)",
+    "variant": "V Hybrid e-Drive (1.5L Strong Hybrid e-CVT)",
+    "generation": "1st Gen (2025/2026 6-Airbag Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Mid-Size Strong Hybrid SUV"
+  },
+  "powertrain": {
+    "propulsion": "strong_hybrid",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.5L TNGA (M15D-FXE) 3-Cylinder Atkinson-Cycle Petrol + AC Synchronous Motor",
+    "engine_code": "M15D-FXE",
+    "engine_displacement_cc": 1490.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3 Atkinson Cycle + Self-Charging Strong Hybrid",
+    "power": 85.0,
+    "power_unit": "kW",
+    "power_alt": "115.56 PS combined (68 kW ICE + 59 kW motor)",
+    "power_rpm": 5500,
+    "torque": 122.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4400,
+    "torque_notes": "122 Nm @ 4,400-4,800 rpm (ICE); 141 Nm @ 0-3,995 rpm (Electric Motor)",
+    "transmission": "e-Drive (e-CVT Planetary Power-Split Transaxle)",
+    "gear_count": null,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "AC Synchronous Motor Generator",
+      "peak_power_kw": 59.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 141.0
+    },
+    "hybrid_configuration": "Self-Charging Strong Hybrid Electric Vehicle (SHEV, 177.6V Li-ion)",
+    "battery": {
+      "capacity_kwh": null,
+      "usable_kwh": null,
+      "voltage_v": 177.6,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 177.6,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1265.0,
+    "gross_weight_kg": 1755.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2600,
+    "length_mm": 4365,
+    "width_mm": 1795,
+    "height_mm": 1645,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (CMVR Rule 115(G))",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 27.97,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI / CMVR Rule 115(G)",
+        "source_type": "certified",
+        "conditions": "Official Toyota Urban Cruiser Hyryder Strong Hybrid e-Drive figure",
+        "source_url": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-hyryder-spec.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R17",
+    "tire_size_rear": "215/60 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km vehicle (ext. 5 yr/2.2L km); 8 years / 1,60,000 km HV hybrid battery",
+    "handbook_url": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-hyryder-spec.pdf"
+  },
+  "aliases": [
+    "Toyota Hyryder V Hybrid",
+    "Urban Cruiser Hyryder Strong Hybrid",
+    "Hyryder Hybrid e-CVT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0395",
+      "publisher": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "title": "Toyota Urban Cruiser Hyryder Official Specification Brochure (PDF)",
+      "url": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-hyryder-spec.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0396",
+      "publisher": "CarWale",
+      "title": "Toyota Hyryder Hybrid Comparison & Real-World Mileage",
+      "url": "https://www.carwale.com/compare-cars/toyota-hyryder-vs-tata-curvv-ev-vs-mg-zs-ev/?c1=20311&c2=24084&c3=16373",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "null (Hybrid boot space omitted by Toyota; reduced by HV battery pack)",
+      "conflicting_value": "373 L on CarWale (belongs to NeoDrive mild-hybrid, not Strong Hybrid)",
+      "adopted_source_url": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-hyryder-spec.pdf",
+      "conflicting_source_url": "https://www.carwale.com/compare-cars/toyota-hyryder-vs-tata-curvv-ev-vs-mg-zs-ev/?c1=20311&c2=24084&c3=16373",
+      "resolution_status": "resolved_primary",
+      "notes": "H1 2026 #21 best-selling car in India (55,604 units, +62% YoY); kerb weight range 1,265-1,295 kg (lower bound stored)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Toyota Kirloskar Motor Hyryder specification brochure."
+  }
+}

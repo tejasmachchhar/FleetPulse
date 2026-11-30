@@ -1,0 +1,176 @@
+{
+  "id": "hyundai_exter_sx_kappa_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hyundai_india",
+    "name": "Hyundai Motor India Limited",
+    "brand": "Hyundai"
+  },
+  "model": {
+    "id": "exter",
+    "name": "Exter",
+    "official_product_name": "Hyundai Exter SX 1.2L Kappa Petrol 5MT",
+    "variant": "SX 1.2L Kappa Petrol 5MT (MY2025 Pre-Facelift)",
+    "generation": "1st Gen (2023-2025 Pre-HX Facelift)",
+    "year": 2025,
+    "model_years": [
+      2025
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Micro SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.2L Kappa 4-Cylinder Naturally Aspirated Petrol",
+    "engine_code": "Kappa 1.2L",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, Naturally Aspirated",
+    "power": 61.0,
+    "power_unit": "kW",
+    "power_alt": "83 PS (81.8 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 113.8,
+    "torque_unit": "Nm",
+    "torque_rpm": 4000,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 930.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 391.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2450,
+    "length_mm": 3815,
+    "width_mm": 1710,
+    "height_mm": 1631,
+    "ground_clearance_mm": 185,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 19.4,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "1.2L Kappa Petrol 5MT ARAI mileage (corroborated CarWale, CarDekho, CarAndBike)",
+        "source_url": "https://www.carwale.com/hyundai-cars/old-generation-exter-2023/sx/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "175/65 R15",
+    "tire_size_rear": "175/65 R15",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / Unlimited km (extendable up to 7 years)",
+    "handbook_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/exter.pdf"
+  },
+  "aliases": [
+    "Hyundai Exter SX",
+    "Exter 1.2 Petrol 5MT",
+    "Exter SX MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0406",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Exter Official Price & Powertrain Page",
+      "url": "https://www.hyundai.com/in/en/find-a-car/exter/price",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0407",
+      "publisher": "CarWale",
+      "title": "Hyundai Exter [2023-2026] SX Specifications",
+      "url": "https://www.carwale.com/hyundai-cars/old-generation-exter-2023/sx/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "model",
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0408",
+      "publisher": "CarAndBike",
+      "title": "Hyundai Exter Specifications",
+      "url": "https://www.carandbike.com/hyundai-cars/exter/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "model.generation",
+      "adopted_value": "MY2025 Pre-Facelift SX (3,815 x 1,710 x 1,631 mm)",
+      "conflicting_value": "2026 Exter Facelift HX2-HX10 (3,830 x 1,723 x 1,643 mm)",
+      "adopted_source_url": "https://www.carwale.com/hyundai-cars/old-generation-exter-2023/sx/",
+      "conflicting_source_url": "https://www.hyundai.com/in/en/find-a-car/exter/highlights",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Locked MY2025 SX cleanly without merging 2026 HX facelift dimensions."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "3 yr / Unlimited km warranty per official HMIL policy."
+  }
+}

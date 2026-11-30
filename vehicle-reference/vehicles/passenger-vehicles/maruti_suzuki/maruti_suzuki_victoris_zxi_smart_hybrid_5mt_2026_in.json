@@ -1,0 +1,178 @@
+{
+  "id": "maruti_suzuki_victoris_zxi_smart_hybrid_5mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "victoris",
+    "name": "Victoris",
+    "official_product_name": "Maruti Suzuki VICTORIS ZXi 1.5L K15C Smart Hybrid 5MT",
+    "variant": "ZXi 1.5L K15C Smart Hybrid 5MT",
+    "generation": "1st Gen (Launched Sep 2025)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Mid-Size 5-Seater SUV"
+  },
+  "powertrain": {
+    "propulsion": "mild_hybrid",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.5L K15C Smart Hybrid Naturally Aspirated Petrol",
+    "engine_code": "K15C",
+    "engine_displacement_cc": 1462.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC with 12V ISG",
+    "power": 75.8,
+    "power_unit": "kW",
+    "power_alt": "103.06 PS (102 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 139.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4300,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": "Progressive Mild Hybrid (12V 6Ah Li-ion + ISG)",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 6.0,
+    "battery_chemistry": "Lithium-ion (ISG)"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1145.0,
+    "gross_weight_kg": 1655.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 439.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2600,
+    "length_mm": 4360,
+    "width_mm": 1795,
+    "height_mm": 1655,
+    "ground_clearance_mm": 210,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (CMVR Rule 115)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 21.18,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI / CMVR",
+        "source_type": "certified",
+        "conditions": "Official Maruti Suzuki ARENA Victoris 1.5L K15C 5MT figure",
+        "source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/victoris/documents/Arena-Victoris-Brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 0W-16 (API SN/SP)",
+    "engine_oil_capacity_liters": 3.3,
+    "engine_oil_capacity_notes": "Approx. 3.3 L incl. filter (Maruti K15C standard)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R17",
+    "tire_size_rear": "215/60 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km (extendable up to 6 years / 1,60,000 km)",
+    "handbook_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/victoris/documents/Arena-Victoris-Brochure.pdf"
+  },
+  "aliases": [
+    "Maruti Victoris ZXi",
+    "Victoris 1.5 Smart Hybrid 5MT",
+    "Maruti Suzuki VICTORIS"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0383",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "Maruti Suzuki ARENA Victoris Official Brochure (PDF)",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/victoris/documents/Arena-Victoris-Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0384",
+      "publisher": "Maruti Suzuki India Limited",
+      "title": "Maruti Suzuki Launches The All-New VICTORIS Press Release (Sep 2025)",
+      "url": "https://www.marutisuzuki.com/corporate/media/press-releases/2025/september/maruti-suzuki-launches-the-all-new-victoris",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "model"
+      ]
+    },
+    {
+      "source_id": "src_0385",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Victoris Comparison & Dimensions",
+      "url": "https://www.carwale.com/compare-cars/maruti-suzuki-victoris-vs-mahindra-xuv-3xo-vs-tata-curvv/?c1=21831&c2=17101&c3=15565",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.cylinder_count",
+      "adopted_value": "4 cylinders (1.5L K15C Mild Hybrid per official brochure)",
+      "conflicting_value": "3 cylinders on CarDekho overview (applies to 1.5L M15D Strong Hybrid only)",
+      "adopted_source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/victoris/documents/Arena-Victoris-Brochure.pdf",
+      "conflicting_source_url": "https://www.cardekho.com/maruti/victoris/specs",
+      "resolution_status": "resolved_primary",
+      "notes": "Kerb weight MT range is 1,145-1,195 kg (lower bound stored); GC 210 mm & boot 439 L from CarWale."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "H1 2026 #12 best-selling car in India (73,912 units); distinct from Victoris Strong Hybrid and Underbody S-CNG."
+  }
+}

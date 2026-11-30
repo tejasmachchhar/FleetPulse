@@ -1,0 +1,178 @@
+{
+  "id": "tata_sierra_pure_revotron_petrol_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_pv",
+    "name": "Tata Motors Passenger Vehicles Limited",
+    "brand": "Tata Motors"
+  },
+  "model": {
+    "id": "sierra",
+    "name": "Sierra",
+    "official_product_name": "The All-New Tata Sierra Pure 1.5L NA Revotron Petrol 6MT",
+    "variant": "Pure 1.5L NA Revotron Petrol 6MT",
+    "generation": "2026 All-New Generation (ICE)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Mid-Size 5-Seater SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.5L NA Revotron 4-Cylinder Petrol with SmartPause ISS",
+    "engine_code": "Revotron 1.5L NA",
+    "engine_displacement_cc": 1498.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, Naturally Aspirated",
+    "power": 78.0,
+    "power_unit": "kW",
+    "power_alt": "106 PS (104.5 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 145.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 2100,
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 50.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 622.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2730,
+    "length_mm": 4340,
+    "width_mm": 1841,
+    "height_mm": 1715,
+    "ground_clearance_mm": 205,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 17.4,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "CarWale ARAI listing for 1.5L NA Petrol 6MT (launch brochure noted certification pending)",
+        "source_url": "https://www.carwale.com/compare-cars/tata-sierra-vs-kia-seltos/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/65 R17",
+    "tire_size_rear": "215/65 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://static-cdn.cars24.com/prod/vehicles/tata/sierra/the-all-new-tata-sierra-escape-mediocre-xTDLloobrGLs2WRt.pdf"
+  },
+  "aliases": [
+    "Tata Sierra ICE",
+    "Sierra Pure 1.5 Petrol 6MT",
+    "All-New Tata Sierra 2026"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0400",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "The All-New Tata Sierra Official Brochure (PDF)",
+      "url": "https://static-cdn.cars24.com/prod/vehicles/tata/sierra/the-all-new-tata-sierra-escape-mediocre-xTDLloobrGLs2WRt.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0401",
+      "publisher": "CarWale",
+      "title": "Tata Sierra vs Kia Seltos Specifications",
+      "url": "https://www.carwale.com/compare-cars/tata-sierra-vs-kia-seltos/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0402",
+      "publisher": "Autocar India",
+      "title": "Tata Sierra Specifications",
+      "url": "https://www.autocarindia.com/cars/tata/sierra/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.height_mm",
+      "adopted_value": "1,715 mm (Official Tata Sierra Brochure & CarWale)",
+      "conflicting_value": "1,751 mm (Autocar India transposed-digit typo)",
+      "adopted_source_url": "https://static-cdn.cars24.com/prod/vehicles/tata/sierra/the-all-new-tata-sierra-escape-mediocre-xTDLloobrGLs2WRt.pdf",
+      "conflicting_source_url": "https://www.autocarindia.com/cars/tata/sierra/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "H1 2026 #25 best-selling car in India (43,420 units); strictly separated from Tata Sierra.ev (63-75 kWh BEV)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Kerb weight, GVW, and periodic service interval omitted in official launch brochure."
+  }
+}

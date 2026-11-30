@@ -1,0 +1,165 @@
+{
+  "id": "mahindra_thar_og_lxt_diesel_4wd_6mt_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_auto",
+    "name": "Mahindra & Mahindra Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "thar",
+    "name": "Thar OG",
+    "official_product_name": "Mahindra Thar OG (3-Door) LXT Hard Top 2.2L mHawk Diesel 4WD 6MT",
+    "variant": "LXT Hard Top 2.2L mHawk Diesel 4WD 6MT",
+    "generation": "2nd Gen M_Glyde 4G Update (Thar OG, Sep 2026)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "3-Door Body-on-Frame Off-Road SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "2.2L mHawk CRDe 4-Cylinder Turbocharged Diesel",
+    "engine_code": "mHawk 2.2L CRDe",
+    "engine_displacement_cc": 2184.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, CRDe Turbo Diesel",
+    "power": 111.9,
+    "power_unit": "kW",
+    "power_alt": "150.1 bhp (152.1 PS) @ 3,750 rpm",
+    "power_rpm": 3750,
+    "torque": 330.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1500,
+    "torque_notes": "330 Nm @ 1,500-3,000 rpm",
+    "transmission": "6-Speed Manual (6MT) with Part-Time 4WD Hi/Lo Transfer Case & ELD",
+    "gear_count": 6,
+    "drive_type": "4WD (Part-Time Hi/Lo)",
+    "aftertreatment": "SCR / DEF + DPF",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 55.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "4 seats (2+2 forward-facing)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x4",
+    "wheelbase_mm": 2450,
+    "length_mm": 3995,
+    "width_mm": 1870,
+    "height_mm": 1855,
+    "ground_clearance_mm": 232,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "255/65 R18 All-Terrain Tubeless",
+    "tire_size_rear": "255/65 R18 All-Terrain Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": null,
+    "handbook_url": "https://auto.mahindra.com/suv/thar/specs-and-features.html"
+  },
+  "aliases": [
+    "Mahindra Thar 3-Door",
+    "Thar OG LXT 4WD Diesel",
+    "Mahindra Thar LXT 4x4"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0386",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra Thar OG Official Specifications & Features",
+      "url": "https://auto.mahindra.com/suv/thar/specs-and-features.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0387",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra Thar 2025 Brochure PDF (Prior Generation Reference)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw1a6fc272/brochure/Thar-Brochure-2025-NEW.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0388",
+      "publisher": "CarWale",
+      "title": "Mahindra Thar OG LXT Specifications",
+      "url": "https://www.carwale.com/mahindra-cars/thar-og/lxt/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "111.9 kW / 330 Nm / 232 mm GC / 55 L tank / EPS (Sep 2026 Thar OG M_Glyde 4G)",
+      "conflicting_value": "97 kW / 300 Nm / 226 mm GC / 57 L tank / HPS (2025 Thar mHawk 130)",
+      "adopted_source_url": "https://auto.mahindra.com/suv/thar/specs-and-features.html",
+      "conflicting_source_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw1a6fc272/brochure/Thar-Brochure-2025-NEW.pdf",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Locked strictly to live Sep 2026 Thar OG LXT 2.2L 4WD 6MT; ARAI mileage & kerb weight unpublished by Mahindra."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "H1 2026 #15 best-selling car in India (67,252 units across Thar family)."
+  }
+}

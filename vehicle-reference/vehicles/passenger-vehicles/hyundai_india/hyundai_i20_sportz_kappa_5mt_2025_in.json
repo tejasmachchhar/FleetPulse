@@ -1,0 +1,179 @@
+{
+  "id": "hyundai_i20_sportz_kappa_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hyundai_india",
+    "name": "Hyundai Motor India Limited",
+    "brand": "Hyundai"
+  },
+  "model": {
+    "id": "i20",
+    "name": "i20",
+    "official_product_name": "Hyundai i20 Sportz 1.2L Kappa Petrol 5MT",
+    "variant": "Sportz 1.2L Kappa Petrol 5MT",
+    "generation": "3rd Gen Facelift (BI3)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "BI3"
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1",
+    "vehicle_type": "Premium Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.2L Kappa 4-Cylinder Naturally Aspirated Petrol",
+    "engine_code": "Kappa 1.2L",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC",
+    "power": 61.0,
+    "power_unit": "kW",
+    "power_alt": "83 PS (81.8 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 114.7,
+    "torque_unit": "Nm",
+    "torque_rpm": 4200,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 311.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2580,
+    "length_mm": 3995,
+    "width_mm": 1775,
+    "height_mm": 1505,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 16.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Post-BS6.2 secondary listings (legacy BS6.1 figure was 20.35 km/L; OEM omits)",
+        "source_url": "https://www.cardekho.com/overview/Hyundai_i20/Hyundai_i20_Sportz_Opt.htm"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/55 R16",
+    "tire_size_rear": "195/55 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/i20.pdf"
+  },
+  "aliases": [
+    "Hyundai i20 Sportz",
+    "i20 1.2 Kappa 5MT",
+    "Elite i20 Sportz"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0403",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai i20 Official Specifications Page",
+      "url": "https://www.hyundai.com/in/en/find-a-car/i20/specification",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0404",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Motor India Official Warranty Policy",
+      "url": "https://www.hyundai.com/in/en/connect-to-service/warranty-policy/overview",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0405",
+      "publisher": "CarDekho",
+      "title": "Hyundai i20 Sportz Specifications",
+      "url": "https://www.cardekho.com/overview/Hyundai_i20/Hyundai_i20_Sportz_Opt.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "16.0 km/L (post-BS6.2 secondary listings)",
+      "conflicting_value": "20.35 km/L (pre-BS6.2 legacy figure)",
+      "adopted_source_url": "https://www.cardekho.com/overview/Hyundai_i20/Hyundai_i20_Sportz_Opt.htm",
+      "conflicting_source_url": "https://www.hyundai.com/in/en/find-a-car/i20/specification",
+      "resolution_status": "unresolved",
+      "notes": "Hyundai India omits ARAI mileage on its official i20 spec page; 5MT produces 83 PS vs 88 PS on iVT."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Kerb weight and GVW omitted by Hyundai India."
+  }
+}

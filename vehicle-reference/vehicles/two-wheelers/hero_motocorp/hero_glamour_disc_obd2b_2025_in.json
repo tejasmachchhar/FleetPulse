@@ -1,0 +1,182 @@
+{
+  "id": "hero_glamour_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "glamour",
+    "name": "Glamour",
+    "official_product_name": "Hero Glamour (Disc Brake OBD2B)",
+    "variant": "Disc Brake OBD2B (Disc Self Cast)",
+    "generation": "2025/2026 OBD2B Classic Glamour",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "JAW41"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Executive Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-Cooled, 4-Stroke, Single-Cylinder, OHC, 2-Valve, FI, i3S",
+    "engine_code": "JA07AR",
+    "engine_displacement_cc": 124.7,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, OHC, 2-valve, air-cooled (52.4 x 57.8 mm)",
+    "power": 7.75,
+    "power_unit": "kW",
+    "power_alt": "10.54 PS (10.39 bhp) @ 7,500 rpm",
+    "power_rpm": 7500,
+    "torque": 10.4,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "5-Speed Constant Mesh Manual (Wet Multi-Plate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 10.0,
+    "fuel_reserve_liters": 1.4,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 122.0,
+    "gross_weight_kg": null,
+    "payload_kg": 130.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1267,
+    "length_mm": 2042,
+    "width_mm": 742,
+    "height_mm": 1090,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": 793
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 63.0,
+        "value_min": 60.0,
+        "value_max": 66.0,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official Hero Glamour Leaflet 63 ± 3 km/L",
+        "source_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/executive/content-fragments/glamour/assets/GLAMOUR_LEAFLET_R4.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "Hero 4T Plus SAE 10W-30 SL (JASO MA2)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.2 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 47P Tubeless",
+    "tire_size_rear": "100/80-18 53P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "29 (solo) / 33 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Paid service & oil change every 6,000 km or 180 days",
+    "warranty": "5 years / 70,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Glamour_Jul_2024.pdf"
+  },
+  "aliases": [
+    "Hero Glamour Classic",
+    "Glamour 125 Disc OBD2B",
+    "Glamour Disc Self Cast"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0337",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Glamour Official Leaflet (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/executive/content-fragments/glamour/assets/GLAMOUR_LEAFLET_R4.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0338",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Glamour Owner's Manual (Jul 2024 PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Glamour_Jul_2024.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0339",
+      "publisher": "Autocar India",
+      "title": "Hero Glamour Disc Brake OBD2B Specifications",
+      "url": "https://www.autocarindia.com/bikes/hero-motocorp/glamour/disc-brake-obd2b",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "7.75 kW / 10.4 Nm / 793 mm seat height (Current Official Leaflet & OBD2B)",
+      "conflicting_value": "8.0 kW / 10.6 Nm / 790 mm seat height (Jul 2024 OBD2A Owner's Manual)",
+      "adopted_source_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/executive/content-fragments/glamour/assets/GLAMOUR_LEAFLET_R4.pdf",
+      "conflicting_source_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/Glamour_Jul_2024.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Distinct from Hero Glamour X (8.5 kW / 10.5 Nm / 127 kg)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Hero Glamour leaflet and Owner's Manual."
+  }
+}

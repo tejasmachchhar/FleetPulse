@@ -1,0 +1,169 @@
+{
+  "id": "toyota_urban_cruiser_taisor_s_plus_petrol_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "toyota_kirloskar",
+    "name": "Toyota Kirloskar Motor Pvt. Ltd.",
+    "brand": "Toyota"
+  },
+  "model": {
+    "id": "urban_cruiser_taisor",
+    "name": "Urban Cruiser Taisor",
+    "official_product_name": "Toyota Urban Cruiser Taisor S+ 1.2L Petrol 5MT",
+    "variant": "S+ 1.2L Petrol 5MT",
+    "generation": "1st Gen (HEARTECT Platform)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Sub-4m Crossover SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.2L K-Series Dual Jet, Dual VVT Petrol with Idle Start/Stop",
+    "engine_code": "K12N",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC, Naturally Aspirated",
+    "power": 66.0,
+    "power_unit": "kW",
+    "power_alt": "89.73 PS (88.5 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 113.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4400,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 37.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 965.0,
+    "gross_weight_kg": 1450.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 308.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2520,
+    "length_mm": 3995,
+    "width_mm": 1765,
+    "height_mm": 1550,
+    "ground_clearance_mm": 190,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 21.71,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "1.2L Petrol 5MT ARAI mileage (Autocar India & CarWale)",
+        "source_url": "https://www.autocarindia.com/cars/toyota/urban-cruiser-taisor/mileage"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/60 R16",
+    "tire_size_rear": "195/60 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months (free services at 1k, 5k, 10k km)",
+    "warranty": "3 years / 1,00,000 km (extendable up to 5 years / 2,20,000 km)",
+    "handbook_url": "https://www.toyotabharat.com/showroom/urbancruiser-taisor/"
+  },
+  "aliases": [
+    "Toyota Taisor S+",
+    "Urban Cruiser Taisor 1.2 MT",
+    "Taisor S Plus Petrol"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0419",
+      "publisher": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "title": "Toyota Urban Cruiser Taisor Official Showroom & Specifications",
+      "url": "https://www.toyotabharat.com/showroom/urbancruiser-taisor/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0420",
+      "publisher": "Autocar India",
+      "title": "Toyota Urban Cruiser Taisor Mileage",
+      "url": "https://www.autocarindia.com/cars/toyota/urban-cruiser-taisor/mileage",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0421",
+      "publisher": "CarWale",
+      "title": "Toyota Urban Cruiser Taisor S+ Specifications",
+      "url": "https://www.carwale.com/toyota-cars/taisor/s-plus/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Kerb weight 965-970 kg for 1.2L 5MT (lower bound stored); distinct from 1.0L Turbo mild-hybrid."
+  }
+}

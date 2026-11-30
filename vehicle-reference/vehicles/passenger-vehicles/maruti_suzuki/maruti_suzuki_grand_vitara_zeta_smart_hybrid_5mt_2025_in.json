@@ -1,0 +1,179 @@
+{
+  "id": "maruti_suzuki_grand_vitara_zeta_smart_hybrid_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "grand_vitara",
+    "name": "Grand Vitara",
+    "official_product_name": "Maruti Suzuki Grand Vitara Zeta 1.5L K15C Smart Hybrid 5MT",
+    "variant": "Zeta 1.5L K15C Smart Hybrid 5MT",
+    "generation": "1st Gen (NEXA, 2025/2026 Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Mid-Size 5-Seater SUV"
+  },
+  "powertrain": {
+    "propulsion": "mild_hybrid",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.5L K15C Smart Hybrid Naturally Aspirated Petrol",
+    "engine_code": "K15C",
+    "engine_displacement_cc": 1462.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC with 12V ISG",
+    "power": 75.8,
+    "power_unit": "kW",
+    "power_alt": "103.06 PS (102 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 139.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4300,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": "Progressive Smart Hybrid (12V 6Ah Li-ion + ISG)",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 6.0,
+    "battery_chemistry": "Lithium-ion (ISG)"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1140.0,
+    "gross_weight_kg": 1645.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 373.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2600,
+    "length_mm": 4345,
+    "width_mm": 1795,
+    "height_mm": 1645,
+    "ground_clearance_mm": 210,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 21.11,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "1.5L K15C Smart Hybrid 5MT ARAI figure",
+        "source_url": "https://www.carwale.com/maruti-suzuki-cars/grand-vitara/zeta/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 0W-16 (API SN/SP)",
+    "engine_oil_capacity_liters": 3.3,
+    "engine_oil_capacity_notes": "Approx. 3.3 L incl. filter",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R17",
+    "tire_size_rear": "215/60 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/grand-vitara/sigma/documents/NEXA-Grand-Vitara-brochure.pdf"
+  },
+  "aliases": [
+    "Grand Vitara Zeta MT",
+    "Maruti Grand Vitara Smart Hybrid",
+    "NEXA Grand Vitara 1.5 5MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0397",
+      "publisher": "Maruti Suzuki India Limited (NEXA)",
+      "title": "Maruti Suzuki NEXA Grand Vitara Official Brochure (PDF)",
+      "url": "https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/grand-vitara/sigma/documents/NEXA-Grand-Vitara-brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "model"
+      ]
+    },
+    {
+      "source_id": "src_0398",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Grand Vitara Zeta Specifications",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/grand-vitara/zeta/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0399",
+      "publisher": "CarDekho",
+      "title": "Maruti Grand Vitara Specifications",
+      "url": "https://www.cardekho.com/maruti/maruti-grand-vitara-specifications.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.torque",
+      "adopted_value": "139 Nm @ 4,300 rpm (2025/2026 K15C calibration)",
+      "conflicting_value": "136.8 Nm @ 4,400 rpm (earlier 2022-2024 K15C calibration)",
+      "adopted_source_url": "https://www.carwale.com/maruti-suzuki-cars/grand-vitara/zeta/",
+      "conflicting_source_url": "https://www.cardekho.com/maruti/maruti-grand-vitara-specifications.htm",
+      "resolution_status": "resolved_primary",
+      "notes": "H1 2026 #24 best-selling car in India (45,811 units); kerb weight MT range 1,140-1,185 kg (lower bound stored)."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Grand Vitara Intelligent Electric Hybrid (Strong Hybrid) and AllGrip AWD."
+  }
+}

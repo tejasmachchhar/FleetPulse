@@ -1,20 +1,21 @@
 {
   "database_name": "FleetPulse Universal Vehicle Reference Database",
-  "database_version": "1.2.0-batch3",
+  "database_version": "1.3.0-batch4",
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-30",
-  "phase": "Phase 1 — Cumulative Batches 1 + 2 + 3 (India High-Frequency Vehicles)",
-  "total_records": 90,
-  "total_manufacturers": 40,
-  "total_sources": 321,
+  "generated_at": "2026-12-01",
+  "phase": "Phase 1 — Cumulative Batches 1 + 2 + 3 + 4 (90–95% Popular Indian Model Coverage)",
+  "total_records": 131,
+  "total_manufacturers": 41,
+  "total_sources": 455,
+  "benchmark_coverage_metric_a_pct": 92.9,
   "category_counts": {
-    "two-wheelers": 28,
-    "three-wheelers": 12,
-    "passenger-vehicles": 26,
-    "commercial-vehicles": 12,
-    "agricultural": 12,
+    "two-wheelers": 47,
+    "three-wheelers": 14,
+    "passenger-vehicles": 40,
+    "commercial-vehicles": 15,
+    "agricultural": 14,
     "construction": 0,
-    "public-transport": 0,
+    "public-transport": 1,
     "other": 0
   },
   "files": {
@@ -35,44 +36,48 @@
       "sha256": "aad9eabf162d8e329b872a78c9c23b5e5c1eccb3b0aac2af818ae2208058f70b"
     },
     "manufacturers/index.json": {
-      "bytes": 13348,
-      "sha256": "5d8d204087aa8dcf4820eb67dc65e6683a9673e03272ee09de8e8d418b74bfb4"
+      "bytes": 13660,
+      "sha256": "71b6addf76577d6f77876e01b30975891af560958152d6986cf9dba3d2f5e6fe"
     },
     "sources/source-index.json": {
-      "bytes": 144266,
-      "sha256": "f1d7c0c793ddcd5f79445b62792e8307410332d3fe0905a62f2f58013123eb47"
+      "bytes": 205303,
+      "sha256": "6433a0c40d00107cc67a8e795705799a6ed71911a9e8d01a313e3ec4eb2d20cf"
+    },
+    "reports/market-coverage-gap-register.json": {
+      "bytes": 97824,
+      "sha256": "2d9cfb8c327729d9786a3f5f41c965afb4858bddee0bd49bf17690cbd6e97005"
     },
     "indexes/two-wheelers.json": {
-      "bytes": 28101,
-      "sha256": "a4385b4da5f9071548ec8a1a5a74d4e31c5998b099d5e8a33648d0216498afc4"
+      "bytes": 48286,
+      "sha256": "028577b60df14f789c056b36f5027509e72e8663363bb4e4cddd7223af5212de"
     },
     "indexes/three-wheelers.json": {
-      "bytes": 12888,
-      "sha256": "bf93140e31285443d847115ce5d2e9dd21b19c999af7d861765ede6f77643ff7"
+      "bytes": 15028,
+      "sha256": "06da57ce9a4dc07801980f1d68a6539a46f1cecc6618389959feef76060c61cd"
     },
     "indexes/passenger-vehicles.json": {
-      "bytes": 27241,
-      "sha256": "df948bc02fbf7a159e15d01385f4a74639896aed61fd1bba29a316672fb9cdca"
+      "bytes": 41830,
+      "sha256": "ea2eb894ab430336b92b270b6f41e4554757dee296d1ca701c3cfeef8b405a01"
     },
     "indexes/commercial-vehicles.json": {
-      "bytes": 13255,
-      "sha256": "a44590ed6b71dccf8c3723e4f9b8287f252f8ad793764e5b80727cda992d64aa"
+      "bytes": 16977,
+      "sha256": "aea21e72d63350dd57883d6f6fb4ce2b22bbafad08ddcabd9660af5df7021490"
     },
     "indexes/agricultural.json": {
-      "bytes": 12609,
-      "sha256": "5adce702460352e1ac7a811cb65fe60677480d5a4e7e90df9215c19574fafb64"
+      "bytes": 14832,
+      "sha256": "63ae77622384964737ab6fa81481a1e0c059f28ad34d27ec0d6bfbc4ffcf85b4"
     },
     "indexes/construction.json": {
       "bytes": 143,
-      "sha256": "f5394f9b0f4a418f898f9c9f995ca72d04dc558c2cc7988efda720e4b2c37796"
+      "sha256": "0c8c47e7742f2bc946e6aed989f18fa1bb6e64b925167aa26fa83f37a37da446"
     },
     "indexes/public-transport.json": {
-      "bytes": 147,
-      "sha256": "08500132f7a07588f2b4340fb9c926410ea77409bfbb0acdb3fe66de93fb994a"
+      "bytes": 1325,
+      "sha256": "f68cc019c46a20442e2564de177f7baa3cb26d429a9701be6e1142ec1b650856"
     },
     "indexes/other.json": {
       "bytes": 136,
-      "sha256": "b6e13faa1d937592bb860c43e80d4a289913e3dc6dcc404a3a27e74a8923b299"
+      "sha256": "c99c9f0643f3c558b9574a7a03307ca5f1e06e9c0ab082427a11785ed5938fc2"
     }
   }
 }

@@ -1,0 +1,188 @@
+{
+  "id": "bajaj_pulsar_150_td_split_seat_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "pulsar_150",
+    "name": "Pulsar 150",
+    "official_product_name": "Bajaj Pulsar 150 TD Split Seat (Twin Disc, OBD2B)",
+    "variant": "TD Split Seat (Twin Disc, Single-Channel ABS, OBD2B)",
+    "generation": "BS6 Phase 2 OBD2B (LED & Bluetooth Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "MC-IN-PULSAR-150-UG-TD-SPL"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "150cc Sports Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, 2-Valve, Natural Air-Cooled, BS6 FI",
+    "engine_code": null,
+    "engine_displacement_cc": 149.5,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (56.0 x 60.7 mm)",
+    "power": 10.3,
+    "power_unit": "kW",
+    "power_alt": "14 PS @ 8,500 rpm",
+    "power_rpm": 8500,
+    "torque": 13.25,
+    "torque_unit": "Nm",
+    "torque_rpm": 6500,
+    "transmission": "5-Speed Constant Mesh Manual (Wet Multiplate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 15.0,
+    "fuel_reserve_liters": 3.2,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 150.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1345,
+    "length_mm": 2035,
+    "width_mm": 750,
+    "height_mm": 1115,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 785
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 47.5,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BS6 ARAI figure per BikeDekho (48 km/L owner-reported on BikeWale)",
+        "source_url": "https://www.bikedekho.com/bajaj/pulsar-150/faqs/what-is-the-mileage-of-bajaj-pulsar-150~2695303"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 20W-50",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.1 L overhaul (replace every 10,000 km)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-17 Tubeless",
+    "tire_size_rear": "120/80-17 Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "Paid service every 5,000 km; engine oil replacement every 10,000 km",
+    "warranty": "5 years / 75,000 km",
+    "handbook_url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-150_dh72.pdf"
+  },
+  "aliases": [
+    "Bajaj Pulsar 150 Twin Disc",
+    "Pulsar 150 TD Split Seat",
+    "Pulsar 150 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0355",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar 150 Official Product Page",
+      "url": "https://www.bajajauto.com/bikes/pulsar/pulsar-150",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "powertrain",
+        "energy_storage",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0356",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar 150 2026 Owner's Manual (PDF)",
+      "url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/pulsar-150_dh72.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0357",
+      "publisher": "ZigWheels",
+      "title": "Bajaj Pulsar 150 Specifications",
+      "url": "https://www.zigwheels.com/bajaj-bikes/pulsar-150-2018-2026/specifications/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0358",
+      "publisher": "BikeDekho",
+      "title": "Bajaj Pulsar 150 Mileage Reference",
+      "url": "https://www.bikedekho.com/bajaj/pulsar-150/faqs/what-is-the-mileage-of-bajaj-pulsar-150~2695303",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.wheelbase_mm",
+      "adopted_value": "1,345 mm WB / 150 kg / 90/90-17 & 120/80-17 tyres (Twin Disc Split Seat)",
+      "conflicting_value": "1,320 mm WB / 148 kg / 80/100-17 & 100/90-17 tyres (Single Disc Single Seat)",
+      "adopted_source_url": "https://www.bajajauto.com/bikes/pulsar/pulsar-150",
+      "conflicting_source_url": "https://www.zigwheels.com/bajaj-bikes/pulsar-150-2018-2026/specifications/",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked Twin Disc Split Seat cleanly without merging Single Disc specs."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Bajaj Auto product page and 2026 Owner's Manual."
+  }
+}

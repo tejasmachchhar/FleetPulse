@@ -1,0 +1,190 @@
+{
+  "id": "honda_sp_125_dlx_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "sp_125",
+    "name": "SP 125",
+    "official_product_name": "Honda SP125 (DLX / Disc OBD2B)",
+    "variant": "DLX (Disc, 4.2\" TFT RoadSync, OBD2B)",
+    "generation": "2nd Gen / 2025 OBD2B Facelift",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Executive 125cc Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, SI, Air-Cooled, PGM-FI, eSP, 2-Valve, Idling Stop System",
+    "engine_code": null,
+    "engine_displacement_cc": 123.94,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (50.0 x 63.1 mm)",
+    "power": 8.0,
+    "power_unit": "kW",
+    "power_alt": "10.87 PS (10.72 bhp) @ 7,500 rpm",
+    "power_rpm": 7500,
+    "torque": 10.9,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "5-Speed Manual (Multiplate Wet Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 11.0,
+    "fuel_reserve_liters": 1.76,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 117.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1285,
+    "length_mm": 2027,
+    "width_mm": 785,
+    "height_mm": 1091,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 63.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Portal-reported mileage (BikeWale; HMSI omits official ARAI figure)",
+        "source_url": "https://www.bikewale.com/honda-bikes/sp-125/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 5W-30 (JASO MA/MA2)",
+    "engine_oil_capacity_liters": 0.85,
+    "engine_oil_capacity_notes": "0.85 L drain & refill; 1.0 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 M/C 47P Tubeless",
+    "tire_size_rear": "100/80-18 M/C 53P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "33 (solo) / 41 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 6,000 km or 6 months",
+    "warranty": "3 years / 42,000 km",
+    "handbook_url": "https://www.honda2wheelersindia.com/resources/owners-manual"
+  },
+  "aliases": [
+    "Honda SP 125",
+    "SP125 DLX",
+    "SP 125 Disc OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0322",
+      "publisher": "Shyam Honda (Authorized HMSI Dealer OEM Sheet)",
+      "title": "Honda SP 125 OBD2B Technical Specifications",
+      "url": "https://www.shyamhonda.com/product/sp-125-copy-1",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0323",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda E20 Compliance Portal",
+      "url": "https://www.honda2wheelersindia.com/e20",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0324",
+      "publisher": "Autocar India",
+      "title": "Honda SP 125 Specifications",
+      "url": "https://www.autocarindia.com/bikes/honda-bikes/sp-125/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0325",
+      "publisher": "BikeWale",
+      "title": "Honda SP 125 Mileage & Specifications",
+      "url": "https://www.bikewale.com/honda-bikes/sp-125/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.fuel_tank_liters",
+      "adopted_value": "11.0 L / 117 kg / 2027x785x1091 mm (2025 OBD2B DLX Disc)",
+      "conflicting_value": "11.2 L / 116 kg (pre-2025 OBD2A / Drum STD)",
+      "adopted_source_url": "https://www.shyamhonda.com/product/sp-125-copy-1",
+      "conflicting_source_url": "https://www.bikewale.com/honda-bikes/sp-125/",
+      "resolution_status": "resolved_primary",
+      "notes": "Distinct model family from Batch 3 Honda Shine 125 (different chassis, 100/80-18 rear tyre, 4.2\" TFT, 11.0 L tank)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Honda Shine 125; evaluated and verified independently."
+  }
+}

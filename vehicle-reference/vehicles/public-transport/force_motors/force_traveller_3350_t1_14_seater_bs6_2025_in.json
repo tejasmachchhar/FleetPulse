@@ -1,0 +1,181 @@
+{
+  "id": "force_traveller_3350_t1_14_seater_bs6_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "force_motors",
+    "name": "Force Motors Limited",
+    "brand": "Force"
+  },
+  "model": {
+    "id": "traveller_3350",
+    "name": "Traveller N 3350WB",
+    "official_product_name": "Force Traveller N 3350WB T1 Standard (13+D / 14-Seater)",
+    "variant": "T1 Standard 3350 mm WB, 13+D (14-Seater, BS-VI Stage 2 Diesel)",
+    "generation": "T1 BS-VI Stage 2",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "T1 (N) MB 3350FM2.6BSVI.2"
+  },
+  "classification": {
+    "category": "public_transport",
+    "subcategory": "mini_bus",
+    "vehicle_class": "M2",
+    "vehicle_type": "Monocoque Passenger Minibus / Van"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "FM 2.6 CR ED 4-Cylinder Common Rail DI TCIC Diesel",
+    "engine_code": "FM 2.6 CR ED",
+    "engine_displacement_cc": 2596.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Common Rail TCIC Diesel (90.9 x 100 mm)",
+    "power": 85.0,
+    "power_unit": "kW",
+    "power_alt": "114 hp @ 2,950 rpm",
+    "power_rpm": 2950,
+    "torque": 350.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1400,
+    "torque_notes": "350 Nm @ 1,400-2,200 rpm",
+    "transmission": "FG-32 / G32-5 5-Speed Synchromesh Manual (5F+1R, 280 mm Clutch)",
+    "gear_count": 5,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "SCR / DEF (23 L DEF tank)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 70.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 23.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 3965.0,
+    "payload_kg": null,
+    "seating_capacity": 14,
+    "seating_layout": "13+D High-Back Seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 3350,
+    "length_mm": 5585,
+    "width_mm": 1925,
+    "height_mm": 2615,
+    "ground_clearance_mm": 200,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (M2)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 11.0,
+        "value_min": 10.0,
+        "value_max": 12.0,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TrucksBuses portal estimate (10-12 km/L; OEM omits official figure)",
+        "source_url": "https://www.trucksbuses.com/scv/vans-and-maxi-cab/force-tempo-traveller-3350-9-12-13-14-seater/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/75 R15 Radial Tubeless",
+    "tire_size_rear": "215/75 R15 Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 20000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "Every 20,000 km",
+    "warranty": "3 years / 3,00,000 km",
+    "handbook_url": "https://www.forcemotors.com/vehicles/traveller-3350wb/"
+  },
+  "aliases": [
+    "Force Tempo Traveller 3350",
+    "Force Traveller 14 Seater",
+    "Traveller 3350WB T1"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0445",
+      "publisher": "Force Motors Limited",
+      "title": "Force Traveller N 3350WB Official Product & Specifications Page",
+      "url": "https://www.forcemotors.com/vehicles/traveller-3350wb/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0446",
+      "publisher": "Force Motors Limited",
+      "title": "Force Motors Official India Price List & SKU Codes",
+      "url": "https://www.forcemotors.com/prices/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model"
+      ]
+    },
+    {
+      "source_id": "src_0447",
+      "publisher": "TrucksBuses",
+      "title": "Force Tempo Traveller 3350 Specifications",
+      "url": "https://www.trucksbuses.com/scv/vans-and-maxi-cab/force-tempo-traveller-3350-9-12-13-14-seater/specifications",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "efficiency",
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm",
+      "adopted_value": "5,585 x 1,925 x 2,615 mm (Official Force Motors Traveller N 3350WB)",
+      "conflicting_value": "Alternative body/wider-body dimensions on secondary portals",
+      "adopted_source_url": "https://www.forcemotors.com/vehicles/traveller-3350wb/",
+      "conflicting_source_url": "https://www.trucksbuses.com/scv/vans-and-maxi-cab/force-tempo-traveller-3350-9-12-13-14-seater/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "First public_transport / mini_bus record in FleetPulse; strictly classified as CMVR M2 (3,965 kg GVW <= 5,000 kg)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Unlocks the public-transport category index in FleetPulse."
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "id": "tvs_raider_125_split_seat_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Limited",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "raider_125",
+    "name": "Raider 125",
+    "official_product_name": "TVS Raider 125 Split Seat (Front Disc, OBD2B)",
+    "variant": "Split Seat (Front 240 mm Disc, OBD2B)",
+    "generation": "1st Gen (2025/2026 OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Sporty 125cc Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air & Oil-Cooled, Single-Cylinder, SI, 3-Valve, ET-Fi",
+    "engine_code": null,
+    "engine_displacement_cc": 124.8,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 3-valve, air & oil-cooled (53.5 x 55.5 mm)",
+    "power": 8.37,
+    "power_unit": "kW",
+    "power_alt": "11.2 bhp (11.38 PS) @ 7,500 rpm",
+    "power_rpm": 7500,
+    "torque": 11.2,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "5-Speed Manual (Wet Multiplate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 10.0,
+    "fuel_reserve_liters": 1.6,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 123.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1326,
+    "length_mm": 2070,
+    "width_mm": 785,
+    "height_mm": 1028,
+    "ground_clearance_mm": 180,
+    "seat_height_mm": 780
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 67.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "manufacturer_claimed",
+        "conditions": "TVS official specs page claim (BikeWale lists 56.7 km/L ARAI / 56 km/L owner-reported)",
+        "source_url": "https://www.tvsmotor.com/tvs-raider/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "TVS TRU4 4T (SAE 10W-30)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-17 46P Tubeless",
+    "tire_size_rear": "100/90-17 55P Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 6,000 km or 6 months",
+    "warranty": "5 years / 60,000 km",
+    "handbook_url": "https://www.tvsmotor.com/-/media/Feature/Owners/UserManual2026/TVS-Raider.pdf"
+  },
+  "aliases": [
+    "TVS Raider 125 Split Seat",
+    "Raider 125 Disc",
+    "TVS Raider OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0342",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Raider 125 Official Technical Specifications",
+      "url": "https://www.tvsmotor.com/tvs-raider/specifications",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0343",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Raider 2026 User Manual (PDF)",
+      "url": "https://www.tvsmotor.com/-/media/Feature/Owners/UserManual2026/TVS-Raider.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model"
+      ]
+    },
+    {
+      "source_id": "src_0344",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Motor Official Warranty Policy",
+      "url": "https://www.tvsmotor.com/customers/warranty-policy",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0345",
+      "publisher": "BikeWale",
+      "title": "TVS Raider 125 Specifications & Features",
+      "url": "https://www.bikewale.com/tvs-bikes/raider-125/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "67.0 km/L (TVS Official Specs Page)",
+      "conflicting_value": "56.7 km/L ARAI (BikeWale) / 71.94 km/L (iGO Assist variant on BikeDekho)",
+      "adopted_source_url": "https://www.tvsmotor.com/tvs-raider/specifications",
+      "conflicting_source_url": "https://www.bikewale.com/tvs-bikes/raider-125/specifications-features/",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #9 best-selling motorcycle in India (42,884 units); distinct from iGO Assist (11.75 Nm) & SXC/TFT Dual-Disc ABS (127 kg)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official TVS Raider specs and 2026 User Manual."
+  }
+}

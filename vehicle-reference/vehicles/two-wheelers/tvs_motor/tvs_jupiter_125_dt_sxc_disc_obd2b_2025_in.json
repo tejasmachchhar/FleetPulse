@@ -1,0 +1,181 @@
+{
+  "id": "tvs_jupiter_125_dt_sxc_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Limited",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "jupiter_125",
+    "name": "Jupiter 125",
+    "official_product_name": "TVS Jupiter 125 DT SXC (Dual Tone SmartXonnect Disc, OBD2B)",
+    "variant": "DT SXC (Dual Tone SmartXonnect Disc with iGO Assist, OBD2B)",
+    "generation": "1st Gen (2025/2026 OBD2B iGO Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Family Scooter"
+  },
+  "powertrain": {
+    "propulsion": "mild_hybrid",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-Cylinder, 4-Stroke, Air-Cooled, 2-Valve, ET-Fi with iGO Assist",
+    "engine_code": null,
+    "engine_displacement_cc": 124.8,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (53.5 x 55.5 mm)",
+    "power": 6.3,
+    "power_unit": "kW",
+    "power_alt": "6.30 kW (iGO Assist) / 6.00 kW (base) @ 6,500 rpm",
+    "power_rpm": 6500,
+    "torque": 11.1,
+    "torque_unit": "Nm",
+    "torque_rpm": 4500,
+    "torque_notes": "11.1 Nm with iGO Assist (10.5 Nm without assist) @ 4,500 rpm",
+    "transmission": "Automatic CVT",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": "iGO Assist (ISG torque boost + auto start-stop)",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.1,
+    "fuel_reserve_liters": 1.3,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 5.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 109.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 33.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1275,
+    "length_mm": 1852,
+    "width_mm": 691,
+    "height_mm": 1168,
+    "ground_clearance_mm": 163,
+    "seat_height_mm": 765
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 50.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeWale ARAI figure (48 km/L owner-reported)",
+        "source_url": "https://www.bikewale.com/tvs-bikes/jupiter-125/specifications-features/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "TVS TRU4 SKUUTA SAE 10W-30 (API SL, JASO MB)",
+    "engine_oil_capacity_liters": 0.7,
+    "engine_oil_capacity_notes": "700 ml engine oil; 120 ml gear oil (replace every 24,000 km)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 54J Tubeless",
+    "tire_size_rear": "90/90-12 54J Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 6,000 km or 6 months",
+    "warranty": "5 years / 50,000 km",
+    "handbook_url": "https://www.tvsmotor.com/-/media/12-Oct-2026%20Media%20Jupiter%20Brochure/Jupiter125%20DualTone%20Brochure.pdf"
+  },
+  "aliases": [
+    "TVS Jupiter 125 DT SXC",
+    "Jupiter 125 SmartXonnect",
+    "TVS Jupiter 125 Disc"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0346",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Jupiter 125 DT SXC Official Product Page",
+      "url": "https://www.tvsmotor.com/tvs-jupiter-125/dt-sxc",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0347",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Jupiter 125 Dual Tone Brochure (Oct 2026 PDF)",
+      "url": "https://www.tvsmotor.com/-/media/12-Oct-2026%20Media%20Jupiter%20Brochure/Jupiter125%20DualTone%20Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0348",
+      "publisher": "BikeWale",
+      "title": "TVS Jupiter 125 Specifications & Features",
+      "url": "https://www.bikewale.com/tvs-bikes/jupiter-125/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "109 kg & 12V 5Ah battery (Official DT SXC with iGO Assist)",
+      "conflicting_value": "108 kg & 12V 4Ah (Base Drum Alloy on BikeWale)",
+      "adopted_source_url": "https://www.tvsmotor.com/tvs-jupiter-125/dt-sxc",
+      "conflicting_source_url": "https://www.bikewale.com/tvs-bikes/jupiter-125/specifications-features/",
+      "resolution_status": "resolved_primary",
+      "notes": "Distinct 124.8 cc family separate from Batch 1 TVS Jupiter 110; 33 L under-seat storage."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official TVS Jupiter 125 DT SXC page and Oct 2026 brochure."
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "id": "toyota_fortuner_4x2_diesel_6at_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "toyota_kirloskar",
+    "name": "Toyota Kirloskar Motor Pvt. Ltd.",
+    "brand": "Toyota"
+  },
+  "model": {
+    "id": "fortuner",
+    "name": "Fortuner",
+    "official_product_name": "Toyota Fortuner 4x2 2.8L Diesel 6AT",
+    "variant": "4x2 2.8L Diesel 6AT",
+    "generation": "2nd Gen Facelift (BS6 Phase 2)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Full-Size Body-on-Frame 7-Seater SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "2.8L (1GD-FTV) 4-Cylinder VNT Intercooled Diesel",
+    "engine_code": "1GD-FTV",
+    "engine_displacement_cc": 2755.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, DOHC, 16-Valve, VNT Turbo Diesel",
+    "power": 150.0,
+    "power_unit": "kW",
+    "power_alt": "204 PS (201.15 bhp) @ 3,000-3,420 rpm",
+    "power_rpm": 3000,
+    "torque": 500.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1620,
+    "torque_notes": "500 Nm @ 1,620-2,820 rpm (6AT; 6MT produces 420 Nm)",
+    "transmission": "6-Speed Automatic Torque Converter (6AT with Paddle Shift)",
+    "gear_count": 6,
+    "drive_type": "RWD (4x2 with Auto-LSD)",
+    "aftertreatment": "SCR / DEF + DPF",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 80.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 2610.0,
+    "payload_kg": null,
+    "seating_capacity": 7,
+    "seating_layout": "7 seats (2+3+2)",
+    "cargo_capacity_liters": 296.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2745,
+    "length_mm": 4795,
+    "width_mm": 1855,
+    "height_mm": 1835,
+    "ground_clearance_mm": 220,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "265/65 R17",
+    "tire_size_rear": "265/65 R17",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km (extendable up to 5 years / 2,20,000 km)",
+    "handbook_url": "https://www.toyotabharat.com/documents/brochures/fortuner-mmc/combined-specsheet.pdf"
+  },
+  "aliases": [
+    "Toyota Fortuner 4x2 AT",
+    "Fortuner 2.8 Diesel Automatic",
+    "Fortuner 4x2 Diesel AT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0416",
+      "publisher": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "title": "Toyota Fortuner Official Combined Specification Sheet (PDF)",
+      "url": "https://www.toyotabharat.com/documents/brochures/fortuner-mmc/combined-specsheet.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0417",
+      "publisher": "CarDekho",
+      "title": "Toyota Fortuner Specifications",
+      "url": "https://www.cardekho.com/toyota/toyota-fortuner-specifications.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0418",
+      "publisher": "CarWale",
+      "title": "Toyota Fortuner 4x2 Specifications",
+      "url": "https://www.carwale.com/toyota-cars/fortuner/4x2/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.gross_weight_kg",
+      "adopted_value": "2,610 kg GVW (2WD per official Toyota spec sheet)",
+      "conflicting_value": "2,735 kg GVW (4WD value erroneously shown across 4x2 listings on CarDekho)",
+      "adopted_source_url": "https://www.toyotabharat.com/documents/brochures/fortuner-mmc/combined-specsheet.pdf",
+      "conflicting_source_url": "https://www.cardekho.com/toyota/toyota-fortuner-specifications.htm",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked 2WD 2,610 kg GVW and 265/65 R17 wheels; DEF volume and ARAI mileage unpublished by Toyota."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Segment-leading Indian full-size SUV."
+  }
+}

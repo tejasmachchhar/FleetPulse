@@ -1,0 +1,180 @@
+{
+  "id": "bajaj_pulsar_ns125_led_bt_abs_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "pulsar_ns125",
+    "name": "Pulsar NS125",
+    "official_product_name": "Bajaj Pulsar NS 125 LED BT ABS (OBD2B)",
+    "variant": "LED BT ABS (Single-Channel ABS, 3 ABS Modes, OBD2B)",
+    "generation": "1st Gen (2025/2026 ABS & Bluetooth Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "MC-IN-PULSAR-NS125-LED-BT-ABS"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Naked Streetfighter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, SOHC 4-Valve, Air-Cooled, BS6 FI",
+    "engine_code": null,
+    "engine_displacement_cc": 124.45,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 4-valve, air-cooled (52.0 x 58.6 mm)",
+    "power": 8.83,
+    "power_unit": "kW",
+    "power_alt": "12 PS (11.8 bhp) @ 8,500 rpm",
+    "power_rpm": 8500,
+    "torque": 11.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 7000,
+    "transmission": "5-Speed Manual (Wet Multiplate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 12.0,
+    "fuel_reserve_liters": 2.6,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 8.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 144.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1352,
+    "length_mm": 2012,
+    "width_mm": 810,
+    "height_mm": 1078,
+    "ground_clearance_mm": 178,
+    "seat_height_mm": 805
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 46.9,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeWale ARAI figure (50 km/L owner-reported)",
+        "source_url": "https://www.bikewale.com/bajaj-bikes/pulsar-ns125/specifications-features/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.1 L overhaul (replace every 10,000 km)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-17 Tubeless",
+    "tire_size_rear": "100/90-17 Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "Top-up/service every 5,000 km; engine oil replacement every 10,000 km",
+    "warranty": "5 years / 75,000 km",
+    "handbook_url": "https://cdn.bajajauto.com/-/media/Assets/bajajauto/customer-service/owners-manual/PDF/Pulsar-NS125.pdf"
+  },
+  "aliases": [
+    "Bajaj Pulsar NS125 ABS",
+    "Pulsar NS 125 LED BT ABS",
+    "NS125 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0359",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar NS125 Official Product Page",
+      "url": "https://www.bajajauto.com/bikes/pulsar/pulsar-ns125",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "powertrain",
+        "energy_storage"
+      ]
+    },
+    {
+      "source_id": "src_0360",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Pulsar NS125 Official Owner's Manual (PDF)",
+      "url": "https://cdn.bajajauto.com/-/media/Assets/bajajauto/customer-service/owners-manual/PDF/Pulsar-NS125.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0361",
+      "publisher": "BikeWale",
+      "title": "Bajaj Pulsar NS125 Specifications & Features",
+      "url": "https://www.bikewale.com/bajaj-bikes/pulsar-ns125/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.wheelbase_mm",
+      "adopted_value": "1,352 mm WB / 178 mm GC (Official Bajaj Owner's Manual)",
+      "conflicting_value": "1,353 mm WB / 179 mm GC (BikeWale & BikeDekho)",
+      "adopted_source_url": "https://cdn.bajajauto.com/-/media/Assets/bajajauto/customer-service/owners-manual/PDF/Pulsar-NS125.pdf",
+      "conflicting_source_url": "https://www.bikewale.com/bajaj-bikes/pulsar-ns125/specifications-features/",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked LED BT ABS variant (260 mm front disc, Perimeter frame, 3 ABS modes)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Bajaj NS125 product page and Owner's Manual."
+  }
+}
