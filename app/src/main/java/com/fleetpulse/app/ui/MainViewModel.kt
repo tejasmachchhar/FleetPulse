@@ -272,7 +272,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             repo.saveVehicle(vehicle.copy(isSample = false))
-            toast(if (isNew) "Added ${vehicle.name} to the fleet." else "Updated ${vehicle.name}.")
+            val saved = if (isNew) "Added ${vehicle.name} to the fleet." else "Updated ${vehicle.name}."
+            val hasTariff = CalcEngine.getEffectivePrice(
+                vehicle.energySource,
+                LocalDate.now().toString(),
+                rawState.value?.priceHistory.orEmpty(),
+            ) != null
+            toast(
+                if (hasTariff) {
+                    saved
+                } else {
+                    "$saved No ${vehicle.energySource} tariff is effective today — add one in Settings so costs can be calculated."
+                },
+            )
         }
         return true
     }
@@ -365,6 +377,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repo.deleteCalibration(id)
         toast("Calibration point removed.")
     }
+
+    /** Replaces the selected vehicle's curve with a standard template. */
+    fun applyCalibrationTemplate(vehicleId: String, points: List<CalibrationPoint>) =
+        viewModelScope.launch {
+            repo.replaceCalibration(vehicleId, points.map { it.copy(vehicleId = vehicleId) })
+            toast("Applied the ${points.size}-point template to ${vehicleName(vehicleId)}.")
+        }
+
+    /** Replaces the selected vehicle's curve with a pasted/imported curve. */
+    fun importCalibrationCurve(vehicleId: String, points: List<CalibrationPoint>) =
+        viewModelScope.launch {
+            repo.replaceCalibration(vehicleId, points.map { it.copy(vehicleId = vehicleId) })
+            toast("Imported ${points.size} calibration points for ${vehicleName(vehicleId)}.")
+        }
+
+    fun clearCalibrationCurve(vehicleId: String) = viewModelScope.launch {
+        repo.clearCalibration(vehicleId)
+        toast("Calibration curve cleared for ${vehicleName(vehicleId)}.")
+    }
+
+    private fun vehicleName(vehicleId: String): String =
+        rawState.value?.vehicles?.firstOrNull { it.id == vehicleId }?.name ?: vehicleId
 
     // Settings ----------------------------------------------------------
     fun saveSettings(settings: SettingsEntity) = viewModelScope.launch {

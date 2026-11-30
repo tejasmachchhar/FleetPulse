@@ -53,14 +53,17 @@ import com.fleetpulse.app.data.db.SOURCE_CNG
 import com.fleetpulse.app.data.db.SOURCE_LPG
 import com.fleetpulse.app.data.db.SOURCE_HYBRID
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.db.categoryList
 import com.fleetpulse.app.data.prefs.AppPreferencesState
+import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.StatusBadge
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
@@ -75,6 +78,7 @@ import java.util.UUID
 fun SettingsScreen(
     settings: SettingsEntity,
     prices: List<PriceEntry>,
+    vehicles: List<Vehicle>,
     prefs: AppPreferencesState,
     onSaveSettings: (SettingsEntity) -> Unit,
     onSavePrice: (PriceEntry) -> Unit,
@@ -100,6 +104,13 @@ fun SettingsScreen(
     var addingPrice by remember { mutableStateOf(false) }
     var deletePriceTarget by remember { mutableStateOf<PriceEntry?>(null) }
     var chartStartError by remember { mutableStateOf<String?>(null) }
+
+    val today = remember { LocalDate.now().toString() }
+    val activeVehicles = vehicles.filter { !it.archived }
+    val currentTariffs = remember(prices, today) { CalcEngine.currentTariffs(prices, today) }
+    val missingTariffSources = remember(vehicles, prices, today) {
+        CalcEngine.missingTariffSources(vehicles, prices, today)
+    }
 
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -330,6 +341,19 @@ fun SettingsScreen(
                     }
                 },
             ) {
+                if (missingTariffSources.isNotEmpty()) {
+                    val summary = missingTariffSources.joinToString("; ") { source ->
+                        val names = activeVehicles.filter { it.energySource == source }.map { it.name }
+                        "$source (${names.joinToString(", ")})"
+                    }
+                    Text(
+                        "No tariff is effective today for: $summary. Entries for those vehicles will not add " +
+                            "a cost until a tariff is added.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FleetAmber,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 if (prices.isEmpty()) {
                     Text(
                         "No tariffs configured. Add at least one price per energy source, otherwise costs cannot be calculated.",
@@ -337,33 +361,43 @@ fun SettingsScreen(
                         color = FleetAmber,
                     )
                 }
-                prices.sortedByDescending { it.effectiveFrom }.forEach { price ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "${price.energySource} · ${formatINR(price.price, 2)} per " +
-                                    if (price.energySource == SOURCE_ELECTRICITY) "kWh" else "litre",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                "Effective ${formatDate(price.effectiveFrom)}" +
-                                    if (price.note.isNotBlank()) " · ${price.note}" else "",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (price.isSample) {
-                                Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetAmber)
+                prices
+                    .sortedWith(
+                        compareBy<PriceEntry> { it.energySource }
+                            .thenByDescending { it.effectiveFrom },
+                    )
+                    .forEach { price ->
+                        val isCurrent = currentTariffs[price.energySource]?.id == price.id
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    "${price.energySource} · ${formatINR(price.price, 2)} per " +
+                                        if (price.energySource == SOURCE_ELECTRICITY) "kWh" else "litre",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                if (isCurrent) {
+                                    Spacer(Modifier.height(2.dp))
+                                    StatusBadge("Default now")
+                                }
+                                Text(
+                                    "Effective ${formatDate(price.effectiveFrom)}" +
+                                        if (price.note.isNotBlank()) " · ${price.note}" else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (price.isSample) {
+                                    Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetAmber)
+                                }
+                            }
+                            IconButton(onClick = { priceEditor = price }) {
+                                Icon(Icons.Default.Edit, "Edit tariff")
+                            }
+                            IconButton(onClick = { deletePriceTarget = price }) {
+                                Icon(Icons.Default.Delete, "Delete tariff", tint = FleetRed)
                             }
                         }
-                        IconButton(onClick = { priceEditor = price }) {
-                            Icon(Icons.Default.Edit, "Edit tariff")
-                        }
-                        IconButton(onClick = { deletePriceTarget = price }) {
-                            Icon(Icons.Default.Delete, "Delete tariff", tint = FleetRed)
-                        }
                     }
-                }
             }
         }
 

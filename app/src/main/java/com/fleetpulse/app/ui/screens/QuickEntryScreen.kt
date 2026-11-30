@@ -98,6 +98,7 @@ fun QuickEntryScreen(
     onAddVehicle: () -> Unit,
     onReportProblem: () -> Unit,
     onOpenCalibration: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val existing = editEntryId?.let { id -> state.usageEntries.firstOrNull { it.id == id } }
     val isEdit = existing != null
@@ -667,6 +668,18 @@ fun QuickEntryScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (effectivePrice == null && unitPrice.isBlank() && !isRideOnly) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "No ${vehicle.energySource} tariff is effective on $date, so this entry will " +
+                                    "not add a cost. Enter a unit price or add a tariff in Settings.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = FleetAmber,
+                            )
+                            TextButton(onClick = onOpenSettings) {
+                                Text("Open Settings")
+                            }
+                        }
                     }
                 }
             }

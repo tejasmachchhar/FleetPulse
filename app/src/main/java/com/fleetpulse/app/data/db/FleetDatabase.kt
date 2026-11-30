@@ -144,6 +144,9 @@ interface CalibrationDao {
     @Query("DELETE FROM calibration_points WHERE id = :id")
     suspend fun deleteById(id: String)
 
+    @Query("DELETE FROM calibration_points WHERE vehicleId = :vehicleId")
+    suspend fun deleteForVehicle(vehicleId: String)
+
     @Query("DELETE FROM calibration_points WHERE isSample = 1")
     suspend fun deleteSamples()
 

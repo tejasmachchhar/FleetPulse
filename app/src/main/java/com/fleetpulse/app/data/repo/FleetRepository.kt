@@ -65,7 +65,23 @@ class FleetRepository(private val db: FleetDatabase) {
 
     // Calibration --------------------------------------------------------
     suspend fun saveCalibration(point: CalibrationPoint) = db.calibrationDao().upsert(point)
+    suspend fun saveCalibrationBatch(points: List<CalibrationPoint>) =
+        db.calibrationDao().upsertAll(points)
+
     suspend fun deleteCalibration(id: String) = db.calibrationDao().deleteById(id)
+
+    /**
+     * Replaces a vehicle's whole curve in one transaction, so an interrupted
+     * template apply or import can never leave a half-copied curve.
+     */
+    suspend fun replaceCalibration(vehicleId: String, points: List<CalibrationPoint>) =
+        db.withTransaction {
+            db.calibrationDao().deleteForVehicle(vehicleId)
+            db.calibrationDao().upsertAll(points)
+        }
+
+    suspend fun clearCalibration(vehicleId: String) =
+        db.calibrationDao().deleteForVehicle(vehicleId)
 
     /**
      * Loads the reference workbook demo data. Only inserts records; existing

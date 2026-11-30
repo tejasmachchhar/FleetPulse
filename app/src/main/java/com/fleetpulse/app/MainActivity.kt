@@ -564,6 +564,9 @@ private fun MainScaffold(
                     onSelectVehicle = vm::setVehicleFilter,
                     onSave = vm::saveCalibration,
                     onDelete = vm::deleteCalibration,
+                    onApplyTemplate = vm::applyCalibrationTemplate,
+                    onImportCurve = vm::importCalibrationCurve,
+                    onClearCurve = vm::clearCalibrationCurve,
                     onBack = { navController.popBackStack() },
                     vm = vm,
                 )
@@ -572,6 +575,7 @@ private fun MainScaffold(
                 SettingsScreen(
                     settings = state.settings,
                     prices = state.priceHistory,
+                    vehicles = state.vehicles,
                     prefs = prefs,
                     onSaveSettings = vm::saveSettings,
                     onSavePrice = vm::savePrice,
@@ -683,6 +687,7 @@ private fun MainScaffold(
                         openFeedbackDetail("bug", "Usage entry · $label")
                     },
                     onOpenCalibration = { openDetail("calibration") },
+                    onOpenSettings = { openDetail("settings") },
                 )
             }
         }

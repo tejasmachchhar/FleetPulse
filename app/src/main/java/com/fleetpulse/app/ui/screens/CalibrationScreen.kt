@@ -27,6 +27,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,6 +80,9 @@ fun CalibrationScreen(
     onSelectVehicle: (String) -> Unit,
     onSave: (CalibrationPoint) -> Unit,
     onDelete: (String) -> Unit,
+    onApplyTemplate: (String, List<CalibrationPoint>) -> Unit,
+    onImportCurve: (String, List<CalibrationPoint>) -> Unit,
+    onClearCurve: (String) -> Unit,
     onBack: () -> Unit,
     vm: MainViewModel,
 ) {
@@ -89,6 +93,9 @@ fun CalibrationScreen(
     var testVoltage by remember { mutableStateOf("") }
     var selectedTemplate by remember { mutableStateOf(DEFAULT_CALIBRATION_TEMPLATE) }
     var pasteText by remember { mutableStateOf("") }
+    var confirmTemplate by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<List<CalibrationPoint>?>(null) }
 
     val vehicleId = if (selectedVehicle != "ALL" && evVehicles.any { it.id == selectedVehicle }) {
         selectedVehicle
@@ -96,6 +103,7 @@ fun CalibrationScreen(
         evVehicles.firstOrNull()?.id ?: "ALL"
     }
     val points = calibration.filter { it.vehicleId == vehicleId }.sortedBy { it.voltage }
+    val vehicleName = evVehicles.firstOrNull { it.id == vehicleId }?.name ?: vehicleId
     val checks = evaluation.calibrationChecks.filter { it.point.vehicleId == vehicleId }
         .associateBy { it.point.id }
 
@@ -199,23 +207,11 @@ fun CalibrationScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(
-                    onClick = {
-                        points.forEach { onDelete(it.id) }
-                        selectedTemplate.points.forEach { (voltage, percent) ->
-                            onSave(
-                                CalibrationPoint(
-                                    id = UUID.randomUUID().toString(),
-                                    vehicleId = vehicleId,
-                                    voltage = voltage,
-                                    percent = percent,
-                                ),
-                            )
-                        }
-                    },
+                    onClick = { confirmTemplate = true },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                 ) {
-                    Text("Apply")
+                    Text("Apply template")
                 }
             }
         }
@@ -253,7 +249,8 @@ fun CalibrationScreen(
             SectionCard(title = "Paste calibration data") {
                 Text(
                     "Paste the curve the AI produced below: one JSON object per line " +
-                        "({\"voltage\": 54.5, \"percent\": 80.0}) or a JSON array of such objects.",
+                        "({\"voltage\": 54.5, \"percent\": 80.0}) or a JSON array of such objects. " +
+                        "Importing replaces this vehicle's current curve.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -270,12 +267,17 @@ fun CalibrationScreen(
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
-                        parseCalibrationPoints(pasteText).forEach { point ->
-                            onSave(point.copy(vehicleId = vehicleId))
+                        val parsed = parseCalibrationPoints(pasteText)
+                        if (parsed.isEmpty()) {
+                            vm.toast(
+                                "No valid calibration points found. Use {\"voltage\": 54.5, \"percent\": 80.0} objects.",
+                            )
+                        } else {
+                            pendingImport = parsed
                         }
-                        pasteText = ""
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = pasteText.isNotBlank(),
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text("Import")
@@ -362,13 +364,25 @@ fun CalibrationScreen(
         }
 
         item {
-            SectionCard(title = "Calibration points", subtitle = "${points.size} points") {
+            SectionCard(title = "Calibration points", subtitle = pointCount(points.size)) {
                 Text(
                     "A rising voltage must map to a rising percentage. Duplicate voltages are flagged ERROR; " +
                         "a percentage that does not rise is flagged CHECK.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (points.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { confirmClear = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(Icons.Default.Delete, null, modifier = Modifier.size(16.dp), tint = FleetRed)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Clear this vehicle's curve", color = FleetRed)
+                    }
+                }
             }
         }
 
@@ -469,7 +483,90 @@ fun CalibrationScreen(
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
         )
     }
+
+    if (confirmTemplate) {
+        AlertDialog(
+            onDismissRequest = { confirmTemplate = false },
+            title = { Text("Apply ${selectedTemplate.label} template?") },
+            text = {
+                Text(
+                    if (points.isEmpty()) {
+                        "This adds ${pointCount(selectedTemplate.points.size)} to $vehicleName."
+                    } else {
+                        "This replaces ${pointCount(points.size)} for $vehicleName with " +
+                            "${pointCount(selectedTemplate.points.size)} from the template. " +
+                            "Existing measurements for this vehicle are discarded."
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onApplyTemplate(
+                        vehicleId,
+                        selectedTemplate.points.map { (voltage, percent) ->
+                            CalibrationPoint(
+                                id = UUID.randomUUID().toString(),
+                                vehicleId = vehicleId,
+                                voltage = voltage,
+                                percent = percent,
+                            )
+                        },
+                    )
+                    confirmTemplate = false
+                }) { Text("Apply") }
+            },
+            dismissButton = { TextButton(onClick = { confirmTemplate = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("Clear calibration curve?") },
+            text = {
+                Text(
+                    "Delete ${pointCount(points.size)} for $vehicleName. Voltage-based entries are rejected " +
+                        "until a new curve is added.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onClearCurve(vehicleId)
+                    confirmClear = false
+                }) { Text("Clear", color = FleetRed) }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+        )
+    }
+
+    pendingImport?.let { imported ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text("Import calibration curve?") },
+            text = {
+                Text(
+                    if (points.isEmpty()) {
+                        "Add ${pointCount(imported.size)} to $vehicleName from the pasted data."
+                    } else {
+                        "Replace ${pointCount(points.size)} for $vehicleName with " +
+                            "${pointCount(imported.size)} from the pasted data. " +
+                            "Existing measurements for this vehicle are discarded."
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onImportCurve(vehicleId, imported)
+                    pasteText = ""
+                    pendingImport = null
+                }) { Text("Import") }
+            },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } },
+        )
+    }
 }
+
+private fun pointCount(count: Int): String = "$count point${if (count == 1) "" else "s"}"
 
 @Composable
 private fun CalibrationPointDialog(
@@ -581,13 +678,13 @@ internal fun parseCalibrationPoints(text: String): List<CalibrationPoint> {
     fun addPair(obj: JSONObject) {
         val voltage = doubleOrNull(obj, "voltage")
         val percent = doubleOrNull(obj, "percent")
-        if (voltage != null && percent != null) {
+        if (voltage != null && percent != null && voltage > 0.0) {
             points.add(
                 CalibrationPoint(
                     id = UUID.randomUUID().toString(),
                     vehicleId = "",
                     voltage = voltage,
-                    percent = percent,
+                    percent = percent.coerceIn(0.0, 100.0),
                 ),
             )
         }
@@ -617,5 +714,7 @@ internal fun parseCalibrationPoints(text: String): List<CalibrationPoint> {
     } catch (_: Exception) {
         // Malformed input: keep whatever parsed cleanly so far.
     }
-    return points.sortedBy { it.voltage }
+    // A curve cannot contain two readings at one voltage: keep the last value
+    // supplied for a duplicate so a copied table never imports as ERROR points.
+    return points.associateBy { it.voltage }.values.sortedBy { it.voltage }
 }

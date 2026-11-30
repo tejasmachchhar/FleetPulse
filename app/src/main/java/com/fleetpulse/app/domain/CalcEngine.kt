@@ -292,6 +292,45 @@ object CalcEngine {
         return applicable.lastOrNull()?.price
     }
 
+    /**
+     * The tariff in force for every source on [asOf]: the same "latest row on
+     * or before the date" rule [getEffectivePrice] applies, resolved once per
+     * energy source. Used by Settings to mark the current default and by the
+     * entry form and vehicle save path to warn when a vehicle has no tariff.
+     */
+    fun currentTariffs(
+        priceHistory: List<PriceEntry>,
+        asOf: String,
+    ): Map<String, PriceEntry> {
+        val current = linkedMapOf<String, PriceEntry>()
+        priceHistory
+            .filter { it.effectiveFrom <= asOf }
+            .sortedBy { it.effectiveFrom }
+            .forEach { current[it.energySource] = it }
+        return current
+    }
+
+    /**
+     * Energy sources used by active vehicles that have no tariff effective on
+     * or before [asOf], sorted for stable display. Archived vehicles are
+     * ignored; duplicates are collapsed.
+     */
+    fun missingTariffSources(
+        vehicles: List<Vehicle>,
+        priceHistory: List<PriceEntry>,
+        asOf: String,
+    ): List<String> {
+        val covered = currentTariffs(priceHistory, asOf).keys
+        return vehicles
+            .asSequence()
+            .filter { !it.archived }
+            .map { it.energySource }
+            .filter { it !in covered }
+            .distinct()
+            .sorted()
+            .toList()
+    }
+
     // ---------------------------------------------------------------------
     // Break-even planning (prospective — v5)
     // ---------------------------------------------------------------------
