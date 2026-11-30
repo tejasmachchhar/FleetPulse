@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
-  "manufacturer_count": 23,
+  "database_version": "1.1.0-batch2",
+  "manufacturer_count": 38,
   "manufacturers": [
     {
       "id": "ashok_leyland",
@@ -13,7 +13,7 @@
       "categories": [
         "commercial_vehicle"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "ather_energy",
@@ -24,6 +24,18 @@
       "official_website": "https://www.atherenergy.com/",
       "categories": [
         "two_wheeler"
+      ],
+      "record_count": 2
+    },
+    {
+      "id": "atul_auto",
+      "name": "Atul Auto Limited",
+      "brand": "Atul",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://atulauto.co.in/",
+      "categories": [
+        "three_wheeler"
       ],
       "record_count": 1
     },
@@ -38,7 +50,31 @@
         "three_wheeler",
         "two_wheeler"
       ],
-      "record_count": 2
+      "record_count": 3
+    },
+    {
+      "id": "cnh_new_holland",
+      "name": "CNH Industrial (India) Private Limited",
+      "brand": "New Holland",
+      "country_of_origin": "US",
+      "india_market_active": true,
+      "official_website": "https://agriculture.newholland.com/en/india",
+      "categories": [
+        "agricultural"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "escorts_kubota",
+      "name": "Escorts Kubota Limited",
+      "brand": "Farmtrac",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://farmtrac.escortskubota.com/",
+      "categories": [
+        "agricultural"
+      ],
+      "record_count": 1
     },
     {
       "id": "euler_motors",
@@ -53,6 +89,18 @@
       "record_count": 1
     },
     {
+      "id": "greaves_ampere",
+      "name": "Greaves Electric Mobility Private Limited",
+      "brand": "Ampere",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://ampere-electric.com/",
+      "categories": [
+        "two_wheeler"
+      ],
+      "record_count": 1
+    },
+    {
       "id": "hero_motocorp",
       "name": "Hero MotoCorp Ltd.",
       "brand": "Hero",
@@ -61,6 +109,18 @@
       "official_website": "https://www.heromotocorp.com/",
       "categories": [
         "two_wheeler"
+      ],
+      "record_count": 2
+    },
+    {
+      "id": "honda_cars_india",
+      "name": "Honda Cars India Limited",
+      "brand": "Honda",
+      "country_of_origin": "JP",
+      "india_market_active": true,
+      "official_website": "https://www.hondacarindia.com/",
+      "categories": [
+        "passenger_vehicle"
       ],
       "record_count": 1
     },
@@ -89,12 +149,72 @@
       "record_count": 1
     },
     {
+      "id": "isuzu_india",
+      "name": "Isuzu Motors India Private Limited",
+      "brand": "Isuzu",
+      "country_of_origin": "JP",
+      "india_market_active": true,
+      "official_website": "https://www.isuzu.in/",
+      "categories": [
+        "commercial_vehicle"
+      ],
+      "record_count": 1
+    },
+    {
       "id": "john_deere_india",
       "name": "John Deere India Pvt. Ltd.",
       "brand": "John Deere",
       "country_of_origin": "US",
       "india_market_active": true,
       "official_website": "https://www.deere.co.in/",
+      "categories": [
+        "agricultural"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "jsw_mg_india",
+      "name": "JSW MG Motor India Private Limited",
+      "brand": "MG",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://www.mgmotor.co.in/",
+      "categories": [
+        "passenger_vehicle"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "kia_india",
+      "name": "Kia India Private Limited",
+      "brand": "Kia",
+      "country_of_origin": "KR",
+      "india_market_active": true,
+      "official_website": "https://www.kia.com/in/",
+      "categories": [
+        "passenger_vehicle"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "kinetic_green",
+      "name": "Kinetic Green Energy and Power Solutions Limited",
+      "brand": "Kinetic Green",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://kineticgreenvehicles.com/",
+      "categories": [
+        "three_wheeler"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "kubota_india",
+      "name": "Kubota Agricultural Machinery India Pvt. Ltd.",
+      "brand": "Kubota",
+      "country_of_origin": "JP",
+      "india_market_active": true,
+      "official_website": "https://www.kubota.co.in/",
       "categories": [
         "agricultural"
       ],
@@ -121,9 +241,10 @@
       "india_market_active": true,
       "official_website": "https://mahindralastmilemobility.com/",
       "categories": [
+        "commercial_vehicle",
         "three_wheeler"
       ],
-      "record_count": 1
+      "record_count": 3
     },
     {
       "id": "mahindra_tractors",
@@ -148,7 +269,19 @@
         "commercial_vehicle",
         "passenger_vehicle"
       ],
-      "record_count": 4
+      "record_count": 7
+    },
+    {
+      "id": "ola_electric",
+      "name": "Ola Electric Mobility Limited",
+      "brand": "Ola Electric",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://www.olaelectric.com/",
+      "categories": [
+        "two_wheeler"
+      ],
+      "record_count": 1
     },
     {
       "id": "piaggio_india",
@@ -160,7 +293,7 @@
       "categories": [
         "three_wheeler"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "royal_enfield",
@@ -211,6 +344,18 @@
       "record_count": 1
     },
     {
+      "id": "tafe_eicher",
+      "name": "TAFE Motors and Tractors Limited (TMTL — Eicher Tractors)",
+      "brand": "Eicher",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://eichertractors.in/",
+      "categories": [
+        "agricultural"
+      ],
+      "record_count": 1
+    },
+    {
       "id": "tafe_massey_ferguson",
       "name": "Tractors and Farm Equipment Ltd. (TAFE)",
       "brand": "Massey Ferguson",
@@ -232,7 +377,7 @@
       "categories": [
         "commercial_vehicle"
       ],
-      "record_count": 2
+      "record_count": 4
     },
     {
       "id": "tata_motors_ev",
@@ -241,6 +386,18 @@
       "country_of_origin": "IN",
       "india_market_active": true,
       "official_website": "https://ev.tatamotors.com/",
+      "categories": [
+        "passenger_vehicle"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "tata_motors_pv",
+      "name": "Tata Motors Passenger Vehicles Limited",
+      "brand": "Tata",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://cars.tatamotors.com/",
       "categories": [
         "passenger_vehicle"
       ],
@@ -266,9 +423,34 @@
       "india_market_active": true,
       "official_website": "https://www.tvsmotor.com/",
       "categories": [
+        "three_wheeler",
         "two_wheeler"
       ],
-      "record_count": 2
+      "record_count": 5
+    },
+    {
+      "id": "vst_tillers",
+      "name": "V.S.T. Tillers Tractors Limited",
+      "brand": "VST Shakti",
+      "country_of_origin": "IN",
+      "india_market_active": true,
+      "official_website": "https://www.vsttractors.com/",
+      "categories": [
+        "agricultural"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "yamaha_india",
+      "name": "India Yamaha Motor Private Limited",
+      "brand": "Yamaha",
+      "country_of_origin": "JP",
+      "india_market_active": true,
+      "official_website": "https://www.yamaha-motor-india.com/",
+      "categories": [
+        "two_wheeler"
+      ],
+      "record_count": 1
     },
     {
       "id": "yc_electric",

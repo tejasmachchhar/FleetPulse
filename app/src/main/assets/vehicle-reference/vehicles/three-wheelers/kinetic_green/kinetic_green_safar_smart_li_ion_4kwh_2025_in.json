@@ -1,0 +1,206 @@
+{
+  "id": "kinetic_green_safar_smart_li_ion_4kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "kinetic_green",
+    "name": "Kinetic Green Energy and Power Solutions Limited",
+    "brand": "Kinetic Green"
+  },
+  "model": {
+    "id": "safar_smart",
+    "name": "Safar Smart",
+    "official_product_name": "Kinetic Green Safar Smart",
+    "variant": "Safar Smart Lithium-ion (48V, 4 kWh)",
+    "generation": "Current Production (2025-2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "e_rickshaw",
+    "vehicle_class": "L3M",
+    "vehicle_type": "Low-Speed Passenger E-Rickshaw"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 1.2,
+    "power_unit": "kW",
+    "power_alt": "1.2 kW BLDC",
+    "power_rpm": null,
+    "torque": null,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic",
+    "gear_count": null,
+    "drive_type": null,
+    "aftertreatment": null,
+    "motor": {
+      "type": "BLDC Motor",
+      "peak_power_kw": 1.2,
+      "continuous_power_kw": null,
+      "peak_torque_nm": null
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 4.0,
+      "usable_kwh": null,
+      "voltage_v": 48.0,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 4.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 48.0,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 679.0,
+    "payload_kg": 380.0,
+    "seating_capacity": 5,
+    "seating_layout": "D+4",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "3-wheel",
+    "wheelbase_mm": 2000,
+    "length_mm": 2785,
+    "width_mm": 998,
+    "height_mm": 1790,
+    "ground_clearance_mm": 220,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "L3M Low-Speed (25 km/h cap)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 100.0,
+        "value_min": 100.0,
+        "value_max": 120.0,
+        "unit": "km",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Akasa Finance & 91Trucks list 100 km (4 kWh); TrucksDekho lists 120 km (5 kWh)",
+        "source_url": "https://akasafin.com/kinetic-green-product-range/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "3.75 x 12",
+    "tire_size_rear": "3.75 x 12",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years (Li-ion variant)",
+    "handbook_url": null
+  },
+  "aliases": [
+    "Kinetic Safar Smart",
+    "Kinetic Green Safar Smart Li-ion"
+  ],
+  "sources": [
+    {
+      "publisher": "Akasa Finance",
+      "title": "Kinetic Green Product Range Spec Sheet",
+      "url": "https://akasafin.com/kinetic-green-product-range/",
+      "source_type": "lender_portal",
+      "covers_fields": [
+        "power",
+        "battery_capacity_kwh",
+        "gross_weight_kg",
+        "dimensions",
+        "efficiency"
+      ],
+      "source_id": "src_0167"
+    },
+    {
+      "publisher": "TrucksDekho",
+      "title": "Kinetic Green Safar Smart Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/kinetic/safar-smart/specifications",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "vehicle_class",
+        "battery_voltage_v",
+        "seating_capacity",
+        "tire_size_front",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0168"
+    },
+    {
+      "publisher": "91Trucks",
+      "title": "Kinetic Green Safar Smart Specs",
+      "url": "https://www.91trucks.com/auto-rickshaws/kinetic/safar-smart",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "payload_kg",
+        "wheelbase_mm",
+        "tire_size_front"
+      ],
+      "source_id": "src_0169"
+    },
+    {
+      "publisher": "Motorindia",
+      "title": "Kinetic Green Safar Smart Limited Edition Launch",
+      "url": "https://www.motorindiaonline.in/kinetic-green-announces-new-limited-edition-of-electric-3-w-safar-smart/",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "identity",
+        "battery_chemistry",
+        "warranty"
+      ],
+      "source_id": "src_0170"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "battery_range_and_kerb_weight",
+      "adopted_value": "4 kWh / 100 km / 679 kg GVW (Akasa Finance & 91Trucks); kerb = null",
+      "conflicting_value": "5 kWh / 120 km / 710 kg GVW / 367 kg kerb (TrucksDekho) vs 309 kg kerb (91Trucks)",
+      "adopted_source_url": "https://akasafin.com/kinetic-green-product-range/",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/kinetic/safar-smart/specifications",
+      "resolution_status": "unresolved",
+      "notes": "Official kineticgreenvehicles.com spec page was inaccessible; high cross-portal variance flagged."
+    }
+  ],
+  "verification": {
+    "status": "partially_verified",
+    "confidence": "low",
+    "last_verified": "2026-11-21",
+    "notes": "Portal-verified pending direct official Kinetic Green brochure; kerb weight kept null due to 309 vs 367 kg conflict."
+  }
+}

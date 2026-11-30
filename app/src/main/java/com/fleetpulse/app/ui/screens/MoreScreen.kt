@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
@@ -49,6 +50,8 @@ import com.fleetpulse.app.ui.theme.FleetViolet
 fun MoreScreen(
     prefs: AppPreferencesState,
     sampleTotal: Int,
+    referenceDatabaseVersion: String?,
+    onRefreshReferenceData: () -> Unit,
     onCalibration: () -> Unit,
     onSettings: () -> Unit,
     onData: () -> Unit,
@@ -99,6 +102,14 @@ fun MoreScreen(
 
         item {
             SectionCard(title = "Your data") {
+                MenuRow(
+                    icon = Icons.Default.CloudSync,
+                    title = "Refresh reference data",
+                    subtitle = "Vehicle database " + (referenceDatabaseVersion ?: "bundled") +
+                        " · check GitHub for a newer batch",
+                    tint = FleetViolet,
+                    onClick = onRefreshReferenceData,
+                )
                 MenuRow(
                     icon = Icons.Default.Insights,
                     title = "Analysis",
@@ -195,8 +206,9 @@ fun MoreScreen(
                     Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "No INTERNET permission, no accounts, no analytics. Your data stays in the local Room database " +
-                            "and in the backups you choose to export.",
+                        "No accounts, no analytics. Your data stays in the local Room database and in the backups " +
+                            "you choose to export. The only network request is an optional, manual check for " +
+                            "vehicle-reference updates from this project's GitHub repository.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

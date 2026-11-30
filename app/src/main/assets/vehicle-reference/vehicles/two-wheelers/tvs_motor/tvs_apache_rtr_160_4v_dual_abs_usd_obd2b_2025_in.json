@@ -1,0 +1,190 @@
+{
+  "id": "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Ltd.",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "apache_rtr_160_4v",
+    "name": "Apache RTR 160 4V",
+    "official_product_name": "TVS Apache RTR 160 4V (Ride Mode with Dual Channel ABS & USD)",
+    "variant": "Apache RTR 160 4V Dual-Channel ABS with USD (OBD2B)",
+    "generation": "BS6 Phase 2 / OBD2B (USD & PHL Series)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Sports Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-cylinder, 4-stroke, Oil-cooled (O3C), SOHC, 4-valve, RT-Fi",
+    "engine_code": null,
+    "engine_displacement_cc": 159.7,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC, 4-valve",
+    "power": 12.91,
+    "power_unit": "kW",
+    "power_alt": "17.55 PS Sport Mode / 11.50 kW (15.64 PS) Urban & Rain",
+    "power_rpm": 9250,
+    "torque": 14.73,
+    "torque_unit": "Nm",
+    "torque_rpm": 7500,
+    "torque_notes": "14.73 Nm @ 7,500 rpm Sport / 14.14 Nm @ 7,250 rpm Urban & Rain",
+    "transmission": "5-speed Constant Mesh Manual (Assist & Slipper Clutch on 2026 PHL)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 12.0,
+    "fuel_reserve_liters": 2.5,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 146.0,
+    "gross_weight_kg": 276.0,
+    "payload_kg": 130.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1357,
+    "length_mm": 2035,
+    "width_mm": 819,
+    "height_mm": 1050,
+    "ground_clearance_mm": 180,
+    "seat_height_mm": 800
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B, E20)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 41.4,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Autocar India (BikeDekho/ZigWheels round to 41 km/L)",
+        "source_url": "https://www.autocarindia.com/bikes/tvs/apache-rtr-160-4v"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "TVS TRU4 Fully Synthetic SAE 10W-30 API-SL, JASO MA2",
+    "engine_oil_capacity_liters": 1.2,
+    "engine_oil_capacity_notes": "1,200 ml regular service / 1,400 ml disassembly (Official Owner's Manual)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-17 49P Tubeless",
+    "tire_size_rear": "130/70 R17 M/C 62P Radial Tubeless",
+    "tire_pressure_front_psi": 25.0,
+    "tire_pressure_rear_psi": "28 solo / 32 pillion",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "5 free services up to 12,000 km; paid every 3,000 km / 3 mo (engine oil replacement every 6,000 km / 6 mo).",
+    "warranty": "5 years / 60,000 km",
+    "handbook_url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-Apache-RTR-160-4V-USD.pdf"
+  },
+  "aliases": [
+    "Apache 160 4V USD",
+    "RTR 160 4V Dual Channel ABS",
+    "TVS Apache 160 4V"
+  ],
+  "sources": [
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS Apache RTR 160 4V USD Official Owner's Manual PDF",
+      "url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-Apache-RTR-160-4V-USD.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "payload_kg",
+        "engine_oil_grade",
+        "engine_oil_capacity_liters",
+        "tire_size_front",
+        "tire_pressure",
+        "service_interval",
+        "warranty"
+      ],
+      "source_id": "src_0149"
+    },
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS Apache RTR 160 4V 2026 Brochure PDF",
+      "url": "https://www.tvsmotor.com/tvs-apache/-/media/Brand-Pages/Apache/Brochure/2026/All-New-TVS-Apache-RTR-160-4V-Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "engine_type",
+        "power",
+        "torque",
+        "kerb_weight_kg"
+      ],
+      "source_id": "src_0150"
+    },
+    {
+      "publisher": "Autocar India",
+      "title": "TVS Apache RTR 160 4V Specifications & Mileage",
+      "url": "https://www.autocarindia.com/bikes/tvs/apache-rtr-160-4v",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency"
+      ],
+      "source_id": "src_0151"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.cooling_and_urban_torque_rpm",
+      "adopted_value": "Oil-cooled (O3C); Urban torque 14.14 Nm @ 7,250 rpm (2026 Brochure)",
+      "conflicting_value": "Manual p.120 prints 'air cooled' (despite oil cooler on p.25) and 7,000 rpm for Urban torque",
+      "adopted_source_url": "https://www.tvsmotor.com/tvs-apache/-/media/Brand-Pages/Apache/Brochure/2026/All-New-TVS-Apache-RTR-160-4V-Brochure.pdf",
+      "conflicting_source_url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-Apache-RTR-160-4V-USD.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Oil-cooled O3C is physically verified; height is 1,050 mm without visor / 1,111 mm with visor."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Complete gold-standard verification directly from TVS USD Owner's Manual PDF and 2026 Brochure PDF."
+  }
+}

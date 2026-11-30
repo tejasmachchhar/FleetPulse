@@ -41,6 +41,13 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Validate and compare vehicle reference data
+        run: |
+          python3 vehicle-reference/scripts/validate_database.py
+          python3 app/src/main/assets/vehicle-reference/scripts/validate_database.py
+          diff -r vehicle-reference app/src/main/assets/vehicle-reference
+          echo "Bundled assets exactly mirror the root vehicle-reference dataset."
+
       - name: Run unit tests, lint, and assemble debug
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 

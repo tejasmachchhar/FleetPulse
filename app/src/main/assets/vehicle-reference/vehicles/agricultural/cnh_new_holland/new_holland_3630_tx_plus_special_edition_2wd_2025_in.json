@@ -1,0 +1,198 @@
+{
+  "id": "new_holland_3630_tx_plus_special_edition_2wd_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "cnh_new_holland",
+    "name": "CNH Industrial (India) Private Limited",
+    "brand": "New Holland"
+  },
+  "model": {
+    "id": "3630_tx_plus",
+    "name": "3630 TX Plus",
+    "official_product_name": "New Holland 3630 TX Plus Special Edition 2WD",
+    "variant": "3630 TX Plus Special Edition 2WD (50 HP Cat. / 49.5 HP)",
+    "generation": "TX Plus Special Edition",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (50 HP Cat.)",
+    "vehicle_type": "2WD Turbocharged Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "FPT S8000 Series, 4-Stroke Turbocharged Liquid-Cooled Diesel, Rotary FIP",
+    "engine_code": "FPT S8000",
+    "engine_displacement_cc": 2931.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3 Turbo Diesel",
+    "power": 36.94,
+    "power_unit": "kW",
+    "power_alt": "50 HP Cat. (49.5 HP)",
+    "power_rpm": 2100,
+    "torque": null,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Constant Mesh / Partial Synchromesh, Side Shift (8F+2R / opt 12F+3R)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_hp": 46.0,
+      "power_kw": null,
+      "rpm_modes": "Independent 6-spline 540 @ 1,967 ERPM / GSPTO / RPTO"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 2195.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "Operator Seat (1)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 1700.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 2040,
+    "length_mm": 3700,
+    "width_mm": 1960,
+    "height_mm": 2280,
+    "ground_clearance_mm": 505,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": null,
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 252.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "CFMTTI_Budni",
+        "source_type": "secondary_source",
+        "conditions": "CFMTTI Budni SFC reported via TractorKarvan",
+        "source_url": "https://tractorkarvan.com/tractor/new-holland-3630-tx-plus-special-edition"
+      },
+      {
+        "metric_type": "operating_hours_per_tank",
+        "value": null,
+        "value_min": null,
+        "value_max": null,
+        "unit": "hours",
+        "test_cycle": null,
+        "source_type": "unknown",
+        "conditions": "Not officially documented",
+        "source_url": "https://agriculture.newholland.com/en/india/products/agricultural-tractors/3630-tx-special-edition"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "7.50 x 16",
+    "tire_size_rear": "16.9 - 28",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "6 years / 6,000 hours T-Warranty",
+    "handbook_url": "https://s3.ap-southeast-1.amazonaws.com/delen/uploads/af7225b9-dba6-4e7c-8693-5f195885ff03-New%20Holland%203630%20TX%20Plus%20Special%20Edition.pdf"
+  },
+  "aliases": [
+    "NH 3630 TX Plus-2WD Special Edition",
+    "New Holland 3630 Special Edition"
+  ],
+  "sources": [
+    {
+      "publisher": "CNH Industrial (New Holland India)",
+      "title": "New Holland 3630 TX Plus Special Edition Official Leaflet PDF",
+      "url": "https://s3.ap-southeast-1.amazonaws.com/delen/uploads/af7225b9-dba6-4e7c-8693-5f195885ff03-New%20Holland%203630%20TX%20Plus%20Special%20Edition.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "power",
+        "power_rpm",
+        "transmission",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "hydraulic_lift_capacity_kg",
+        "tire_size_front",
+        "warranty"
+      ],
+      "source_id": "src_0217"
+    },
+    {
+      "publisher": "TractorKarvan",
+      "title": "New Holland 3630 TX Plus Special Edition Specs & SFC",
+      "url": "https://tractorkarvan.com/tractor/new-holland-3630-tx-plus-special-edition",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "cylinder_count",
+        "efficiency"
+      ],
+      "source_id": "src_0218"
+    },
+    {
+      "publisher": "TractorJunction",
+      "title": "New Holland 3630 TX Special Edition PTO HP",
+      "url": "https://www.tractorjunction.com/new-holland-tractor/3630-tx-special-edition/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "pto"
+      ],
+      "source_id": "src_0219"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power_and_cylinders",
+      "adopted_value": "36.94 kW (50 HP Cat. / 49.5 HP), 3-cyl FPT S8000 (Official Leaflet)",
+      "conflicting_value": "55 HP conflation on TractorDost; '4-cylinder' typo on TractorGyan 2WD page",
+      "adopted_source_url": "https://s3.ap-southeast-1.amazonaws.com/delen/uploads/af7225b9-dba6-4e7c-8693-5f195885ff03-New%20Holland%203630%20TX%20Plus%20Special%20Edition.pdf",
+      "conflicting_source_url": "https://tractorgyan.com/tractor/new-holland-3630-tx-special-edition/1142",
+      "resolution_status": "resolved_primary",
+      "notes": "Official OEM leaflet confirms 36.94 kW (50 HP Cat.) and 1,700 kg standard lift (2,000 kg with Assist Ram)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official New Holland Special Edition leaflet PDF; torque and service interval kept null."
+  }
+}

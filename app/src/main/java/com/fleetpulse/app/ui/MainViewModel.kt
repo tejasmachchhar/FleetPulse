@@ -18,6 +18,7 @@ import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.data.repo.FleetRepository
+import com.fleetpulse.app.data.repo.VehicleReferenceRefreshStatus
 import com.fleetpulse.app.data.repo.VehicleReferenceRepository
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
@@ -57,6 +58,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as FleetPulseApp
     private val repo: FleetRepository = app.repository
     val vehicleReference = VehicleReferenceRepository(application)
+
+    /** `database_version` currently in use (bundled or refreshed), for the More screen. */
+    private val _referenceDatabaseVersion = MutableStateFlow<String?>(null)
+    val referenceDatabaseVersion: StateFlow<String?> = _referenceDatabaseVersion
+
+    @Volatile
+    private var referenceRefreshInFlight = false
 
     val preferences: StateFlow<AppPreferencesState> = app.preferences.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferencesState())
@@ -128,6 +136,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 app.preferences.setOnboardingComplete(true)
             }
         }
+        // Opportunistic reference-database check once per app start. Failures
+        // are silent; the bundled data keeps the app fully usable offline.
+        viewModelScope.launch {
+            _referenceDatabaseVersion.value = vehicleReference.loadManifest()?.databaseVersion
+            refreshReferenceData(manual = false)
+        }
     }
 
     private companion object {
@@ -145,6 +159,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toast(message: String) {
         _messages.tryEmit(message)
+    }
+
+    // Vehicle reference database ----------------------------------------
+    /**
+     * Checks the remote reference database for a newer batch. Manual refreshes
+     * force a re-download and always report the outcome; the automatic startup
+     * check only speaks up when the bundled data was actually replaced.
+     */
+    fun refreshReferenceData(manual: Boolean) {
+        if (referenceRefreshInFlight) return
+        referenceRefreshInFlight = true
+        viewModelScope.launch {
+            try {
+                val result = vehicleReference.refreshRemoteIfStale(force = manual)
+                result.databaseVersion?.let { _referenceDatabaseVersion.value = it }
+                when {
+                    result.status == VehicleReferenceRefreshStatus.UPDATED ->
+                        toast("Reference data updated to ${result.databaseVersion}.")
+                    manual && result.status == VehicleReferenceRefreshStatus.UP_TO_DATE ->
+                        toast("Reference data is up to date (${result.databaseVersion ?: "bundled"}).")
+                    manual && result.status == VehicleReferenceRefreshStatus.OFFLINE ->
+                        toast("Reference data refresh failed — no connection. Bundled data is still used.")
+                    manual && result.status == VehicleReferenceRefreshStatus.UNSUPPORTED_SCHEMA ->
+                        toast("Remote reference schema is not supported by this app version.")
+                    else -> Unit
+                }
+            } finally {
+                referenceRefreshInFlight = false
+            }
+        }
     }
 
     // Dashboard filters -------------------------------------------------

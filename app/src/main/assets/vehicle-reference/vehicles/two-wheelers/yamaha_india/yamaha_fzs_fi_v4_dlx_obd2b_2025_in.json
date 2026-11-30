@@ -1,0 +1,181 @@
+{
+  "id": "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "yamaha_india",
+    "name": "India Yamaha Motor Private Limited",
+    "brand": "Yamaha"
+  },
+  "model": {
+    "id": "fzs_fi_v4",
+    "name": "FZ-S Fi Ver 4.0",
+    "official_product_name": "Yamaha FZ-S Fi Ver 4.0 DLX",
+    "variant": "FZ-S Fi Ver 4.0 DLX (OBD2B)",
+    "generation": "Version 4.0 (OBD2B Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Street / Sports Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-cooled, 4-stroke, SOHC, 2-valve, Fuel Injection",
+    "engine_code": null,
+    "engine_displacement_cc": 149.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC, 2-valve",
+    "power": 9.1,
+    "power_unit": "kW",
+    "power_alt": "12.4 PS",
+    "power_rpm": 7250,
+    "torque": 13.3,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "5-speed Constant Mesh Manual",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 13.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 136.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1330,
+    "length_mm": 2000,
+    "width_mm": 780,
+    "height_mm": 1080,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B, E20)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 46.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Portal-reported on BikeDekho & ZigWheels; omitted on Yamaha India page",
+        "source_url": "https://www.bikedekho.com/yamaha/fzs-fi-v4"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-17 M/C 52P Tubeless",
+    "tire_size_rear": "140/60R17 M/C 63P Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "2 years / 30,000 km",
+    "handbook_url": "https://www.yamaha-motor-india.com/yamaha-fzs-fi-v4.html"
+  },
+  "aliases": [
+    "Yamaha FZS-FI V4 Deluxe",
+    "FZ-S V4 DLX",
+    "FZS V4"
+  ],
+  "sources": [
+    {
+      "publisher": "India Yamaha Motor",
+      "title": "Yamaha FZ-S Fi Ver 4.0 DLX Official Page",
+      "url": "https://www.yamaha-motor-india.com/yamaha-fzs-fi-v4.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "tire_size_front",
+        "tire_size_rear"
+      ],
+      "source_id": "src_0152"
+    },
+    {
+      "publisher": "BikeDekho",
+      "title": "Yamaha FZ-S Fi V4 Specifications & OBD-2B Update",
+      "url": "https://www.bikedekho.com/yamaha/fzs-fi-v4",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "warranty"
+      ],
+      "source_id": "src_0153"
+    },
+    {
+      "publisher": "BikeWale",
+      "title": "Yamaha FZ-S Fi V4 Specifications",
+      "url": "https://www.bikewale.com/yamaha-bikes/fzs-fi-v4/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "warranty"
+      ],
+      "source_id": "src_0154"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm_and_kerb",
+      "adopted_value": "2,000 mm length & 136 kg kerb (Official Yamaha India page)",
+      "conflicting_value": "1,990 mm (older dealer brochure) / 135 kg (V3 carryover on dealer sites)",
+      "adopted_source_url": "https://www.yamaha-motor-india.com/yamaha-fzs-fi-v4.html",
+      "conflicting_source_url": "https://www.indelyamaha.com/images/bro-pdf.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Official Yamaha India product page governs; oil grade, tyre pressure, and service interval kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from Yamaha Motor India official page; maintenance fluids and service intervals omitted on web page and kept null."
+  }
+}

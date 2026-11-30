@@ -1,0 +1,196 @@
+{
+  "id": "kubota_mu4501_2wd_45hp_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "kubota_india",
+    "name": "Kubota Agricultural Machinery India Pvt. Ltd.",
+    "brand": "Kubota"
+  },
+  "model": {
+    "id": "mu4501",
+    "name": "MU4501",
+    "official_product_name": "Kubota MU4501 (45HP Category) 2WD",
+    "variant": "Kubota MU4501 2WD (45 HP Category)",
+    "generation": "MU Series",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "MU4501-2WD"
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "utility_tractor",
+    "vehicle_class": "Utility Tractor (45 HP Cat.)",
+    "vehicle_type": "2WD Utility Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "Kubota V2403-M-DI-E3, 4-stroke liquid-cooled DI diesel (KQ4P)",
+    "engine_code": "V2403-M-DI-E3",
+    "engine_displacement_cc": 2434.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4 Diesel",
+    "power": 33.56,
+    "power_unit": "kW",
+    "power_alt": "45 HP Cat.",
+    "power_rpm": 2500,
+    "torque": null,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Synchromesh with Shuttle Shift, Side Shift (8F + 4R)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_hp": 38.3,
+      "power_kw": null,
+      "rpm_modes": "Independent Dual PTO: STD 540 @ 2,484 ERPM / ECO 750 @ 2,481 ERPM"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1850.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "Operator Seat (1)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 1640.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 1990,
+    "length_mm": 3100,
+    "width_mm": 1865,
+    "height_mm": null,
+    "ground_clearance_mm": 405,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Stage IIIA (V2403-M-DI-E3)",
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 263.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "CFMTTI_Budni",
+        "source_type": "secondary_source",
+        "conditions": "CFMTTI Budni SFC reported via TractorKarvan (TractorNext lists 249)",
+        "source_url": "https://tractorkarvan.com/tractor/kubota-mu-4501"
+      },
+      {
+        "metric_type": "operating_hours_per_tank",
+        "value": null,
+        "value_min": null,
+        "value_max": null,
+        "unit": "hours",
+        "test_cycle": null,
+        "source_type": "unknown",
+        "conditions": "Not officially documented",
+        "source_url": "https://5.imimg.com/data5/SELLER/Doc/2024/8/445895408/SL/IA/XO/81681086/mu4501-2wd.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.00 x 16 (opt 7.50 x 16)",
+    "tire_size_rear": "13.6 x 28 (opt 14.9 x 28)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "5 years / 5,000 hours",
+    "handbook_url": "https://5.imimg.com/data5/SELLER/Doc/2024/8/445895408/SL/IA/XO/81681086/mu4501-2wd.pdf"
+  },
+  "aliases": [
+    "Kubota MU 4501",
+    "Kubota MU4501 2WD"
+  ],
+  "sources": [
+    {
+      "publisher": "Kubota Agricultural Machinery India",
+      "title": "Kubota MU4501 2WD Official Leaflet PDF",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2024/8/445895408/SL/IA/XO/81681086/mu4501-2wd.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "hydraulic_lift_capacity_kg",
+        "tire_size_front",
+        "warranty"
+      ],
+      "source_id": "src_0214"
+    },
+    {
+      "publisher": "TractorKarvan",
+      "title": "Kubota MU4501 Specs & CFMTTI SFC",
+      "url": "https://tractorkarvan.com/tractor/kubota-mu-4501",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "power_rpm",
+        "efficiency"
+      ],
+      "source_id": "src_0215"
+    },
+    {
+      "publisher": "TractorJunction",
+      "title": "Kubota MU4501 2WD PTO Power",
+      "url": "https://www.tractorjunction.com/kubota-tractor/mu4501-2wd/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "pto"
+      ],
+      "source_id": "src_0216"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.specific_fuel_consumption",
+      "adopted_value": "263 g/kWh (TractorKarvan CFMTTI attribution)",
+      "conflicting_value": "249 g/kWh (TractorNext)",
+      "adopted_source_url": "https://tractorkarvan.com/tractor/kubota-mu-4501",
+      "conflicting_source_url": "https://www.tractornext.com/tractor/kubota-mu4501-2wd",
+      "resolution_status": "unresolved",
+      "notes": "Torque omitted in official leaflet and portals conflict (138 vs 63 Nm), so torque is kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official Kubota MU4501 2WD Leaflet PDF; height, torque, and service interval kept null."
+  }
+}

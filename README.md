@@ -19,12 +19,12 @@ FleetPulse is a native Kotlin/Jetpack Compose Android application for a small pe
 
 The app is deliberately local-first:
 
-- **No `INTERNET` permission**
 - **No analytics, ads, tracking, or cloud account**
 - **No WebView or embedded web app**
 - **Android auto-backup disabled**
 - Data stays in a local Room database and DataStore preferences
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
+- The only network request is an optional check for vehicle-reference database updates from this GitHub repository (`More → Refresh reference data`); every feature keeps working offline from the bundled dataset
 
 > **Verification status:** version 5.0.0 is source-, unit-test-, lint-, and debug-build-verified. The build environment used for this publication has no Android emulator or connected device, so runtime UI, UPI hand-off, and notification behaviour have not been exercised here. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
@@ -363,6 +363,7 @@ The project's `gradle.properties` limits Gradle to `-Xmx1536m`, one worker, and 
 │       │   └── res/
 │       └── test/                        JVM unit tests
 ├── docs/                                Architecture, calculations, schema, guides
+├── vehicle-reference/                   Source of truth for the bundled vehicle catalogue (manifest, indexes, records, sources)
 ├── reference/FleetPulse-v4.html         Legacy single-file prototype (not built)
 ├── scripts/                             Verification and screenshot helpers
 ├── .github/                             CI, release workflow, issue/PR templates
@@ -375,18 +376,27 @@ The project's `gradle.properties` limits Gradle to `-Xmx1536m`, one worker, and 
 └── LICENSE
 ```
 
-`reference/FleetPulse-v4.html` is the original single-file prototype kept for parity and historical context. It is **not** part of the Android build. Its demo labels have been sanitized, and it loads its old CDN dependencies only if someone opens it in a browser. The Android app never loads it and has no network permission.
+`reference/FleetPulse-v4.html` is the original single-file prototype kept for parity and historical context. It is **not** part of the Android build. Its demo labels have been sanitized, and it loads its old CDN dependencies only if someone opens it in a browser. The Android app never loads it.
+
+## Vehicle reference database
+
+The vehicle catalogue that powers the setup wizard and calibration screens ships inside the APK. It is generated from the `vehicle-reference/` directory at the repository root and mirrored into `app/src/main/assets/vehicle-reference/` by a Gradle `Sync` task that runs before every asset merge, so a fresh build always bundles the root dataset without manual copying.
+
+- Bundled dataset: **v1.1.0-batch2** — 60 vehicle records, 226 sources, 38 manufacturers across 8 categories.
+- CI validates both copies with `vehicle-reference/scripts/validate_database.py` and fails when the root dataset and the bundled assets drift apart.
+- Existing installs stay current without a new APK: on start (and on demand from **More → Refresh reference data**) the app compares the published `database_version` on GitHub with the version it uses. When they differ, it clears its cached index/record entries and re-caches the new manifest, indexes, and vehicle records. Vehicle records missing from the bundled assets are fetched on demand. Only schema version 1.0.0 is accepted; any other remote schema is refused.
+- The refresh is optional and fully offline-safe: with no connection the app silently keeps using the bundled data.
 
 ## Data, privacy, and backup
 
 - The database is `fleetpulse.db` in the app's private storage.
 - Preferences are in DataStore; Android auto-backup is disabled with `allowBackup="false"`.
-- The app declares no `INTERNET` permission.
+- The only network traffic is the optional vehicle-reference update check above: anonymous HTTPS GETs to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` that download dataset files. No user data is sent, and no request is made when the check fails or is not triggered.
 - WorkManager adds local scheduling permissions only (`WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`). They do not transmit data.
 - Backups and CSV exports go only where the user points Android's system file picker.
 - Removing sample data deletes only rows flagged `isSample`; genuine records are preserved. Demo vehicles are removed only when no genuine record references them.
 - Feedback diagnostics are written only to the app's private `files/diagnostics` directory. The logger rotates two 64 KiB files, redacts common secrets and identifiers, and never uploads anything.
-- Opening GitHub, the share sheet, an email app, Buy Me a Coffee, or a UPI app hands an explicit intent to another Android app. FleetPulse itself still has no network permission and does not receive transaction confirmation.
+- Opening GitHub, the share sheet, an email app, Buy Me a Coffee, or a UPI app hands an explicit intent to another Android app. FleetPulse itself does not receive transaction confirmation.
 
 Backup format:
 

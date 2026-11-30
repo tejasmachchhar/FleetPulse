@@ -3,6 +3,12 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Solely for the optional vehicle-reference update check and record
+         fetches from this project's public GitHub repository
+         (SupportConfig.VEHICLE_REFERENCE_BASE_URL). No user data is ever
+         transmitted; the app works fully offline without it succeeding. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Android 11+ package visibility for the UPI and email hand-offs. These
          are visibility declarations, not permissions, and grant no data access. -->
     <queries>

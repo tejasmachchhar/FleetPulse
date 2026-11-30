@@ -1,0 +1,190 @@
+{
+  "id": "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "isuzu_india",
+    "name": "Isuzu Motors India Private Limited",
+    "brand": "Isuzu"
+  },
+  "model": {
+    "id": "dmax_scab",
+    "name": "D-MAX S-CAB",
+    "official_product_name": "ISUZU D-MAX S-CAB (S-CAB 2WD HR)",
+    "variant": "S-CAB 2WD HR (High-Ride, 5-Seater Crew Cab)",
+    "generation": "BS6 Stage 2 (2025-2026 Update)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "S-CAB 2WD HR"
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "pickup_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Commercial Crew-Cab Pickup"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "ISUZU 4JA1 4-Cylinder Common Rail VGT Intercooled Diesel",
+    "engine_code": "4JA1",
+    "engine_displacement_cc": 2499.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4 CRDi VGT Diesel",
+    "power": 58.0,
+    "power_unit": "kW",
+    "power_alt": "78 hp",
+    "power_rpm": 3800,
+    "torque": 176.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1500,
+    "torque_notes": "176 Nm @ 1,500-2,400 rpm",
+    "transmission": "5-speed Manual Synchromesh (5F + 1R)",
+    "gear_count": 5,
+    "drive_type": "RWD (4x2)",
+    "aftertreatment": "SCR with AdBlue/DEF (14.7 L tank)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 55.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 14.7,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1855.0,
+    "gross_weight_kg": 2850.0,
+    "payload_kg": 995.0,
+    "seating_capacity": 5,
+    "seating_layout": "D+4 (5-seater crew cab)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 1485,
+      "width": 1530,
+      "height": 465
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 3095,
+    "length_mm": 5200,
+    "width_mm": 1860,
+    "height_mm": 1780,
+    "ground_clearance_mm": 220,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Stage 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": null,
+        "value_min": 13.0,
+        "value_max": 16.0,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Route-dependent guidance on TrucksBuses; omitted on Isuzu official page",
+        "source_url": "https://www.trucksbuses.com/scv/pickups-and-mini-trucks/isuzu-s-cab-hi-ride-pickup/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "205R16C Radial Tubeless",
+    "tire_size_rear": "205R16C Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://www.isuzu.in/images/Brochure/pdf_area/S-CAB%20Brochure_2026_Revised.pdf"
+  },
+  "aliases": [
+    "Isuzu S-CAB Hi-Ride",
+    "Isuzu D-Max S-Cab 2WD HR",
+    "Isuzu D-Max"
+  ],
+  "sources": [
+    {
+      "publisher": "Isuzu Motors India",
+      "title": "ISUZU D-MAX S-CAB Official Specifications",
+      "url": "https://www.isuzu.in/scab",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "def_capacity_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "payload_kg",
+        "cargo_deck_mm",
+        "tire_size_front"
+      ],
+      "source_id": "src_0208"
+    },
+    {
+      "publisher": "Isuzu Motors India",
+      "title": "ISUZU D-MAX S-CAB 2026 Revised Brochure PDF",
+      "url": "https://www.isuzu.in/images/Brochure/pdf_area/S-CAB%20Brochure_2026_Revised.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "aftertreatment",
+        "handbook_url"
+      ],
+      "source_id": "src_0209"
+    },
+    {
+      "publisher": "TrucksBuses",
+      "title": "Isuzu S-Cab Hi-Ride Specifications",
+      "url": "https://www.trucksbuses.com/scv/pickups-and-mini-trucks/isuzu-s-cab-hi-ride-pickup/specifications",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "ground_clearance_mm",
+        "efficiency"
+      ],
+      "source_id": "src_0210"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.def_capacity_liters",
+      "adopted_value": "14.7 L DEF (AdBlue) tank (Official BS6 Stage 2 Isuzu India page)",
+      "conflicting_value": "Legacy BS6.1 dealer pages claim 'No AdBlue required'; sibling S-CAB Z lists 14.0 L",
+      "adopted_source_url": "https://www.isuzu.in/scab",
+      "conflicting_source_url": "https://torqueisuzu.in/d-max/",
+      "resolution_status": "resolved_primary",
+      "notes": "Current BS6 Stage 2 S-CAB 2WD HR officially carries a 14.7 L DEF tank."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified directly from Isuzu India official page and 2026 Revised Brochure PDF."
+  }
+}

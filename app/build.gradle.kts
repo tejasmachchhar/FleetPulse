@@ -5,6 +5,26 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// The bundled vehicle-reference dataset is a mirror of the root
+// `vehicle-reference/` directory. A Sync task keeps the copy exact (stale
+// asset files are removed), so a fresh build never needs manual file copying.
+val vehicleReferenceRoot = rootProject.layout.projectDirectory.dir("vehicle-reference")
+val vehicleReferenceAssets = layout.projectDirectory.dir("src/main/assets/vehicle-reference")
+
+val syncVehicleReferenceAssets by tasks.registering(Sync::class) {
+    group = "build"
+    description =
+        "Mirrors the root vehicle-reference dataset into app assets before asset merging."
+    from(vehicleReferenceRoot)
+    into(vehicleReferenceAssets)
+    // Never wipe the bundled dataset if the root directory is unavailable.
+    onlyIf { file(vehicleReferenceRoot.dir("manifest.json")).exists() }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn(syncVehicleReferenceAssets)
+}
+
 // Signing is opt-in and environment-driven. Without all four variables the
 // release variant remains unsigned; CI then publishes a clearly labelled
 // debug development build instead of pretending it is signed.

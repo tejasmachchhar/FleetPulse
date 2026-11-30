@@ -1,9 +1,83 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
+  "database_version": "1.1.0-batch2",
   "category_slug": "two-wheelers",
-  "record_count": 8,
+  "record_count": 16,
   "records": [
+    {
+      "id": "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
+      "manufacturer_id": "greaves_ampere",
+      "manufacturer_name": "Greaves Electric Mobility Private Limited",
+      "brand": "Ampere",
+      "model": "Magnus Neo",
+      "variant": "Magnus Neo (2026 LFP Update)",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Ampere Magnus Neo 2.3 kWh LFP",
+        "Greaves Ampere Magnus Neo"
+      ],
+      "search_tokens": [
+        "2026",
+        "ampere",
+        "electric",
+        "greaves",
+        "kwh",
+        "lfp",
+        "magnus",
+        "neo",
+        "scooter",
+        "update"
+      ],
+      "record_path": "vehicles/two-wheelers/greaves_ampere/ampere_magnus_neo_2_3_kwh_lfp_2026_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "ather_450x_3_5_kwh_post_jul2026_2026_in",
+      "manufacturer_id": "ather_energy",
+      "manufacturer_name": "Ather Energy Limited",
+      "brand": "Ather",
+      "model": "450X",
+      "variant": "Ather 450X 3.5 kWh (Post-July 2026 NMC Pack Revision)",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Ather 450X 3.5 kWh NMC (2026)",
+        "Ather 450X IDC 161 KM"
+      ],
+      "search_tokens": [
+        "161",
+        "2026",
+        "450x",
+        "ather",
+        "electric",
+        "idc",
+        "july",
+        "km",
+        "kwh",
+        "nmc",
+        "pack",
+        "post",
+        "revision",
+        "scooter"
+      ],
+      "record_path": "vehicles/two-wheelers/ather_energy/ather_450x_3_5_kwh_post_jul2026_2026_in.json",
+      "verification_status": "officially_verified"
+    },
     {
       "id": "ather_450x_3_7_kwh_2025_in",
       "manufacturer_id": "ather_energy",
@@ -40,6 +114,42 @@
         "scooter"
       ],
       "record_path": "vehicles/two-wheelers/ather_energy/ather_450x_3_7_kwh_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
+      "id": "bajaj_chetak_c3501_35_series_2026_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj Chetak",
+      "model": "Chetak 35 Series",
+      "variant": "Chetak C3501 (35 Series, 2026)",
+      "year": 2026,
+      "model_years": [
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Chetak 3501",
+        "Bajaj Chetak 3501",
+        "Chetak C 35 01"
+      ],
+      "search_tokens": [
+        "01",
+        "2026",
+        "35",
+        "3501",
+        "bajaj",
+        "c3501",
+        "chetak",
+        "electric",
+        "scooter",
+        "series"
+      ],
+      "record_path": "vehicles/two-wheelers/bajaj_auto/bajaj_chetak_c3501_35_series_2026_in.json",
       "verification_status": "cross_verified"
     },
     {
@@ -118,6 +228,42 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "hero_vida_v2_pro_3_94_kwh_2025_in",
+      "manufacturer_id": "hero_motocorp",
+      "manufacturer_name": "Hero MotoCorp Ltd.",
+      "brand": "VIDA",
+      "model": "VIDA V2",
+      "variant": "VIDA V2 Pro (3.94 kWh)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Hero Vida V2 Pro",
+        "Vida V2 Pro 3.94 kWh",
+        "Hero Vida V2"
+      ],
+      "search_tokens": [
+        "2025",
+        "94",
+        "electric",
+        "hero",
+        "kwh",
+        "pro",
+        "scooter",
+        "v2",
+        "vida"
+      ],
+      "record_path": "vehicles/two-wheelers/hero_motocorp/hero_vida_v2_pro_3_94_kwh_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "honda_activa_110_dlx_obd2b_2025_in",
       "manufacturer_id": "honda_hmsi",
       "manufacturer_name": "Honda Motorcycle & Scooter India Pvt. Ltd. (HMSI)",
@@ -151,6 +297,44 @@
         "scooter"
       ],
       "record_path": "vehicles/two-wheelers/honda_hmsi/honda_activa_110_dlx_obd2b_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
+      "id": "ola_s1_pro_4_kwh_gen3_2025_in",
+      "manufacturer_id": "ola_electric",
+      "manufacturer_name": "Ola Electric Mobility Limited",
+      "brand": "Ola Electric",
+      "model": "S1 Pro",
+      "variant": "S1 Pro 4 kWh (Gen 3)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "electric_scooter",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "S1 Pro 3rd Gen 4kWh",
+        "Ola S1 Pro Gen3 4 kWh",
+        "Ola S1 Pro"
+      ],
+      "search_tokens": [
+        "2025",
+        "3rd",
+        "4kwh",
+        "electric",
+        "gen",
+        "gen3",
+        "kwh",
+        "ola",
+        "pro",
+        "s1",
+        "scooter"
+      ],
+      "record_path": "vehicles/two-wheelers/ola_electric/ola_s1_pro_4_kwh_gen3_2025_in.json",
       "verification_status": "cross_verified"
     },
     {
@@ -235,6 +419,48 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in",
+      "manufacturer_id": "tvs_motor",
+      "manufacturer_name": "TVS Motor Company Ltd.",
+      "brand": "TVS",
+      "model": "Apache RTR 160 4V",
+      "variant": "Apache RTR 160 4V Dual-Channel ABS with USD (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "sports_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Apache 160 4V USD",
+        "RTR 160 4V Dual Channel ABS",
+        "TVS Apache 160 4V"
+      ],
+      "search_tokens": [
+        "160",
+        "2025",
+        "4v",
+        "abs",
+        "apache",
+        "channel",
+        "dual",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "rtr",
+        "sports",
+        "tvs",
+        "usd",
+        "with"
+      ],
+      "record_path": "vehicles/two-wheelers/tvs_motor/tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "tvs_iqube_3_5_kwh_2025_in",
       "manufacturer_id": "tvs_motor",
       "manufacturer_name": "TVS Motor Company Ltd.",
@@ -306,6 +532,90 @@
       ],
       "record_path": "vehicles/two-wheelers/tvs_motor/tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in.json",
       "verification_status": "cross_verified"
+    },
+    {
+      "id": "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in",
+      "manufacturer_id": "tvs_motor",
+      "manufacturer_name": "TVS Motor Company Ltd.",
+      "brand": "TVS",
+      "model": "XL100 Heavy Duty",
+      "variant": "XL100 Heavy Duty i-Touchstart (OBD2B, Spoke Wheels)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "moped",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "TVS XL 100 HD i-Touch Start",
+        "XL100 Heavy Duty Self Start",
+        "TVS XL100"
+      ],
+      "search_tokens": [
+        "100",
+        "2025",
+        "duty",
+        "hd",
+        "heavy",
+        "moped",
+        "obd2b",
+        "petrol",
+        "self",
+        "spoke",
+        "start",
+        "touch",
+        "touchstart",
+        "tvs",
+        "wheels",
+        "xl",
+        "xl100"
+      ],
+      "record_path": "vehicles/two-wheelers/tvs_motor/tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "yamaha_fzs_fi_v4_dlx_obd2b_2025_in",
+      "manufacturer_id": "yamaha_india",
+      "manufacturer_name": "India Yamaha Motor Private Limited",
+      "brand": "Yamaha",
+      "model": "FZ-S Fi Ver 4.0",
+      "variant": "FZ-S Fi Ver 4.0 DLX (OBD2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "two_wheeler",
+      "subcategory": "commuter_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Yamaha FZS-FI V4 Deluxe",
+        "FZ-S V4 DLX",
+        "FZS V4"
+      ],
+      "search_tokens": [
+        "2025",
+        "commuter",
+        "deluxe",
+        "dlx",
+        "fi",
+        "fz",
+        "fzs",
+        "motorcycle",
+        "obd2b",
+        "petrol",
+        "v4",
+        "ver",
+        "yamaha"
+      ],
+      "record_path": "vehicles/two-wheelers/yamaha_india/yamaha_fzs_fi_v4_dlx_obd2b_2025_in.json",
+      "verification_status": "officially_verified"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.0.0-batch1",
-  "source_count": 133,
+  "database_version": "1.1.0-batch2",
+  "source_count": 226,
   "sources": [
     {
       "source_id": "src_0001",
@@ -10,7 +10,7 @@
       "url": "https://www.honda2wheelersindia.com/scooter/activa110",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "honda_activa_110_dlx_obd2b_2025_in"
       ]
@@ -22,7 +22,7 @@
       "url": "https://haikuhonda.com/wp-content/uploads/2025/05/Activa-110-OBD2BBrochure.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "honda_activa_110_dlx_obd2b_2025_in"
       ]
@@ -34,7 +34,7 @@
       "url": "https://www.bikedekho.com/honda/activa-110-dlx.html",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "honda_activa_110_dlx_obd2b_2025_in"
       ]
@@ -46,7 +46,7 @@
       "url": "https://www.bikewale.com/honda-bikes/activa-6g/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "honda_activa_110_dlx_obd2b_2025_in"
       ]
@@ -58,7 +58,7 @@
       "url": "https://www.bikefixpune.in/blog/honda-activa-service-cost-pune",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "honda_activa_110_dlx_obd2b_2025_in"
       ]
@@ -70,7 +70,7 @@
       "url": "https://www.tvsmotor.com/tvs-jupiter/jupiter-disc-smartxonnect",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -82,7 +82,7 @@
       "url": "https://www.tvsmotor.com/en/lk/our-products/tvs-jupiter-110",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -94,7 +94,7 @@
       "url": "https://www.tvsmotor.com/media/blog/tvs-jupiter-110-specifications-and-features-explained",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -106,7 +106,7 @@
       "url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-Jupiter-110--SmartXonnect-Disc--Drum-OBD-IIB.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -118,7 +118,7 @@
       "url": "https://www.bikewale.com/tvs-bikes/jupiter/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -130,7 +130,7 @@
       "url": "https://www.bikedekho.com/tvs/jupiter/smartxonnect-disc",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -142,7 +142,7 @@
       "url": "https://www.bikefixpune.in/blog/tvs-jupiter-service-cost-pune",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
       ]
@@ -154,7 +154,7 @@
       "url": "https://www.suzukimotorcycle.co.in/product-details/all-new-access-125-bluetooth-enabled",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -166,7 +166,7 @@
       "url": "https://www.suzukimotorcycle.co.in/blog/suzuki-access-125-colour-variants/",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -178,7 +178,7 @@
       "url": "https://www.bikedekho.com/suzuki/access-125",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -190,7 +190,7 @@
       "url": "https://www.bikewale.com/suzuki-bikes/access-125/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -202,7 +202,7 @@
       "url": "https://www.bikefixpune.in/blog/suzuki-access-125-service-cost-pune",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -214,7 +214,7 @@
       "url": "https://www.ridenrepair.com/blog-details/suzuki-access-125-service-cost-2026-scooter-guide",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "suzuki_access_125_ride_connect_obd2b_2025_in"
       ]
@@ -226,7 +226,7 @@
       "url": "https://www.heromotocorp.com/en-in/motorcycles/splendor-plus.html?tab=splendor-plus",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in"
       ]
@@ -238,7 +238,7 @@
       "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/splendor-plus-01-edition-sep-2023.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in"
       ]
@@ -250,7 +250,7 @@
       "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/splendor_plus_xtec_may_2024.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in"
       ]
@@ -262,7 +262,7 @@
       "url": "https://www.bikedekho.com/hero/splendor-plus-i3s-obd-2b.html",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in"
       ]
@@ -274,7 +274,7 @@
       "url": "https://www.bikewale.com/hero-bikes/splendor-plus/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in"
       ]
@@ -286,7 +286,7 @@
       "url": "https://www.bajajauto.com/bikes/platina/platina-110",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -298,7 +298,7 @@
       "url": "https://cdn.bajajauto.com/-/media/assets/bajajauto/customer-service/owners-manual/owners-manual-pdf/owner-manual-pdf-2026/platina-100_jk39-42.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -310,7 +310,7 @@
       "url": "https://www.zigwheels.com/bajaj-bikes/platina/mileage/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -322,7 +322,7 @@
       "url": "https://www.bikewale.com/bajaj-bikes/platina-110/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -334,7 +334,7 @@
       "url": "https://lowzo.in/specs/bajaj-platina-110/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -346,7 +346,7 @@
       "url": "https://motorbabu.com/service-schedule/bajaj-platina-110",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_platina_110_drum_cbs_2026_in"
       ]
@@ -358,7 +358,7 @@
       "url": "https://www.royalenfield.com/in/en/motorcycles/classic-350/",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -370,7 +370,7 @@
       "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-classic-350-technical-specifications-english.pdf",
       "source_type": "official_spec_sheet",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -382,7 +382,7 @@
       "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield_classic-350-owners-manual-english.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -394,7 +394,7 @@
       "url": "https://www.royalenfield.com/in/en/support/digital-quickstart/new-classic-350/maintenancetips/",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -406,7 +406,7 @@
       "url": "https://www.zigwheels.com/royal-enfield-bikes/classic-350/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -418,7 +418,7 @@
       "url": "https://motorbabu.com/service-schedule/royal-enfield-classic-350",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "royal_enfield_classic_350_heritage_j_series_2025_in"
       ]
@@ -430,7 +430,7 @@
       "url": "https://www.atherenergy.com/450",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ather_450x_3_7_kwh_2025_in"
       ]
@@ -442,9 +442,10 @@
       "url": "https://www.bikedekho.com/ather-energy/450x",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
-        "ather_450x_3_7_kwh_2025_in"
+        "ather_450x_3_7_kwh_2025_in",
+        "ather_450x_3_5_kwh_post_jul2026_2026_in"
       ]
     },
     {
@@ -454,7 +455,7 @@
       "url": "https://www.autocarindia.com/bikes/ather/450/x-35-kwh",
       "source_type": "automotive_publication",
       "reliability_tier": "tier_2_reputable_media",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ather_450x_3_7_kwh_2025_in"
       ]
@@ -466,7 +467,7 @@
       "url": "https://www.bikewale.com/used/ather-450-bikes-in-hyderabad/9zpq23p5/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ather_450x_3_7_kwh_2025_in"
       ]
@@ -478,7 +479,7 @@
       "url": "https://www.zigwheels.com/ather-energy-bikes/450x-2020-2024/3.7-kwh-gen-3",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ather_450x_3_7_kwh_2025_in"
       ]
@@ -490,7 +491,7 @@
       "url": "https://www.tvsmotor.com/electric-scooters/tvs-iqube/tvs-iqube-3-5-kwh-variant-details",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_iqube_3_5_kwh_2025_in"
       ]
@@ -502,7 +503,7 @@
       "url": "https://www.tvsmotor.com/-/media/Feature/Owners/04-06-26/TVS-iQube-35-kWh-for-vehicles-produced-after-21042025.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_iqube_3_5_kwh_2025_in"
       ]
@@ -514,7 +515,7 @@
       "url": "https://www.tvsmotor.com/media/blog/tvs-iqube-s-how-tvs-iqube-s-owners-maintain-their-rides",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_iqube_3_5_kwh_2025_in"
       ]
@@ -526,7 +527,7 @@
       "url": "https://www.bikewale.com/tvs-bikes/iqube/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_iqube_3_5_kwh_2025_in"
       ]
@@ -538,7 +539,7 @@
       "url": "https://www.tyreplex.com/tyre-pressure/tvs-scooter/iqube-electric-",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tvs_iqube_3_5_kwh_2025_in"
       ]
@@ -550,7 +551,7 @@
       "url": "https://www.bajajauto.com/three-wheelers/re",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_re_cng_236cc_2025_in"
       ]
@@ -562,7 +563,7 @@
       "url": "https://www.bajajautocredit.com/three-wheeler-loan/bajaj-re-cng",
       "source_type": "lender_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_re_cng_236cc_2025_in"
       ]
@@ -574,7 +575,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/bajaj/compact-4s",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_re_cng_236cc_2025_in"
       ]
@@ -586,7 +587,7 @@
       "url": "https://trucks.cardekho.com/en/compare/bajaj-compact-4s-and-jsa-nv-cng-passenger",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_re_cng_236cc_2025_in"
       ]
@@ -598,7 +599,7 @@
       "url": "https://trucks.tractorjunction.com/en/bajaj-truck/compact-re",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "bajaj_re_cng_236cc_2025_in"
       ]
@@ -610,7 +611,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/piaggio/ape-xtra-ldx-bs6",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in"
       ]
@@ -622,7 +623,7 @@
       "url": "https://trucks.cardekho.com/en/compare/piaggio-ape-dxl-and-piaggio-ape-xtra-ldx-bs6",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in"
       ]
@@ -634,7 +635,7 @@
       "url": "https://piaggio-cv.co.in/cargo/ape-xtra-600/",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in"
       ]
@@ -646,7 +647,7 @@
       "url": "https://trucks.tractorjunction.com/en/piaggio-truck/ape-xtra-ldx",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in"
       ]
@@ -658,7 +659,7 @@
       "url": "https://mahindralastmilemobility.com/treo",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_treo_sft_7_37_kwh_2025_in"
       ]
@@ -670,7 +671,7 @@
       "url": "https://mahindralastmilemobility.com/assets/pdf/treo.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_treo_sft_7_37_kwh_2025_in"
       ]
@@ -682,7 +683,7 @@
       "url": "https://www.91trucks.com/auto-rickshaws/mahindra/treo/2073-sft",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_treo_sft_7_37_kwh_2025_in"
       ]
@@ -694,7 +695,7 @@
       "url": "https://buses.cardekho.com/buses/mahindra/treo/3-seater-sft",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_treo_sft_7_37_kwh_2025_in"
       ]
@@ -706,7 +707,7 @@
       "url": "https://trucks.tractorjunction.com/en/compare/mahindra+treo-3-seatersft-vs-e-ashwa+e-auto",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_treo_sft_7_37_kwh_2025_in"
       ]
@@ -718,7 +719,7 @@
       "url": "http://5.imimg.com/data5/SELLER/Doc/2025/12/570206670/KJ/MA/JB/237264453/euler-hiload-ev.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "euler_hiload_ev_gen3_tr_dv120_2025_in"
       ]
@@ -730,7 +731,7 @@
       "url": "https://www.eulermotors.com/en/hiload/",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "euler_hiload_ev_gen3_tr_dv120_2025_in"
       ]
@@ -742,7 +743,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/euler/hi-load",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "euler_hiload_ev_gen3_tr_dv120_2025_in"
       ]
@@ -754,7 +755,7 @@
       "url": "https://www.91trucks.com/auto-rickshaws/euler-motors/hi-load/dv-120-cft",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "euler_hiload_ev_gen3_tr_dv120_2025_in"
       ]
@@ -766,7 +767,7 @@
       "url": "https://www.ycevehicles.com/super",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "yc_electric_yatri_super_4_seater_2025_in"
       ]
@@ -778,7 +779,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/yc-electric/yatri-super/specifications",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "yc_electric_yatri_super_4_seater_2025_in"
       ]
@@ -790,7 +791,7 @@
       "url": "https://www.91trucks.com/auto-rickshaws/yc-electric/yatri-super/4-seaterelectric",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "yc_electric_yatri_super_4_seater_2025_in"
       ]
@@ -802,7 +803,7 @@
       "url": "https://yatrierickshaw.com/",
       "source_type": "secondary_portal",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "yc_electric_yatri_super_4_seater_2025_in"
       ]
@@ -814,7 +815,7 @@
       "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/swift/document/Swift_SCNG_VerticalBrochure.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in"
       ]
@@ -826,7 +827,7 @@
       "url": "https://www.cardekho.com/overview/Maruti_Swift/Maruti_Swift_ZXi.htm",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in"
       ]
@@ -838,7 +839,7 @@
       "url": "https://motorbabu.com/service-schedule/maruti-suzuki-swift",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in"
       ]
@@ -850,7 +851,7 @@
       "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/wagonr/documents/Arena-Wagon-r-Brochure.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in"
       ]
@@ -862,7 +863,7 @@
       "url": "https://www.carwale.com/used/ahmedabad/maruti-suzuki-wagon-r/hy6i83cc/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in"
       ]
@@ -874,7 +875,7 @@
       "url": "https://www.cardekho.com/overview/Maruti_Wagon_R/Maruti_Wagon_R_VXI_CNG.htm",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in"
       ]
@@ -886,7 +887,7 @@
       "url": "https://www.marutisuzukicommercial.com/ertiga-tour-m",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_ertiga_zxi_1_5_hybrid_5mt_2025_in"
       ]
@@ -898,7 +899,7 @@
       "url": "https://www.cardekho.com/carmodels/Maruti/Maruti_Ertiga",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_ertiga_zxi_1_5_hybrid_5mt_2025_in"
       ]
@@ -910,7 +911,7 @@
       "url": "https://www.carwale.com/maruti-suzuki-cars/ertiga/zxi/",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_ertiga_zxi_1_5_hybrid_5mt_2025_in"
       ]
@@ -922,7 +923,7 @@
       "url": "https://motorbabu.com/service-schedule/maruti-suzuki-ertiga",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_ertiga_zxi_1_5_hybrid_5mt_2025_in"
       ]
@@ -934,7 +935,7 @@
       "url": "https://stc.aeplcdn.com/f/brochure/16/2503/a16fk5i.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_nexon_ev_empowered_45_2025_in"
       ]
@@ -946,7 +947,7 @@
       "url": "https://www.tatamotors.com/wp-content/uploads/2025/07/PR-Tata-Motors-Lifetime-Hv-Battery-Curvv.ev-Nexon.ev-45-Kwh.pdf",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_nexon_ev_empowered_45_2025_in"
       ]
@@ -958,7 +959,7 @@
       "url": "https://www.cardekho.com/tata/nexon-ev",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_nexon_ev_empowered_45_2025_in"
       ]
@@ -970,7 +971,7 @@
       "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/creta.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in"
       ]
@@ -982,7 +983,7 @@
       "url": "https://www.hyundai.com/in/en/find-a-car/creta/specification",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in"
       ]
@@ -994,7 +995,7 @@
       "url": "https://www.hyundai.com/in/en/connect-to-service/maintenance/oils-consumables",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in"
       ]
@@ -1006,7 +1007,7 @@
       "url": "https://www.autocarindia.com/cars/hyundai/creta/specifications",
       "source_type": "automotive_publication",
       "reliability_tier": "tier_2_reputable_media",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in"
       ]
@@ -1018,7 +1019,7 @@
       "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dw6e995936/brochures/SCN/SCN_brochure.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in"
       ]
@@ -1030,7 +1031,7 @@
       "url": "https://mvault-cloudfront.mahindra.com/2025/08/26/Owners-Manuals/Scorpio-BS6/scorpio-BS6-owner-manual.html",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in"
       ]
@@ -1042,7 +1043,7 @@
       "url": "https://www.cardekho.com/overview/Mahindra_Scorpio_N_2022-2026/Mahindra_Scorpio_N_2022-2026_Z8_Diesel.htm",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in"
       ]
@@ -1054,7 +1055,7 @@
       "url": "https://www.cars24.com/article/mahindra-scorpio-n-running-cost/",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_scorpio_n_z8_diesel_2wd_6mt_2025_in"
       ]
@@ -1066,7 +1067,7 @@
       "url": "https://www.toyotabharat.com/documents/brochures/e-brochure-hycross.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in"
       ]
@@ -1078,7 +1079,7 @@
       "url": "https://www.team-bhp.com/forum/attachments/official-new-car-reviews/2606134d1715752384-toyota-innova-hycross-review-specifications.pdf",
       "source_type": "official_manual",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in"
       ]
@@ -1090,7 +1091,7 @@
       "url": "https://www.autocarindia.com/cars/toyota/innova-hycross/specifications",
       "source_type": "automotive_publication",
       "reliability_tier": "tier_2_reputable_media",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in"
       ]
@@ -1102,7 +1103,7 @@
       "url": "https://www.cardekho.com/toyota/innova-hycross/specs",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "toyota_innova_hycross_zx_2_0_hybrid_ecvt_2025_in"
       ]
@@ -1114,7 +1115,7 @@
       "url": "https://smalltrucks.tatamotors.com/ace-gold-plus",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_ace_gold_plus_2100_diesel_lnt_2025_in"
       ]
@@ -1126,7 +1127,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/tata/ace-gold-plus/specifications",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_ace_gold_plus_2100_diesel_lnt_2025_in"
       ]
@@ -1138,7 +1139,7 @@
       "url": "https://tractorkarvan.com/commercial-vehicle/tata/mini-truck/ace-gold/plus-diesel",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_ace_gold_plus_2100_diesel_lnt_2025_in"
       ]
@@ -1150,7 +1151,7 @@
       "url": "https://www.marutisuzukicommercial.com/super-carry-cng",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_super_carry_scng_std_esp_2025_in"
       ]
@@ -1162,7 +1163,7 @@
       "url": "https://www.marutisuzukicommercial.com/content/dam/msil/commercial/in/en/assets/documents/ESPSuperCarryLeafletA4-Eng.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_super_carry_scng_std_esp_2025_in"
       ]
@@ -1174,7 +1175,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/maruti-suzuki/super-carry/cng-standard",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_super_carry_scng_std_esp_2025_in"
       ]
@@ -1186,7 +1187,7 @@
       "url": "https://www.scribd.com/document/650992523/CNG-Brochure",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "maruti_suzuki_super_carry_scng_std_esp_2025_in"
       ]
@@ -1198,7 +1199,7 @@
       "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/Intra%20V30%20Gold%20-%20Brochure%20-2.pdf?VersionId=fBCb_25AGB8M9amZyw5olX.iDFaCWjqi",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_intra_v30_gold_lx_2450_diesel_2025_in"
       ]
@@ -1210,7 +1211,7 @@
       "url": "https://smalltrucks.tatamotors.com/tata-intra-v30-gold",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_intra_v30_gold_lx_2450_diesel_2025_in"
       ]
@@ -1222,7 +1223,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/tata/intra-v30-gold",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "tata_intra_v30_gold_lx_2450_diesel_2025_in"
       ]
@@ -1234,7 +1235,7 @@
       "url": "https://auto.mahindra.com/pick-up-trucks/maxx-hd/MXHD.html",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in"
       ]
@@ -1246,7 +1247,7 @@
       "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/en_IN/-/media/project/mahindra/dotcom/mahindra/bolero-maxx-hd/brochure/24_FEB_AUTO_BOLERO_12106523_SM_A4_HD_8%20PAGE_BROCH_R1_CS6.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in"
       ]
@@ -1258,7 +1259,7 @@
       "url": "https://trucksfloor.com/en/mahindra-truck/bolero-maxx-pik-up-hd/17l-lx",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in"
       ]
@@ -1270,7 +1271,7 @@
       "url": "https://trucks.tractorjunction.com/en/mahindra-truck/bolero-maxx-pik-up-hd-17l-lx/price/nadia",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in"
       ]
@@ -1282,7 +1283,7 @@
       "url": "https://www.carandbike.com/mahindra-cars/bolero-pik-up/maxx-pup-hd-17-lx-cbc-variant",
       "source_type": "automotive_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in"
       ]
@@ -1294,7 +1295,7 @@
       "url": "https://www.ashokleyland.com/in/lightvehicles/smallcommercialvechicles/bada-dost-i4-with-lnt/specification",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in"
       ]
@@ -1306,7 +1307,7 @@
       "url": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/05/15-BADA-DOST-LNT-BROCHURE-Job-No_8094.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in"
       ]
@@ -1318,7 +1319,7 @@
       "url": "https://trucks.cardekho.com/en/trucks/ashok-leyland/bada-dost-i4-with-lnt",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in"
       ]
@@ -1330,7 +1331,7 @@
       "url": "https://trucks.tractorjunction.com/en/ashok-leyland-truck/bada-dost-i4-with-lnt/specifications",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in"
       ]
@@ -1342,7 +1343,7 @@
       "url": "https://www.trucksbuses.com/scv/pickups-and-mini-trucks/ashok-leyland-bada-dost-i4-lnt-ls",
       "source_type": "commercial_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in"
       ]
@@ -1354,7 +1355,7 @@
       "url": "https://www.mahindratractor.com/tractors/mahindra-575-di-xp-plus",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_575_di_xp_plus_2wd_2025_in"
       ]
@@ -1366,7 +1367,7 @@
       "url": "https://www.scribd.com/document/685156900/7-MAHINDRA-575-DI-XP-PLUS",
       "source_type": "government_certification",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_575_di_xp_plus_2wd_2025_in"
       ]
@@ -1378,7 +1379,7 @@
       "url": "https://www.tractorjunction.com/mahindra-tractor/575-di-xp-plus/",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_575_di_xp_plus_2wd_2025_in"
       ]
@@ -1390,7 +1391,7 @@
       "url": "https://tractorkarvan.com/tractor/mahindra-575-di-xp-plus",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "mahindra_575_di_xp_plus_2wd_2025_in"
       ]
@@ -1402,7 +1403,7 @@
       "url": "https://www.swarajtractors.com/swaraj-744-fe-tractor",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "swaraj_744_fe_2wd_2025_in"
       ]
@@ -1414,7 +1415,7 @@
       "url": "https://www.scribd.com/document/823835671/3-SWARAJ-744-FE-4x4-N1-1",
       "source_type": "government_certification",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "swaraj_744_fe_2wd_2025_in"
       ]
@@ -1426,7 +1427,7 @@
       "url": "https://www.tractorjunction.com/swaraj-tractor/744-fe/",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "swaraj_744_fe_2wd_2025_in"
       ]
@@ -1438,7 +1439,7 @@
       "url": "https://www.sonalika.com/tractor/di-745-iii.html",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
       ]
@@ -1450,7 +1451,7 @@
       "url": "https://www.sonalika.com/media/product-brochure/di-745-iii-1710852063.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
       ]
@@ -1462,7 +1463,7 @@
       "url": "https://www.scribd.com/document/860502733/FINAL-TEST-REPORT-DI-745-III-hdm-compressed",
       "source_type": "government_certification",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
       ]
@@ -1474,7 +1475,7 @@
       "url": "https://tractorkarvan.com/tractor/sonalika-sikander-di-745-iii",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "sonalika_di_745_iii_sikander_dlx_2wd_2025_in"
       ]
@@ -1486,7 +1487,7 @@
       "url": "https://www.deere.co.in/en-in/products-and-solutions/tractors/mid-size-tractors/5050d-tractor-nta1meq",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1498,7 +1499,7 @@
       "url": "https://www.deere.co.in/assets/pdfs/region-1/products/tractors/d-series/New-5050D-50HP-Single-Page-Leaflet_English-V.pdf",
       "source_type": "official_brochure",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1510,7 +1511,7 @@
       "url": "https://farmech.dac.gov.in/Content/revised/2023/Updated-List-of-Tractors061022.pdf",
       "source_type": "government_certification",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1522,7 +1523,7 @@
       "url": "https://tractorkarvan.com/tractor/john-deere-5050-d",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1534,7 +1535,7 @@
       "url": "https://www.tractorforeveryone.com/knowledge-center/john-deere-5050d-price-2025-latest-gearpro-variants-features-on-road-costs",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1546,7 +1547,7 @@
       "url": "https://www.scribd.com/document/962291647/Bangladesh-Tractor-Engine-Oil-Chart",
       "source_type": "secondary_service_guide",
       "reliability_tier": "tier_3_service_reference",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "john_deere_5050d_2wd_8f4r_2025_in"
       ]
@@ -1558,7 +1559,7 @@
       "url": "https://masseyfergusonindia.com/massey-ferguson/MF-241-DYNATRACK",
       "source_type": "official_manufacturer",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "massey_ferguson_241_di_dynatrack_2wd_2025_in"
       ]
@@ -1570,7 +1571,7 @@
       "url": "https://www.scribd.com/document/671636274/Massey-Ferguson-241-tractor",
       "source_type": "government_certification",
       "reliability_tier": "tier_1_official",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "massey_ferguson_241_di_dynatrack_2wd_2025_in"
       ]
@@ -1582,7 +1583,7 @@
       "url": "https://www.tractorjunction.com/massey-ferguson-tractor/241-di-dynatrack/",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "massey_ferguson_241_di_dynatrack_2wd_2025_in"
       ]
@@ -1594,9 +1595,1125 @@
       "url": "https://tractorkarvan.com/tractor/massey-ferguson-241-di-dynatrack",
       "source_type": "agricultural_portal",
       "reliability_tier": "tier_2_database_portal",
-      "accessed_date": "2026-11-20",
+      "accessed_date": "2026-11-21",
       "referenced_by": [
         "massey_ferguson_241_di_dynatrack_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0134",
+      "publisher": "Ola Electric",
+      "title": "Ola S1 Pro Gen 3 Official Page",
+      "url": "https://www.olaelectric.com/s1pro-gen3",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ola_s1_pro_4_kwh_gen3_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0135",
+      "publisher": "BikeWale",
+      "title": "Ola S1 Pro Specifications",
+      "url": "https://www.bikewale.com/ola-bikes/s1-pro/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ola_s1_pro_4_kwh_gen3_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0136",
+      "publisher": "ZigWheels",
+      "title": "Ola S1 Pro 4 kWh Specifications",
+      "url": "https://www.zigwheels.com/ola-electric-bikes/2025-s1-pro/specifications/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ola_s1_pro_4_kwh_gen3_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0137",
+      "publisher": "HT Auto",
+      "title": "Ola S1 Pro Gen 3 4 kWh Specifications",
+      "url": "https://auto.hindustantimes.com/new-bikes/olaelectric/s1-pro-3-gen/4-kwh",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ola_s1_pro_4_kwh_gen3_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0138",
+      "publisher": "Bajaj Chetak",
+      "title": "Chetak C35 & C30 Series Official Brochure (April 2026)",
+      "url": "https://www.chetak.com/-/media/chetakv2/brochure/2026/chetak-c35-and-c30-series.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "bajaj_chetak_c3501_35_series_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0139",
+      "publisher": "Autocar India",
+      "title": "Bajaj Chetak 3501 Specifications",
+      "url": "https://www.autocarindia.com/bikes/bajaj/chetak/3501",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "bajaj_chetak_c3501_35_series_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0140",
+      "publisher": "BikeDekho",
+      "title": "Bajaj Chetak C3501 Specifications",
+      "url": "https://www.bikedekho.com/bajaj/chetak-c3501.html",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "bajaj_chetak_c3501_35_series_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0141",
+      "publisher": "Maxabout",
+      "title": "Bajaj Chetak 3501 TecPac Specs",
+      "url": "https://autos.maxabout.com/bikes/bajaj/chetak/chetak-3501-tecpac",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "bajaj_chetak_c3501_35_series_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0142",
+      "publisher": "VIDA (Hero MotoCorp)",
+      "title": "VIDA V2 Official Spec Sheet PDF",
+      "url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf",
+      "source_type": "official_spec_sheet",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "hero_vida_v2_pro_3_94_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0143",
+      "publisher": "BikeDekho",
+      "title": "VIDA V2 Specifications",
+      "url": "https://www.bikedekho.com/vida/vida-v2/specifications",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "hero_vida_v2_pro_3_94_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0144",
+      "publisher": "Ather Energy",
+      "title": "Ather 450 Official Specifications",
+      "url": "https://www.atherenergy.com/450/specifications",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ather_450x_3_5_kwh_post_jul2026_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0145",
+      "publisher": "Ampere (Greaves Electric Mobility)",
+      "title": "Magnus Neo Official Owner's Manual PDF",
+      "url": "https://ampere.greaveselectricmobility.com/storage/downloadables/magnus-neo-new-owner-manual.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0146",
+      "publisher": "Ampere (Greaves Electric Mobility)",
+      "title": "Magnus Neo Official Brochure PDF (2025)",
+      "url": "https://ampere.greaveselectricmobility.com/storage/downloadables/Magnus-Neo-brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0147",
+      "publisher": "Ampere Electric",
+      "title": "Ampere Official Website (2026 Magnus Neo)",
+      "url": "https://ampere-electric.com/",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0148",
+      "publisher": "BikeDekho",
+      "title": "Ampere Magnus Neo 2026 Specs",
+      "url": "https://www.bikedekho.com/ampere/magnus-neo",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ampere_magnus_neo_2_3_kwh_lfp_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0149",
+      "publisher": "TVS Motor Company",
+      "title": "TVS Apache RTR 160 4V USD Official Owner's Manual PDF",
+      "url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-Apache-RTR-160-4V-USD.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0150",
+      "publisher": "TVS Motor Company",
+      "title": "TVS Apache RTR 160 4V 2026 Brochure PDF",
+      "url": "https://www.tvsmotor.com/tvs-apache/-/media/Brand-Pages/Apache/Brochure/2026/All-New-TVS-Apache-RTR-160-4V-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0151",
+      "publisher": "Autocar India",
+      "title": "TVS Apache RTR 160 4V Specifications & Mileage",
+      "url": "https://www.autocarindia.com/bikes/tvs/apache-rtr-160-4v",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_apache_rtr_160_4v_dual_abs_usd_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0152",
+      "publisher": "India Yamaha Motor",
+      "title": "Yamaha FZ-S Fi Ver 4.0 DLX Official Page",
+      "url": "https://www.yamaha-motor-india.com/yamaha-fzs-fi-v4.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0153",
+      "publisher": "BikeDekho",
+      "title": "Yamaha FZ-S Fi V4 Specifications & OBD-2B Update",
+      "url": "https://www.bikedekho.com/yamaha/fzs-fi-v4",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0154",
+      "publisher": "BikeWale",
+      "title": "Yamaha FZ-S Fi V4 Specifications",
+      "url": "https://www.bikewale.com/yamaha-bikes/fzs-fi-v4/specifications-features/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "yamaha_fzs_fi_v4_dlx_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0155",
+      "publisher": "TVS Motor Company",
+      "title": "TVS XL100 OBD-IIB Official Owner's Manual PDF (Mar 2025)",
+      "url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-XL100-OBD-IIB.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0156",
+      "publisher": "TVS Motor Company",
+      "title": "TVS XL100 Heavy Duty i-Touchstart Official Page",
+      "url": "https://www.tvsmotor.com/tvs-xl100/tvs-xl100-heavy-duty-i-touch-start",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0157",
+      "publisher": "BikeWale",
+      "title": "TVS XL100 Heavy Duty Specifications",
+      "url": "https://www.bikewale.com/tvs-bikes/xl-100-heavy-duty/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0158",
+      "publisher": "ZigWheels",
+      "title": "TVS XL100 Mileage",
+      "url": "https://www.zigwheels.com/tvs-bikes/xl100/mileage/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0159",
+      "publisher": "TVS Motor Company",
+      "title": "TVS King EV MAX Official Product Page",
+      "url": "https://www.tvsmotor.com/three-wheelers/king-ev-max",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0160",
+      "publisher": "TVS Motor Company",
+      "title": "TVS King EV MAX English Brochure PDF",
+      "url": "https://www.tvsmotor.com/three-wheelers/-/media/Feature/tvs-three-wheeler/Brochure/king-ev-max/King-EV-MAX---English.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0161",
+      "publisher": "91Trucks",
+      "title": "TVS King EV Max Specifications",
+      "url": "https://www.91trucks.com/auto-rickshaws/tvs/king-ev-max",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tvs_king_ev_max_9_2_kwh_lfp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0162",
+      "publisher": "TrucksDekho",
+      "title": "Piaggio Apé City+ CNG Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/piaggio/ape-city-plus",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "piaggio_ape_city_plus_230_cng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0163",
+      "publisher": "91Trucks",
+      "title": "Piaggio Apé City+ 3-Seater/1920/CNG Specs",
+      "url": "https://www.91trucks.com/auto-rickshaws/piaggio/ape-city-plus-cng/3seater-1920-cng",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "piaggio_ape_city_plus_230_cng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0164",
+      "publisher": "TruckJunction",
+      "title": "Piaggio Apé City+ 3-Seater/1920/CNG Specs",
+      "url": "https://trucks.tractorjunction.com/en/piaggio-truck/ape-city-plus-3-seater1920cng",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "piaggio_ape_city_plus_230_cng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0165",
+      "publisher": "Atul Auto Limited",
+      "title": "ATUL GEM-PAXX CNG - AQUA Official Product Page",
+      "url": "https://atulauto.co.in/product/atul-gem-paxx-aqua-cng/",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "atul_gem_paxx_cng_aqua_395cc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0166",
+      "publisher": "TrucksDekho",
+      "title": "Atul Gem Paxx 3-Seater/1925/CNG/AQUA 3P Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/atul/gem-paxx/3-seater1925cngaqua-3p",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "atul_gem_paxx_cng_aqua_395cc_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0167",
+      "publisher": "Akasa Finance",
+      "title": "Kinetic Green Product Range Spec Sheet",
+      "url": "https://akasafin.com/kinetic-green-product-range/",
+      "source_type": "lender_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0168",
+      "publisher": "TrucksDekho",
+      "title": "Kinetic Green Safar Smart Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/kinetic/safar-smart/specifications",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0169",
+      "publisher": "91Trucks",
+      "title": "Kinetic Green Safar Smart Specs",
+      "url": "https://www.91trucks.com/auto-rickshaws/kinetic/safar-smart",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0170",
+      "publisher": "Motorindia",
+      "title": "Kinetic Green Safar Smart Limited Edition Launch",
+      "url": "https://www.motorindiaonline.in/kinetic-green-announces-new-limited-edition-of-electric-3-w-safar-smart/",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kinetic_green_safar_smart_li_ion_4kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0171",
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Official Zor Grand Range+ DV Plus Page",
+      "url": "https://mahindralastmilemobility.com/zor-grand-dv-plus",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0172",
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Official Zor Grand Range+ Brochure PDF",
+      "url": "https://mahindralastmilemobility.com/assets/pdf/zor-grand/zor-grand-english.pdf?v.3",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0173",
+      "publisher": "TruckJunction",
+      "title": "Mahindra Zor Grand Delivery Van 170 cu.ft Specs",
+      "url": "https://trucks.tractorjunction.com/en/mahindra-truck/zor-grand-delivery-van170-cu-ft",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_zor_grand_range_plus_dv_plus_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0174",
+      "publisher": "CarDekho",
+      "title": "Tata Punch Accomplished 2026 Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Punch/Tata_Punch_Accomplished.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0175",
+      "publisher": "CarAndBike",
+      "title": "Tata Punch 2026 Overview & Mileage",
+      "url": "https://www.carandbike.com/tata-cars/punch",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0176",
+      "publisher": "RideNRepair",
+      "title": "Tata Car Service Guide 2026",
+      "url": "https://www.ridenrepair.com/blog-details/tata-car-service-guide-2026-brand-overview",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_punch_accomplished_1_2_petrol_5mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0177",
+      "publisher": "Maruti Suzuki India",
+      "title": "Official Arena Dzire Brochure PDF",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/dzire/documents/Arena-Dzire-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0178",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Dzire ZXi Specifications",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/dzire/zxi/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0179",
+      "publisher": "MotorBabu",
+      "title": "Maruti Suzuki Dzire Service Schedule",
+      "url": "https://motorbabu.com/service-schedule/maruti-suzuki-dzire",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_dzire_zxi_1_2_z12e_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0180",
+      "publisher": "CarDekho",
+      "title": "Maruti Suzuki Baleno 2022-2026 Zeta Specifications",
+      "url": "https://www.cardekho.com/overview/Maruti_Baleno_2022-2026/Maruti_Baleno_2022-2026_Zeta.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0181",
+      "publisher": "Maruti Suzuki (Ready Reckoner Archive)",
+      "title": "New Age Baleno Ready Reckoner",
+      "url": "https://www.scribd.com/document/617552230/New-Age-Baleno-Ready-Reckoner",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0182",
+      "publisher": "CarWale",
+      "title": "2026 Maruti Suzuki Baleno Zeta (Sep 2026 Z12E Facelift Reference)",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/baleno/zeta/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_baleno_zeta_1_2_k12n_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0183",
+      "publisher": "Kia India",
+      "title": "Kia Sonet Wild Reborn 2026 Brochure PDF",
+      "url": "https://www.kia.com/content/dam/kia2/in/en/our-vehicles/showroom/sonet/brochure/Sonet_Wild_Reborn_Brochure_2026_Desktop.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0184",
+      "publisher": "Kia India",
+      "title": "Kia Sonet Official Specifications",
+      "url": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0185",
+      "publisher": "CarDekho",
+      "title": "Kia Sonet HTX Diesel Specifications",
+      "url": "https://www.cardekho.com/overview/Kia_Sonet/Kia_Sonet_HTX_Diesel.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0186",
+      "publisher": "Autocar India",
+      "title": "Kia Sonet Specifications",
+      "url": "https://www.autocarindia.com/cars/kia/sonet/specifications",
+      "source_type": "automotive_publication",
+      "reliability_tier": "tier_2_reputable_media",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kia_sonet_htx_1_5_crdi_diesel_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0187",
+      "publisher": "Honda Cars India",
+      "title": "Official Honda City 2026 MMC Brochure PDF (May 2026)",
+      "url": "https://www.hondacarindia.com/web-data/brochures/The%20New%20City%20Brochure_21.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0188",
+      "publisher": "CarDekho",
+      "title": "Honda City Specifications",
+      "url": "https://www.cardekho.com/honda/city/specs",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0189",
+      "publisher": "V3Cars",
+      "title": "Honda City Maintenance Cost & Schedule",
+      "url": "https://www.v3cars.com/honda-cars/city/maintenance-cost",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0190",
+      "publisher": "JSW MG Motor India",
+      "title": "MG Windsor EV Official Brochure PDF",
+      "url": "https://dealers.mgmotor.co.in/files/banner_images/349472/4700_1734166343_Windsor.pdf?utm_source=dealer_locator&utm_medium=feature_products",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mg_windsor_ev_exclusive_38_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0191",
+      "publisher": "JSW MG Motor India",
+      "title": "MG Windsor EV Service & Warranty Manual PDF",
+      "url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/mg-windsor-ev-service-and-manual.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mg_windsor_ev_exclusive_38_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0192",
+      "publisher": "Crystal MG Motor",
+      "title": "MG Windsor EV LFP Chemistry Reference",
+      "url": "https://blog.crystalmgmotor.com/mg-windsor-ev-car-price-features-specification/",
+      "source_type": "secondary_portal",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mg_windsor_ev_exclusive_38_kwh_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0193",
+      "publisher": "Maruti Suzuki India",
+      "title": "Official Arena Eeco Brochure PDF",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0194",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Eeco Specifications",
+      "url": "https://www.carwale.com/compare-cars/maruti-suzuki-eeco-vs-maruti-suzuki-eeco-2010-2022/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0195",
+      "publisher": "CarDekho",
+      "title": "Maruti Suzuki Eeco Boot Space",
+      "url": "https://www.cardekho.com/maruti/maruti-eeco-specifications.htm",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "maruti_suzuki_eeco_5_str_ac_scng_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0196",
+      "publisher": "Tata Motors Small Trucks",
+      "title": "Tata ACE EV 1000 Official Specifications",
+      "url": "https://smalltrucks.tatamotors.com/ace-ev-1000",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_ace_ev_1000_flatbed_2100_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0197",
+      "publisher": "TrucksDekho",
+      "title": "Tata Ace EV 1000 Flatbed 2100 Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/tata/ace-ev-1000/2100-flatbed",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_ace_ev_1000_flatbed_2100_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0198",
+      "publisher": "TruckJunction",
+      "title": "Ashok Leyland Dost+ Specifications",
+      "url": "https://trucks.tractorjunction.com/en/ashok-leyland-truck/dost",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0199",
+      "publisher": "91Trucks",
+      "title": "Ashok Leyland Dost+ LE Specifications",
+      "url": "https://www.91trucks.com/trucks/ashok-leyland/dost-plus/le",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0200",
+      "publisher": "TrucksDekho",
+      "title": "Ashok Leyland Dost+ Specs",
+      "url": "https://trucks.cardekho.com/en/trucks/ashok-leyland/dost",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0201",
+      "publisher": "TrucksFloor",
+      "title": "Ashok Leyland Dost+ Kerb Weight",
+      "url": "https://trucksfloor.com/en/ashok-leyland-truck/dost-plus",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "ashok_leyland_dost_plus_le_1_5_diesel_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0202",
+      "publisher": "Mahindra Last Mile Mobility",
+      "title": "Mahindra Jeeto Strong Diesel Cargo Official Page",
+      "url": "https://mahindralastmilemobility.com/jeeto-strong-diesel-cargo",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_jeeto_strong_diesel_2500_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0203",
+      "publisher": "91Trucks",
+      "title": "Mahindra Jeeto Strong Diesel Base Specs",
+      "url": "https://www.91trucks.com/trucks/mahindra/jeeto-strong-diesel/base",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_jeeto_strong_diesel_2500_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0204",
+      "publisher": "TrucksFloor",
+      "title": "Mahindra Jeeto Strong Diesel Kerb Weight",
+      "url": "https://trucksfloor.com/en/mahindra-truck/jeeto-strong/diesel",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "mahindra_jeeto_strong_diesel_2500_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0205",
+      "publisher": "Tata Motors Small Trucks",
+      "title": "Tata YODHA 2.0 Official Specifications",
+      "url": "https://smalltrucks.tatamotors.com/tata-yodha-2.0",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0206",
+      "publisher": "TractorKarvan",
+      "title": "Tata Yodha 2.0 Cargo Deck Specs",
+      "url": "https://tractorkarvan.com/commercial-vehicle/tata/pickup-truck/yodha/20",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0207",
+      "publisher": "TruckJunction",
+      "title": "Tata Yodha 2.0 Specs & Mileage",
+      "url": "https://trucks.tractorjunction.com/en/tata-truck/yodha-2-0",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "tata_yodha_2_0_2_2_diesel_4x2_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0208",
+      "publisher": "Isuzu Motors India",
+      "title": "ISUZU D-MAX S-CAB Official Specifications",
+      "url": "https://www.isuzu.in/scab",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0209",
+      "publisher": "Isuzu Motors India",
+      "title": "ISUZU D-MAX S-CAB 2026 Revised Brochure PDF",
+      "url": "https://www.isuzu.in/images/Brochure/pdf_area/S-CAB%20Brochure_2026_Revised.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0210",
+      "publisher": "TrucksBuses",
+      "title": "Isuzu S-Cab Hi-Ride Specifications",
+      "url": "https://www.trucksbuses.com/scv/pickups-and-mini-trucks/isuzu-s-cab-hi-ride-pickup/specifications",
+      "source_type": "commercial_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in"
+      ]
+    },
+    {
+      "source_id": "src_0211",
+      "publisher": "Escorts Kubota (Farmtrac)",
+      "title": "Farmtrac 45 Classic Official Product Page",
+      "url": "https://farmtrac.escortskubota.com/classic/classic-45",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "farmtrac_45_classic_45hp_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0212",
+      "publisher": "TractorKarvan",
+      "title": "Farmtrac 45 Classic Specs & CFMTTI SFC",
+      "url": "https://tractorkarvan.com/tractor/farmtrac-45-classic",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "farmtrac_45_classic_45hp_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0213",
+      "publisher": "TractorJunction",
+      "title": "Farmtrac 45 Classic Specifications",
+      "url": "https://www.tractorjunction.com/farmtrac-tractor/45-classic/",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "farmtrac_45_classic_45hp_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0214",
+      "publisher": "Kubota Agricultural Machinery India",
+      "title": "Kubota MU4501 2WD Official Leaflet PDF",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2024/8/445895408/SL/IA/XO/81681086/mu4501-2wd.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kubota_mu4501_2wd_45hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0215",
+      "publisher": "TractorKarvan",
+      "title": "Kubota MU4501 Specs & CFMTTI SFC",
+      "url": "https://tractorkarvan.com/tractor/kubota-mu-4501",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kubota_mu4501_2wd_45hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0216",
+      "publisher": "TractorJunction",
+      "title": "Kubota MU4501 2WD PTO Power",
+      "url": "https://www.tractorjunction.com/kubota-tractor/mu4501-2wd/",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "kubota_mu4501_2wd_45hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0217",
+      "publisher": "CNH Industrial (New Holland India)",
+      "title": "New Holland 3630 TX Plus Special Edition Official Leaflet PDF",
+      "url": "https://s3.ap-southeast-1.amazonaws.com/delen/uploads/af7225b9-dba6-4e7c-8693-5f195885ff03-New%20Holland%203630%20TX%20Plus%20Special%20Edition.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0218",
+      "publisher": "TractorKarvan",
+      "title": "New Holland 3630 TX Plus Special Edition Specs & SFC",
+      "url": "https://tractorkarvan.com/tractor/new-holland-3630-tx-plus-special-edition",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0219",
+      "publisher": "TractorJunction",
+      "title": "New Holland 3630 TX Special Edition PTO HP",
+      "url": "https://www.tractorjunction.com/new-holland-tractor/3630-tx-special-edition/",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "new_holland_3630_tx_plus_special_edition_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0220",
+      "publisher": "Eicher Tractors (TMTL)",
+      "title": "EICHER 380 Official Product Page",
+      "url": "https://eichertractors.in/eichertractors/eicher-tractor-380",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "eicher_380_standard_2wd_40hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0221",
+      "publisher": "CFMTTI Budni",
+      "title": "Official CFMTTI Budni Report T-1375/1902/2020 (Eicher 380)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2021/3/GR/JY/YK/98353561/eicher-380-tractor.pdf",
+      "source_type": "government_certification",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "eicher_380_standard_2wd_40hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0222",
+      "publisher": "TractorGuru",
+      "title": "Eicher 380 Ground Clearance & Warranty",
+      "url": "https://tractorguru.in/tractor/eicher-380",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "eicher_380_standard_2wd_40hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0223",
+      "publisher": "V.S.T. Tillers Tractors",
+      "title": "VST Shakti 130 DI Official 2024 Leaflet PDF",
+      "url": "https://www.vsttractors.com/wp-content/uploads/2024/08/130DI_leaflet.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0224",
+      "publisher": "SRFMTTI Anantapur",
+      "title": "SRFMTTI Official Test Report PT-91/707 (VST Shakti 130 DI)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2021/11/MP/EY/UH/10929663/vst-shakti-130-di-power-tiller.pdf",
+      "source_type": "government_certification",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0225",
+      "publisher": "SRFMTTI (2023 Report Archive)",
+      "title": "VST Shakti 130 DI Maintenance & Oil Capacity Excerpt",
+      "url": "https://www.scribd.com/document/980548288/VST-SHAKTI-130-DI-Power-Tiller-1",
+      "source_type": "government_certification",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0226",
+      "publisher": "TractorJunction",
+      "title": "VST 130 DI Power Tiller Fuel Tank & Torque",
+      "url": "https://www.tractorjunction.com/tractor-news/vst-130-di-power-tiller-engine-tilling-capacity-key-specs/",
+      "source_type": "agricultural_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-11-21",
+      "referenced_by": [
+        "vst_shakti_130_di_power_tiller_13hp_2025_in"
       ]
     }
   ]

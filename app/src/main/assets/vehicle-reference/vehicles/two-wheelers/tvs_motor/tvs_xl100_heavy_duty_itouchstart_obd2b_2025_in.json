@@ -1,0 +1,207 @@
+{
+  "id": "tvs_xl100_heavy_duty_itouchstart_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Ltd.",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "xl100_heavy_duty",
+    "name": "XL100 Heavy Duty",
+    "official_product_name": "TVS XL100 Heavy Duty i-Touchstart (OBD IIB)",
+    "variant": "XL100 Heavy Duty i-Touchstart (OBD2B, Spoke Wheels)",
+    "generation": "BS6 Phase 2 / OBD-IIB (Rev 0, Mar 2025)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "moped",
+    "vehicle_class": "L2",
+    "vehicle_type": "Heavy-Duty Utility Moped"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-cylinder, 4-stroke, Fuel Injection (ETFi), Air-cooled, SI",
+    "engine_code": null,
+    "engine_displacement_cc": 99.7,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve",
+    "power": 3.2,
+    "power_unit": "kW",
+    "power_alt": "4.3 bhp (4.4 PS)",
+    "power_rpm": 6000,
+    "torque": 6.5,
+    "torque_unit": "Nm",
+    "torque_rpm": 3500,
+    "transmission": "Single-speed gearbox with centrifugal shoe-type wet clutch",
+    "gear_count": 1,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 4.0,
+    "fuel_reserve_liters": 1.25,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 89.0,
+    "gross_weight_kg": 239.0,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (detachable rear seat / flatbed carrier)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1228,
+    "length_mm": 1895,
+    "width_mm": 670,
+    "height_mm": 1077,
+    "ground_clearance_mm": 150,
+    "seat_height_mm": 787
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD-IIB, E20)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 65.0,
+        "value_min": 65.0,
+        "value_max": 80.0,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "ZigWheels lists 65 km/L ARAI vs BikeDekho 80 km/L ARAI (BikeWale 57 km/L owner avg)",
+        "source_url": "https://www.zigwheels.com/tvs-bikes/xl100/mileage/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "TVS TRU4 Premium SAE 10W-30 API-SL, JASO MA2",
+    "engine_oil_capacity_liters": 0.9,
+    "engine_oil_capacity_notes": "900 ml per official OBD-IIB Owner's Manual",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "2.50-16 6PR 41L/42L Tubed (Spoke)",
+    "tire_size_rear": "2.50-16 6PR 41L/42L Tubed (Spoke)",
+    "tire_pressure_front_psi": 25.0,
+    "tire_pressure_rear_psi": "35 solo / 40 dual",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "3 free services up to 6,000 km; 10 paid services every 3,000 km / 3 mo (engine oil replacement every 6,000 km / 6 mo).",
+    "warranty": "3 years / 36,000 km",
+    "handbook_url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-XL100-OBD-IIB.pdf"
+  },
+  "aliases": [
+    "TVS XL 100 HD i-Touch Start",
+    "XL100 Heavy Duty Self Start",
+    "TVS XL100"
+  ],
+  "sources": [
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS XL100 OBD-IIB Official Owner's Manual PDF (Mar 2025)",
+      "url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-XL100-OBD-IIB.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "payload_kg",
+        "engine_oil_grade",
+        "engine_oil_capacity_liters",
+        "tire_size_front",
+        "tire_pressure",
+        "service_interval",
+        "warranty"
+      ],
+      "source_id": "src_0155"
+    },
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS XL100 Heavy Duty i-Touchstart Official Page",
+      "url": "https://www.tvsmotor.com/tvs-xl100/tvs-xl100-heavy-duty-i-touch-start",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "power",
+        "torque"
+      ],
+      "source_id": "src_0156"
+    },
+    {
+      "publisher": "BikeWale",
+      "title": "TVS XL100 Heavy Duty Specifications",
+      "url": "https://www.bikewale.com/tvs-bikes/xl-100-heavy-duty/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "seat_height_mm",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0157"
+    },
+    {
+      "publisher": "ZigWheels",
+      "title": "TVS XL100 Mileage",
+      "url": "https://www.zigwheels.com/tvs-bikes/xl100/mileage/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency"
+      ],
+      "source_id": "src_0158"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.transmission",
+      "adopted_value": "Single-speed gearbox with centrifugal wet clutch & chain drive (Official OBD-IIB Manual)",
+      "conflicting_value": "CVT (BikeWale error)",
+      "adopted_source_url": "https://www.tvsmotor.com/-/media/Feature/AfterAprilPdf/TVS-XL100-OBD-IIB.pdf",
+      "conflicting_source_url": "https://www.bikewale.com/tvs-bikes/xl-100-heavy-duty/",
+      "resolution_status": "resolved_primary",
+      "notes": "Official OBD-IIB Owner's Manual confirms single-speed centrifugal clutch + chain drive."
+    },
+    {
+      "field": "efficiency.fuel_economy",
+      "adopted_value": "65-80 km/L ARAI range (flagged conflict)",
+      "conflicting_value": "65 km/L (ZigWheels) vs 80 km/L (BikeDekho) vs 57 km/L owner avg (BikeWale)",
+      "adopted_source_url": "https://www.zigwheels.com/tvs-bikes/xl100/mileage/",
+      "conflicting_source_url": "https://www.bikedekho.com/tvs/xl-100/faqs/what-is-the-mileage-of-tvs-xl100~2663498",
+      "resolution_status": "unresolved",
+      "notes": "TVS does not publish an official ARAI mileage on its website or manual."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Gold-standard verification from March 2025 OBD-IIB Owner's Manual PDF (note: unlocks the 'moped' subcategory)."
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "id": "eicher_380_standard_2wd_40hp_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tafe_eicher",
+    "name": "TAFE Motors and Tractors Limited (TMTL — Eicher Tractors)",
+    "brand": "Eicher"
+  },
+  "model": {
+    "id": "380",
+    "name": "380",
+    "official_product_name": "EICHER 380",
+    "variant": "Eicher 380 Standard 2WD (40 HP)",
+    "generation": "Standard Series (TREM IIIA)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (40 HP)",
+    "vehicle_type": "2WD Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "Simpson T III A S325 / E1.F2.5, 4-stroke water-cooled NA DI diesel",
+    "engine_code": "S325 / E1.F2.5",
+    "engine_displacement_cc": 2500.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3 Diesel",
+    "power": 29.42,
+    "power_unit": "kW",
+    "power_alt": "40 HP",
+    "power_rpm": 2150,
+    "torque": 135.3,
+    "torque_unit": "Nm",
+    "torque_rpm": 1400,
+    "torque_notes": "135.3 Nm declared / 135.2 Nm observed at 1,100-1,400 rpm (CFMTTI)",
+    "transmission": "Partial Constant Mesh, Center Shift (8F + 2R)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_hp": 34.6,
+      "power_kw": 25.8,
+      "rpm_modes": "Live 6-spline 540 @ 1,944 ERPM (observed 26.4 kW / 35.4 HP)"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 46.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1930.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "Operator Seat (1)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 1650.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 1910,
+    "length_mm": 3475,
+    "width_mm": 1700,
+    "height_mm": 2205,
+    "ground_clearance_mm": 390,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Bharat TREM IIIA",
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 259.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "CFMTTI_Budni",
+        "source_type": "certified",
+        "conditions": "259 g/kWh observed at max PTO power vs 265 g/kWh declared (CFMTTI T-1375/1902/2020)",
+        "source_url": "https://5.imimg.com/data5/SELLER/Doc/2021/3/GR/JY/YK/98353561/eicher-380-tractor.pdf"
+      },
+      {
+        "metric_type": "operating_hours_per_tank",
+        "value": null,
+        "value_min": null,
+        "value_max": null,
+        "unit": "hours",
+        "test_cycle": null,
+        "source_type": "unknown",
+        "conditions": "Not officially documented",
+        "source_url": "https://eichertractors.in/eichertractors/eicher-tractor-380"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": "Golden Cruiser (30:70 water-coolant ratio per CFMTTI)",
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.00 x 16 (8 PR)",
+    "tire_size_rear": "13.6 x 28 (12 PR)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "2 years / 2,000 hours (TractorGuru; conflicting 5-yr portal claim flagged)",
+    "handbook_url": "https://5.imimg.com/data5/SELLER/Doc/2021/3/GR/JY/YK/98353561/eicher-380-tractor.pdf"
+  },
+  "aliases": [
+    "Eicher 380 Super DI",
+    "Eicher 380 2WD"
+  ],
+  "sources": [
+    {
+      "publisher": "Eicher Tractors (TMTL)",
+      "title": "EICHER 380 Official Product Page",
+      "url": "https://eichertractors.in/eichertractors/eicher-tractor-380",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "power",
+        "engine_displacement_cc",
+        "fuel_tank_liters",
+        "dimensions",
+        "kerb_weight_kg",
+        "hydraulic_lift_capacity_kg",
+        "tire_size_front"
+      ],
+      "source_id": "src_0220"
+    },
+    {
+      "publisher": "CFMTTI Budni",
+      "title": "Official CFMTTI Budni Report T-1375/1902/2020 (Eicher 380)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2021/3/GR/JY/YK/98353561/eicher-380-tractor.pdf",
+      "source_type": "government_certification",
+      "covers_fields": [
+        "engine_code",
+        "power_rpm",
+        "torque",
+        "pto",
+        "efficiency",
+        "certification_standard",
+        "coolant_spec"
+      ],
+      "source_id": "src_0221"
+    },
+    {
+      "publisher": "TractorGuru",
+      "title": "Eicher 380 Ground Clearance & Warranty",
+      "url": "https://tractorguru.in/tractor/eicher-380",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "ground_clearance_mm",
+        "warranty"
+      ],
+      "source_id": "src_0222"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.fuel_tank_liters_and_warranty",
+      "adopted_value": "46 L tank (Eicher official page); 2 yr / 2,000 hr warranty (TractorGuru)",
+      "conflicting_value": "45 L tank (TractorGuru/TractorJunction); 5-yr warranty (TractorKarvan comparison)",
+      "adopted_source_url": "https://eichertractors.in/eichertractors/eicher-tractor-380",
+      "conflicting_source_url": "https://tractorguru.in/tractor/eicher-380",
+      "resolution_status": "resolved_primary",
+      "notes": "Gold-standard verification combining official Eicher page and full CFMTTI Budni PDF."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official Eicher website and full CFMTTI Budni test report T-1375/1902/2020."
+  }
+}

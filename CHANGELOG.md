@@ -8,6 +8,16 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Added
+
+- **Vehicle reference database v1.1.0-batch2 is bundled with the app** (previously batch 1 with 30 records): 60 vehicle records, 226 sources, and 38 manufacturers across 8 categories, including the new batch 2 two-wheelers, three-wheelers, passenger vehicles, commercial vehicles, and agricultural machinery. The dataset ships in `app/src/main/assets/vehicle-reference/`, and a Gradle `Sync` task mirrors the root `vehicle-reference/` directory into assets before every build, so a fresh build never needs manual file copying. CI now validates both copies with the database validator and fails when they drift apart.
+- **Runtime reference refresh works for the first time.** The startup check (and the new **More → Refresh reference data** action, which reports the current `database_version` and the outcome via a toast) now compares the manifest published on GitHub with the version in use. On a version change it clears every cached index and vehicle record, caches the new manifest, re-downloads all listed category indexes, and re-enumerates the catalogue — so future data batches reach existing installs without a new APK. Vehicle records that are neither cached nor bundled (from a newer batch than the installed app) are fetched on demand and cached. Only schema 1.0.0 is accepted; incompatible remote schemas are refused and bundled data stays in use. All network work runs on `Dispatchers.IO` with short timeouts and failures are ignored — the app remains fully usable offline.
+
+### Changed
+
+- The manifest now declares the `INTERNET` permission, used solely for the optional reference-database update check against this project's public GitHub repository (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
+- The More screen's privacy note and the README/PRIVACY documents were updated to describe the new permission and the refresh behaviour.
+
 ### Planned
 
 - Genuine device screenshots and a full device acceptance pass.

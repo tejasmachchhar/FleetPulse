@@ -6,7 +6,7 @@ FleetPulse is an offline-first Android application. This policy describes what t
 
 ## Summary
 
-- FleetPulse has **no `INTERNET` permission**.
+- FleetPulse makes **no network requests that involve your data**. Its only network use is an optional, anonymous download of vehicle-reference database files from this project's public GitHub repository.
 - There is no account, sign-in, sync, cloud backend, analytics, advertising, or tracking SDK.
 - Vehicle, usage, maintenance, tariff, calibration, and settings data stay in the app's private local storage.
 - Backups and CSV exports leave the app only when **you** choose a destination through Android's system file picker.
@@ -40,7 +40,14 @@ The database is not encrypted with a separate app password. It relies on the And
 
 ## Network access
 
-The Android app declares no `INTERNET` permission and makes no HTTP requests. It does not use:
+The Android app declares the `INTERNET` permission for exactly one purpose: keeping the bundled vehicle reference database current. When you open **More → Refresh reference data**, or opportunistically once per app start while online, the app performs anonymous HTTPS GET requests to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` to download dataset files (manifest, category indexes, and vehicle records). These requests:
+
+- carry no account, identifier, token, or cookie — only a static `User-Agent` string;
+- download public dataset files only;
+- never upload any of your data;
+- are skipped entirely when the device is offline, in which case the bundled dataset keeps working unchanged.
+
+The app does not use:
 
 - analytics or crash reporting;
 - advertising or attribution SDKs;
@@ -51,7 +58,7 @@ The Android app declares no `INTERNET` permission and makes no HTTP requests. It
 
 WorkManager contributes local scheduling permissions to the merged manifest (for example `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, and `FOREGROUND_SERVICE`). They are used to run the daily local reminder check; FleetPulse does not transmit data over a network.
 
-The feedback and support screens use Android intents to hand an explicit action to another app: a browser for GitHub, an email app after the user reviews a draft, the Android share sheet, a clipboard, a UPI app, or the Buy Me a Coffee page. Those apps may have network access and their own privacy policies. FleetPulse still has no `INTERNET` permission and does not receive the contents of a GitHub issue, an email, a payment result, or a third-party page.
+The feedback and support screens use Android intents to hand an explicit action to another app: a browser for GitHub, an email app after the user reviews a draft, the Android share sheet, a clipboard, a UPI app, or the Buy Me a Coffee page. Those apps may have network access and their own privacy policies. FleetPulse does not receive the contents of a GitHub issue, an email, a payment result, or a third-party page.
 
 ## Feedback, diagnostics, and support
 

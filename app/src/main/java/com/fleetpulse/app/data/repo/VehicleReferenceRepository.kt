@@ -100,9 +100,21 @@ data class VehicleReferenceManifest(
     val phase: String,
     val totalRecords: Int,
     val categoryKeys: List<String>,
-) {
-    val categorySlugs: List<String> get() = categoryKeys
-}
+    /**
+     * Raw `category_counts` keys, matching the shipped index file names.
+     * [categoryKeys] additionally normalises punctuation; for the current
+     * dataset both lists are identical.
+     */
+    val categorySlugs: List<String> = categoryKeys,
+)
+
+/** Outcome of [VehicleReferenceRepository.refreshRemoteIfStale]. */
+enum class VehicleReferenceRefreshStatus { UPDATED, UP_TO_DATE, OFFLINE, UNSUPPORTED_SCHEMA }
+
+data class VehicleReferenceRefreshResult(
+    val status: VehicleReferenceRefreshStatus,
+    val databaseVersion: String?,
+)
 
 class VehicleReferenceRepository(private val context: Context) {
 
@@ -119,14 +131,27 @@ class VehicleReferenceRepository(private val context: Context) {
         dataStore.edit { it[keyFor(name)] = value }
     }
 
-    fun normalizeSlug(slug: String): String =
-        slug.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "-").takeIf { it.isNotBlank() } ?: "other"
+    /** Removes every cached index and vehicle record so a version change cannot mix batches. */
+    private suspend fun clearCachedReferenceData() {
+        val prefixes = listOf("vehicle_ref_index_", "vehicle_ref_record_")
+        val staleKeys = dataStore.data.first().asMap().keys
+            .map { it.name }
+            .filter { name -> prefixes.any(name::startsWith) }
+            .map(::stringPreferencesKey)
+        if (staleKeys.isEmpty()) return
+        dataStore.edit { prefs -> staleKeys.forEach { prefs.remove(it) } }
+    }
 
-    fun validateRecordPath(path: String): Boolean {
-        if (path.isBlank() || path.startsWith("/") || path.contains("..")) return false
-        if (!path.startsWith("vehicles/") && !path.startsWith("manufacturers/")) return false
-        if (!path.endsWith(".json")) return false
-        return path.split('/').all { it.isNotBlank() && !it.contains('\\') }
+    companion object {
+        fun normalizeSlug(slug: String): String =
+            slug.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "-").takeIf { it.isNotBlank() } ?: "other"
+
+        fun validateRecordPath(path: String): Boolean {
+            if (path.isBlank() || path.startsWith("/") || path.contains("..")) return false
+            if (!path.startsWith("vehicles/") && !path.startsWith("manufacturers/")) return false
+            if (!path.endsWith(".json")) return false
+            return path.split('/').all { it.isNotBlank() && !it.contains('\\') }
+        }
     }
 
     /** Total access: never throws, never blocks composition for a network stall. */
@@ -159,33 +184,91 @@ class VehicleReferenceRepository(private val context: Context) {
                 ?.let { VehicleReferenceParser.parseVehicleRecord(it) }
                 ?: readAsset("vehicle-reference/$recordPath")
                     ?.let { VehicleReferenceParser.parseVehicleRecord(it) }
+                ?: fetchAndCacheVehicleRecord(recordPath)
         } catch (_: Exception) { null }
     }
 
-    /** Start a cached refresh in the background. Failures are ignored. */
-    suspend fun refreshRemoteIfStale(force: Boolean = false) = withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val manifest = loadManifest()
-        val schemaVersion = manifest?.schemaVersion ?: return@withContext
-        val cached = cachedValue("vehicle_ref_manifest")
-        if (!force && cached != null) return@withContext
-        val text = fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "manifest.json")
-            ?: return@withContext
-        val parsed = try { VehicleReferenceParser.parseManifest(text) } catch (_: Exception) { return@withContext }
-        if (parsed.schemaVersion != schemaVersion) return@withContext
-        cacheValue("vehicle_ref_manifest", text)
-        cacheIndex(text)
-        allCatalogEntries = null
-    }
+    /**
+     * Fetches a single vehicle record that is neither cached nor bundled (for
+     * example from a database batch newer than this APK). Network work runs on
+     * [kotlinx.coroutines.Dispatchers.IO] with the shared short timeouts and
+     * failures simply leave the record unavailable.
+     */
+    private suspend fun fetchAndCacheVehicleRecord(recordPath: String): VehicleReferenceVehicleRecord? =
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val text = fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + recordPath)
+                ?: return@withContext null
+            val record = try {
+                VehicleReferenceParser.parseVehicleRecord(text)
+            } catch (_: Exception) {
+                return@withContext null
+            }
+            cacheValue("vehicle_ref_record_$recordPath", text)
+            record
+        }
+
+    /**
+     * Checks the remote reference database and refreshes the DataStore cache
+     * when the published `database_version` differs from the version in use
+     * (cached or bundled), or whenever [force] is set.
+     *
+     * The remote `schema_version` must be supported; anything else is refused
+     * so an incompatible future batch can never be written into the cache.
+     * Every network failure is ignored — the app keeps working from the
+     * bundled assets and never blocks the UI.
+     */
+    suspend fun refreshRemoteIfStale(force: Boolean = false): VehicleReferenceRefreshResult =
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val localVersion = loadManifest()?.databaseVersion
+            val text = fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "manifest.json")
+                ?: return@withContext VehicleReferenceRefreshResult(
+                    VehicleReferenceRefreshStatus.OFFLINE,
+                    localVersion,
+                )
+            val parsed = try {
+                VehicleReferenceParser.parseManifest(text)
+            } catch (_: Exception) {
+                return@withContext VehicleReferenceRefreshResult(
+                    VehicleReferenceRefreshStatus.OFFLINE,
+                    localVersion,
+                )
+            }
+            if (!VehicleReferenceParser.isSupportedSchema(parsed.schemaVersion)) {
+                return@withContext VehicleReferenceRefreshResult(
+                    VehicleReferenceRefreshStatus.UNSUPPORTED_SCHEMA,
+                    localVersion,
+                )
+            }
+            val changed = parsed.databaseVersion != localVersion
+            if (!changed && !force) {
+                return@withContext VehicleReferenceRefreshResult(
+                    VehicleReferenceRefreshStatus.UP_TO_DATE,
+                    localVersion,
+                )
+            }
+            // Drop every cached index and record first so stale batch data
+            // cannot survive a version change, then cache the new manifest and
+            // all index files it lists.
+            clearCachedReferenceData()
+            cacheValue("vehicle_ref_manifest", text)
+            cacheIndex(text)
+            allCatalogEntries = null
+            VehicleReferenceRefreshResult(
+                if (changed) VehicleReferenceRefreshStatus.UPDATED else VehicleReferenceRefreshStatus.UP_TO_DATE,
+                parsed.databaseVersion,
+            )
+        }
 
     private suspend fun cacheIndex(manifestText: String) {
-        // Refresh indexes that are not cached. Do not overwrite user edits (there are none
-        // for reference data; this only caches the browsing catalogue).
+        // Fetch and cache every index listed in the manifest's
+        // `category_counts`. Callers clear the index cache first, so this
+        // always overwrites with the version matching the cached manifest.
         val root = try { JSONObject(manifestText) } catch (_: Exception) { return }
         val categoryObject = root.optJSONObject("category_counts")
         val categoryArray = root.optJSONArray("category_counts") ?: JSONArray()
         val slugs = mutableSetOf<String>()
         if (categoryObject != null) {
-            val names = categoryObject.names() ?: categoryArray ?: categoryArray
+            val names = categoryObject.names() ?: JSONArray()
             for (i in 0 until names.length()) {
                 slugs.add(normalizeSlug(names.getString(i)))
             }
@@ -195,11 +278,8 @@ class VehicleReferenceRepository(private val context: Context) {
             }
         }
         slugs.forEach { slug ->
-            val key = "vehicle_ref_index_$slug"
-            if (cachedValue(key) == null) {
-                fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "indexes/$slug.json")
-                    ?.let { text -> cacheValue(key, text) }
-            }
+            fetchJson(SupportConfig.VEHICLE_REFERENCE_BASE_URL + "indexes/$slug.json")
+                ?.let { text -> cacheValue("vehicle_ref_index_$slug", text) }
         }
     }
 
@@ -240,27 +320,38 @@ class VehicleReferenceRepository(private val context: Context) {
     private var allCatalogEntries: List<VehicleReferenceCatalogEntry>? = null
 
     /**
-     * Every catalogue entry, merged across the `indexes/` directory.
+     * Every catalogue entry, merged across the `indexes/` set.
      *
-     * The directory is enumerated from assets on purpose: `manifest.categoryKeys`
-     * normalises `two-wheelers` to `two_wheelers`, which matches no asset file.
+     * Index slugs come from the cached manifest first, so categories added in
+     * database batches newer than this APK are discoverable even when their
+     * index files exist only in the remote cache. The bundled assets directory
+     * is always merged in as the offline fallback, guaranteeing every shipped
+     * index is enumerated even without a cached manifest.
      */
     suspend fun loadAllCatalogEntries(): List<VehicleReferenceCatalogEntry> =
         withContext(kotlinx.coroutines.Dispatchers.IO) {
             allCatalogEntries?.let { return@withContext it }
             val entries = try {
                 val directory = "vehicle-reference/indexes"
-                context.assets.list(directory)
+                val manifestSlugs = cachedValue("vehicle_ref_manifest")
+                    ?.let { text ->
+                        try { VehicleReferenceParser.parseManifest(text).categorySlugs } catch (_: Exception) { null }
+                    }
+                    .orEmpty()
+                val assetSlugs = context.assets.list(directory)
                     ?.filter { it.endsWith(".json") }
-                    ?.sorted()
-                    ?.flatMap { fileName ->
-                        val slug = fileName.removeSuffix(".json")
+                    ?.map { it.removeSuffix(".json") }
+                    .orEmpty()
+                (manifestSlugs + assetSlugs)
+                    .map { normalizeSlug(it) }
+                    .distinct()
+                    .sorted()
+                    .flatMap { slug ->
                         val text = cachedValue("vehicle_ref_index_$slug")
-                            ?: readAsset("$directory/$fileName")
+                            ?: readAsset("$directory/$slug.json")
                         text?.let { VehicleReferenceParser.parseIndex(it) } ?: emptyList()
                     }
-                    ?.distinctBy { it.id }
-                    ?: emptyList()
+                    .distinctBy { it.id }
             } catch (_: Exception) {
                 emptyList()
             }
@@ -273,20 +364,33 @@ object VehicleReferenceParser {
 
     private const val SUPPORTED_SCHEMA_VERSION = "1.0.0"
 
+    /**
+     * Remote batches are only written into the cache when their schema matches
+     * the version the parser understands; anything newer is refused so an
+     * incompatible future dataset can never replace working cached data.
+     */
+    fun isSupportedSchema(version: String): Boolean = version == SUPPORTED_SCHEMA_VERSION
+
     fun parseManifest(text: String): VehicleReferenceManifest {
         val root = JSONObject(text)
         val categoryKeys = mutableListOf<String>()
+        val categorySlugs = mutableListOf<String>()
         val categoryObject = root.optJSONObject("category_counts")
         val categoryArray = root.optJSONArray("category_counts") ?: JSONArray()
         if (categoryObject != null) {
-            val names = categoryObject.names() ?: categoryArray ?: categoryArray
+            val names = categoryObject.names() ?: JSONArray()
             for (i in 0 until names.length()) {
                 val name = names.getString(i)
-                if (categoryObject.has(name)) categoryKeys.add(normalizeCategoryKey(name))
+                if (categoryObject.has(name)) {
+                    categorySlugs.add(name)
+                    categoryKeys.add(normalizeCategoryKey(name))
+                }
             }
         } else {
             for (i in 0 until categoryArray.length()) {
-                categoryKeys.add(normalizeCategoryKey(categoryArray.optString(i)))
+                val slug = categoryArray.optString(i)
+                categorySlugs.add(slug)
+                categoryKeys.add(normalizeCategoryKey(slug))
             }
         }
         return VehicleReferenceManifest(
@@ -297,6 +401,7 @@ object VehicleReferenceParser {
             phase = root.optString("phase"),
             totalRecords = root.optInt("total_records"),
             categoryKeys = categoryKeys.ifEmpty { listOf("other") },
+            categorySlugs = categorySlugs.ifEmpty { listOf("other") },
         )
     }
 

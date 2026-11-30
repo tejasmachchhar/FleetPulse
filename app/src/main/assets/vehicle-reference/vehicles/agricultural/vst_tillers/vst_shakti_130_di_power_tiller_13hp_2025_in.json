@@ -1,0 +1,210 @@
+{
+  "id": "vst_shakti_130_di_power_tiller_13hp_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "vst_tillers",
+    "name": "V.S.T. Tillers Tractors Limited",
+    "brand": "VST Shakti"
+  },
+  "model": {
+    "id": "130_di",
+    "name": "130 DI",
+    "official_product_name": "VST SHAKTI 130 DI Power Tiller",
+    "variant": "VST Shakti 130 DI Power Tiller (13 HP Hand-Crank)",
+    "generation": "Current Production (Aug 2024 Leaflet)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "130 DI"
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "power_tiller",
+    "vehicle_class": "Walk-Behind Power Tiller (13 HP)",
+    "vehicle_type": "2-Wheel Diesel Power Tiller"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "4-stroke, single-cylinder, horizontal OHV DI water-cooled diesel",
+    "engine_code": null,
+    "engine_displacement_cc": 673.4,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder Horizontal",
+    "power": 9.0,
+    "power_unit": "kW",
+    "power_alt": "13 HP @ 2,400 RPM (9.0 kW observed natural / 8.7 kW ambient per SRFMTTI)",
+    "power_rpm": 2400,
+    "torque": 41.2,
+    "torque_unit": "Nm",
+    "torque_rpm": 1600,
+    "torque_notes": "4.2 kg-m (~41.2 Nm) @ 1,600 rpm; rotary shaft max torque 299 Nm observed (SRFMTTI)",
+    "transmission": "Constant & Sliding Mesh, Gear Drive, Dry Multi-Plate Clutch (6F + 2R)",
+    "gear_count": 6,
+    "drive_type": "2-Wheel Walk-Behind",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_hp": null,
+      "power_kw": 7.3,
+      "rpm_modes": "Rotary shaft max observed 7.3 kW (2 rotary speeds)"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 11.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 430.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 0,
+    "seating_layout": "Walk-behind operator",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2-wheel single-axle",
+    "wheelbase_mm": null,
+    "length_mm": 2370,
+    "width_mm": 880,
+    "height_mm": 1260,
+    "ground_clearance_mm": null,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "IS:13539 (SRFMTTI Anantapur)",
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 264.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "SRFMTTI_Anantapur",
+        "source_type": "certified",
+        "conditions": "264 g/kWh observed at rated power vs 299 g/kWh declared (SRFMTTI PT-91/707)",
+        "source_url": "https://5.imimg.com/data5/SELLER/Doc/2021/11/MP/EY/UH/10929663/vst-shakti-130-di-power-tiller.pdf"
+      },
+      {
+        "metric_type": "operating_hours_per_tank",
+        "value": null,
+        "value_min": null,
+        "value_max": null,
+        "unit": "hours",
+        "test_cycle": null,
+        "source_type": "unknown",
+        "conditions": "Not officially documented",
+        "source_url": "https://www.vsttractors.com/wp-content/uploads/2024/08/130DI_leaflet.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 20W40 (Transmission: 6.0 L SAE 90)",
+    "engine_oil_capacity_liters": 2.4,
+    "engine_oil_capacity_notes": "2.4 L oil sump capacity (SRFMTTI 2023 test report excerpt)",
+    "coolant_spec": "Water-cooled condenser thermo-siphon",
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.00-12, 4 PR (2 traction wheels)",
+    "tire_size_rear": null,
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 100,
+    "service_interval_unit": "hours",
+    "service_interval_months": null,
+    "service_schedule_summary": "Engine oil change first after 50 operating hours, subsequently every 100 operating hours (SRFMTTI report).",
+    "warranty": null,
+    "handbook_url": "https://www.vsttractors.com/wp-content/uploads/2024/08/130DI_leaflet.pdf"
+  },
+  "aliases": [
+    "VST 130 DI",
+    "VST Shakti 130 DI-S",
+    "VST Power Tiller 130 DI"
+  ],
+  "sources": [
+    {
+      "publisher": "V.S.T. Tillers Tractors",
+      "title": "VST Shakti 130 DI Official 2024 Leaflet PDF",
+      "url": "https://www.vsttractors.com/wp-content/uploads/2024/08/130DI_leaflet.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "dimensions",
+        "kerb_weight_kg",
+        "tire_size_front"
+      ],
+      "source_id": "src_0223"
+    },
+    {
+      "publisher": "SRFMTTI Anantapur",
+      "title": "SRFMTTI Official Test Report PT-91/707 (VST Shakti 130 DI)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2021/11/MP/EY/UH/10929663/vst-shakti-130-di-power-tiller.pdf",
+      "source_type": "government_certification",
+      "covers_fields": [
+        "power",
+        "pto",
+        "efficiency",
+        "certification_standard"
+      ],
+      "source_id": "src_0224"
+    },
+    {
+      "publisher": "SRFMTTI (2023 Report Archive)",
+      "title": "VST Shakti 130 DI Maintenance & Oil Capacity Excerpt",
+      "url": "https://www.scribd.com/document/980548288/VST-SHAKTI-130-DI-Power-Tiller-1",
+      "source_type": "government_certification",
+      "covers_fields": [
+        "engine_oil_grade",
+        "engine_oil_capacity_liters",
+        "service_interval"
+      ],
+      "source_id": "src_0225"
+    },
+    {
+      "publisher": "TractorJunction",
+      "title": "VST 130 DI Power Tiller Fuel Tank & Torque",
+      "url": "https://www.tractorjunction.com/tractor-news/vst-130-di-power-tiller-engine-tilling-capacity-key-specs/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "fuel_tank_liters",
+        "torque"
+      ],
+      "source_id": "src_0226"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.sfc_and_weight",
+      "adopted_value": "264 g/kWh observed (SRFMTTI PT-91/707); 430 kg with rotary & 2,370x880x1,260 mm (2024 OEM Leaflet)",
+      "conflicting_value": "TractorKarvan prints unit error '190 gm/kWh' (actually 190 g/hp/hr) and 405 kg / 2,720 mm",
+      "adopted_source_url": "https://5.imimg.com/data5/SELLER/Doc/2021/11/MP/EY/UH/10929663/vst-shakti-130-di-power-tiller.pdf",
+      "conflicting_source_url": "https://tractorkarvan.com/implement/vst-shakti-130-di",
+      "resolution_status": "resolved_primary",
+      "notes": "Unlocks 'power_tiller' subcategory; verified via official 2024 VST leaflet and SRFMTTI government test report."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official Aug 2024 VST Leaflet PDF and SRFMTTI Anantapur government test report."
+  }
+}

@@ -78,14 +78,14 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `bundled catalogue exposes stable manufacturer ids`() {
-        assertEquals(30, allEntries.size)
+        assertEquals(60, allEntries.size)
         assertTrue(allEntries.all { it.manufacturerId.isNotBlank() })
         assertTrue(allEntries.all { it.searchTokens.isNotEmpty() })
     }
 
     @Test
-    fun `ather 450x finds the 450X`() {
-        assertSingle("ather 450x", "ather_450x_3_7_kwh_2025_in")
+    fun `ather 450x finds both 450X variants`() {
+        assertSet("ather 450x", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
     }
 
     @Test
@@ -140,14 +140,14 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `search is case insensitive`() {
-        assertSingle("ATHER", "ather_450x_3_7_kwh_2025_in")
-        assertSingle("aThEr 450X", "ather_450x_3_7_kwh_2025_in")
+        assertSet("ATHER", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
+        assertSet("aThEr 450X", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
     }
 
     @Test
     fun `search tolerates extra spaces and punctuation`() {
-        assertSingle("  ather   450x ", "ather_450x_3_7_kwh_2025_in")
-        assertSingle("450x,", "ather_450x_3_7_kwh_2025_in")
+        assertSet("  ather   450x ", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
+        assertSet("450x,", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
     }
 
     @Test
@@ -169,7 +169,7 @@ class VehicleCatalogSearchTest {
         assertEquals(listOf("honda_activa_110_dlx_obd2b_2025_in"), honda.map { it.id })
 
         val ather = VehicleCatalogSearch.filterManufacturer(twoWheelers, "ather_energy")
-        assertEquals(listOf("ather_450x_3_7_kwh_2025_in"), ather.map { it.id })
+        assertEquals(setOf(ATHER_450X_3_7, ATHER_450X_3_5), ather.map { it.id }.toSet())
     }
 
     @Test
@@ -217,6 +217,12 @@ class VehicleCatalogSearchTest {
         assertEquals("query=$query -> ${results.map { it.id }}", listOf(expectedId), results.map { it.id })
     }
 
+    /** Order-independent assertion for queries that legitimately match several bundled entries. */
+    private fun assertSet(query: String, expectedIds: Set<String>) {
+        val results = VehicleCatalogSearch.search(allEntries, query)
+        assertEquals("query=$query -> ${results.map { it.id }}", expectedIds, results.map { it.id }.toSet())
+    }
+
     private fun entry(
         id: String,
         brand: String,
@@ -259,5 +265,10 @@ class VehicleCatalogSearchTest {
             directory = current.parentFile
         }
         error("Could not locate bundled vehicle-reference indexes from ${System.getProperty("user.dir")}")
+    }
+
+    private companion object {
+        const val ATHER_450X_3_7 = "ather_450x_3_7_kwh_2025_in"
+        const val ATHER_450X_3_5 = "ather_450x_3_5_kwh_post_jul2026_2026_in"
     }
 }

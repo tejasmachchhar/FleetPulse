@@ -1,0 +1,193 @@
+{
+  "id": "hero_vida_v2_pro_3_94_kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Ltd.",
+    "brand": "VIDA"
+  },
+  "model": {
+    "id": "vida_v2",
+    "name": "VIDA V2",
+    "official_product_name": "VIDA V2 Pro",
+    "variant": "VIDA V2 Pro (3.94 kWh)",
+    "generation": "V2 (2025-2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "electric_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Electric Commuter Scooter"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 6.0,
+    "power_unit": "kW",
+    "power_alt": "6.0 kW peak / 3.9 kW continuous",
+    "power_rpm": null,
+    "torque": 25.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic (Integrated gearbox)",
+    "gear_count": 1,
+    "drive_type": "Belt Drive",
+    "aftertreatment": null,
+    "motor": {
+      "type": "PMSM with integrated gearbox & controller (IP68)",
+      "peak_power_kw": 6.0,
+      "continuous_power_kw": 3.9,
+      "peak_torque_nm": 25.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 3.94,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion (2 x 1.97 kWh removable IP67 packs)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 3.94,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 125.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 26.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1301,
+    "length_mm": null,
+    "width_mm": null,
+    "height_mm": null,
+    "ground_clearance_mm": 155,
+    "seat_height_mm": 777
+  },
+  "efficiency": {
+    "certification_standard": "AIS 156 (IP67 Battery, IP68 Motor)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 165.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC",
+        "source_type": "certified",
+        "conditions": "Official VIDA V2 Pro Spec Sheet PDF",
+        "source_url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": 114.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "OEM_RealWorld",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Hero VIDA claimed real-world range",
+        "source_url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": null,
+    "tire_size_rear": null,
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "Vehicle: 5 yr / 50,000 km; Battery: 3 yr / 30,000 km std (ext. up to 5 yr / 60,000 km)",
+    "handbook_url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf"
+  },
+  "aliases": [
+    "Hero Vida V2 Pro",
+    "Vida V2 Pro 3.94 kWh",
+    "Hero Vida V2"
+  ],
+  "sources": [
+    {
+      "publisher": "VIDA (Hero MotoCorp)",
+      "title": "VIDA V2 Official Spec Sheet PDF",
+      "url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "kerb_weight_kg",
+        "efficiency",
+        "warranty"
+      ],
+      "source_id": "src_0142"
+    },
+    {
+      "publisher": "BikeDekho",
+      "title": "VIDA V2 Specifications",
+      "url": "https://www.bikedekho.com/vida/vida-v2/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "drive_type",
+        "battery_chemistry"
+      ],
+      "source_id": "src_0143"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "26 L (Official VIDA V2 Spec Sheet PDF)",
+      "conflicting_value": "27.2 L (ElectricVehicleTalks)",
+      "adopted_source_url": "https://www.vidaworld.com/content/dam/vida2-0/product-list-pages/desktop/vida-2/Vida_V2_Spec_Sheet.pdf",
+      "conflicting_source_url": "https://find.electricvehicletalks.com/compare/hero-motocorp-vida-v2-pro-3-94-kwh-vs-odysse-electric-sun-60v-48ah",
+      "resolution_status": "resolved_primary",
+      "notes": "Official VIDA Spec Sheet PDF governs; LxWxH and tyre section sizes omitted in spec sheet and kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified directly from Hero VIDA V2 Official Spec Sheet PDF (2 x 1.97 kWh removable packs)."
+  }
+}

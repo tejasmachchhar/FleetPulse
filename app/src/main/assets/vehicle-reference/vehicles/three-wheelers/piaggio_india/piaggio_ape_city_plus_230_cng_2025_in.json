@@ -1,0 +1,184 @@
+{
+  "id": "piaggio_ape_city_plus_230_cng_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "piaggio_india",
+    "name": "Piaggio Vehicles Pvt. Ltd. (India)",
+    "brand": "Piaggio"
+  },
+  "model": {
+    "id": "ape_city_plus",
+    "name": "Apé City+",
+    "official_product_name": "Piaggio Apé City+ CNG",
+    "variant": "Apé City+ 3-Seater / 1920 / CNG (230cc BS6)",
+    "generation": "BS6 (3-Valve 230cc)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "passenger_auto_rickshaw",
+    "vehicle_class": "L5M",
+    "vehicle_type": "High-Speed Passenger Auto-Rickshaw"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "cng_petrol_bi_fuel",
+    "e20_compliant": null,
+    "engine_type": "Single-cylinder, 4-stroke, 3-valve, forced air-cooled",
+    "engine_code": null,
+    "engine_displacement_cc": 230.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder",
+    "power": 6.84,
+    "power_unit": "kW",
+    "power_alt": "9.17 hp",
+    "power_rpm": 4700,
+    "torque": 17.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 2300,
+    "transmission": "Manual Constant Mesh, wet multiplate clutch (4F + 1R)",
+    "gear_count": 4,
+    "drive_type": null,
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 2.8,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": 40.0,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 480.0,
+    "gross_weight_kg": 780.0,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "D+3",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "3-wheel",
+    "wheelbase_mm": 1920,
+    "length_mm": 2880,
+    "width_mm": 1435,
+    "height_mm": 1920,
+    "ground_clearance_mm": 200,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 40.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_kg",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TrucksDekho & TruckJunction (TruckJunction mislabels unit as KMPL)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/piaggio/ape-city-plus"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "4.50-10, 4 PR",
+    "tire_size_rear": "4.50-10, 4 PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "36 months / 1,00,000 km",
+    "handbook_url": null
+  },
+  "aliases": [
+    "Piaggio Ape City Plus CNG",
+    "Apé City+ CNG"
+  ],
+  "sources": [
+    {
+      "publisher": "TrucksDekho",
+      "title": "Piaggio Apé City+ CNG Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/piaggio/ape-city-plus",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "identity",
+        "engine_displacement_cc",
+        "fuel_tank_liters",
+        "cng_capacity_liters_water_eq",
+        "dimensions",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0162"
+    },
+    {
+      "publisher": "91Trucks",
+      "title": "Piaggio Apé City+ 3-Seater/1920/CNG Specs",
+      "url": "https://www.91trucks.com/auto-rickshaws/piaggio/ape-city-plus-cng/3seater-1920-cng",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "dimensions",
+        "torque"
+      ],
+      "source_id": "src_0163"
+    },
+    {
+      "publisher": "TruckJunction",
+      "title": "Piaggio Apé City+ 3-Seater/1920/CNG Specs",
+      "url": "https://trucks.tractorjunction.com/en/piaggio-truck/ape-city-plus-3-seater1920cng",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "power",
+        "transmission",
+        "gross_weight_kg"
+      ],
+      "source_id": "src_0164"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "lineup_and_torque",
+      "adopted_value": "17.0 Nm @ 2,300 rpm (TrucksDekho & 91Trucks); L5M class",
+      "conflicting_value": "17.51 Nm (TruckJunction); Piaggio CV official site currently routes Apé City+ to 435cc Diesel only",
+      "adopted_source_url": "https://trucks.cardekho.com/en/trucks/piaggio/ape-city-plus",
+      "conflicting_source_url": "https://piaggio-cv.co.in/passenger/ape-city-3-wheeler-auto/",
+      "resolution_status": "unresolved",
+      "notes": "Piaggio India's current official 230cc CNG passenger autos are marketed as Apé NXT+ CNG and Apé Metro CNG."
+    }
+  ],
+  "verification": {
+    "status": "secondary_source",
+    "confidence": "medium",
+    "last_verified": "2026-11-21",
+    "notes": "Cross-verified across 91Trucks, TrucksDekho, and TruckJunction; OEM site currently displays only 435cc Diesel under Apé City+."
+  }
+}

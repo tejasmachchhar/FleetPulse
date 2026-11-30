@@ -1,0 +1,195 @@
+{
+  "id": "tvs_king_ev_max_9_2_kwh_lfp_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Ltd.",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "king_ev_max",
+    "name": "King EV Max",
+    "official_product_name": "TVS King EV MAX",
+    "variant": "Standard (9.2 kWh LFP, 2000 mm WB, 3-Seater)",
+    "generation": "1st Gen (Launched Jan 2025)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "electric_three_wheeler",
+    "vehicle_class": "L5M",
+    "vehicle_type": "High-Speed Electric Passenger Auto-Rickshaw"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 11.0,
+    "power_unit": "kW",
+    "power_alt": "11 kW max",
+    "power_rpm": null,
+    "torque": 40.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic (1F + 1R, Eco/City/Power modes)",
+    "gear_count": 1,
+    "drive_type": null,
+    "aftertreatment": null,
+    "motor": {
+      "type": "PMSM (Permanent Magnet Synchronous Motor)",
+      "peak_power_kw": 11.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 40.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 9.2,
+      "usable_kwh": null,
+      "voltage_v": 51.2,
+      "capacity_ah": null,
+      "chemistry": "LFP (Lithium-Ion LFP)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 9.2,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 51.2,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 457.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "D+3",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "3-wheel",
+    "wheelbase_mm": 2000,
+    "length_mm": 2780,
+    "width_mm": 1320,
+    "height_mm": 1800,
+    "ground_clearance_mm": 185,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Zero Tailpipe Emission",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 179.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": null,
+        "source_type": "certified",
+        "conditions": "Official TVS Certified Range (60 km/h Power mode top speed)",
+        "source_url": "https://www.tvsmotor.com/three-wheelers/king-ev-max"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "120/80 R12 6PR Radial Tubeless",
+    "tire_size_rear": "120/80 R12 6PR Radial Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "6 years / 1,50,000 km (comprehensive/extended per official FAQ)",
+    "handbook_url": "https://www.tvsmotor.com/three-wheelers/-/media/Feature/tvs-three-wheeler/Brochure/king-ev-max/King-EV-MAX---English.pdf"
+  },
+  "aliases": [
+    "TVS King EV Max",
+    "TVS King Electric"
+  ],
+  "sources": [
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS King EV MAX Official Product Page",
+      "url": "https://www.tvsmotor.com/three-wheelers/king-ev-max",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "kerb_weight_kg",
+        "efficiency",
+        "tire_size_front",
+        "warranty"
+      ],
+      "source_id": "src_0159"
+    },
+    {
+      "publisher": "TVS Motor Company",
+      "title": "TVS King EV MAX English Brochure PDF",
+      "url": "https://www.tvsmotor.com/three-wheelers/-/media/Feature/tvs-three-wheeler/Brochure/king-ev-max/King-EV-MAX---English.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "width_mm",
+        "kerb_weight_kg",
+        "power",
+        "torque"
+      ],
+      "source_id": "src_0160"
+    },
+    {
+      "publisher": "91Trucks",
+      "title": "TVS King EV Max Specifications",
+      "url": "https://www.91trucks.com/auto-rickshaws/tvs/king-ev-max",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "seating_capacity",
+        "width_mm"
+      ],
+      "source_id": "src_0161"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "classification.vehicle_class_and_charge_time",
+      "adopted_value": "L5M (60 km/h); 0-100% in 3 hr 30 min (TVS Official Spec Table)",
+      "conflicting_value": "L3M tag & 3 hr 0 min charge (TrucksDekho); 3 hr 25 min banner on TVS page",
+      "adopted_source_url": "https://www.tvsmotor.com/three-wheelers/king-ev-max",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/tvs/king-ev-max",
+      "resolution_status": "resolved_primary",
+      "notes": "11 kW / 60 km/h passenger auto is CMVR L5M; GVW and payload omitted by OEM and kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified directly from TVS official page and English Brochure PDF."
+  }
+}

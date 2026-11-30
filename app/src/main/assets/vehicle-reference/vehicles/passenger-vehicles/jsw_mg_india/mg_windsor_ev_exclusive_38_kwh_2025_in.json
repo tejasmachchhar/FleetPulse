@@ -1,0 +1,192 @@
+{
+  "id": "mg_windsor_ev_exclusive_38_kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "jsw_mg_india",
+    "name": "JSW MG Motor India Private Limited",
+    "brand": "MG"
+  },
+  "model": {
+    "id": "windsor_ev",
+    "name": "Windsor EV",
+    "official_product_name": "MG Windsor EV Exclusive (38 kWh)",
+    "variant": "Exclusive (38 kWh)",
+    "generation": "1st Gen (2025-2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1 (Electric CUV)",
+    "vehicle_type": "Electric Crossover Utility Vehicle (CUV)"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 100.0,
+    "power_unit": "kW",
+    "power_alt": "136 PS (134 bhp)",
+    "power_rpm": null,
+    "torque": 200.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic (E-shifter)",
+    "gear_count": 1,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Front-axle Permanent Magnet Synchronous Motor (PMSM)",
+      "peak_power_kw": 100.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 200.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 38.0,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "LFP prismatic cells (IP67, liquid-cooled)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 38.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 604.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2700,
+    "length_mm": 4295,
+    "width_mm": 1850,
+    "height_mm": 1677,
+    "ground_clearance_mm": 186,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "Zero Emission Vehicle (ZEV)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 332.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "ARAI_MIDC_P1_P2",
+        "source_type": "certified",
+        "conditions": "Official MG Windsor EV 38 kWh Brochure (MIDC P1+P2)",
+        "source_url": "https://dealers.mgmotor.co.in/files/banner_images/349472/4700_1734166343_Windsor.pdf?utm_source=dealer_locator&utm_medium=feature_products"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": "Liquid-cooled battery pack (spec not published)",
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/55 R18 Diamond Cut Alloy",
+    "tire_size_rear": "215/55 R18 Diamond Cut Alloy",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 15000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "First check at 5,000 km, then every 15,000 km / 12 months (Official MG Service Manual).",
+    "warranty": null,
+    "handbook_url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/mg-windsor-ev-service-and-manual.pdf"
+  },
+  "aliases": [
+    "Windsor EV 38 kWh",
+    "MG Windsor EV",
+    "Wuling Cloud EV"
+  ],
+  "sources": [
+    {
+      "publisher": "JSW MG Motor India",
+      "title": "MG Windsor EV Official Brochure PDF",
+      "url": "https://dealers.mgmotor.co.in/files/banner_images/349472/4700_1734166343_Windsor.pdf?utm_source=dealer_locator&utm_medium=feature_products",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "battery_capacity_kwh",
+        "dimensions",
+        "cargo_capacity_liters",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0190"
+    },
+    {
+      "publisher": "JSW MG Motor India",
+      "title": "MG Windsor EV Service & Warranty Manual PDF",
+      "url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/mg-windsor-ev-service-and-manual.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "service_interval",
+        "handbook_url"
+      ],
+      "source_id": "src_0191"
+    },
+    {
+      "publisher": "Crystal MG Motor",
+      "title": "MG Windsor EV LFP Chemistry Reference",
+      "url": "https://blog.crystalmgmotor.com/mg-windsor-ev-car-price-features-specification/",
+      "source_type": "secondary_portal",
+      "covers_fields": [
+        "battery_chemistry"
+      ],
+      "source_id": "src_0192"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.width_mm_and_service_interval",
+      "adopted_value": "1,850 mm width (excl. mirrors) & 15,000 km / 12 mo service (Official Brochure & Service Manual)",
+      "conflicting_value": "2,126 mm width incl. mirrors (CarDekho); 10,000 km service (CarAndBike)",
+      "adopted_source_url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/mg-windsor-ev-service-and-manual.pdf",
+      "conflicting_source_url": "https://www.cardekho.com/mg/windsor-ev/specs",
+      "resolution_status": "resolved_primary",
+      "notes": "Official MG brochure and service manual govern; kerb/GVW and battery voltage kept null."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Locked to 38 kWh Exclusive (604 L boot); separate 52.9 kWh Pro SKU has 449 km range / 579 L boot."
+  }
+}

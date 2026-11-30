@@ -538,9 +538,12 @@ private fun MainScaffold(
                 )
             }
             composable("more") {
+                val referenceVersion by vm.referenceDatabaseVersion.collectAsStateWithLifecycle()
                 MoreScreen(
                     prefs = prefs,
                     sampleTotal = sampleTotal,
+                    referenceDatabaseVersion = referenceVersion,
+                    onRefreshReferenceData = { vm.refreshReferenceData(manual = true) },
                     onCalibration = { openDetail("calibration") },
                     onSettings = { openDetail("settings") },
                     onData = { openDetail("data") },

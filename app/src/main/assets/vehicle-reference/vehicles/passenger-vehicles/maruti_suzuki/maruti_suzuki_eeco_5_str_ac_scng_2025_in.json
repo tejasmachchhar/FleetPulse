@@ -1,0 +1,195 @@
+{
+  "id": "maruti_suzuki_eeco_5_str_ac_scng_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "eeco",
+    "name": "Eeco",
+    "official_product_name": "Maruti Suzuki Eeco 5-Seater AC S-CNG",
+    "variant": "5-Seater AC S-CNG (1.2L K12N 5MT)",
+    "generation": "1st Gen (K12N + 6-Airbags Update)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "van",
+    "vehicle_class": "M1 (Microvan / Utility MPV)",
+    "vehicle_type": "Utility Van"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "cng_petrol_bi_fuel",
+    "e20_compliant": true,
+    "engine_type": "K12N 1.2L Advanced K-Series Dual Jet, Dual VVT",
+    "engine_code": "K12N",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 16V",
+    "power": 52.7,
+    "power_unit": "kW",
+    "power_alt": "71.7 PS (CNG) / 60.5 kW (82.3 PS) Petrol",
+    "power_rpm": 6000,
+    "torque": 95.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 3000,
+    "torque_notes": "95 Nm @ 3,000 rpm (CNG) / 105.5 Nm @ 3,000 rpm (Petrol)",
+    "transmission": "5-speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "RWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 32.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": 65.0,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1085.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 275.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2350,
+    "length_mm": 3675,
+    "width_mm": 1475,
+    "height_mm": 1825,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (E20)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 26.78,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_kg",
+        "test_cycle": "ARAI_CMVR_115",
+        "source_type": "certified",
+        "conditions": "CNG mode, Official Arena Eeco Brochure PDF",
+        "source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf"
+      },
+      {
+        "metric_type": "fuel_economy",
+        "value": 19.71,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI_CMVR_115",
+        "source_type": "certified",
+        "conditions": "Petrol mode, Official Arena Eeco Brochure PDF",
+        "source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "155 R13C 8PR (Steel)",
+    "tire_size_rear": "155 R13C 8PR (Steel)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": null,
+    "handbook_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf"
+  },
+  "aliases": [
+    "Eeco S-CNG",
+    "Eeco 5 STR AC CNG",
+    "Maruti Eeco"
+  ],
+  "sources": [
+    {
+      "publisher": "Maruti Suzuki India",
+      "title": "Official Arena Eeco Brochure PDF",
+      "url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "fuel_tank_liters",
+        "cng_capacity_liters_water_eq",
+        "kerb_weight_kg",
+        "dimensions",
+        "efficiency",
+        "tire_size_front"
+      ],
+      "source_id": "src_0193"
+    },
+    {
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Eeco Specifications",
+      "url": "https://www.carwale.com/compare-cars/maruti-suzuki-eeco-vs-maruti-suzuki-eeco-2010-2022/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "drive_type",
+        "ground_clearance_mm",
+        "discrepancy_reference"
+      ],
+      "source_id": "src_0194"
+    },
+    {
+      "publisher": "CarDekho",
+      "title": "Maruti Suzuki Eeco Boot Space",
+      "url": "https://www.cardekho.com/maruti/maruti-eeco-specifications.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "cargo_capacity_liters"
+      ],
+      "source_id": "src_0195"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "maintenance.tire_size_and_height",
+      "adopted_value": "155 R13C 8PR tyres & 1,825 mm height (Official Arena Eeco Brochure)",
+      "conflicting_value": "155/65 R13 tyres (CarWale) & 1,800 mm height (legacy G12B listings)",
+      "adopted_source_url": "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf",
+      "conflicting_source_url": "https://www.carwale.com/compare-cars/maruti-suzuki-eeco-vs-maruti-suzuki-eeco-2010-2022/",
+      "resolution_status": "resolved_primary",
+      "notes": "Unlocks 'van' subcategory; commercial Tour V has slightly different mileage (27.05 km/kg) and should remain separate."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified directly from official Arena Eeco Brochure PDF; GVW, oil spec, and service interval kept null."
+  }
+}

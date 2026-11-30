@@ -1,0 +1,219 @@
+{
+  "id": "ampere_magnus_neo_2_3_kwh_lfp_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "greaves_ampere",
+    "name": "Greaves Electric Mobility Private Limited",
+    "brand": "Ampere"
+  },
+  "model": {
+    "id": "magnus_neo",
+    "name": "Magnus Neo",
+    "official_product_name": "Ampere Magnus Neo",
+    "variant": "Magnus Neo (2026 LFP Update)",
+    "generation": "Magnus Neo (April 2026 Update)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "electric_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Electric Commuter Scooter"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 2.4,
+    "power_unit": "kW",
+    "power_alt": "2.4 kW peak / 1.5 kW nominal",
+    "power_rpm": null,
+    "torque": null,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Automatic (Direct hub drive)",
+    "gear_count": 1,
+    "drive_type": "Hub Motor",
+    "aftertreatment": null,
+    "motor": {
+      "type": "BLDC Hub Motor",
+      "peak_power_kw": 2.4,
+      "continuous_power_kw": 1.5,
+      "peak_torque_nm": null
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 2.3,
+      "usable_kwh": null,
+      "voltage_v": 51.0,
+      "capacity_ah": 45.0,
+      "chemistry": "LFP (Lithium Ferro-Phosphate, IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 2.3,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 51.0,
+    "battery_capacity_ah": 45.0,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 104.0,
+    "gross_weight_kg": null,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 22.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1390,
+    "length_mm": 1920,
+    "width_mm": 690,
+    "height_mm": 1150,
+    "ground_clearance_mm": 156,
+    "seat_height_mm": 777
+  },
+  "efficiency": {
+    "certification_standard": "AIS 156 (IP67)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 125.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC",
+        "source_type": "certified",
+        "conditions": "2026 Ampere official site IDC range (2025 brochure was 118 km)",
+        "source_url": "https://ampere-electric.com/"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": null,
+        "value_min": 80.0,
+        "value_max": 95.0,
+        "unit": "km",
+        "test_cycle": "OEM_RealWorld",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Eco mode real-world range per official brochure",
+        "source_url": "https://ampere.greaveselectricmobility.com/storage/downloadables/Magnus-Neo-brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 Tubeless",
+    "tire_size_rear": "90/90-10 Tubeless (2026 revision)",
+    "tire_pressure_front_psi": "24-25",
+    "tire_pressure_rear_psi": "27-29",
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "1st Free: 30d/900 km; 2nd: 120d/3,000 km; 3rd: 210d/6,000 km; subsequent every 6 months or 5,000 km.",
+    "warranty": "Battery: 5 yr / 75,000 km / 1,200 cycles; Vehicle/Motor/Charger: 3 yr / 30,000 km",
+    "handbook_url": "https://ampere.greaveselectricmobility.com/storage/downloadables/magnus-neo-new-owner-manual.pdf"
+  },
+  "aliases": [
+    "Ampere Magnus Neo 2.3 kWh LFP",
+    "Greaves Ampere Magnus Neo"
+  ],
+  "sources": [
+    {
+      "publisher": "Ampere (Greaves Electric Mobility)",
+      "title": "Magnus Neo Official Owner's Manual PDF",
+      "url": "https://ampere.greaveselectricmobility.com/storage/downloadables/magnus-neo-new-owner-manual.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "power",
+        "battery_capacity_kwh",
+        "battery_voltage_v",
+        "battery_capacity_ah",
+        "battery_chemistry",
+        "payload_kg",
+        "wheelbase_mm",
+        "tire_pressure",
+        "service_interval",
+        "warranty"
+      ],
+      "source_id": "src_0145"
+    },
+    {
+      "publisher": "Ampere (Greaves Electric Mobility)",
+      "title": "Magnus Neo Official Brochure PDF (2025)",
+      "url": "https://ampere.greaveselectricmobility.com/storage/downloadables/Magnus-Neo-brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "drive_type",
+        "cargo_capacity_liters",
+        "efficiency"
+      ],
+      "source_id": "src_0146"
+    },
+    {
+      "publisher": "Ampere Electric",
+      "title": "Ampere Official Website (2026 Magnus Neo)",
+      "url": "https://ampere-electric.com/",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "efficiency",
+        "seat_height_mm"
+      ],
+      "source_id": "src_0147"
+    },
+    {
+      "publisher": "BikeDekho",
+      "title": "Ampere Magnus Neo 2026 Specs",
+      "url": "https://www.bikedekho.com/ampere/magnus-neo",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "kerb_weight_kg",
+        "ground_clearance_mm",
+        "tire_size_front",
+        "tire_size_rear"
+      ],
+      "source_id": "src_0148"
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "2025_vs_2026_revision",
+      "adopted_value": "125 km IDC, 104 kg kerb, 156 mm GC, 12-in F / 10-in R tyres (April 2026 update)",
+      "conflicting_value": "118 km IDC, 108 kg kerb, 165 mm GC, 12-in F & R tyres (2025 launch brochure)",
+      "adopted_source_url": "https://ampere-electric.com/",
+      "conflicting_source_url": "https://ampere.greaveselectricmobility.com/storage/downloadables/Magnus-Neo-brochure.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Adopted 2026 official website & portal specs while preserving full 51V 45Ah LFP manual maintenance schedule."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-21",
+    "notes": "Verified from official Owner's Manual PDF, Brochure PDF, and 2026 Ampere website; motor torque omitted in OEM docs and kept null."
+  }
+}
