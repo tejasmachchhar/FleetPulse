@@ -57,7 +57,7 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261130-DOCS-01 — Documentation modernization & multi-agent coordination system
 - **Agent/session:** OpenCode Mobile session (documentation task, GLM agent)
-- **Status:** Awaiting review
+- **Status:** Completed
 - **Started:** 2026-11-30 (morning, UTC; device-local)
 - **Branch:** `main`
 - **Files in scope (docs only — no app source):**
@@ -72,14 +72,17 @@ its files — coordinate via a new note in your own entry or ask the user.
   feature registry, codebase index, decision log, release history, and the
   multi-agent coordination workflow (this directory).
 - **Depends on:** —
-- **Latest commit:** none (documentation changes left uncommitted for user review; commit when approved)
+- **Latest commit:** `2230bcd` — docs: add multi-agent coordination system,
+  feature registry and codebase index (15 files, +1196/−36; committed after
+  user approval; ledger hash update follows in the next commit)
 - **Tests/verification:** documentation-only. Validation completed: (1) all
   relative Markdown links across every tracked `.md` resolve; (2) referenced
   file paths in the new/edited docs exist (remaining "missing" matches are
   intentional placeholders/globs/planned directories); (3) commands cross-checked
   against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
   `app/build.gradle.kts`; (4) test count 134 confirmed by counting `@Test`
-  annotations; (5) `git status` shows only the files declared in this scope.
+  annotations; (5) `git status` showed only this task's files before and after
+  staging.
 - **Docs updated:** all files listed above (this ledger included).
 - **Outstanding risks / notes:**
   - During this session, another agent committed `cd6fb70` (calibration
