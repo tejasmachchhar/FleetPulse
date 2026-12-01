@@ -94,9 +94,17 @@ its files — coordinate via a new note in your own entry or ask the user.
     whether signing secrets are configured in GitHub repo settings cannot be
     verified from the repository alone.
 
+<!-- Register new tasks above this line. -->
+
+---
+
+## Completed / Archived
+
+<!-- Move finished entries here verbatim (update Status + Latest commit). -->
+
 ### AGENT-20261130-WIZ-01 — Wizard step tabs, sticky headers and save summary
 - **Agent/session:** OpenCode Mobile session (roadmap chunk 7)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-11-30 (device-local)
 - **Branch:** `main`
 - **Files in scope:**
@@ -110,24 +118,33 @@ its files — coordinate via a new note in your own entry or ask the user.
   and Details section headers while scrolling, and add a read-only Summary card
   on Details showing exactly what will be saved.
 - **Depends on:** —
-- **Latest commit:** `bc570dc` — feat(wizard): step tabs, sticky headers and save summary
-- **Tests/verification:** `./gradlew :app:testDebugUnitTest` — 141 tests, 0
-  failures (7 new); `./gradlew :app:lintRelease` — green. Release build and
-  device smoke test pending.
+- **Latest commit:** `7beb90f` — chore(release): version 5.4.0 (feature
+  `bc570dc`, docs `a584ca7`; tag `v5.4.0`)
+- **Tests/verification:**
+  - `./gradlew :app:testDebugUnitTest` — 141 tests, 0 failures (7 new
+    `WizardStepNavigationTest` cases).
+  - `./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease` —
+    green with the release keystore.
+  - Release CI run `46426952012` — success; APK/AAB checksums and the
+    `CN=FleetPulse Release` certificate verified; `versionName 5.4.0`,
+    `versionCode 15`.
+  - Device smoke test on POCO F5 (5.4.0 over 5.3.1 data): tab strip renders
+    `1 Find · 2 Brand · 3 Model · 4 Details`; Details is disabled before a
+    category exists; a catalogue search result jumps straight to Details;
+    completed tabs show checks; tapping Model/Details jumps back and forward;
+    the search field and Details section headers stay pinned while scrolling;
+    the Summary card lists the model, energy source, battery values and
+    defaults; closing without saving left both vehicles and 580 km intact; no
+    FATAL/ANR in logcat.
 - **Docs updated:** `CHANGELOG.md` (5.4.0), `README.md` (test table/count),
   `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`,
   `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`,
-  `docs/development/DOCUMENTATION_MAP.md`, this ledger
+  `docs/development/DOCUMENTATION_MAP.md`, `docs/development/RELEASE_HISTORY.md`,
+  this ledger
 - **Outstanding risks / notes:** no schema, backup-format or calculation change.
-  Device check still required for tab taps, sticky headers and summary values.
+  Screenshots: `.opencode/screenshots/540-wizard-tabs.png`,
+  `540-wizard-sticky.png`, `540-wizard-summary.png`.
 
-<!-- Register new tasks above this line. -->
-
----
-
-## Completed / Archived
-
-<!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
 ---
 

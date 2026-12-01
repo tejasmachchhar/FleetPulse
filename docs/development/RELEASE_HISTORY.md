@@ -27,6 +27,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.2.2 | `v5.2.2` | `a0f6f3e` | 2026-11-29 | [CHANGELOG](../../CHANGELOG.md) | Fix: backup `null` / leftover `"null"` text handling for vehicle string fields |
 | 5.3.0 | `v5.3.0` | `1a22a39` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Break-even planning; schema v5; backup v4 |
 | 5.3.1 | `v5.3.1` | `ead42c4` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Calibration replace-in-transaction + clearing; tariff "Default now" and coverage warnings |
+| 5.4.0 | `v5.4.0` | `7beb90f` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Wizard step tabs, sticky headers and save summary |
 
 ## Facts agents frequently need
 
@@ -38,7 +39,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 - `BackupManager.VERSION` is currently **4** and imports versions 1–4.
 - Room schema version is currently **5** with migrations 1→2 … 4→5.
 - Tags are immutable once published; ship a patch instead of moving a tag.
-- Pre-release verification for 5.3.1 (from CHANGELOG): 134 unit tests green;
+- Pre-release verification for 5.4.0 (from CHANGELOG): 141 unit tests green;
   `lintRelease assembleRelease bundleRelease` green.
 
 ## How to add an entry
