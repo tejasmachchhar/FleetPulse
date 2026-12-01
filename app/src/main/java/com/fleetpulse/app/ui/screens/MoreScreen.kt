@@ -207,8 +207,8 @@ fun MoreScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "No accounts, no analytics. Your data stays in the local Room database and in the backups " +
-                            "you choose to export. The only network request is an optional, manual check for " +
-                            "vehicle-reference updates from this project's GitHub repository.",
+                            "you choose to export. Network access is limited to optional checks for " +
+                            "vehicle-reference data and new app releases; both keep working offline.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

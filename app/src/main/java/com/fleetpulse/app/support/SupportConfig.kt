@@ -21,6 +21,15 @@ object SupportConfig {
     const val VEHICLE_REFERENCE_BASE_URL =
         "https://raw.githubusercontent.com/tejasmachchhar/FleetPulse/main/vehicle-reference/"
     const val RELEASES_URL = "$REPOSITORY_URL/releases"
+
+    /**
+     * GitHub REST endpoint for the latest published, non-draft, non-prerelease
+     * release. The response is untrusted metadata: the tag and page URL are
+     * validated before anything is shown or opened, and nothing is downloaded
+     * or installed automatically.
+     */
+    const val RELEASE_API_URL =
+        "https://api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest"
     const val ISSUES_URL = "$REPOSITORY_URL/issues"
     const val NEW_ISSUE_URL = "$REPOSITORY_URL/issues/new"
     const val DOCUMENTATION_URL = "$REPOSITORY_URL/blob/main/docs/USER_GUIDE.md"

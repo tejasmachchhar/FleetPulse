@@ -626,7 +626,12 @@ private fun MainScaffold(
                 )
             }
             composable("about") {
-                AboutScreen(onBack = { navController.popBackStack() })
+                val updateState by vm.appUpdateState.collectAsStateWithLifecycle()
+                AboutScreen(
+                    onBack = { navController.popBackStack() },
+                    updateState = updateState,
+                    onCheckUpdate = { vm.checkForAppUpdate(manual = true) },
+                )
             }
             composable("support") {
                 SupportFleetPulseScreen(onBack = { navController.popBackStack() })

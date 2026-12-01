@@ -22,15 +22,20 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.data.update.AppUpdateUiState
 import com.fleetpulse.app.support.BuildInfo
 import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.support.SupportConfig
@@ -45,6 +50,8 @@ import com.fleetpulse.app.ui.theme.FleetViolet
 @Composable
 fun AboutScreen(
     onBack: () -> Unit,
+    updateState: AppUpdateUiState = AppUpdateUiState.Idle,
+    onCheckUpdate: () -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -106,7 +113,8 @@ fun AboutScreen(
                     Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "No INTERNET permission, no accounts, no analytics. Your records stay in the local " +
+                        "No accounts, no analytics, no ads. Network access is limited to optional checks " +
+                            "for vehicle-reference data and new app releases; your records stay in the local " +
                             "Room database and in the backups you choose to export.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,6 +169,101 @@ fun AboutScreen(
                     subtitle = "How to report a problem without sharing private data",
                     tint = FleetAmber,
                     onClick = { open(SupportConfig.SUPPORT_URL) },
+                )
+            }
+        }
+
+        item {
+            SectionCard(
+                title = "App updates",
+                subtitle = "Latest stable release on GitHub",
+            ) {
+                when (val state = updateState) {
+                    AppUpdateUiState.Idle -> Text(
+                        "No check has run yet in this session.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    AppUpdateUiState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text("Checking for updates…", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    is AppUpdateUiState.UpToDate -> {
+                        Text(
+                            "You're up to date (${state.currentVersion}).",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            "The latest stable release is ${state.latestVersion}.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    is AppUpdateUiState.UpdateAvailable -> {
+                        Text(
+                            "FleetPulse ${state.release.tagName} is available.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        if (state.release.title != "FleetPulse ${state.release.tagName}") {
+                            Text(state.release.title, style = MaterialTheme.typography.bodySmall)
+                        }
+                        state.release.publishedAt?.take(10)?.let { date ->
+                            Text(
+                                "Published $date",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        state.release.notes?.let { notes ->
+                            Text(
+                                notes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 6,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Button(onClick = { open(state.release.htmlUrl) }) {
+                            Text("View release page")
+                        }
+                    }
+                    AppUpdateUiState.Offline -> Text(
+                        "You're offline. The update check needs a connection; every other feature keeps " +
+                            "working from your local data.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    is AppUpdateUiState.Unavailable -> Text(
+                        "Update check unavailable: ${state.reason}.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    is AppUpdateUiState.Invalid -> Text(
+                        "Update information could not be verified (${state.reason}). No link is shown.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                OutlinedButton(
+                    onClick = onCheckUpdate,
+                    enabled = updateState != AppUpdateUiState.Checking,
+                ) {
+                    Text(
+                        if (updateState is AppUpdateUiState.UpdateAvailable) {
+                            "Check again"
+                        } else {
+                            "Check for updates"
+                        },
+                    )
+                }
+                Text(
+                    "FleetPulse never downloads or installs an update automatically. This button only " +
+                        "opens the official GitHub release page in your browser; you decide whether to " +
+                        "install anything.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

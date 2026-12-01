@@ -20,6 +20,11 @@ import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.data.repo.FleetRepository
 import com.fleetpulse.app.data.repo.VehicleReferenceRefreshStatus
 import com.fleetpulse.app.data.repo.VehicleReferenceRepository
+import com.fleetpulse.app.data.update.AppUpdateRepository
+import com.fleetpulse.app.data.update.AppUpdateUiState
+import com.fleetpulse.app.data.update.DataStoreUpdateCheckCache
+import com.fleetpulse.app.data.update.UpdateCheckResult
+import com.fleetpulse.app.data.update.toUiState
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EvalOptions
@@ -27,6 +32,7 @@ import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.SampleData
 import com.fleetpulse.app.domain.VerificationResult
 import com.fleetpulse.app.domain.VerificationSuite
+import com.fleetpulse.app.support.BuildInfo
 import com.fleetpulse.app.support.DiagnosticsLogger
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,6 +71,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     @Volatile
     private var referenceRefreshInFlight = false
+
+    // App update check --------------------------------------------------
+    private val appUpdate = AppUpdateRepository(
+        cache = DataStoreUpdateCheckCache(application),
+        currentVersion = BuildInfo.VERSION_NAME,
+    )
+
+    private val _appUpdateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
+    val appUpdateState: StateFlow<AppUpdateUiState> = _appUpdateState
+
+    @Volatile
+    private var updateCheckInFlight = false
 
     val preferences: StateFlow<AppPreferencesState> = app.preferences.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferencesState())
@@ -142,6 +160,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _referenceDatabaseVersion.value = vehicleReference.loadManifest()?.databaseVersion
             refreshReferenceData(manual = false)
         }
+        // Silent, throttled check for a newer stable app release. It never
+        // blocks the UI and never downloads anything by itself.
+        checkForAppUpdate(manual = false)
     }
 
     private companion object {
@@ -187,6 +208,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } finally {
                 referenceRefreshInFlight = false
+            }
+        }
+    }
+
+    // App update check --------------------------------------------------
+    /**
+     * Checks the latest stable GitHub release. Manual checks always report the
+     * outcome through a toast; the automatic startup check is silent. The
+     * repository throttles automatic checks and caches the last result, so
+     * opening the app repeatedly does not hit GitHub repeatedly.
+     */
+    fun checkForAppUpdate(manual: Boolean) {
+        if (updateCheckInFlight) return
+        updateCheckInFlight = true
+        viewModelScope.launch {
+            try {
+                _appUpdateState.value = AppUpdateUiState.Checking
+                val result = appUpdate.check(force = manual)
+                _appUpdateState.value = result.toUiState()
+                if (manual) {
+                    when (result) {
+                        is UpdateCheckResult.UpToDate ->
+                            toast("FleetPulse is up to date (${result.latestVersion}).")
+                        is UpdateCheckResult.UpdateAvailable ->
+                            toast("FleetPulse ${result.release.tagName} is available.")
+                        UpdateCheckResult.Offline ->
+                            toast("Update check failed — no connection. FleetPulse still works offline.")
+                        is UpdateCheckResult.ServiceUnavailable ->
+                            toast("Update check unavailable: ${result.reason}.")
+                        is UpdateCheckResult.InvalidMetadata ->
+                            toast("Update information could not be verified.")
+                    }
+                }
+            } finally {
+                updateCheckInFlight = false
             }
         }
     }
