@@ -78,7 +78,7 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `bundled catalogue exposes stable manufacturer ids`() {
-        assertEquals(60, allEntries.size)
+        assertEquals(131, allEntries.size)
         assertTrue(allEntries.all { it.manufacturerId.isNotBlank() })
         assertTrue(allEntries.all { it.searchTokens.isNotEmpty() })
     }
@@ -99,8 +99,11 @@ class VehicleCatalogSearchTest {
     }
 
     @Test
-    fun `jupiter finds the TVS Jupiter`() {
-        assertSingle("jupiter", "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in")
+    fun `jupiter finds both TVS Jupiter variants`() {
+        assertSet(
+            "jupiter",
+            setOf(TVS_JUPITER_110, TVS_JUPITER_125),
+        )
     }
 
     @Test
@@ -114,18 +117,25 @@ class VehicleCatalogSearchTest {
     }
 
     @Test
-    fun `nexon ev finds the Tata`() {
-        assertSingle("nexon ev", "tata_nexon_ev_empowered_45_2025_in")
+    fun `nexon ev empowered finds the Tata`() {
+        assertSingle("nexon ev empowered", "tata_nexon_ev_empowered_45_2025_in")
     }
 
     @Test
-    fun `bolero finds the Mahindra pickup`() {
-        assertSingle("bolero", "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in")
+    fun `bolero maxx pik up finds the Mahindra pickup`() {
+        assertSingle("bolero maxx pik up", "mahindra_bolero_maxx_pikup_hd_1_7l_lx_2025_in")
     }
 
     @Test
-    fun `bajaj re finds the CNG three wheeler`() {
-        assertSingle("bajaj re", "bajaj_re_cng_236cc_2025_in")
+    fun `bajaj re cng finds the Bajaj CNG three wheelers`() {
+        assertSet(
+            "bajaj re cng",
+            setOf(
+                "bajaj_maxima_c_cng_2125_2025_in",
+                "bajaj_maxima_z_cng_236_2025_in",
+                "bajaj_re_cng_236cc_2025_in",
+            ),
+        )
     }
 
     @Test
@@ -140,7 +150,7 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `search is case insensitive`() {
-        assertSet("ATHER", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
+        assertSet("ATHER", setOf(ATHER_450X_3_7, ATHER_450X_3_5, ATHER_RIZTA))
         assertSet("aThEr 450X", setOf(ATHER_450X_3_7, ATHER_450X_3_5))
     }
 
@@ -152,7 +162,10 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `multi token search is an AND match`() {
-        assertSingle("tvs jupiter", "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in")
+        assertSet(
+            "tvs jupiter",
+            setOf(TVS_JUPITER_110, TVS_JUPITER_125),
+        )
         assertTrue(VehicleCatalogSearch.search(allEntries, "jupiter ather").isEmpty())
     }
 
@@ -166,10 +179,25 @@ class VehicleCatalogSearchTest {
         val twoWheelers = allEntries.filter { it.category == "two_wheeler" }
 
         val honda = VehicleCatalogSearch.filterManufacturer(twoWheelers, "honda_hmsi")
-        assertEquals(listOf("honda_activa_110_dlx_obd2b_2025_in"), honda.map { it.id })
+        assertEquals(
+            setOf(
+                "honda_activa_110_dlx_obd2b_2025_in",
+                "honda_activa_125_h_smart_obd2b_2025_in",
+                "honda_dio_110_dlx_obd2b_2025_in",
+                "honda_livo_disc_obd2b_2025_in",
+                "honda_shine_100_standard_obd2b_2025_in",
+                "honda_shine_125_disc_obd2b_2025_in",
+                "honda_sp_125_dlx_disc_obd2b_2025_in",
+                "honda_unicorn_obd2b_2025_in",
+            ),
+            honda.map { it.id }.toSet(),
+        )
 
         val ather = VehicleCatalogSearch.filterManufacturer(twoWheelers, "ather_energy")
-        assertEquals(setOf(ATHER_450X_3_7, ATHER_450X_3_5), ather.map { it.id }.toSet())
+        assertEquals(
+            setOf(ATHER_450X_3_7, ATHER_450X_3_5, ATHER_RIZTA),
+            ather.map { it.id }.toSet(),
+        )
     }
 
     @Test
@@ -179,7 +207,14 @@ class VehicleCatalogSearchTest {
 
         val agricultural = allEntries.filter { it.category == "agricultural" }
         val tractors = VehicleCatalogSearch.filterManufacturer(agricultural, "mahindra_tractors")
-        assertEquals(listOf("mahindra_575_di_xp_plus_2wd_2025_in"), tractors.map { it.id })
+        assertEquals(
+            setOf(
+                "mahindra_575_di_xp_plus_2wd_2025_in",
+                "mahindra_575_yuvo_tech_plus_2wd_2025_in",
+                "mahindra_arjun_555_di_ultra1_2wd_2025_in",
+            ),
+            tractors.map { it.id }.toSet(),
+        )
     }
 
     @Test
@@ -270,5 +305,8 @@ class VehicleCatalogSearchTest {
     private companion object {
         const val ATHER_450X_3_7 = "ather_450x_3_7_kwh_2025_in"
         const val ATHER_450X_3_5 = "ather_450x_3_5_kwh_post_jul2026_2026_in"
+        const val ATHER_RIZTA = "ather_rizta_z_2_9_kwh_2025_in"
+        const val TVS_JUPITER_110 = "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in"
+        const val TVS_JUPITER_125 = "tvs_jupiter_125_dt_sxc_disc_obd2b_2025_in"
     }
 }
