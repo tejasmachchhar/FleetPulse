@@ -2,7 +2,7 @@
 
 FleetPulse is an offline Android app for tracking daily vehicle use, full-to-full mileage, fuel and charging costs, maintenance, and running costs. It is designed for a small personal fleet of electric and petrol two-wheelers, though the fields are general enough for other vehicles.
 
-All data stays on the phone unless you export a backup or CSV file. The app has no account, server, ads, analytics, or internet permission.
+All data stays on the phone unless you export a backup or CSV file. The app has no account, server, ads, or analytics. Network access is limited to optional checks for vehicle-reference data and new app releases; every feature works offline.
 
 ## Install and first launch
 
@@ -441,7 +441,7 @@ A failure means the engine does not match the expected reference values. Report 
 
 ## Data safety and privacy
 
-- No internet permission, analytics, ads, or cloud account.
+- No analytics, ads, or cloud account. Optional anonymous network checks are limited to vehicle-reference data and app-release metadata.
 - Android auto-backup is disabled.
 - The database and preferences are in the app's private storage.
 - Backups and CSV files go only where you choose through the system file picker.

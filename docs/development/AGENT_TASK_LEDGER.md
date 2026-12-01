@@ -94,6 +94,44 @@ its files — coordinate via a new note in your own entry or ask the user.
     whether signing secrets are configured in GitHub repo settings cannot be
     verified from the repository alone.
 
+### AGENT-20261201-UPD-01 — Chunk 8: app update check
+- **Agent/session:** OpenCode Mobile session (roadmap chunk 8)
+- **Status:** Completed
+- **Started:** 2026-12-01 (device-local)
+- **Branch:** `main`
+- **Files in scope:**
+  - new: `app/src/main/java/com/fleetpulse/app/data/update/AppUpdate.kt`
+  - new: `app/src/main/java/com/fleetpulse/app/data/update/AppUpdateRepository.kt`
+  - `app/src/main/java/com/fleetpulse/app/support/SupportConfig.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt`
+  - `app/src/main/java/com/fleetpulse/app/MainActivity.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/AboutScreen.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/MoreScreen.kt`
+  - new tests: `app/src/test/java/com/fleetpulse/app/data/update/AppVersionTest.kt`,
+    `UpdateMetadataParserTest.kt`, `AppUpdateRepositoryTest.kt`
+  - `app/src/test/java/com/fleetpulse/app/data/repo/VehicleCatalogSearchTest.kt`,
+    `VehicleReferenceRepositoryTest.kt` (dataset expectations updated to batch 4)
+  - `CHANGELOG.md`, `README.md`, `PRIVACY.md`, `docs/ARCHITECTURE.md`,
+    `docs/DATABASE_SCHEMA.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`,
+    `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, this ledger
+- **Objective:** check the installed version against the latest stable GitHub
+  release, with explicit up-to-date / update-available / offline / unavailable /
+  invalid-metadata states, throttled checks, and a validated link to the
+  official release page. No automatic download or install.
+- **Depends on:** AGENT-20261201-GIT-01 (clean CI baseline)
+- **Latest commit:** `4ff8764` — `feat(update): check the latest stable GitHub release`
+- **Tests/verification:** 171 JVM tests pass (30 new); `:app:lintDebug` and
+  `:app:assembleDebug` pass. Release build (`:app:assembleRelease`, release key)
+  installed over the existing 5.4.0 install with data preserved. Device smoke:
+  More → About → App updates showed "You're up to date (5.4.0)" against the real
+  GitHub release `v5.4.0`; the manual **Check for updates** action completed with
+  no FATAL/ANR. Screenshot: `.opencode/screenshots/chunk8-app-update.png`.
+- **Docs updated:** CHANGELOG, README, PRIVACY, ARCHITECTURE, DATABASE_SCHEMA,
+  USER_GUIDE, DEVELOPMENT, FEATURE_REGISTRY, CODEBASE_INDEX, this ledger.
+- **Outstanding risks / notes:** update checks remain optional and throttled; the
+  app stays fully usable offline. The About screen's old "no INTERNET permission"
+  claim was corrected. Pushing the commits is pending user authorization.
+
 <!-- Register new tasks above this line. -->
 
 ---
@@ -101,6 +139,31 @@ its files — coordinate via a new note in your own entry or ask the user.
 ## Completed / Archived
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
+
+### AGENT-20261201-GIT-01 — Batch 2 stash audit and vehicle-reference asset sync
+- **Agent/session:** OpenCode Mobile session (git/CI repair)
+- **Status:** Completed
+- **Started:** 2026-12-01 (device-local)
+- **Branch:** `main`
+- **Files in scope:** `app/src/main/assets/vehicle-reference/` (regenerated
+  mirror only), `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** reconcile (not drop) `stash@{0}` by proving every meaningful
+  change is already in `main` or superseded by the cumulative batch 3/4 data;
+  then run the canonical `syncVehicleReferenceAssets` Gradle task so the
+  committed Android assets mirror `vehicle-reference/` again and the asset-drift
+  CI step passes. Do not touch tag `v5.4.0` or its release.
+- **Latest commit:** `87ef596` — `fix(assets): mirror vehicle-reference v1.3.0-batch4 into Android assets`
+- **Tests/verification:** `python3 vehicle-reference/scripts/validate_database.py`
+  and the asset-copy validator both pass (131 records, 455 sources, 0 errors);
+  `diff -r vehicle-reference app/src/main/assets/vehicle-reference` is clean;
+  `:app:testDebugUnitTest` passes. CI asset-drift step is unblocked.
+- **Docs updated:** this ledger; `CHANGELOG.md` records the fix.
+- **Stash evidence:** all 30 tracked + 30 untracked vehicle records and the
+  batch-2 report in `stash@{0}` are byte-identical to current `main`; every
+  stash-only record is already present. The stash was **not dropped** and
+  remains available for the user to review.
+- **Outstanding risks / notes:** stash retained by design; batch 3/4 data came
+  from another agent's commits `4a2e54d` / `c6a6387`.
 
 ### AGENT-20261130-WIZ-01 — Wizard step tabs, sticky headers and save summary
 - **Agent/session:** OpenCode Mobile session (roadmap chunk 7)

@@ -6,7 +6,7 @@ FleetPulse is an offline-first Android application. This policy describes what t
 
 ## Summary
 
-- FleetPulse makes **no network requests that involve your data**. Its only network use is an optional, anonymous download of vehicle-reference database files from this project's public GitHub repository.
+- FleetPulse makes **no network requests that involve your data**. Its only network uses are an optional, anonymous download of vehicle-reference database files and an optional check for the latest stable app release, both from this project's public GitHub repository.
 - There is no account, sign-in, sync, cloud backend, analytics, advertising, or tracking SDK.
 - Vehicle, usage, maintenance, tariff, calibration, and settings data stay in the app's private local storage.
 - Backups and CSV exports leave the app only when **you** choose a destination through Android's system file picker.
@@ -40,12 +40,18 @@ The database is not encrypted with a separate app password. It relies on the And
 
 ## Network access
 
-The Android app declares the `INTERNET` permission for exactly one purpose: keeping the bundled vehicle reference database current. When you open **More → Refresh reference data**, or opportunistically once per app start while online, the app performs anonymous HTTPS GET requests to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` to download dataset files (manifest, category indexes, and vehicle records). These requests:
+The Android app declares the `INTERNET` permission for two optional, anonymous purposes: keeping the bundled vehicle reference database current, and checking whether a newer stable app release exists.
+
+**Vehicle-reference updates.** When you open **More → Refresh reference data**, or opportunistically once per app start while online, the app performs anonymous HTTPS GET requests to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` to download dataset files (manifest, category indexes, and vehicle records).
+
+**App-release checks.** Once per app start at most (throttled to one request per 24 hours), or when you tap **About → Check for updates**, the app performs one anonymous HTTPS GET to `api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest`. It reads public release metadata only — tag, title, publication date, release notes, and the release-page URL — and shows a link to the official release page when a newer stable version exists. Drafts and prereleases are never offered as stable updates, the tag and URL are validated before display, and the app never downloads or installs an APK. Opening the release page is your choice and happens in your browser.
+
+These requests:
 
 - carry no account, identifier, token, or cookie — only a static `User-Agent` string;
-- download public dataset files only;
+- download public dataset files or public release metadata only;
 - never upload any of your data;
-- are skipped entirely when the device is offline, in which case the bundled dataset keeps working unchanged.
+- are skipped entirely when the device is offline, in which case the bundled dataset and every app feature keep working unchanged.
 
 The app does not use:
 

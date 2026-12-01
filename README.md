@@ -24,7 +24,7 @@ The app is deliberately local-first:
 - **Android auto-backup disabled**
 - Data stays in a local Room database and DataStore preferences
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
-- The only network request is an optional check for vehicle-reference database updates from this GitHub repository (`More → Refresh reference data`); every feature keeps working offline from the bundled dataset
+- Network access is limited to two optional, anonymous HTTPS checks: vehicle-reference database updates (`More → Refresh reference data`) and the latest stable app release (`About → App updates`); every feature keeps working offline from bundled/local data
 
 > **Verification status:** version 5.4.0 is source-, unit-test- (141 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
@@ -391,7 +391,7 @@ The vehicle catalogue that powers the setup wizard and calibration screens ships
 
 - The database is `fleetpulse.db` in the app's private storage.
 - Preferences are in DataStore; Android auto-backup is disabled with `allowBackup="false"`.
-- The only network traffic is the optional vehicle-reference update check above: anonymous HTTPS GETs to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` that download dataset files. No user data is sent, and no request is made when the check fails or is not triggered.
+- Network traffic is optional and anonymous: vehicle-reference update checks (HTTPS GETs to `raw.githubusercontent.com/tejasmachchhar/FleetPulse`) and app-release metadata checks (an HTTPS GET to `api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest`). No user data is sent, and no request is made when a check fails or is not triggered. The release check only displays a validated link; it never downloads or installs an APK.
 - WorkManager adds local scheduling permissions only (`WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`). They do not transmit data.
 - Backups and CSV exports go only where the user points Android's system file picker.
 - Removing sample data deletes only rows flagged `isSample`; genuine records are preserved. Demo vehicles are removed only when no genuine record references them.
@@ -458,25 +458,33 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **141 tests** (13 files, as of v5.4.0 — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **171 tests** (16 files; 141 at the v5.4.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
 | `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
 | `BackupManagerTest` | 17 | JSON v4 round-trip, legacy import (v1–v4 + web-state), null semantics, rejection |
+| `AppUpdateRepositoryTest` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttling and cache replay |
 | `FeedbackSupportTest` | 12 | Central links and email, UPI URI, report opt-outs, email drafts, GitHub URL encoding and length guard, safe stack traces, redaction |
+| `UpdateMetadataParserTest` | 11 | Stable-only release metadata, malformed JSON, URL allow-list, notes truncation |
 | `CalibrationTemplatesTest` | 11 | Standard 16S/13S NMC template curves |
 | `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
 | `BreakEvenTest` | 9 | Break-even planning arithmetic, missing-input naming, not-viable guards |
 | `TariffCoverageTest` | 7 | Tariff coverage warnings mirroring the per-entry lookup |
 | `WizardStepNavigationTest` | 7 | Wizard step-tab reachability, manual-entry navigation, step order |
 | `CalibrationImportTest` | 7 | Pasted-curve import cleaning rules |
+| `AppVersionTest` | 7 | Semantic-version parsing, ordering and prerelease handling |
 | `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Latest recorded verification (v5.4.0, from the [changelog](CHANGELOG.md)):
+Current working tree (unreleased Chunk 8):
+
+- `:app:testDebugUnitTest` — 171 tests, 0 failures
+- `:app:lintDebug :app:assembleDebug` — green
+
+Latest recorded release verification (v5.4.0, from the [changelog](CHANGELOG.md)):
 
 - `:app:testDebugUnitTest` — 141 tests, 0 failures
 - `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)

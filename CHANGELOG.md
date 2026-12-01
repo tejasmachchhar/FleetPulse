@@ -10,13 +10,19 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Added
 
+- **App update check (About → App updates).** The app now compares its installed version with the latest stable GitHub release and reports one explicit state: up to date, update available, offline, service unavailable, or invalid metadata. Release metadata is treated as untrusted: the tag must be a semantic version, drafts and prereleases are never offered as stable, and the release-page URL must be `https://github.com/tejasmachchhar/FleetPulse/releases/...`. The UI shows the release title, date, and a short notes preview, and opens the validated page only when the user taps **View release page**. FleetPulse never downloads or installs an APK. Automatic checks are throttled to one request per 24 hours and reuse cached metadata; manual checks bypass the throttle and always report the outcome. HTTP errors, rate limits, timeouts, malformed JSON, and invalid URLs are handled without blocking any offline feature.
 - **Vehicle reference database v1.1.0-batch2 is bundled with the app** (previously batch 1 with 30 records): 60 vehicle records, 226 sources, and 38 manufacturers across 8 categories, including the new batch 2 two-wheelers, three-wheelers, passenger vehicles, commercial vehicles, and agricultural machinery. The dataset ships in `app/src/main/assets/vehicle-reference/`, and a Gradle `Sync` task mirrors the root `vehicle-reference/` directory into assets before every build, so a fresh build never needs manual file copying. CI now validates both copies with the database validator and fails when they drift apart.
 - **Runtime reference refresh works for the first time.** The startup check (and the new **More → Refresh reference data** action, which reports the current `database_version` and the outcome via a toast) now compares the manifest published on GitHub with the version in use. On a version change it clears every cached index and vehicle record, caches the new manifest, re-downloads all listed category indexes, and re-enumerates the catalogue — so future data batches reach existing installs without a new APK. Vehicle records that are neither cached nor bundled (from a newer batch than the installed app) are fetched on demand and cached. Only schema 1.0.0 is accepted; incompatible remote schemas are refused and bundled data stays in use. All network work runs on `Dispatchers.IO` with short timeouts and failures are ignored — the app remains fully usable offline.
 
 ### Changed
 
-- The manifest now declares the `INTERNET` permission, used solely for the optional reference-database update check against this project's public GitHub repository (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
+- The manifest declares the `INTERNET` permission for two optional, anonymous checks against this project's public GitHub repository: reference-database updates and the latest stable app release (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
+- The About and More screens' privacy notes and the README/PRIVACY/ARCHITECTURE/USER_GUIDE documents now describe both network uses accurately. The About screen no longer claims that the app has no `INTERNET` permission.
 - The More screen's privacy note and the README/PRIVACY documents were updated to describe the new permission and the refresh behaviour.
+
+### Fixed
+
+- **Bundled vehicle-reference assets match the root dataset again.** Batch 3 (`4a2e54d`) and batch 4 (`c6a6387`) updated `vehicle-reference/` but not `app/src/main/assets/vehicle-reference/`, so the CI asset-drift step failed. Running the canonical `:app:syncVehicleReferenceAssets` task restored the mirror at `v1.3.0-batch4` (131 records, 455 sources); both copies pass `validate_database.py` and `diff -r` is clean. Tag `v5.4.0` and its release artifacts are untouched.
 
 ### Documentation
 
@@ -24,8 +30,16 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - Corrected factual drift against the code: ARCHITECTURE and DATABASE_SCHEMA no longer claim "no INTERNET permission"; DEVELOPMENT now describes backup format v4 and the full test-suite list; RELEASE_PROCESS points at `app/build.gradle.kts` for the live version instead of a stale 4.3.0 baseline; README's verification narrative, backup example, and test table now match v5.3.1 (134 tests).
 - Root `AGENTS.md` gained a mandatory "Multi-Agent Coordination" section; the device testing workflow it contains is unchanged.
 
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` — 171 tests, 0 failures (30 new update-check tests; bundled-dataset expectations aligned to batch 4).
+- `:app:lintDebug` and `:app:assembleDebug` — green.
+- `python3 vehicle-reference/scripts/validate_database.py` on both copies, plus `diff -r vehicle-reference app/src/main/assets/vehicle-reference` — clean at v1.3.0-batch4 (131 records, 455 sources).
+- Device smoke test on the POCO F5 (release build, data preserved): **More → About → App updates** showed "You're up to date (5.4.0)" against the real GitHub release `v5.4.0`; the manual **Check for updates** action completed with no FATAL/ANR. Screenshot: `.opencode/screenshots/chunk8-app-update.png`.
+
 ### Planned
 
+- Trip estimate (pre-trip distance, energy and cost estimate) — next roadmap chunk, not started.
 - Genuine device screenshots and a full device acceptance pass.
 - Instrumented UI tests for the wizard.
 - Migration tests for future Room schema versions.

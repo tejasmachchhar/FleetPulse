@@ -8,11 +8,12 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-11-30 against v5.4.0.** Verification
-> level per feature is stated explicitly; "JVM-verified" means the JVM unit
-> suite (141 tests, green per CHANGELOG 5.4.0) plus compile/lint. A full
-> runtime device pass has **not** been completed — see "Known issues & gaps".
-> Update this file whenever a feature's behaviour or status changes.
+> **Last reviewed: 2026-12-01 against the Chunk 8 working tree (v5.4.0 plus
+> unreleased update-check work).** Verification level per feature is stated
+> explicitly; "JVM-verified" means the JVM unit suite (171 tests in the current
+> tree; 141 at the v5.4.0 release) plus compile/lint. A full runtime device
+> pass has **not** been completed — see "Known issues & gaps". Update this file
+> whenever a feature's behaviour or status changes.
 
 ## Status vocabulary
 
@@ -28,7 +29,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (141 tests as of 5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (171 tests in the current tree; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -61,7 +62,8 @@ limitations. This is the authoritative answer to "what is implemented?".
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
 | Vehicle reference database v1.1.0-batch2 (bundled, 60 records) | ✅ | `vehicle-reference/`, `app/src/main/assets/vehicle-reference/`, `data/repo/VehicleReferenceRepository.kt` | `VehicleReferenceRepositoryTest` | CI validates root↔assets sync (`diff -r`) |
-| Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; sole network use — see [PRIVACY.md](../PRIVACY.md) |
+| Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; one of two optional network uses — see [PRIVACY.md](../PRIVACY.md) |
+| App update check (latest stable GitHub release, validated link, throttled) | ✅ | `data/update/AppUpdate.kt`, `data/update/AppUpdateRepository.kt`, `ui/screens/AboutScreen.kt`, `ui/MainViewModel.kt` | `AppVersionTest` (7), `UpdateMetadataParserTest` (11), `AppUpdateRepositoryTest` (12) | No auto-download or install; drafts/prereleases excluded; `https://github.com/tejasmachchhar/FleetPulse/releases` URL allow-list; device-verified |
 | Catalogue search (normalise, token match, manufacturer filter) | ✅ | `data/repo/VehicleCatalogSearch.kt` | `VehicleCatalogSearchTest` (24) | Pure module; JVM-testable |
 
 ## UI & navigation
@@ -87,7 +89,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 |---|---|---|---|---|
 | Feedback & Support hub (bug/feature/general/email, consent gate, preview) | ☑️ | `ui/screens/FeedbackHubScreen.kt` + 4 form screens, `support/DiagnosticReport.kt` | `FeedbackSupportTest` (12) | No auto-submission; device hand-offs pending |
 | Diagnostics logger + redaction | ✅ | `support/DiagnosticsLogger.kt`, `support/DiagnosticsRedactor.kt` | `FeedbackSupportTest` | 2×64 KiB rotated, redacted, never uploaded |
-| About screen (verified links, build info) | ☑️ | `ui/screens/AboutScreen.kt` | via `FeedbackSupportTest` | Links from `SupportConfig.kt` |
+| About screen (verified links, build info, app update check) | ✅ | `ui/screens/AboutScreen.kt`, `data/update/` | `AppUpdateRepositoryTest` + `FeedbackSupportTest` | Links from `SupportConfig.kt`; update check never installs |
 | Support FleetPulse (UPI `tejasmachchhar1@axl`, QR, chooser, disclaimers) | ☑️ | `ui/screens/SupportFleetPulseScreen.kt`, `ui/components/QrCode.kt`, `support/SupportActions.kt` | `FeedbackSupportTest` | No payment verification; fallbacks when no UPI app |
 | Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
 | Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
@@ -97,6 +99,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Item | Status | Where it would land |
 |---|---|---|
 | Genuine device screenshots + full device acceptance pass | 🔜 | `docs/screenshots/`, `scripts/capture-screenshots.sh` |
+| Trip estimate (pre-trip distance, energy and cost estimate) — next roadmap chunk, not started | 🔜 | TBD after a design decision; likely `domain/` + a new screen |
 | Instrumented Compose tests (wizard, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (directory does not exist yet) |
 | Automated Room migration tests (`MigrationTestHelper`) | 🔜 | `app/src/androidTest/` |
 | Backup import-validation fuzz tests | 🔜 | `app/src/test/` |

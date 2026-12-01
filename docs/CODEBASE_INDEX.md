@@ -14,6 +14,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker | `FleetPulseApp` |
 | `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
+| `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
 | `…/data/backup/` | JSON backup v4 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 4`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
@@ -130,6 +131,9 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 | `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |
 | `ui/screens/CalibrationTemplatesTest.kt` | 11 | Template curves (16S/13S NMC) |
 | `data/repo/VehicleReferenceRepositoryTest.kt` | 10 | Reference parsing/caching |
+| `data/update/AppVersionTest.kt` | 7 | Semantic-version parsing, ordering, prereleases |
+| `data/update/UpdateMetadataParserTest.kt` | 11 | Stable-only metadata, malformed JSON, URL allow-list, truncation |
+| `data/update/AppUpdateRepositoryTest.kt` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttle and cache replay |
 | `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
 | `ui/screens/WizardStepNavigationTest.kt` | 7 | Wizard step-tab reachability and manual-entry navigation |
@@ -137,7 +141,7 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **141** | (5.4.0, per CHANGELOG verification section) |
+| **Total** | **171** | (current working tree after Chunk 8; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 
@@ -169,6 +173,7 @@ tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](.
 | `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
 | `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation lives here |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
-| `data/repo/VehicleReferenceRepository.kt` | The only network path; privacy-relevant (D-002) |
+| `data/repo/VehicleReferenceRepository.kt` | One of two network paths; privacy-relevant (D-002) |
+| `data/update/AppUpdateRepository.kt` | Second network path; never auto-install, validate tag + release URL, keep offline-first |
 | `vehicle-reference/` + `app/src/main/assets/vehicle-reference/` | Must stay byte-identical; CI diffs them |
 | `support/SupportConfig.kt` | Verified destinations only; unverified stays `null` (D-011) |
