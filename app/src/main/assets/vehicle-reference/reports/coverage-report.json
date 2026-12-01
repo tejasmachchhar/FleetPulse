@@ -1,64 +1,82 @@
 {
-  "generated_at": "2026-11-21",
-  "phase": "Phase 1 — Cumulative Batches 1 + 2 (India High-Frequency Vehicles)",
+  "generated_at": "2026-12-01",
+  "phase": "Phase 1 — Cumulative Batches 1 + 2 + 3 + 4 (90–95% Popular Indian Model Coverage)",
   "batch_1_records": 30,
   "batch_2_records": 30,
-  "total_verified_records": 60,
-  "total_manufacturers": 38,
-  "total_unique_sources": 226,
-  "by_category_cumulative": {
-    "two_wheeler": 16,
-    "three_wheeler": 10,
-    "passenger_vehicle": 14,
-    "commercial_vehicle": 10,
-    "agricultural": 10
+  "batch_3_records": 30,
+  "batch_4_records": 41,
+  "total_verified_records": 131,
+  "total_manufacturers": 41,
+  "total_unique_sources": 455,
+  "metric_a_model_count_coverage_pct": 92.9,
+  "benchmark_universe_models": 141,
+  "by_category_v1_2_0": {
+    "two_wheeler": 28,
+    "three_wheeler": 12,
+    "passenger_vehicle": 26,
+    "commercial_vehicle": 12,
+    "agricultural": 12
   },
-  "by_category_batch_2": {
-    "two_wheeler": 8,
-    "three_wheeler": 5,
-    "passenger_vehicle": 7,
-    "commercial_vehicle": 5,
-    "agricultural": 5
+  "by_category_batch_4": {
+    "two_wheeler": 19,
+    "passenger_vehicle": 14,
+    "three_wheeler": 2,
+    "commercial_vehicle": 3,
+    "public_transport": 1,
+    "agricultural": 2
+  },
+  "by_category_cumulative": {
+    "two_wheeler": 47,
+    "three_wheeler": 14,
+    "passenger_vehicle": 40,
+    "commercial_vehicle": 15,
+    "agricultural": 14,
+    "public_transport": 1
   },
   "by_subcategory_cumulative": {
-    "petrol_scooter": 3,
-    "commuter_motorcycle": 3,
-    "touring_motorcycle": 1,
-    "electric_scooter": 7,
-    "passenger_auto_rickshaw": 3,
-    "cargo_auto_rickshaw": 1,
-    "electric_three_wheeler": 2,
+    "petrol_scooter": 11,
+    "commuter_motorcycle": 15,
+    "touring_motorcycle": 2,
+    "electric_scooter": 9,
+    "passenger_auto_rickshaw": 5,
+    "cargo_auto_rickshaw": 2,
+    "electric_three_wheeler": 3,
     "e_cargo": 2,
     "e_rickshaw": 2,
-    "hatchback": 3,
-    "mpv": 2,
-    "compact_suv": 5,
-    "suv": 1,
+    "hatchback": 9,
+    "mpv": 3,
+    "compact_suv": 15,
+    "suv": 10,
     "mini_truck": 4,
-    "pickup_truck": 6,
-    "agricultural_tractor": 7,
+    "pickup_truck": 7,
+    "agricultural_tractor": 11,
     "utility_tractor": 2,
-    "sports_motorcycle": 1,
+    "sports_motorcycle": 8,
     "moped": 1,
     "sedan": 2,
     "van": 1,
-    "power_tiller": 1
+    "power_tiller": 1,
+    "electric_motorcycle": 1,
+    "light_commercial_vehicle": 2,
+    "heavy_commercial_vehicle": 1,
+    "medium_commercial_vehicle": 1,
+    "mini_bus": 1
   },
   "by_fuel_type": {
-    "petrol": 17,
-    "electric": 16,
-    "cng_petrol_bi_fuel": 6,
-    "diesel": 21
+    "petrol": 62,
+    "electric": 24,
+    "cng_petrol_bi_fuel": 8,
+    "diesel": 36,
+    "cng": 1
   },
   "by_propulsion": {
-    "ice": 41,
-    "mild_hybrid": 2,
-    "bev": 16,
-    "strong_hybrid": 1
+    "ice": 98,
+    "mild_hybrid": 7,
+    "bev": 24,
+    "strong_hybrid": 2
   },
   "phase_2_3_scaffolds_ready": [
     "construction",
-    "public_transport",
     "other"
   ]
 }

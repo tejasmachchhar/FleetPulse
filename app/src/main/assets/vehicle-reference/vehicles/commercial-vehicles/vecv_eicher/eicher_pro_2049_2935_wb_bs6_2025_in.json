@@ -1,0 +1,187 @@
+{
+  "id": "eicher_pro_2049_2935_wb_bs6_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "vecv_eicher",
+    "name": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+    "brand": "Eicher"
+  },
+  "model": {
+    "id": "pro_2049",
+    "name": "Pro 2049",
+    "official_product_name": "Eicher Pro 2049 (2935 WB, 3170 mm Cargo)",
+    "variant": "2935 WB (3170 mm Cargo Body, BS6 Diesel)",
+    "generation": "Pro 2000 Series (EUTECH6 / BS6)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "Pro 2049"
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "light_commercial_vehicle",
+    "vehicle_class": "N2",
+    "vehicle_type": "Sub-5T Light Commercial Truck"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "E366 3-Cylinder 4-Valve 2.0L Common Rail System (CRS) Diesel",
+    "engine_code": "E366",
+    "engine_displacement_cc": 2000.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, 4-valve/cyl, Common Rail Turbo Diesel",
+    "power": 75.0,
+    "power_unit": "kW",
+    "power_alt": "~100 HP @ 3,200 rpm",
+    "power_rpm": 3200,
+    "torque": 285.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1250,
+    "torque_notes": "285 Nm @ 1,250-2,500 rpm",
+    "transmission": "ET 30S5 5-Speed Manual (5F+1R, 280 mm Clutch)",
+    "gear_count": 5,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "EUTECH6 SCR / DEF (AdBlue)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 27.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 100.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 4995.0,
+    "payload_kg": null,
+    "seating_capacity": null,
+    "seating_layout": "1.8 m wide tiltable day cabin",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 3170,
+      "width": 2011,
+      "height": null
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2935,
+    "length_mm": null,
+    "width_mm": null,
+    "height_mm": null,
+    "ground_clearance_mm": 190,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 (N2)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 11.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TrucksDekho portal estimate (Eicher omits official km/L)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/eicher/pro-2049"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "7.50R16-16PR",
+    "tire_size_rear": "7.50R16-16PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 50000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "50,000 km service interval per BS6 brochure",
+    "warranty": "1 year / unlimited km vehicle; 3 years / unlimited km engine & gearbox",
+    "handbook_url": "https://www.eichertrucksandbuses.com/light-medium-duty-trucks/sub-5-ton/pro-2049"
+  },
+  "aliases": [
+    "Eicher Pro 2049 BS6",
+    "Eicher 2049 4.9T",
+    "Eicher Pro 2049 10ft"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0312",
+      "publisher": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "title": "Eicher Pro 2049 Official Product & Specifications Page",
+      "url": "https://www.eichertrucksandbuses.com/light-medium-duty-trucks/sub-5-ton/pro-2049",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0313",
+      "publisher": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "title": "Eicher Pro 2049 Official BS6 Brochure (PDF)",
+      "url": "https://www.psnauto.com/brochure/Pro_2049.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0314",
+      "publisher": "TrucksDekho",
+      "title": "Eicher Pro 2049 Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/eicher/pro-2049",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.wheelbase_mm",
+      "adopted_value": "2,935 mm WB / 190 mm GC / 7.50R16-16PR tyres (2025/2026 Official Site)",
+      "conflicting_value": "2,580 mm WB / 160 mm GC / 7.00x16-14PR tyres (Earlier BS6 Launch Brochure)",
+      "adopted_source_url": "https://www.eichertrucksandbuses.com/light-medium-duty-trucks/sub-5-ton/pro-2049",
+      "conflicting_source_url": "https://www.psnauto.com/brochure/Pro_2049.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked current 2025/2026 official website 2935 WB specs; kerb weight and payload left null due to OEM omission and mathematically invalid portal values."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "First light_commercial_vehicle (N2, 4.995T GVW) record in FleetPulse; distinct from 3370 WB and Pro 2049 CNG."
+  }
+}

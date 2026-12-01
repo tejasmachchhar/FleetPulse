@@ -1,0 +1,191 @@
+{
+  "id": "hero_hf_deluxe_self_start_alloy_i3s_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "hf_deluxe",
+    "name": "HF Deluxe",
+    "official_product_name": "Hero HF Deluxe Self-Start Alloy i3S (OBD2B)",
+    "variant": "Self-Start Alloy i3S (OBD2B)",
+    "generation": "BS6 Phase 2 OBD2B",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "HAW10"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Entry Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-stroke, air-cooled, single-cylinder, OHC, FI (xSens)",
+    "engine_code": "HA11EX",
+    "engine_displacement_cc": 97.2,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, OHC, air-cooled",
+    "power": 5.9,
+    "power_unit": "kW",
+    "power_alt": "8.02 PS @ 8,000 rpm",
+    "power_rpm": 8000,
+    "torque": 8.05,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "4-Speed Constant Mesh Manual (Multiplate Wet Clutch)",
+    "gear_count": 4,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 9.6,
+    "fuel_reserve_liters": 1.0,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 112.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1235,
+    "length_mm": 1965,
+    "width_mm": 720,
+    "height_mm": 1045,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 805
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 68.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "Official Hero MotoCorp HF Deluxe ARAI mileage",
+        "source_url": "https://www.heromotocorp.com/en-in/motorcycles/hf-deluxe-mileage.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "Hero 4T Plus SAE 10W-30 SL (JASO MA2)",
+    "engine_oil_capacity_liters": 0.85,
+    "engine_oil_capacity_notes": "0.85 L drain & refill; 1.0 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 M/C 47P Tubeless",
+    "tire_size_rear": "80/100-18 M/C 54P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "28 (solo) / 41 (pillion)",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Paid service every 3,000 km (2020 manual) or 6 months (current digital brochure); oil change every 6,000 km",
+    "warranty": "5 years / 70,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/HF_Deluxe_FI_(Jan_2020).pdf"
+  },
+  "aliases": [
+    "Hero HF Deluxe i3S",
+    "HF Deluxe Self Alloy OBD2B",
+    "HF Deluxe 100"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0237",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe Official Digital Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/practical/content-fragments/hf-deluxe/assets/hf-deluxe-brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0238",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe FI Owner's Manual (Jan 2020 PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/HF_Deluxe_FI_(Jan_2020).pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0239",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero HF Deluxe Official Mileage Page",
+      "url": "https://www.heromotocorp.com/en-in/motorcycles/hf-deluxe-mileage.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0240",
+      "publisher": "BikeWale",
+      "title": "Hero HF Deluxe OBD2B Specifications",
+      "url": "https://www.bikewale.com/hero-bikes/hf-deluxe/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.fuel_tank_liters",
+      "adopted_value": "9.6 L & 80/100-18 tubeless tyres (Current Digital Brochure)",
+      "conflicting_value": "9.1 L & 2.75x18 tyres (2020 BS6 Owner's Manual / BikeWale)",
+      "adopted_source_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/practical/content-fragments/hf-deluxe/assets/hf-deluxe-brochure.pdf",
+      "conflicting_source_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/HF_Deluxe_FI_(Jan_2020).pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained current Hero digital brochure specs (9.6 L tank, 80/100-18 tubeless tyres, 6-month service interval) over archived 2020 manual."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Hero MotoCorp brochure, manual, and mileage page."
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "id": "tata_nexon_creative_revotron_6mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_pv",
+    "name": "Tata Motors Passenger Vehicles Limited",
+    "brand": "Tata Motors"
+  },
+  "model": {
+    "id": "nexon",
+    "name": "Nexon",
+    "official_product_name": "Tata Nexon Creative 1.2L Revotron Turbo Petrol 6MT",
+    "variant": "Creative 1.2L Revotron Turbo Petrol 6MT",
+    "generation": "1st Gen Facelift (2023-2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Sub-4m Compact SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "1.2L Revotron Turbocharged Petrol",
+    "engine_code": "Revotron 1.2L Turbo",
+    "engine_displacement_cc": 1199.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Turbocharged",
+    "power": 88.2,
+    "power_unit": "kW",
+    "power_alt": "120 PS @ 5,500 rpm",
+    "power_rpm": 5500,
+    "torque": 170.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1750,
+    "torque_notes": "170 Nm @ 1,750-4,000 rpm",
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 44.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 382.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2498,
+    "length_mm": 3995,
+    "width_mm": 1804,
+    "height_mm": 1620,
+    "ground_clearance_mm": 208,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 17.44,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "1.2L Revotron Turbo Petrol 6MT ARAI figure",
+        "source_url": "https://img.gaadicdn.com/brochures/files/Tata-Nexon/Smart/1775216421859/nexon-digital-brochure-(1).pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/60 R16",
+    "tire_size_rear": "215/60 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://img.gaadicdn.com/brochures/files/Tata-Nexon/Smart/1775216421859/nexon-digital-brochure-(1).pdf"
+  },
+  "aliases": [
+    "Tata Nexon Creative Petrol",
+    "Nexon 1.2 Turbo 6MT",
+    "Nexon ICE Creative"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0294",
+      "publisher": "Tata Motors Passenger Vehicles Limited",
+      "title": "Tata Nexon Official Digital Brochure (PDF)",
+      "url": "https://img.gaadicdn.com/brochures/files/Tata-Nexon/Smart/1775216421859/nexon-digital-brochure-(1).pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct ICE petrol SKU complementary to Batch 1 Tata Nexon.ev 45 kWh; kerb/gross weight unpublished by Tata Motors."
+  }
+}

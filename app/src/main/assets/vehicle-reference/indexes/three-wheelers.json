@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.3.0-batch4",
   "category_slug": "three-wheelers",
-  "record_count": 10,
+  "record_count": 14,
   "records": [
     {
       "id": "atul_gem_paxx_cng_aqua_395cc_2025_in",
@@ -47,6 +47,87 @@
       ],
       "record_path": "vehicles/three-wheelers/atul_auto/atul_gem_paxx_cng_aqua_395cc_2025_in.json",
       "verification_status": "officially_verified"
+    },
+    {
+      "id": "bajaj_maxima_c_cng_2125_2025_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj",
+      "model": "Maxima C",
+      "variant": "Maxima C 2125/CNG (236.2 cc Bi-Fuel)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "cargo_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng_petrol_bi_fuel",
+      "aliases": [
+        "Bajaj Maxima C CNG",
+        "Maxima C 2125 CNG",
+        "Bajaj RE Maxima C Cargo"
+      ],
+      "search_tokens": [
+        "2025",
+        "2125",
+        "236",
+        "auto",
+        "bajaj",
+        "bi",
+        "cargo",
+        "cc",
+        "cng",
+        "fuel",
+        "maxima",
+        "petrol",
+        "re",
+        "rickshaw"
+      ],
+      "record_path": "vehicles/three-wheelers/bajaj_auto/bajaj_maxima_c_cng_2125_2025_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
+      "id": "bajaj_maxima_z_cng_236_2025_in",
+      "manufacturer_id": "bajaj_auto",
+      "manufacturer_name": "Bajaj Auto Limited",
+      "brand": "Bajaj",
+      "model": "Maxima Z",
+      "variant": "Maxima Z CNG 236.2 cc (D+3, OBD-2B)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "passenger_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng",
+      "aliases": [
+        "Bajaj RE Maxima Z CNG",
+        "Maxima Z 4-Seater CNG",
+        "Bajaj Maxima Z CNG"
+      ],
+      "search_tokens": [
+        "2025",
+        "236",
+        "2b",
+        "auto",
+        "bajaj",
+        "cc",
+        "cng",
+        "maxima",
+        "obd",
+        "passenger",
+        "re",
+        "rickshaw",
+        "seater"
+      ],
+      "record_path": "vehicles/three-wheelers/bajaj_auto/bajaj_maxima_z_cng_236_2025_in.json",
+      "verification_status": "cross_verified"
     },
     {
       "id": "bajaj_re_cng_236cc_2025_in",
@@ -297,6 +378,48 @@
       "verification_status": "secondary_source"
     },
     {
+      "id": "piaggio_ape_e_city_maxx_8_6_kwh_2025_in",
+      "manufacturer_id": "piaggio_india",
+      "manufacturer_name": "Piaggio Vehicles Private Limited",
+      "brand": "Piaggio",
+      "model": "Apé E-City MAXX",
+      "variant": "Fixed Battery 8.6 kWh LFP (D+3)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "electric_three_wheeler",
+      "propulsion": "bev",
+      "fuel_type": "electric",
+      "aliases": [
+        "Piaggio Ape E-City FX Max Fixed",
+        "Ape E-City MAXX 8.6 kWh",
+        "Piaggio Ape E-City Maxx"
+      ],
+      "search_tokens": [
+        "2025",
+        "ap",
+        "ape",
+        "battery",
+        "city",
+        "electric",
+        "fixed",
+        "fx",
+        "kwh",
+        "lfp",
+        "max",
+        "maxx",
+        "piaggio",
+        "three",
+        "wheeler"
+      ],
+      "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_e_city_maxx_8_6_kwh_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
       "manufacturer_id": "piaggio_india",
       "manufacturer_name": "Piaggio Vehicles Pvt. Ltd. (India)",
@@ -340,6 +463,50 @@
       ],
       "record_path": "vehicles/three-wheelers/piaggio_india/piaggio_ape_xtra_ldx_2100_diesel_2025_in.json",
       "verification_status": "secondary_source"
+    },
+    {
+      "id": "tvs_king_duramax_plus_cng_225_2025_in",
+      "manufacturer_id": "tvs_motor",
+      "manufacturer_name": "TVS Motor Company Limited",
+      "brand": "TVS",
+      "model": "King Duramax Plus",
+      "variant": "ZD 225 LC Fi - 4S CNG (Bi-Fuel, D+3)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "three_wheeler",
+      "subcategory": "passenger_auto_rickshaw",
+      "propulsion": "ice",
+      "fuel_type": "cng_petrol_bi_fuel",
+      "aliases": [
+        "TVS King Duramax Plus CNG",
+        "TVS Duramax Plus 225 CNG",
+        "King Duramax Plus"
+      ],
+      "search_tokens": [
+        "2025",
+        "225",
+        "4s",
+        "auto",
+        "bi",
+        "cng",
+        "duramax",
+        "fi",
+        "fuel",
+        "king",
+        "lc",
+        "passenger",
+        "petrol",
+        "plus",
+        "rickshaw",
+        "tvs",
+        "zd"
+      ],
+      "record_path": "vehicles/three-wheelers/tvs_motor/tvs_king_duramax_plus_cng_225_2025_in.json",
+      "verification_status": "officially_verified"
     },
     {
       "id": "tvs_king_ev_max_9_2_kwh_lfp_2025_in",

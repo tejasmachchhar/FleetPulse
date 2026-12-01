@@ -1,0 +1,197 @@
+{
+  "id": "ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "ashok_leyland",
+    "name": "Ashok Leyland Limited",
+    "brand": "Ashok Leyland"
+  },
+  "model": {
+    "id": "ecomet_1615_he",
+    "name": "Ecomet 1615 HE",
+    "official_product_name": "Ashok Leyland Ecomet 1615 HE (4750 WB / 22 ft CBC)",
+    "variant": "4750 WB / 22 ft CBC Day Cab (4x2, BS6 Diesel)",
+    "generation": "i-Gen6 BS6",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "Ecomet 1615 HE 4750"
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "medium_commercial_vehicle",
+    "vehicle_class": "N3",
+    "vehicle_type": "16.1T ICV / Medium Commercial Truck"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "H-Series 4-Cylinder CRS with i-Gen6 Technology Diesel",
+    "engine_code": "H-Series 4-Cyl i-Gen6",
+    "engine_displacement_cc": 3839.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Common Rail Turbo Diesel",
+    "power": 110.0,
+    "power_unit": "kW",
+    "power_alt": "150 HP (147.5 bhp) @ 2,400 rpm",
+    "power_rpm": 2400,
+    "torque": 450.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1250,
+    "torque_notes": "450 Nm @ 1,250-2,000 rpm",
+    "transmission": "6-Speed Synchromesh Manual (6F+1R Overdrive, 330 mm Clutch)",
+    "gear_count": 6,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "i-Gen6 EATS with SCR / DEF (24 L DEF tank)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 185.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 24.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 120.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 16100.0,
+    "payload_kg": 10800.0,
+    "seating_capacity": 3,
+    "seating_layout": "D+2 Day Cab",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 6706,
+      "width": 2480,
+      "height": null
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 6,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 4750,
+    "length_mm": 8558,
+    "width_mm": 2480,
+    "height_mm": 3230,
+    "ground_clearance_mm": 232,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 (N3)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 6.0,
+        "value_min": 5.5,
+        "value_max": 6.5,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Portal-reported economy (5.5-6.5 km/L on TrucksBuses)",
+        "source_url": "https://www.trucksbuses.com/trucks/cargo-truck/ashok-leyland-ecomet-1615-he/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "9.00R20 16PR",
+    "tire_size_rear": "9.00R20 16PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 40000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "40,000 km engine oil change interval",
+    "warranty": "4 years / 4,00,000 km driveline",
+    "handbook_url": "https://pdf-assets.tractorjunction.com/truck-junction/assets/brochures/ashok-leyland-ecomet-1615-he.pdf"
+  },
+  "aliases": [
+    "Ashok Leyland Ecomet 1615 HE",
+    "Ecomet 1615 4750 WB",
+    "Ashok Leyland 1615 HE 22ft"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0441",
+      "publisher": "Ashok Leyland Limited (via TractorJunction)",
+      "title": "Ashok Leyland Ecomet 1615 HE Official Brochure (PDF)",
+      "url": "https://pdf-assets.tractorjunction.com/truck-junction/assets/brochures/ashok-leyland-ecomet-1615-he.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0442",
+      "publisher": "Ashok Leyland Limited (via IndiaMART)",
+      "title": "Ashok Leyland Ecomet 1615 HE BS6 i-Gen6 Technical Brochure (PDF)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2020/12/IP/QT/YN/14178880/ashok-leyland-ecomet-1615-he-trucks.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage"
+      ]
+    },
+    {
+      "source_id": "src_0443",
+      "publisher": "TrucksBuses",
+      "title": "Ashok Leyland Ecomet 1615 HE Technical Specifications",
+      "url": "https://www.trucksbuses.com/trucks/cargo-truck/ashok-leyland-ecomet-1615-he/specifications",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0444",
+      "publisher": "TrucksDekho",
+      "title": "Ashok Leyland Ecomet 1615 HE Overview & Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/ashok-leyland/ecomet-1615-he",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "null (OEM omits kerb weight; 16,100 kg GVW & 10,800 kg payload)",
+      "conflicting_value": "8,050 kg kerb weight (MotorBazee — arithmetically impossible with 10,800 kg payload on 16,100 kg GVW)",
+      "adopted_source_url": "https://pdf-assets.tractorjunction.com/truck-junction/assets/brochures/ashok-leyland-ecomet-1615-he.pdf",
+      "conflicting_source_url": "https://www.motorbazee.com/ashok-leyland/ecomet-1615-he/base-overview",
+      "resolution_status": "resolved_primary",
+      "notes": "First medium_commercial_vehicle (N3, 16.1T GVW) record in FleetPulse; rejected impossible MotorBazee kerb weight."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Locked to 4750 mm WB / 22 ft CBC Day Cab diesel; distinct from Ecomet 1615 TC CNG."
+  }
+}

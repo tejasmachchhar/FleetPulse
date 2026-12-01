@@ -1,0 +1,168 @@
+{
+  "id": "hero_passion_plus_drum_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "passion_plus",
+    "name": "Passion+",
+    "official_product_name": "Hero Passion+ (Drum Brake OBD2B)",
+    "variant": "Drum Brake OBD2B (i3S, IBS)",
+    "generation": "2025/2026 OBD2B Update",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "100cc Entry Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-Cooled, 4-Stroke, Single-Cylinder, OHC, FI, i3S",
+    "engine_code": null,
+    "engine_displacement_cc": 97.2,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, OHC, air-cooled (50.0 x 49.5 mm)",
+    "power": 5.9,
+    "power_unit": "kW",
+    "power_alt": "8.02 PS (7.91 bhp) @ 8,000 rpm",
+    "power_rpm": 8000,
+    "torque": 8.05,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "transmission": "4-Speed Constant Mesh Manual (Wet Multi-Plate Clutch)",
+    "gear_count": 4,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 11.0,
+    "fuel_reserve_liters": 1.8,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 115.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1235,
+    "length_mm": 1982,
+    "width_mm": 770,
+    "height_mm": 1087,
+    "ground_clearance_mm": 168,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 70.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official Hero MotoCorp Passion+ claimed mileage",
+        "source_url": "https://www.heromotocorp.com/en-in/motorcycles/passion-plus.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "Hero 4T Plus SAE 10W-30 SL (JASO MA2)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 Tubeless",
+    "tire_size_rear": "80/100-18 Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "28 (solo) / 41 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Paid service every 6,000 km or 180 days",
+    "warranty": "5 years / 70,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/products/city-plus/passion-plus/brochure/PassionPlus_Brochure.pdf"
+  },
+  "aliases": [
+    "Hero Passion Plus",
+    "Passion+ OBD2B",
+    "Passion Plus Drum OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0334",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Passion+ Official Product & Specifications Page",
+      "url": "https://www.heromotocorp.com/en-in/motorcycles/passion-plus.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0335",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Passion+ Official Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/products/city-plus/passion-plus/brochure/PassionPlus_Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0336",
+      "publisher": "Autocar India",
+      "title": "Hero Passion Plus Specifications",
+      "url": "https://www.autocarindia.com/bikes/hero-motocorp/passion-plus/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "energy_storage"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Hero MotoCorp Passion+ website and brochure."
+  }
+}

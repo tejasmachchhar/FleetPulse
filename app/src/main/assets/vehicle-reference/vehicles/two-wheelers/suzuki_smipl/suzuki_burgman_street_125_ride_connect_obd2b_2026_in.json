@@ -1,0 +1,178 @@
+{
+  "id": "suzuki_burgman_street_125_ride_connect_obd2b_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "suzuki_smipl",
+    "name": "Suzuki Motorcycle India Pvt. Ltd.",
+    "brand": "Suzuki"
+  },
+  "model": {
+    "id": "burgman_street_125",
+    "name": "Burgman Street 125",
+    "official_product_name": "Suzuki Burgman Street 125 Ride Connect Edition (2026 OBD2B)",
+    "variant": "Ride Connect Edition (2026 OBD2B)",
+    "generation": "2026 Updated OBD2B",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Maxi-Style 125cc Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, 1-Cylinder, Air-Cooled, SOHC, SEP Fuel Injection",
+    "engine_code": null,
+    "engine_displacement_cc": 124.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 2-valve, air-cooled (52.5 x 57.4 mm)",
+    "power": 6.2,
+    "power_unit": "kW",
+    "power_alt": "8.42 PS @ 6,500 rpm",
+    "power_rpm": 6500,
+    "torque": 10.2,
+    "torque_unit": "Nm",
+    "torque_rpm": 5250,
+    "transmission": "Automatic CVT",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.5,
+    "fuel_reserve_liters": 1.3,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 114.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 24.6,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1285,
+    "length_mm": 1860,
+    "width_mm": 700,
+    "height_mm": 1140,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 775
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 58.5,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Secondary ARAI figure (BikeDekho lists 48 km/L overall; Suzuki omits on page)",
+        "source_url": "https://www.bajajfinserv.in/suzuki-burgman-street-125-mileage"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-40 (JASO MB)",
+    "engine_oil_capacity_liters": 0.65,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 54J Tubeless",
+    "tire_size_rear": "100/80-12 56J Tubeless",
+    "tire_pressure_front_psi": 22,
+    "tire_pressure_rear_psi": "29 (solo) / 36 (pillion)",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 3,000 km or 6 months",
+    "warranty": null,
+    "handbook_url": "https://www.suzukimotorcycle.co.in/product-details/burgman-street"
+  },
+  "aliases": [
+    "Suzuki Burgman Street",
+    "Burgman Street 125 Ride Connect",
+    "Burgman 125 2026"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0362",
+      "publisher": "Suzuki Motorcycle India Pvt. Ltd.",
+      "title": "Suzuki Burgman Street Official Product & Specifications Page (2026)",
+      "url": "https://www.suzukimotorcycle.co.in/product-details/burgman-street",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0363",
+      "publisher": "BikeDekho",
+      "title": "Suzuki Burgman Street 125 Specifications",
+      "url": "https://www.bikedekho.com/suzuki/burgman-street/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0364",
+      "publisher": "Bajaj Finserv",
+      "title": "Suzuki Burgman Street 125 Mileage Reference",
+      "url": "https://www.bajajfinserv.in/suzuki-burgman-street-125-mileage",
+      "source_type": "lender_portal",
+      "covers_fields": [
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "6.2 kW (8.42 PS) @ 6,500 rpm / 10.2 Nm / 114 kg / 24.6 L boot (2026 OBD2B)",
+      "conflicting_value": "8.7 PS @ 6,750 rpm / 10.0 Nm / 110 kg / 21.5 L boot (2018-2025 model)",
+      "adopted_source_url": "https://www.suzukimotorcycle.co.in/product-details/burgman-street",
+      "conflicting_source_url": "https://www.bikedekho.com/suzuki/burgman-street/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #8 best-selling scooter in India (31,856 units); locked to 2026 updated OBD2B spec."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Burgman Street EX (EASS) and Ride Connect TFT (115 kg)."
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "id": "toyota_innova_crysta_gx_plus_diesel_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "toyota_kirloskar",
+    "name": "Toyota Kirloskar Motor Pvt. Ltd.",
+    "brand": "Toyota"
+  },
+  "model": {
+    "id": "innova_crysta",
+    "name": "Innova Crysta",
+    "official_product_name": "Toyota Innova Crysta GX+ 2.4L Diesel 5MT (7-Seater)",
+    "variant": "GX+ 2.4L Diesel 5MT (7-Seater)",
+    "generation": "2nd Gen Facelift (BS6 Phase 2)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "mpv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Body-on-Frame 7-Seater MPV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "2.4L GD (2GD-FTV) 4-Cylinder Turbocharged Diesel",
+    "engine_code": "2GD-FTV",
+    "engine_displacement_cc": 2393.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4 valves/cyl, DOHC, Turbo Diesel",
+    "power": 110.0,
+    "power_unit": "kW",
+    "power_alt": "150 PS (148 bhp) @ 3,400 rpm",
+    "power_rpm": 3400,
+    "torque": 343.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1400,
+    "torque_notes": "343 Nm @ 1,400-2,800 rpm",
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "RWD",
+    "aftertreatment": "SCR / DEF (12.6 L AdBlue tank) + DPF",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 55.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 12.6,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 7,
+    "seating_layout": "7 seats (2+2+3)",
+    "cargo_capacity_liters": 300.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2750,
+    "length_mm": 4735,
+    "width_mm": 1830,
+    "height_mm": 1795,
+    "ground_clearance_mm": 178,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "205/65 R16",
+    "tire_size_rear": "205/65 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km (extendable up to 5 years / 2,20,000 km)",
+    "handbook_url": "https://www.toyotabharat.com/documents/brochures/innova-mmc/inc-specsheet.pdf"
+  },
+  "aliases": [
+    "Innova Crysta GX+",
+    "Toyota Innova Crysta Diesel",
+    "Innova Crysta 2.4 5MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0412",
+      "publisher": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "title": "Toyota Innova Crysta Official Specification Sheet (PDF)",
+      "url": "https://www.toyotabharat.com/documents/brochures/innova-mmc/inc-specsheet.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0413",
+      "publisher": "Toyota Kirloskar Motor Pvt. Ltd.",
+      "title": "Toyota Innova Crysta Official Brochure 2026 (PDF)",
+      "url": "https://www.toyotabharat.com/documents/brochures/innova-mmc/e-brochure-innova-crysta.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0414",
+      "publisher": "CarWale",
+      "title": "Toyota Innova Crysta GX+ Specifications",
+      "url": "https://www.carwale.com/toyota-cars/innova-crysta/gx-plus/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0415",
+      "publisher": "Autocar India",
+      "title": "Toyota Innova Crysta Specifications",
+      "url": "https://www.autocarindia.com/cars/toyota/innova-crysta/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "null (omitted by OEM; conflicting portal values 1,730 kg vs 1,930 kg)",
+      "conflicting_value": "1,730 kg (CarWale) vs 1,930 kg (Spinny)",
+      "adopted_source_url": "https://www.toyotabharat.com/documents/brochures/innova-mmc/inc-specsheet.pdf",
+      "conflicting_source_url": "https://www.carwale.com/toyota-cars/innova-crysta/gx-plus/",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Distinct diesel body-on-frame companion to Batch 1 Toyota Innova Hycross; ARAI mileage unpublished by Toyota."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Core fleet & private diesel MPV across India."
+  }
+}

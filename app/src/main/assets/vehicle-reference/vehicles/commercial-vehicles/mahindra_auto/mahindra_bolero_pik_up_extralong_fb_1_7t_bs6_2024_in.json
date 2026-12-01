@@ -1,0 +1,188 @@
+{
+  "id": "mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_auto",
+    "name": "Mahindra & Mahindra Limited",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "bolero_pik_up_extralong",
+    "name": "Bolero Pik-Up ExtraLong",
+    "official_product_name": "Mahindra Bolero Pik-Up ExtraLong 1.7T (FB)",
+    "variant": "ExtraLong FB 1.7T (3264 WB, BS6 Diesel)",
+    "generation": "Maha Bolero Pik-Up BS6 (discontinued May 2024; replaced by Bolero MaXX Pik-Up HD)",
+    "year": 2024,
+    "model_years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "pickup_truck",
+    "vehicle_class": "N1",
+    "vehicle_type": "Commercial Pickup Truck (1.7T)"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "m2DiCR 4-cylinder 2.5L TB Direct-Injection Turbocharged Diesel",
+    "engine_code": "m2DiCR 2.5L TB",
+    "engine_displacement_cc": 2523.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Turbocharged Direct-Injection Diesel",
+    "power": 56.0,
+    "power_unit": "kW",
+    "power_alt": "75 HP @ 3,200 rpm",
+    "power_rpm": 3200,
+    "torque": 200.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1400,
+    "torque_notes": "200 Nm @ 1,400-2,200 rpm",
+    "transmission": "5-Speed Synchromesh Manual (Single Plate Dry Clutch)",
+    "gear_count": 5,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "SCR / DEF (AdBlue)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1790.0,
+    "gross_weight_kg": 3490.0,
+    "payload_kg": 1700.0,
+    "seating_capacity": 2,
+    "seating_layout": "Driver + 1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2765,
+      "width": 1700,
+      "height": 650
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 3264,
+    "length_mm": 5215,
+    "width_mm": 1700,
+    "height_mm": 1865,
+    "ground_clearance_mm": 175,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 (N1)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 14.3,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "Official BS6 brochure ARAI mileage (real-world ~12-14 km/L)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/mahindra/bolero-pikup-extralong-bs6"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "7.00 R15 12PR",
+    "tire_size_rear": "7.00 R15 12PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 1,00,000 km",
+    "handbook_url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/hi_IN/-/media/project/mahindra/dotcom/mahindra/in-news---home/pr/brochure/1st.pdf"
+  },
+  "aliases": [
+    "Maha Bolero Pik-Up ExtraLong 1.7T",
+    "Bolero Pickup FB 1.7T BS6",
+    "Bolero Pikup ExtraLong 1.7T"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0309",
+      "publisher": "Mahindra & Mahindra Limited",
+      "title": "Mahindra Maha Bolero Pik-Up 1.7T Official Press Release (PDF)",
+      "url": "https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/hi_IN/-/media/project/mahindra/dotcom/mahindra/in-news---home/pr/brochure/1st.pdf",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0310",
+      "publisher": "TrucksDekho",
+      "title": "Mahindra Bolero Pik-Up ExtraLong BS6 Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/mahindra/bolero-pikup-extralong-bs6",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0311",
+      "publisher": "91Trucks",
+      "title": "Mahindra Bolero Pik-Up ExtraLong 1.7T Specifications",
+      "url": "https://www.91trucks.com/trucks/mahindra/bolero-pikup-extralong/17t",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.wheelbase_mm",
+      "adopted_value": "3,264 mm (BS6 Brochure, 91Trucks, TrucksDekho table)",
+      "conflicting_value": "3,260 mm (TrucksDekho prose summary)",
+      "adopted_source_url": "https://www.91trucks.com/trucks/mahindra/bolero-pikup-extralong/17t",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/mahindra/bolero-pikup-extralong-bs6",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked 3,264 mm wheelbase and 7.00 R15 12PR tyres; discontinued May 2024 in favor of Bolero MaXX Pik-Up HD 1.7T."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "High-volume legacy commercial fleet pickup (discontinued May 2024); distinct from Batch 1 Bolero MaXX Pik-Up HD."
+  }
+}

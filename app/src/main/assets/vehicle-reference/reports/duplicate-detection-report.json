@@ -1,8 +1,46 @@
 {
-  "generated_at": "2026-11-21",
-  "total_records_checked": 60,
+  "generated_at": "2026-12-01",
+  "total_records_checked": 131,
   "duplicate_ids": [],
   "duplicate_variant_fingerprints": {},
   "overlapping_aliases": {},
+  "batch_4_deduplication_decisions": [
+    {
+      "candidate": "Honda SP 125 vs. Honda Shine 125",
+      "decision": "ADDED_AS_DISTINCT_MODEL",
+      "record_id": "honda_sp_125_disc_obd2b_2025_in",
+      "rationale": "Evaluated independently per prompt mandate. Although both share the 123.94 cc architecture, SP 125 is a distinct sporty-executive model with 4.2-inch TFT console, 100/80-18 wider rear tyre, 11.2 L tank, and separate Honda SKU line from Shine 125 (Batch 3)."
+    },
+    {
+      "candidate": "Mahindra XUV700 -> Mahindra XUV 7XO",
+      "decision": "ADDED_UNDER_OFFICIAL_2026_NAME",
+      "record_id": "mahindra_xuv_7xo_ax7l_diesel_at_2026_in",
+      "rationale": "Mahindra officially rebranded the refreshed 2026 XUV700 lineup as XUV 7XO (Rank #20 in H1 2026 Top 25 Cars, 55,667 units). Added under official 2026 name with 'XUV700' and 'Mahindra XUV700' preserved in search aliases."
+    },
+    {
+      "candidate": "Tata Punch.ev (40 kWh) vs. Tata Punch ICE",
+      "decision": "ADDED_AS_DISTINCT_EV_MODEL",
+      "record_id": "tata_punch_ev_empowered_plus_s_40kwh_2026_in",
+      "rationale": "Built on dedicated acti.ev pure-electric architecture with 40 kWh LFP battery, 468 km ARAI MIDC range, and 95 kW PMSM motor — distinct from Batch 1 Tata Punch ICE."
+    },
+    {
+      "candidate": "Toyota Innova Crysta vs. Toyota Innova Hycross",
+      "decision": "ADDED_AS_DISTINCT_PLATFORM",
+      "record_id": "toyota_innova_crysta_gx_plus_diesel_mt_2025_in",
+      "rationale": "Ladder-frame RWD 2.4L diesel MT workhorse for commercial/intercity fleets, structurally distinct from Batch 1 monocoque FWD Innova Hycross Hybrid."
+    },
+    {
+      "candidate": "TVS Jupiter 125 vs. TVS Jupiter 110",
+      "decision": "ADDED_AS_DISTINCT_DISPLACEMENT",
+      "record_id": "tvs_jupiter_125_smartxonnect_2025_in",
+      "rationale": "124.8 cc engine, 33 L under-seat storage, and 5.1 L front-fill tank differ fundamentally from Batch 1 TVS Jupiter 110 (113.3 cc)."
+    },
+    {
+      "candidate": "Hero Splendor+, HF Deluxe, Xtreme 125R, Honda Activa 110/125, Shine 125/100, Bajaj Pulsar 125/N160, Platina, Chetak, TVS Apache RTR 160/Jupiter 110/NTORQ 125/iQube, Suzuki Access 125, Yamaha FZ-S, RE Classic 350/Hunter 350, Ather Rizta/450X, Ola S1 Pro, Maruti Swift/Baleno/WagonR/Dzire/Brezza/Fronx, Hyundai Creta/Venue/Grand i10 NIOS, Tata Nexon/Nexon.ev/Punch/Tiago/Tiago.ev/Curvv/Curvv.ev, Mahindra Scorpio-N/XUV 3XO, Kia Sonet, MG Windsor EV",
+      "decision": "EXCLUDED_ALREADY_IN_V1_2_0",
+      "record_id": "multiple_existing_batch1_to_batch3_records",
+      "rationale": "All 43 prompt-example models verified already present in cumulative v1.2.0-batch3 (90 records); strictly excluded to preserve zero duplication."
+    }
+  ],
   "status": "PASS"
 }

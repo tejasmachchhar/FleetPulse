@@ -1,0 +1,239 @@
+{
+  "id": "tvs_orbiter_v2_3_1_kwh_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Limited",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "orbiter",
+    "name": "Orbiter",
+    "official_product_name": "TVS Orbiter V2 (3.1 kWh)",
+    "variant": "V2 (3.1 kWh Nominal / 2.7 kWh Certified, 2026)",
+    "generation": "1st Gen (2026 V1/V2 Lineup)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "electric_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Commuter Electric Scooter"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 2.5,
+    "power_unit": "kW",
+    "power_alt": "2.5 kW peak (FAQ) / 2.9 kW (Sep 2026 blog) / 1.8 kW nominal",
+    "power_rpm": null,
+    "torque": 30.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Direct Hub Drive (Automatic) with Reverse Parking Assist",
+    "gear_count": 1,
+    "drive_type": "Hub Motor Direct Drive",
+    "aftertreatment": null,
+    "motor": {
+      "type": "BLDC Hub Motor (IP67)",
+      "peak_power_kw": 2.5,
+      "continuous_power_kw": 1.8,
+      "peak_torque_nm": 30.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 3.1,
+      "usable_kwh": 2.7,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion NMC (Fixed, IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 3.1,
+    "battery_usable_kwh": 2.7,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion NMC"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 112.0,
+    "gross_weight_kg": null,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (845 mm seat length)",
+    "cargo_capacity_liters": 34.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": null,
+    "length_mm": 1855,
+    "width_mm": 728,
+    "height_mm": 1284,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 760
+  },
+  "efficiency": {
+    "certification_standard": "ARAI IDC",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 158.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC (Eco Mode)",
+        "source_type": "certified",
+        "conditions": "Official TVS Orbiter V2 3.1 kWh IDC range (650W charger 10-80% in 3h30m)",
+        "source_url": "https://www.tvsmotor.com/electric-scooters/tvs-orbiter"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": 112.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "Real-World City (Autocar India)",
+        "source_type": "independently_tested",
+        "conditions": "Autocar India real-world City Mode test",
+        "source_url": "https://www.autocarindia.com/bikes/tvs/orbiter"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/80-14 Tubeless",
+    "tire_size_rear": "90/90-12 Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 4000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "1st at 4,000 km / 6 mo; periodic every 4,000 km or 1 year",
+    "warranty": "3 years / 50,000 km standard (ext. up to 5 years / 70,000 km)",
+    "handbook_url": "https://www.tvsmotor.com/-/media/Feature/Owners/UserManual2026/03-04-26/TVS-Orbiter.pdf"
+  },
+  "aliases": [
+    "TVS Orbiter EV",
+    "TVS Orbiter V2 3.1 kWh",
+    "Orbiter Electric Scooter"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0349",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Orbiter Official Product Page",
+      "url": "https://www.tvsmotor.com/electric-scooters/tvs-orbiter",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0350",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Orbiter Official FAQ",
+      "url": "https://www.tvsmotor.com/electric-scooters/tvs-orbiter/faq",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0351",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Orbiter Variants Breakdown Blog (Sep 2026)",
+      "url": "https://www.tvsmotor.com/media/blog/tvs-orbiter-variants-feature-breakdown",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0352",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS Orbiter Brochure V5 (Aug 2026 PDF)",
+      "url": "https://www.tvsmotor.com/electric-scooters/electric-scooters/tvs-orbiter/-/media/Vehicles/Feature/TVSOrbiter/updatedcontent/TVS_Orbiter_Brochure_V5.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0353",
+      "publisher": "Autocar India",
+      "title": "TVS Orbiter Review & Real-World Range Test",
+      "url": "https://www.autocarindia.com/bikes/tvs/orbiter",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0354",
+      "publisher": "BikeDekho",
+      "title": "TVS Orbiter Specifications",
+      "url": "https://www.bikedekho.com/tvs/orbiter/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "2.5 kW peak (Official TVS FAQ) / 3.1 kWh nominal (2.7 kWh certified)",
+      "conflicting_value": "2.9 kW peak (TVS Sep 2026 blog) / 1.8 kW nominal (BikeDekho) / 101 kg kerb (V1)",
+      "adopted_source_url": "https://www.tvsmotor.com/electric-scooters/tvs-orbiter/faq",
+      "conflicting_source_url": "https://www.tvsmotor.com/media/blog/tvs-orbiter-variants-feature-breakdown",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #5 best-selling electric scooter in India (19,227 units); locked V2 (112 kg, 3.1 kWh) separately from V1 (100 kg, 1.8 kWh)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Wheelbase omitted by TVS and portals (kept null)."
+  }
+}

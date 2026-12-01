@@ -1,0 +1,201 @@
+{
+  "id": "tata_punch_ev_empowered_plus_s_40kwh_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_ev",
+    "name": "Tata Passenger Electric Mobility Limited",
+    "brand": "Tata.ev"
+  },
+  "model": {
+    "id": "punch_ev",
+    "name": "Punch.ev",
+    "official_product_name": "Tata Punch.ev Empowered+ S 40 (40 kWh Long Range)",
+    "variant": "Empowered+ S 40 (40 kWh LR, MY2026 Facelift)",
+    "generation": "1st Gen Facelift (Launched Feb 20, 2026)",
+    "year": 2026,
+    "model_years": [
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Subcompact Electric SUV"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 95.0,
+    "power_unit": "kW",
+    "power_alt": "129 PS (127.4 bhp)",
+    "power_rpm": null,
+    "torque": 154.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic Drive",
+    "gear_count": 1,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "6-in-1 e-Drive Permanent Magnet Synchronous Motor (PMSM, IP67)",
+      "peak_power_kw": 95.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 154.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 40.0,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "LFP (Lithium Iron Phosphate, Liquid-Cooled, IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 40.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "LFP"
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 366.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2445,
+    "length_mm": 3880,
+    "width_mm": 1742,
+    "height_mm": 1622,
+    "ground_clearance_mm": 195,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "ARAI MIDC (Part I + II)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 468.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "MIDC Part I+II",
+        "source_type": "certified",
+        "conditions": "Official 2026 Punch.ev 40 kWh LR certified range (65 kW DC 20-80% in 26 min)",
+        "source_url": "https://ev.tata.cars/punch/ev/specifications.html"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": null,
+        "value_min": 335.0,
+        "value_max": 355.0,
+        "unit": "km",
+        "test_cycle": "Tata C75 Real-World",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Official Tata.ev C75 real-world range estimate",
+        "source_url": "https://ev.tata.cars/punch/ev/specifications.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/60 R16",
+    "tire_size_rear": "195/60 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "Lifetime / Unlimited km HV battery (1st private owner); 3 yr / 1,25,000 km vehicle; 8 yr / 1,60,000 km motor",
+    "handbook_url": "https://ev.tata.cars/punch/ev/specifications.html"
+  },
+  "aliases": [
+    "Tata Punch EV 40 kWh",
+    "Punch.ev Empowered+ S 40",
+    "Punch EV 2026 LR"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0409",
+      "publisher": "Tata Passenger Electric Mobility Limited",
+      "title": "Tata Punch.ev Official Specifications (2026 Facelift)",
+      "url": "https://ev.tata.cars/punch/ev/specifications.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0410",
+      "publisher": "Autocar India",
+      "title": "2026 Tata Punch.ev Variants & Specifications Explained",
+      "url": "https://www.autocarindia.com/auto-features/variants-and-features-of-2026-tata-punch-ev-explained-440260",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0411",
+      "publisher": "ACKO Drive",
+      "title": "Tata Punch.ev Empowered 40 kWh Service & Charging",
+      "url": "https://ackodrive.com/cars/tata-punch-ev-empowered-40-kwh/",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.battery_capacity_kwh",
+      "adopted_value": "40 kWh LFP / 95 kW / 154 Nm / 468 km MIDC (MY2026 Facelift)",
+      "conflicting_value": "35 kWh / 90 kW / 190 Nm / 421 km MIDC (Pre-facelift MY2024-2025 LR)",
+      "adopted_source_url": "https://ev.tata.cars/punch/ev/specifications.html",
+      "conflicting_source_url": "https://www.autocarindia.com/auto-features/variants-and-features-of-2026-tata-punch-ev-explained-440260",
+      "resolution_status": "split_sku_recommended",
+      "notes": "MY2026 facelift upgraded LR battery from 35 kWh to 40 kWh and switched to rear drum brakes."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct BEV companion to Batch 1 Tata Punch ICE."
+  }
+}

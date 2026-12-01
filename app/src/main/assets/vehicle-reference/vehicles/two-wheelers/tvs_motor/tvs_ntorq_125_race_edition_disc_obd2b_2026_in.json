@@ -1,0 +1,200 @@
+{
+  "id": "tvs_ntorq_125_race_edition_disc_obd2b_2026_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tvs_motor",
+    "name": "TVS Motor Company Limited",
+    "brand": "TVS"
+  },
+  "model": {
+    "id": "ntorq_125",
+    "name": "NTORQ 125",
+    "official_product_name": "TVS NTORQ 125 Race Edition (Disc, OBD2B)",
+    "variant": "Race Edition (Disc, SmartXonnect, OBD2B)",
+    "generation": "BS6 Phase 2 OBD2B (2025-2026)",
+    "year": 2026,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Sporty 125cc Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-cylinder, 4-stroke, SI, air-cooled, 3-valve CVTi-Revv FI",
+    "engine_code": null,
+    "engine_displacement_cc": 124.8,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 3-valve, air-cooled (53.5 x 55.5 mm)",
+    "power": 7.0,
+    "power_unit": "kW",
+    "power_alt": "9.5 PS (9.38 bhp) @ 7,000 rpm",
+    "power_rpm": 7000,
+    "torque": 10.6,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "Automatic CVT (Dry Centrifugal Clutch)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.8,
+    "fuel_reserve_liters": 1.55,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 111.0,
+    "gross_weight_kg": 261.0,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 20.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1285,
+    "length_mm": 1861,
+    "width_mm": 710,
+    "height_mm": 1164,
+    "ground_clearance_mm": 155,
+    "seat_height_mm": 770
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 48.5,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeWale ARAI figure (BikeDekho lists 53.4 km/L; omitted by TVS manual)",
+        "source_url": "https://www.bikewale.com/tvs-bikes/ntorq-125/specifications-features/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "TVS TRU4 SKUUTA SAE 10W-30 (API SL, JASO MB)",
+    "engine_oil_capacity_liters": 0.88,
+    "engine_oil_capacity_notes": "0.88 L regular service; 0.93 L disassembly (transmission oil 0.12 L)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-12 56L Tubeless",
+    "tire_size_rear": "110/80-12 61L Tubeless",
+    "tire_pressure_front_psi": 24,
+    "tire_pressure_rear_psi": "32 (solo) / 36 (pillion)",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "4 free services; paid every 3,000 km or 4 months (engine oil every 6,000 km / 8 months)",
+    "warranty": "5 years / 50,000 km",
+    "handbook_url": "https://www.tvsmotor.com/-/media/Feature/Owners/20-03-26/TVS-NTORQ.pdf"
+  },
+  "aliases": [
+    "TVS Ntorq 125 Race Edition",
+    "Ntorq 125 RE",
+    "Ntorq Race Edition Disc"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0245",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS NTORQ 125 Official Owner's Manual (Rev 2, Mar 2026 PDF)",
+      "url": "https://www.tvsmotor.com/-/media/Feature/Owners/20-03-26/TVS-NTORQ.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0246",
+      "publisher": "TVS Motor Company Limited",
+      "title": "TVS NTORQ 125 Technical Specifications",
+      "url": "https://www.tvsmotor.com/tvs-ntorq/technical-specification",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0247",
+      "publisher": "BikeWale",
+      "title": "TVS Ntorq 125 Specifications & Features",
+      "url": "https://www.bikewale.com/tvs-bikes/ntorq-125/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0248",
+      "publisher": "BikeDekho",
+      "title": "TVS Ntorq 125 Race Edition Specifications",
+      "url": "https://www.bikedekho.com/tvs/ntorq-125-race-edition-bs6.html",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "20 L (Mar 2026 Official TVS Owner's Manual)",
+      "conflicting_value": "21 L (BikeDekho) / 22 L (TVS Blog)",
+      "adopted_source_url": "https://www.tvsmotor.com/-/media/Feature/Owners/20-03-26/TVS-NTORQ.pdf",
+      "conflicting_source_url": "https://www.bikedekho.com/tvs/ntorq-125-race-edition-bs6.html",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained Mar 2026 official TVS Owner's Manual underseat volume (20 L, 10 kg max load) and 150 kg payload."
+    },
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "48.5 km/L (BikeWale)",
+      "conflicting_value": "53.4 km/L (BikeDekho)",
+      "adopted_source_url": "https://www.bikewale.com/tvs-bikes/ntorq-125/specifications-features/",
+      "conflicting_source_url": "https://www.bikedekho.com/tvs/ntorq-125-race-edition-bs6.html",
+      "resolution_status": "unresolved",
+      "notes": "TVS does not publish official ARAI mileage in the NTORQ 125 manual; conservative portal figure (48.5 km/L) stored."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Distinct from TVS NTORQ 125 Race XP (higher 7.5 kW / 10.9 Nm output)."
+  }
+}

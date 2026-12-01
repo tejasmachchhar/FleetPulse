@@ -1,0 +1,204 @@
+{
+  "id": "tata_signa_5530_s_4x2_bs6_ph2_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_cv",
+    "name": "Tata Motors Limited (Commercial Vehicles)",
+    "brand": "Tata Motors"
+  },
+  "model": {
+    "id": "signa_5530_s",
+    "name": "Signa 5530.S",
+    "official_product_name": "Tata Signa 5530.S 4x2 (33 WB, BS6 Phase 2)",
+    "variant": "4x2 33 WB Signa Sleeper Cab (Cummins 6.7L OBD-II)",
+    "generation": "BS6 Phase 2 (OBD-II / RDE)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "SIGNA 5530.S 4x2 33 CAB"
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "heavy_commercial_vehicle",
+    "vehicle_class": "N3",
+    "vehicle_type": "55T GCW Heavy Tractor-Trailer (4x2 Prime Mover)"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "Cummins ISBe 6.7L 6-Cylinder CRDI TCIC Diesel (OBD-II)",
+    "engine_code": "Cummins ISBe 6.7L",
+    "engine_displacement_cc": 6702.0,
+    "cylinder_count": 6,
+    "engine_configuration": "Inline-6, CRDI Turbocharged Intercooled Diesel",
+    "power": 224.0,
+    "power_unit": "kW",
+    "power_alt": "300 HP @ 2,300 rpm",
+    "power_rpm": 2300,
+    "torque": 1100.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1100,
+    "torque_notes": "1,100 Nm @ 1,100-1,700 rpm",
+    "transmission": "Tata G1150 9-Speed Manual Synchromesh (8F+1C+1R, 430 mm Clutch)",
+    "gear_count": 9,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "DOC + DPF + SCR + AMOX (60 L DEF tank)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 365.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 60.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 24.0,
+    "battery_capacity_ah": 150.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 55000.0,
+    "payload_kg": null,
+    "seating_capacity": 3,
+    "seating_layout": "D+2 + Sleeper Berth",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 6,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 3320,
+    "length_mm": 5653,
+    "width_mm": 2565,
+    "height_mm": 3020,
+    "ground_clearance_mm": 205,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 OBD-II (N3)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 2.25,
+        "value_min": 2.25,
+        "value_max": 3.25,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Aggregator-reported highway economy (TrucksDekho / TruckJunction)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/tata/signa-5530-s-4x2"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "295/90 R20 Radial Tube",
+    "tire_size_rear": "295/90 R20 Radial Tube",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 80000,
+    "service_interval_unit": "km",
+    "service_interval_months": null,
+    "service_schedule_summary": "Engine oil & filter 80,000 km; fuel filter 1,20,000 km; gearbox/axle oil 1,60,000 km",
+    "warranty": "6 years / 6,00,000 km driveline",
+    "handbook_url": "https://mithilamotors.com/wp-content/uploads/products/cargo/signa_5530s_4x2_tt-52t-55t.pdf"
+  },
+  "aliases": [
+    "Tata Signa 5530.S 4x2",
+    "Signa 5530S Tractor Trailer",
+    "Tata 5530.S 55T"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0436",
+      "publisher": "Tata Motors Limited (via Mithila Motors)",
+      "title": "Tata Signa 5530.S 4x2 BS6 Phase 2 Official Leaflet (PDF)",
+      "url": "https://mithilamotors.com/wp-content/uploads/products/cargo/signa_5530s_4x2_tt-52t-55t.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0437",
+      "publisher": "Tata Motors Fleetverse",
+      "title": "Tata Signa 5530.S 4x2 33 CAB BS6 Phase 2 Product Page",
+      "url": "https://fleetverse.tatamotors.com/product-details/trucks/hcv-cargo/tractor-trailer-52-55/signa-5530.s-4x2-33-cab-6.7l-bl-295-90-r20-g1150-cx-bs6-phase-2/1161",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "dimensions",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0438",
+      "publisher": "Tata Motors Limited",
+      "title": "Tata Signa 5530.S Official Web Page (Warranty & Discrepancy Audit)",
+      "url": "https://trucks.tatamotors.com/signa/tata-signa-5530-s",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0439",
+      "publisher": "MG Motors (Authorized Tata CV Dealer)",
+      "title": "Tata Signa 5530.S 4x2 Technical Specifications & Service Intervals",
+      "url": "https://mgmotors.in/trucks/tractor-trailers/tata-signa-5530s-4x2.php",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0440",
+      "publisher": "TrucksDekho",
+      "title": "Tata Signa 5530.S 4x2 Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/tata/signa-5530-s-4x2",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.power",
+      "adopted_value": "224 kW (300 HP) / 4x2 6-tyre / 3,320 mm WB (Official 4x2 BS6 Ph2 Leaflet)",
+      "conflicting_value": "239 kW (320 HP) / 10-tyre / 3,890 mm WB (conflated 5532.S & 6x4 specs on trucks.tatamotors.com)",
+      "adopted_source_url": "https://mithilamotors.com/wp-content/uploads/products/cargo/signa_5530s_4x2_tt-52t-55t.pdf",
+      "conflicting_source_url": "https://trucks.tatamotors.com/signa/tata-signa-5530-s",
+      "resolution_status": "resolved_primary",
+      "notes": "Isolated pure 4x2 5530.S prime mover specs from leaflet; gross_weight_kg stores 55,000 kg GCW; front GC 295 mm / rear GC 205 mm (minimum 205 mm stored)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "First heavy_commercial_vehicle (N3, 55T GCW) record in FleetPulse; standard 365 L fuel tank (optional 557 L twin tank on LX)."
+  }
+}

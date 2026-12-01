@@ -1,0 +1,207 @@
+{
+  "id": "hyundai_venue_sx_kappa_5mt_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hyundai_india",
+    "name": "Hyundai Motor India Limited",
+    "brand": "Hyundai"
+  },
+  "model": {
+    "id": "venue",
+    "name": "Venue",
+    "official_product_name": "Hyundai VENUE SX Kappa 1.2 l MPi Petrol 5-Speed Manual",
+    "variant": "SX 1.2L Kappa Petrol 5MT",
+    "generation": "1st-Gen Facelift (QXi, 2022-2025)",
+    "year": 2025,
+    "model_years": [
+      2025
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "QXi"
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Sub-4m Compact SUV"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Kappa 1.2 l MPi Petrol with Idle Stop & Go (ISG)",
+    "engine_code": "Kappa 1.2L MPi",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Naturally Aspirated, 4 valves/cyl, DOHC",
+    "power": 61.0,
+    "power_unit": "kW",
+    "power_alt": "83 PS (82 bhp) @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 113.8,
+    "torque_unit": "Nm",
+    "torque_rpm": 4000,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 350.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2500,
+    "length_mm": 3995,
+    "width_mm": 1770,
+    "height_mm": 1617,
+    "ground_clearance_mm": 195,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 17.5,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "1.2L Kappa Petrol 5MT ARAI mileage (cross-checked CarWale & Autocar India)",
+        "source_url": "https://www.autocarindia.com/cars/hyundai/venue/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/65 R15",
+    "tire_size_rear": "195/65 R15",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / Unlimited km (extendable up to 7 years)",
+    "handbook_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/Venue-Digital-Brochure-202501.pdf"
+  },
+  "aliases": [
+    "Venue SX 1.2 Petrol MT",
+    "Hyundai Venue SX 5MT",
+    "Venue 2025 SX 1.2"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0297",
+      "publisher": "Hyundai Motor India Limited",
+      "title": "Hyundai Venue Digital Brochure (Jan 2025)",
+      "url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/Venue-Digital-Brochure-202501.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0298",
+      "publisher": "Autocar India",
+      "title": "New 2nd-Gen Hyundai Venue Launch & Specifications",
+      "url": "https://www.autocarindia.com/car-news/new-hyundai-venue-launched-at-rs-790-lakh-438352",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0299",
+      "publisher": "Autocar India",
+      "title": "Hyundai Venue Technical Specifications",
+      "url": "https://www.autocarindia.com/cars/hyundai/venue/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0300",
+      "publisher": "CarWale",
+      "title": "Hyundai Venue [2023-2025] SX 1.2 Petrol Specifications",
+      "url": "https://www.carwale.com/used/ahmedabad/hyundai-venue/r8lvlxfq/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0301",
+      "publisher": "CarDekho",
+      "title": "Hyundai Venue 2022-2025 Mileage Reference",
+      "url": "https://www.cardekho.com/hyundai/venue-2022-2025/mileage",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "model.generation",
+      "adopted_value": "1st-Gen Facelift QXi SX (MY2025, final MY for SX)",
+      "conflicting_value": "2nd-Gen Venue HX2-HX10 launched Nov 4, 2025",
+      "adopted_source_url": "https://www.hyundai.com/content/dam/hyundai/in/en/data/brochure/Venue-Digital-Brochure-202501.pdf",
+      "conflicting_source_url": "https://www.autocarindia.com/car-news/new-hyundai-venue-launched-at-rs-790-lakh-438352",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Hyundai superseded SX with the larger 2nd-gen HX trim lineup in Nov 2025; MY2025 SX is locked cleanly without merging generations."
+    },
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "17.5 km/L ARAI (CarWale & Autocar India)",
+      "conflicting_value": "24.2 km/L erroneously printed for Petrol MT on CarDekho (actually Diesel figure)",
+      "adopted_source_url": "https://www.autocarindia.com/cars/hyundai/venue/specifications",
+      "conflicting_source_url": "https://www.cardekho.com/hyundai/venue-2022-2025/mileage",
+      "resolution_status": "resolved_primary",
+      "notes": "Rejected CarDekho diesel-value misprint (24.2 km/L) in favor of corroborated 17.5 km/L petrol figure."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "MY2025 SX 1.2 Petrol uses 195/65 R15 steel wheels (215/60 R16 alloys apply to SX 1.5 Diesel only)."
+  }
+}

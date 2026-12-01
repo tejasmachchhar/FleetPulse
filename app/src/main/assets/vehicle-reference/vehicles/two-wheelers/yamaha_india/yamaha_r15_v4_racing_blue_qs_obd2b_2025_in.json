@@ -1,0 +1,169 @@
+{
+  "id": "yamaha_r15_v4_racing_blue_qs_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "yamaha_india",
+    "name": "India Yamaha Motor Pvt. Ltd.",
+    "brand": "Yamaha"
+  },
+  "model": {
+    "id": "r15_v4",
+    "name": "YZF-R15 V4",
+    "official_product_name": "Yamaha YZF-R15 V4 Racing Blue (With Quickshifter, OBD2B)",
+    "variant": "Racing Blue — With Quickshifter (OBD2B, E20)",
+    "generation": "4th Gen (V4, OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "155cc Fully-Faired Supersport Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Liquid-Cooled, 4-Stroke, SOHC, 4-Valve, VVA Fuel Injection",
+    "engine_code": null,
+    "engine_displacement_cc": 155.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 4-valve VVA, liquid-cooled (58.0 x 58.7 mm)",
+    "power": 13.5,
+    "power_unit": "kW",
+    "power_alt": "18.4 PS @ 10,000 rpm",
+    "power_rpm": 10000,
+    "torque": 14.2,
+    "torque_unit": "Nm",
+    "torque_rpm": 7500,
+    "transmission": "6-Speed Constant Mesh Manual (Assist & Slipper Clutch + Upshift Quickshifter)",
+    "gear_count": 6,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 11.0,
+    "fuel_reserve_liters": 1.76,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 141.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1325,
+    "length_mm": 1990,
+    "width_mm": 725,
+    "height_mm": 1135,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": 815
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 55.2,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeDekho FAQ ARAI figure (45 km/L overall real-world estimate)",
+        "source_url": "https://www.bikedekho.com/yamaha/r15-v4/faqs/what-is-the-mileage-of-the-yamaha-r15-v4~2646312"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/80-17M/C 52P Tubeless",
+    "tire_size_rear": "140/70R17M/C 66H Radial Tubeless",
+    "tire_pressure_front_psi": 29,
+    "tire_pressure_rear_psi": 33,
+    "service_interval_value": 4000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "1st at 1,000 km; subsequent every 4,000 km or 4 months",
+    "warranty": "2 years / 30,000 km standard (+ 8 yr extended Protection Plus)",
+    "handbook_url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/r15.pdf?v=115"
+  },
+  "aliases": [
+    "Yamaha R15 V4",
+    "R15 V4 Racing Blue",
+    "YZF R15 Version 4"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0371",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha YZF-R15 V4 Official Product Page",
+      "url": "https://www.yamaha-motor-india.com/yamaha-r15v4.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0372",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha R15 Official Brochure (PDF)",
+      "url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/r15.pdf?v=115",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0373",
+      "publisher": "BikeDekho",
+      "title": "Yamaha R15 V4 Specifications",
+      "url": "https://www.bikedekho.com/yamaha/r15-v4/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Yamaha R15M (Color TFT); equipped with Dual-Channel ABS, TCS, and Upshift Quickshifter."
+  }
+}

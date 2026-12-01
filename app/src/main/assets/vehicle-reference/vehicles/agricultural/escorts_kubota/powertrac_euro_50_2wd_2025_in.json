@@ -1,0 +1,187 @@
+{
+  "id": "powertrac_euro_50_2wd_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "escorts_kubota",
+    "name": "Escorts Kubota Limited",
+    "brand": "Powertrac"
+  },
+  "model": {
+    "id": "euro_50",
+    "name": "Euro 50",
+    "official_product_name": "Powertrac Euro 50 (2WD, 50 HP)",
+    "variant": "Euro 50 / Star 2WD (50 HP, 2761 cc, 8F+2R)",
+    "generation": "Euro Series (distinct from 52 HP Euro 50 Next/Plus)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "Euro 50"
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (50 HP)",
+    "vehicle_type": "2WD Utility Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "3-Cylinder AVL-Technology Coolant-Cooled Diesel",
+    "engine_code": null,
+    "engine_displacement_cc": 2761.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Naturally Aspirated Diesel",
+    "power": 50.0,
+    "power_unit": "hp",
+    "power_alt": "50 HP (~37.3 kW) @ 2,000 rpm",
+    "power_rpm": 2000,
+    "torque": 198.5,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Full Constant Mesh (8F+2R, Side Shift; Single/Dual Clutch)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_kw": null,
+      "power_hp": 45.6,
+      "rpm": "540 RPM @ 1,800 ERPM (MRPTO Dual PTO)"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 88.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 2060.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "1 operator seat",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 2000.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 2040,
+    "length_mm": 3720,
+    "width_mm": 1770,
+    "height_mm": 2190,
+    "ground_clearance_mm": 425,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "TREM-IIIA (≤50 HP)",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "6.50 x 16",
+    "tire_size_rear": "14.9 x 28",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "5 years / 5,000 hours",
+    "handbook_url": "https://powertrac.escortskubota.com/next-series/euro-50-next"
+  },
+  "aliases": [
+    "Powertrac Euro 50",
+    "Escorts Powertrac Euro 50 2WD",
+    "Powertrac Euro 50 Star"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0452",
+      "publisher": "Escorts Kubota Limited (Powertrac)",
+      "title": "Powertrac Euro 50 Series Official OEM Reference",
+      "url": "https://powertrac.escortskubota.com/next-series/euro-50-next",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "manufacturer",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0453",
+      "publisher": "TractorJunction",
+      "title": "Powertrac Euro 50 Specifications",
+      "url": "https://www.tractorjunction.com/powertrac-tractor/euro-50/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0454",
+      "publisher": "TractorsDekho",
+      "title": "Powertrac Euro 50 2WD Specifications",
+      "url": "https://www.tractorsdekho.com/powertrac-tractors/euro-50/2wd",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0455",
+      "publisher": "TractorKarvan",
+      "title": "Powertrac Euro 50 Specifications",
+      "url": "https://tractorkarvan.com/tractor/powertrac-euro-50",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "2,060 kg (TractorKarvan & TractorsDekho)",
+      "conflicting_value": "2,170 kg (TractorJunction & MotorFloor); WB 2,040 vs 2,065 mm",
+      "adopted_source_url": "https://www.tractorsdekho.com/powertrac-tractors/euro-50/2wd",
+      "conflicting_source_url": "https://www.tractorjunction.com/powertrac-tractor/euro-50/",
+      "resolution_status": "unresolved",
+      "notes": "Two distinct secondary portal clusters exist; standard 50 HP Euro 50 is strictly separated from 52 HP Euro 50 Next/Plus."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "medium",
+    "last_verified": "2026-12-01",
+    "notes": "CFMTTI Budni SFC kept null as unverified 228 g/kWh figure lacks report number."
+  }
+}

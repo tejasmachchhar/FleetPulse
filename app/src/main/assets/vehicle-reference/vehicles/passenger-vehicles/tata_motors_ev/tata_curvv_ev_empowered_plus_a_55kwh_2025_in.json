@@ -1,0 +1,250 @@
+{
+  "id": "tata_curvv_ev_empowered_plus_a_55kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_ev",
+    "name": "Tata Passenger Electric Mobility Limited",
+    "brand": "Tata.ev"
+  },
+  "model": {
+    "id": "curvv_ev",
+    "name": "Curvv.ev",
+    "official_product_name": "Tata Curvv.ev Empowered+ A 55 kWh",
+    "variant": "Empowered+ A 55 kWh",
+    "generation": "1st Gen (acti.ev, pre-May 2026 SeriesX)",
+    "year": 2025,
+    "model_years": [
+      2024,
+      2025
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "compact_suv",
+    "vehicle_class": "M1",
+    "vehicle_type": "Electric SUV Coupé"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 123.0,
+    "power_unit": "kW",
+    "power_alt": "167 PS (165 bhp)",
+    "power_rpm": null,
+    "torque": 215.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic",
+    "gear_count": 1,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Permanent Magnet Synchronous Motor (PMSM)",
+      "peak_power_kw": 123.0,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 215.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 55.0,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion (Liquid-cooled; LFP prismatic per third-party)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 55.0,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion (LFP prismatic)"
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats (2+3)",
+    "cargo_capacity_liters": 500.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2560,
+    "length_mm": 4310,
+    "width_mm": 1810,
+    "height_mm": 1637,
+    "ground_clearance_mm": 186,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "ARAI MIDC (Part 1 + Part 2)",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 502.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "MIDC P1+P2",
+        "source_type": "certified",
+        "conditions": "Official ARAI MIDC Part 1 + Part 2 range (70 kW DC / 7.2 kW AC charging)",
+        "source_url": "https://ev.tatamotors.com/curvv/ev/specifications.html"
+      },
+      {
+        "metric_type": "electric_range",
+        "value": null,
+        "value_min": 400.0,
+        "value_max": 425.0,
+        "unit": "km",
+        "test_cycle": "Tata C75 Real-World",
+        "source_type": "manufacturer_claimed",
+        "conditions": "Tata.ev C75 real-world range estimate",
+        "source_url": "https://www.cars24.com/news/reviews/tata-curvv-ev-range-test-how-close-is-it-to-the-claimed-range/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "215/55 R18",
+    "tire_size_rear": "215/55 R18",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "Lifetime HV Battery Warranty (15 yr/unlim km 1st private owner, 70% SOH; 8 yr/1,60,000 km 2nd+ owner/fleet); 3 yr/1,25,000 km vehicle",
+    "handbook_url": "https://ev.tatamotors.com/curvv/ev/specifications.html"
+  },
+  "aliases": [
+    "Curvv.ev 55 kWh",
+    "Tata Curvv EV Empowered+ A 55",
+    "Curvv EV 55"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0278",
+      "publisher": "Tata Passenger Electric Mobility Limited",
+      "title": "Tata Curvv.ev Official Specifications",
+      "url": "https://ev.tatamotors.com/curvv/ev/specifications.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0079",
+      "publisher": "Tata Motors Limited",
+      "title": "Tata.ev Lifetime HV Battery Warranty Press Release (July 2025)",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2025/07/PR-Tata-Motors-Lifetime-Hv-Battery-Curvv.ev-Nexon.ev-45-Kwh.pdf",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0279",
+      "publisher": "Tata Motors Limited",
+      "title": "Tata Curvv.ev Official Launch Press Release (Aug 2024)",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2024/08/Press-Release-Tata-Motors-disrupts-the-mid-SUV-segment-with-Indias-first-SUV-Coupe.pdf",
+      "source_type": "official_press_release",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0280",
+      "publisher": "CarDekho",
+      "title": "Tata Curvv EV Empowered Plus A 55 Specifications",
+      "url": "https://www.cardekho.com/overview/Tata_Curvv_EV/Tata_Curvv_EV_Empowered_Plus_A_55.htm",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "powertrain",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0281",
+      "publisher": "Cars24",
+      "title": "Tata Curvv EV Range Test & C75 Review",
+      "url": "https://www.cars24.com/news/reviews/tata-curvv-ev-range-test-how-close-is-it-to-the-claimed-range/",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "efficiency"
+      ]
+    },
+    {
+      "source_id": "src_0282",
+      "publisher": "Bharat NCAP",
+      "title": "Bharat NCAP Safety Assessment — Tata Curvv.ev EMP + A 55",
+      "url": "https://www.bncap.in/vehicle/tata-curvv-ev/",
+      "source_type": "government_certification",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "502 km (ARAI MIDC Part 1 + Part 2)",
+      "conflicting_value": "585 km (Launch PR MIDC Part 1 only)",
+      "adopted_source_url": "https://ev.tatamotors.com/curvv/ev/specifications.html",
+      "conflicting_source_url": "https://www.tatamotors.com/wp-content/uploads/2024/08/Press-Release-Tata-Motors-disrupts-the-mid-SUV-segment-with-Indias-first-SUV-Coupe.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Official Tata.ev specification page standardized on 502 km MIDC P1+P2; launch press release quoted 585 km MIDC Part 1 only."
+    },
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "null (unpublished by Tata.ev)",
+      "conflicting_value": "1,983 kg (Bharat NCAP crash test weight, not kerb weight)",
+      "adopted_source_url": "https://ev.tatamotors.com/curvv/ev/specifications.html",
+      "conflicting_source_url": "https://www.bncap.in/vehicle/tata-curvv-ev/",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Bharat NCAP 1,983 kg figure is crash-test laden weight, not unladen kerb weight; kerb_weight_kg retained as null."
+    },
+    {
+      "field": "model.variant",
+      "adopted_value": "Empowered+ A 55 kWh (MY2024-2025)",
+      "conflicting_value": "SeriesX lineup (Empowered X 55, May 2026 trim reset)",
+      "adopted_source_url": "https://ev.tatamotors.com/curvv/ev/specifications.html",
+      "conflicting_source_url": "https://www.cardekho.com/overview/Tata_Curvv_EV/Tata_Curvv_EV_Empowered_Plus_A_55.htm",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Tata.ev retired Empowered+ A 55 in May 2026 in favor of SeriesX trims with identical 55 kWh / 123 kW / 502 km powertrain."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Boot 500 L plus 11.6 L frunk; kerb weight intentionally null."
+  }
+}

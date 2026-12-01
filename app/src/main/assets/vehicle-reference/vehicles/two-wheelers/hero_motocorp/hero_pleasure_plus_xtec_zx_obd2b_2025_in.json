@@ -1,0 +1,169 @@
+{
+  "id": "hero_pleasure_plus_xtec_zx_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "pleasure_plus_xtec",
+    "name": "Pleasure+ XTEC",
+    "official_product_name": "Hero Pleasure+ XTEC ZX (OBD2B)",
+    "variant": "ZX (OBD2B)",
+    "generation": "BS6 Phase 2 OBD2B",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "JFW65"
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "Lightweight Urban Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-stroke, air-cooled, single-cylinder, OHC, FI",
+    "engine_code": "JF16E1",
+    "engine_displacement_cc": 110.9,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, OHC, air-cooled",
+    "power": 6.0,
+    "power_unit": "kW",
+    "power_alt": "8.15 PS @ 7,000 rpm",
+    "power_rpm": 7000,
+    "torque": 8.7,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "Automatic CVT (Dry Centrifugal Clutch)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 4.8,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 104.0,
+    "gross_weight_kg": null,
+    "payload_kg": 130.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1238,
+    "length_mm": 1769,
+    "width_mm": 704,
+    "height_mm": 1161,
+    "ground_clearance_mm": 155,
+    "seat_height_mm": 765
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 52.1,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "certified",
+        "conditions": "Official Hero MotoCorp Pleasure+ XTEC ARAI mileage",
+        "source_url": "https://www.heromotocorp.com/en-in/scooters/pleasure-plus-xtec-mileage.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30 (JASO MB)",
+    "engine_oil_capacity_liters": 0.7,
+    "engine_oil_capacity_notes": "Drain & refill",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/100-10 Tubeless",
+    "tire_size_rear": "90/100-10 Tubeless",
+    "tire_pressure_front_psi": 22,
+    "tire_pressure_rear_psi": "29 (solo) / 36 (pillion)",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "Every 3,000 km or 90 days; engine oil change every 6,000 km",
+    "warranty": "5 years / 50,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/pleasure_plus_xtec_jul_2024_festive.pdf"
+  },
+  "aliases": [
+    "Hero Pleasure Plus",
+    "Pleasure+ XTEC ZX",
+    "Hero Pleasure Plus XTEC"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0234",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Official Digital Brochure (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/scooters/content-fragments/pleasure-plus-xtec/assets/hero-pleasure-plus-updated.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0235",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Owner's Manual (PDF)",
+      "url": "https://www.heromotocorp.com/content/dam/hero-aem-website/in/service-owner-manual/pleasure_plus_xtec_jul_2024_festive.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "model",
+        "maintenance",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0236",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero Pleasure+ XTEC Official Mileage Page",
+      "url": "https://www.heromotocorp.com/en-in/scooters/pleasure-plus-xtec-mileage.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "Verified from official Hero MotoCorp brochure, owner's manual, and mileage page."
+  }
+}

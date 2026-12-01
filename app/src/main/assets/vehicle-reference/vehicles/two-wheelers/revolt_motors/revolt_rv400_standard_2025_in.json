@@ -1,0 +1,203 @@
+{
+  "id": "revolt_rv400_standard_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "revolt_motors",
+    "name": "Revolt Intellicorp Private Limited",
+    "brand": "Revolt"
+  },
+  "model": {
+    "id": "rv400",
+    "name": "RV400",
+    "official_product_name": "Revolt RV400",
+    "variant": "Standard (MyRevolt Connected)",
+    "generation": "1st Gen (2025/2026 Fast-Charging & Extended Warranty)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "electric_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Electric Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 3.0,
+    "power_unit": "kW",
+    "power_alt": "3.0 kW rated mid-drive (peak power unpublished by OEM)",
+    "power_rpm": null,
+    "torque": null,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic (Eco / Normal / Sport + Reverse)",
+    "gear_count": 1,
+    "drive_type": "Belt Drive",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Mid-drive electric motor",
+      "peak_power_kw": null,
+      "continuous_power_kw": 3.0,
+      "peak_torque_nm": null
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 3.24,
+      "usable_kwh": null,
+      "voltage_v": 72.0,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion (Removable portable pack)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 3.24,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 72.0,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 108.0,
+    "gross_weight_kg": null,
+    "payload_kg": 150.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1350,
+    "length_mm": 2156,
+    "width_mm": 813,
+    "height_mm": 1112,
+    "ground_clearance_mm": 215,
+    "seat_height_mm": 815
+  },
+  "efficiency": {
+    "certification_standard": "ARAI IDC",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 150.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "IDC (Eco Mode)",
+        "source_type": "certified",
+        "conditions": "150 km Eco / 100 km Normal / 80 km Sport (top speed 85 km/h)",
+        "source_url": "https://www.revoltmotors.com/rv400"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/80-17 Tubeless",
+    "tire_size_rear": "120/80-17 Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": 32,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "5 years / 60,000 km vehicle; 8 years / 80,000 km battery (70% SOH floor)",
+    "handbook_url": "https://5.imimg.com/data5/SELLER/Doc/2025/4/503070120/LR/BE/OM/147074977/revolt-rv400-electric-bike.pdf"
+  },
+  "aliases": [
+    "Revolt RV 400",
+    "RV400 Standard",
+    "Revolt RV400 Electric"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0261",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt RV400 Official Product Page",
+      "url": "https://www.revoltmotors.com/rv400",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0262",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt RV400 Official Brochure (PDF)",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2025/4/503070120/LR/BE/OM/147074977/revolt-rv400-electric-bike.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0263",
+      "publisher": "Revolt Intellicorp Private Limited",
+      "title": "Revolt Motors Maintenance Tips & Motor Power Explained",
+      "url": "https://www.revoltmotors.com/blog/electric-bike-maintenance-tips",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0264",
+      "publisher": "BikeWale",
+      "title": "Revolt RV400 Dimensions & Specifications",
+      "url": "https://www.bikewale.com/revolt-bikes/rv400/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.motor.peak_power_kw",
+      "adopted_value": "3.0 kW rated mid-drive (peak_power_kw: null per OEM)",
+      "conflicting_value": "4.1 kW (BikeDekho) / 5.0 kW peak & 'Hub Motor' & '3.7 kWh' (BikeWale)",
+      "adopted_source_url": "https://www.revoltmotors.com/rv400",
+      "conflicting_source_url": "https://www.bikewale.com/revolt-bikes/rv400/",
+      "resolution_status": "resolved_primary",
+      "notes": "Rejected BikeWale hub-motor/3.7 kWh errors and unverified peak kW claims; official Revolt specs confirm 3.0 kW mid-drive belt motor and 3.24 kWh battery."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-11-30",
+    "notes": "First electric_motorcycle record in FleetPulse; distinct from non-connected RV400 BRZ."
+  }
+}

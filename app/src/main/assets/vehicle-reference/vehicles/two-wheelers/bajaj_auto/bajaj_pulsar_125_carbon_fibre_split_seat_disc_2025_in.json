@@ -1,0 +1,197 @@
+{
+  "id": "bajaj_pulsar_125_carbon_fibre_split_seat_disc_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "pulsar_125",
+    "name": "Pulsar 125",
+    "official_product_name": "Bajaj Pulsar 125 Carbon Fibre Split Seat (Disc, OBD2B)",
+    "variant": "Carbon Fibre Split Seat (Disc, LED, OBD2B)",
+    "generation": "1st Gen (2019-2026; superseded Sep 2026 by Next-Gen Pulsar 125)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "Sporty Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-stroke, 2-valve, twin-spark, air-cooled, BSVI FI",
+    "engine_code": null,
+    "engine_displacement_cc": 124.4,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (56.0 x 50.5 mm)",
+    "power": 11.8,
+    "power_unit": "PS",
+    "power_alt": "11.8 PS @ 8,500 rpm",
+    "power_rpm": 8500,
+    "torque": 10.8,
+    "torque_unit": "Nm",
+    "torque_rpm": 6500,
+    "transmission": "5-Speed Constant Mesh Manual (Wet Multiplate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 11.5,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 146.0,
+    "gross_weight_kg": 294.0,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (split seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1320,
+    "length_mm": 2042,
+    "width_mm": 755,
+    "height_mm": 1060,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": 795
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 51.46,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Portal-reported mileage (ZigWheels / BikeDekho)",
+        "source_url": "https://www.zigwheels.com/bajaj-bikes/pulsar-125-2019-2026/carbon-disc-split-seat-led"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.1 L overhaul",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-17 Tubeless",
+    "tire_size_rear": "100/90-17 Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "28 (solo) / 32 (pillion)",
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": 4,
+    "service_schedule_summary": "3 free services (500-750, 5,000, 10,000 km); paid every 5,000 km or 120 days",
+    "warranty": "5 years / 75,000 km",
+    "handbook_url": null
+  },
+  "aliases": [
+    "Pulsar 125 Carbon Split Seat",
+    "Bajaj Pulsar 125 Disc Split Seat",
+    "Pulsar 125 Carbon Fibre"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0241",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Auto Pulsar 125 Official Lineup Page",
+      "url": "https://www.bajajauto.com/bikes/pulsar/pulsar-125",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "energy_storage",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0242",
+      "publisher": "Bajaj Auto Limited (Nepal)",
+      "title": "Bajaj Pulsar 125 Official Engine Specifications",
+      "url": "https://www.bajajauto.com/en-np/bikes/pulsar-125",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain"
+      ]
+    },
+    {
+      "source_id": "src_0243",
+      "publisher": "ZigWheels",
+      "title": "Bajaj Pulsar 125 [2019-2026] Carbon Fibre Split Seat LED Specifications",
+      "url": "https://www.zigwheels.com/bajaj-bikes/pulsar-125-2019-2026/carbon-disc-split-seat-led",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "efficiency",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0244",
+      "publisher": "Autocar India",
+      "title": "Bajaj Pulsar 125 Carbon Fibre Split Seat Comparison",
+      "url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-125-carbon-fibre-split-seat-vs-bajaj-pulsar-ns125-standard",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "model.generation",
+      "adopted_value": "1st Gen Carbon Fibre Split Seat (11.8 PS, 10.8 Nm, 11.5 L tank)",
+      "conflicting_value": "Next-Gen Sep 2026 Pulsar 125 (12.1 PS, 11.4 Nm, monoshock, 15 L tank)",
+      "adopted_source_url": "https://www.zigwheels.com/bajaj-bikes/pulsar-125-2019-2026/carbon-disc-split-seat-led",
+      "conflicting_source_url": "https://www.bajajauto.com/bikes/pulsar/pulsar-125",
+      "resolution_status": "split_sku_recommended",
+      "notes": "Bajaj replaced the 2019-2026 Pulsar 125 generation in Sep 2026; Carbon Fibre Split Seat locked cleanly without merging generations."
+    },
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "146 kg (ZigWheels Carbon Fibre Split Seat LED)",
+      "conflicting_value": "140 kg (Autocar India / BikeDekho) / 144 kg (CarAndBike)",
+      "adopted_source_url": "https://www.zigwheels.com/bajaj-bikes/pulsar-125-2019-2026/carbon-disc-split-seat-led",
+      "conflicting_source_url": "https://www.autocarindia.com/compare-bikes/bajaj-pulsar-125-carbon-fibre-split-seat-vs-bajaj-pulsar-ns125-standard",
+      "resolution_status": "unresolved",
+      "notes": "Kerb weight ranges 140-146 kg across portals depending on single vs split seat and LED updates."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "medium",
+    "last_verified": "2026-11-30",
+    "notes": "Discontinued Sep 2026 in favor of Next-Gen Pulsar 125; retained for large active Indian fleet."
+  }
+}

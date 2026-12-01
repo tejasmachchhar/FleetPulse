@@ -1,0 +1,208 @@
+{
+  "id": "bajaj_maxima_c_cng_2125_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto Limited",
+    "brand": "Bajaj"
+  },
+  "model": {
+    "id": "maxima_c",
+    "name": "Maxima C",
+    "official_product_name": "Bajaj Maxima C - CNG (2125/CNG)",
+    "variant": "Maxima C 2125/CNG (236.2 cc Bi-Fuel)",
+    "generation": "BS6",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "three_wheeler",
+    "subcategory": "cargo_auto_rickshaw",
+    "vehicle_class": "L5N",
+    "vehicle_type": "Three-Wheeled Cargo Carrier"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "cng_petrol_bi_fuel",
+    "e20_compliant": null,
+    "engine_type": "4-stroke, Spark Ignition (S.I.), single-cylinder, forced air-cooled DTS-i",
+    "engine_code": null,
+    "engine_displacement_cc": 236.2,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, forced air-cooled (CR 9.8:1)",
+    "power": 7.36,
+    "power_unit": "kW",
+    "power_alt": "9.87 hp (10.0 PS) @ 5,000 rpm",
+    "power_rpm": 5000,
+    "torque": 17.35,
+    "torque_unit": "Nm",
+    "torque_rpm": 3500,
+    "transmission": "Manual Constant Mesh (4 Forward + 1 Reverse, Wet Multiplate Clutch)",
+    "gear_count": 4,
+    "drive_type": "RWD (3W)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": 40.0,
+    "cng_capacity_kg_approx": 5.6,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 32.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 563.0,
+    "gross_weight_kg": 986.0,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "D+1",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 1840,
+      "width": 1425,
+      "height": 275
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 3,
+    "axle_configuration": "1F + 2R",
+    "wheelbase_mm": 2125,
+    "length_mm": 3230,
+    "width_mm": 1493,
+    "height_mm": 1818,
+    "ground_clearance_mm": 195,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 (L5N)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 35.0,
+        "value_min": 33.0,
+        "value_max": 35.0,
+        "unit": "km_per_kg",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Aggregator-reported CNG economy (Bajaj omits official km/kg)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/bajaj/maxima-c"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "4.50 x 10",
+    "tire_size_rear": "4.50 x 10",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "Up to 3 years / 1,00,000 km",
+    "handbook_url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-c"
+  },
+  "aliases": [
+    "Bajaj Maxima C CNG",
+    "Maxima C 2125 CNG",
+    "Bajaj RE Maxima C Cargo"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0425",
+      "publisher": "Bajaj Auto Limited",
+      "title": "Bajaj Maxima C Official Product & Specifications Page",
+      "url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-c",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0426",
+      "publisher": "91Trucks",
+      "title": "Bajaj Maxima C 2125/CNG Specifications",
+      "url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-c-diesel/2125-cng",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0427",
+      "publisher": "TrucksDekho",
+      "title": "Bajaj Maxima C CNG Specifications & Mileage",
+      "url": "https://trucks.cardekho.com/en/trucks/bajaj/maxima-c",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0428",
+      "publisher": "TruckJunction",
+      "title": "Bajaj Maxima C 2125/CNG Specifications",
+      "url": "https://trucks.tractorjunction.com/en/bajaj-truck/maxima-c-2125cng",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.gross_weight_kg",
+      "adopted_value": "986 kg GVW / payload null (Official Bajaj Auto FAQ)",
+      "conflicting_value": "1,250 kg GVW / 619 kg payload (91Trucks & TrucksDekho)",
+      "adopted_source_url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-c",
+      "conflicting_source_url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-c-diesel/2125-cng",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained official Bajaj Auto GVW (986 kg); rated payload left null because aggregator 619 kg conflicts arithmetically with 986 kg GVW and 563 kg kerb weight."
+    },
+    {
+      "field": "powertrain.power",
+      "adopted_value": "7.36 kW @ 5,000 rpm / 17.35 Nm @ 3,500 rpm (Bajaj Spec Table)",
+      "conflicting_value": "7.1 kW @ 4,500 rpm (Bajaj FAQ) / 16.5 Nm (91Trucks)",
+      "adopted_source_url": "https://www.bajajauto.com/three-wheelers/maxima/maxima-c",
+      "conflicting_source_url": "https://www.91trucks.com/auto-rickshaws/bajaj/maxima-c-diesel/2125-cng",
+      "resolution_status": "resolved_primary",
+      "notes": "Locked live Bajaj Auto spec table values."
+    }
+  ],
+  "verification": {
+    "status": "cross_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Bi-fuel petrol limp-home tank volume and numeric service interval unpublished by Bajaj Auto."
+  }
+}

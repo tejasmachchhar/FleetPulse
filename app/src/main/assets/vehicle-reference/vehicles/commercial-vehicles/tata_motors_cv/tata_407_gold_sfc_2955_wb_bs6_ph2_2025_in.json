@@ -1,0 +1,184 @@
+{
+  "id": "tata_407_gold_sfc_2955_wb_bs6_ph2_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "tata_motors_cv",
+    "name": "Tata Motors Limited (Commercial Vehicles)",
+    "brand": "Tata Motors"
+  },
+  "model": {
+    "id": "407_gold_sfc",
+    "name": "407 Gold SFC",
+    "official_product_name": "Tata 407 Gold SFC 2955 WB High Deck (BS6 Phase 2)",
+    "variant": "29 WB High Deck (2955 mm WB, 4,650 kg GVW, BS6 Phase 2)",
+    "generation": "BS6 Phase 2",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "DCR29HSD 100B6M5"
+  },
+  "classification": {
+    "category": "commercial_vehicle",
+    "subcategory": "light_commercial_vehicle",
+    "vehicle_class": "N2",
+    "vehicle_type": "Light Commercial Truck (4.65T GVW)"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "4SP BS6 Phase2 TCIC 4-Cylinder Direct-Injection Turbo Intercooled Diesel",
+    "engine_code": "4SPCR BS6 PH2",
+    "engine_displacement_cc": 2956.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Water-cooled, TCIC Diesel",
+    "power": 73.6,
+    "power_unit": "kW",
+    "power_alt": "100 PS @ 2,800 rpm",
+    "power_rpm": 2800,
+    "torque": 300.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1000,
+    "torque_notes": "300 Nm @ 1,000-2,200 rpm",
+    "transmission": "Tata G400 5-Speed Manual Synchromesh (5F+1R, Cable Shift)",
+    "gear_count": 5,
+    "drive_type": "4x2 (RWD)",
+    "aftertreatment": "SCR / DEF (18 L DEF tank)",
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 60.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": 18.0,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 100.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": null,
+    "gross_weight_kg": 4650.0,
+    "payload_kg": null,
+    "seating_capacity": 3,
+    "seating_layout": "D+2",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": {
+      "length": 2532,
+      "width": 1962,
+      "height": 1835
+    },
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2955,
+    "length_mm": 4850,
+    "width_mm": 2100,
+    "height_mm": 2790,
+    "ground_clearance_mm": 209,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (N2)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 10.0,
+        "value_min": 8.0,
+        "value_max": 12.0,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "TrucksDekho portal estimate (8-10 city, 9-12 highway; OEM omits km/L)",
+        "source_url": "https://trucks.cardekho.com/en/trucks/tata/407-gold-sfc/2955fsd"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "7.00 R16 12PR/14PR",
+    "tire_size_rear": "7.00 R16 12PR/14PR",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 40000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 40,000 km or 1 year",
+    "warranty": "3 years / 3,00,000 km",
+    "handbook_url": "https://light-trucks.tatamotors.com/pdf/407%20GOLD%20SFC%2033%20WB%20RJ.pdf"
+  },
+  "aliases": [
+    "Tata 407 Gold SFC 2955",
+    "Tata 407 Gold 29 WB",
+    "407 SFC B6M5 PU Gold"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0433",
+      "publisher": "Tata Motors Limited",
+      "title": "Tata 407 Gold SFC BS6 Phase 2 Official Brochure (29 WB & 33 WB PDF)",
+      "url": "https://light-trucks.tatamotors.com/pdf/407%20GOLD%20SFC%2033%20WB%20RJ.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0434",
+      "publisher": "Tata Motors Fleetverse",
+      "title": "Tata 407 Gold SFC 2955 WB DCR29HSD PH2 Product Listing",
+      "url": "https://fleetverse.tatamotors.com/product-details/trucks/lcv/lcv-4t-pu/407-gold-sfc29-100b6m5/4012",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "model",
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0435",
+      "publisher": "TrucksDekho",
+      "title": "Tata 407 Gold SFC 2955/FSD Specifications",
+      "url": "https://trucks.cardekho.com/en/trucks/tata/407-gold-sfc/2955fsd",
+      "source_type": "commercial_portal",
+      "covers_fields": [
+        "efficiency",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "null kerb & payload (omitted on official BS6 Ph2 brochure; GVW 4,650 kg locked)",
+      "conflicting_value": "2,600 kg kerb + 2,267 kg payload = 4,867 kg > 4,650 kg GVW (TrucksDekho arithmetic error)",
+      "adopted_source_url": "https://light-trucks.tatamotors.com/pdf/407%20GOLD%20SFC%2033%20WB%20RJ.pdf",
+      "conflicting_source_url": "https://trucks.cardekho.com/en/trucks/tata/407-gold-sfc/2955fsd",
+      "resolution_status": "resolved_primary",
+      "notes": "Strictly locked to 2955 mm WB (4,650 kg GVW); distinct from 3305 mm WB (4,995 kg GVW)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Tata Motors BS6 Phase 2 brochure."
+  }
+}

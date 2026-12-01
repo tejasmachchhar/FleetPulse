@@ -1,0 +1,159 @@
+{
+  "id": "hero_destini_125_zx_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "hero_motocorp",
+    "name": "Hero MotoCorp Limited",
+    "brand": "Hero"
+  },
+  "model": {
+    "id": "destini_125",
+    "name": "New Destini 125",
+    "official_product_name": "Hero New Destini 125 ZX (Cast Disc, OBD2B)",
+    "variant": "ZX (Cast Disc, Bluetooth, OBD2B)",
+    "generation": "2nd Gen New Destini 125 (2025/2026 OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Family Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-Cooled, 4-Stroke, SI, Single-Cylinder, FI with i3S",
+    "engine_code": null,
+    "engine_displacement_cc": 124.6,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (52.4 x 57.8 mm)",
+    "power": 9.0,
+    "power_unit": "hp",
+    "power_alt": "9 bhp @ 7,000 rpm",
+    "power_rpm": 7000,
+    "torque": 10.4,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "Automatic CVT (Dry Centrifugal Clutch)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.3,
+    "fuel_reserve_liters": 1.8,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 115.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 19.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1302,
+    "length_mm": 1862,
+    "width_mm": 703,
+    "height_mm": 1125,
+    "ground_clearance_mm": 162,
+    "seat_height_mm": 770
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 56.2,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "Govt.-Certified Agency Test",
+        "source_type": "certified",
+        "conditions": "Official Hero MotoCorp New Destini 125 certified mileage",
+        "source_url": "https://www.heromotocorp.com/en-in/scooters/new-destini-125.html"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30",
+    "engine_oil_capacity_liters": 0.8,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 Tubeless",
+    "tire_size_rear": "100/80-12 Tubeless",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "Every 3,000-5,000 km; air filter every 15,000 km",
+    "warranty": "5 years / 50,000 km",
+    "handbook_url": "https://www.heromotocorp.com/content/dam/hero-commerce/in/en/products/scooters/content-fragments/new-destini-125/assets/destini-125-brochure.pdf"
+  },
+  "aliases": [
+    "Hero Destini 125 ZX",
+    "New Destini 125 Disc",
+    "Destini 125 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0340",
+      "publisher": "Hero MotoCorp Limited",
+      "title": "Hero New Destini 125 Official Product & Specifications Page",
+      "url": "https://www.heromotocorp.com/en-in/scooters/new-destini-125.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0341",
+      "publisher": "BikeWale",
+      "title": "Hero Destini 125 Specifications & Features",
+      "url": "https://www.bikewale.com/hero-bikes/destini-125/specifications-features/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Oct 2026 #7 best-selling scooter in India (37,723 units); distinct from Destini Prime."
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "id": "honda_unicorn_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "unicorn",
+    "name": "Unicorn",
+    "official_product_name": "Honda Unicorn (OBD2B)",
+    "variant": "Standard (Single-Channel ABS, LED, OBD2B)",
+    "generation": "2025 OBD2B Update (160cc Platform)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "160cc Executive Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, SI, Air-Cooled, PGM-FI, 2-Valve",
+    "engine_code": null,
+    "engine_displacement_cc": 162.71,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (57.3 x 63.1 mm)",
+    "power": 9.7,
+    "power_unit": "kW",
+    "power_alt": "13.18 PS (13.0 bhp) @ 7,500 rpm",
+    "power_rpm": 7500,
+    "torque": 14.58,
+    "torque_unit": "Nm",
+    "torque_rpm": 5250,
+    "transmission": "5-Speed Manual (Multiplate Wet Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 13.0,
+    "fuel_reserve_liters": 2.0,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 5.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 139.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1335,
+    "length_mm": 2081,
+    "width_mm": 756,
+    "height_mm": 1103,
+    "ground_clearance_mm": 187,
+    "seat_height_mm": 798
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 60.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "Autocar India claimed figure (owner-reported ~50 km/L; HMSI omits ARAI)",
+        "source_url": "https://www.autocarindia.com/bikes/honda-bikes/unicorn/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30 (JASO MA/MA2)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.2 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 M/C 47P Tubeless",
+    "tire_size_rear": "100/90-18 M/C 56P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "29 (solo) / 33 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 6,000 km or 6 months",
+    "warranty": "3 years / 42,000 km",
+    "handbook_url": "https://www.honda2wheelersindia.com/motorcycle/unicorn"
+  },
+  "aliases": [
+    "Honda Unicorn 160",
+    "CB Unicorn 160",
+    "Unicorn BS6 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0326",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Unicorn Official Product & FAQ Page",
+      "url": "https://www.honda2wheelersindia.com/motorcycle/unicorn",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0327",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Unicorn 2025 OBD2B Official Brochure (PDF)",
+      "url": "https://ic4.maxabout.us/brochures/2025/05/honda_unicorn-20250528103319.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0328",
+      "publisher": "Autocar India",
+      "title": "Honda Unicorn Specifications",
+      "url": "https://www.autocarindia.com/bikes/honda-bikes/unicorn/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.torque",
+      "adopted_value": "14.58 Nm @ 5,250 rpm & Single-Channel ABS (Official 2025 Brochure)",
+      "conflicting_value": "14.8 Nm (legacy BS6) / 'dual-channel ABS' typo in HMSI meta description",
+      "adopted_source_url": "https://ic4.maxabout.us/brochures/2025/05/honda_unicorn-20250528103319.pdf",
+      "conflicting_source_url": "https://www.honda2wheelersindia.com/motorcycle/unicorn",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #8 best-selling motorcycle in India (43,868 units)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official HMSI Unicorn page and May 2025 OBD2B brochure."
+  }
+}

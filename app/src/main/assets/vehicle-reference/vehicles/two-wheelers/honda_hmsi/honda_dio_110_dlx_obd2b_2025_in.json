@@ -1,0 +1,166 @@
+{
+  "id": "honda_dio_110_dlx_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "dio_110",
+    "name": "Dio 110",
+    "official_product_name": "Honda Dio 110 (DLX OBD2B)",
+    "variant": "DLX (Alloy, 4.2\" TFT, OBD2B)",
+    "generation": "2025 OBD2B Update",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "110cc Gearless Commuter Scooter"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "4-Stroke, SI, Fan-Cooled, PGM-FI, eSP, 2-Valve, Idling Stop System",
+    "engine_code": null,
+    "engine_displacement_cc": 109.51,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, fan-cooled (47.0 x 63.121 mm)",
+    "power": 5.85,
+    "power_unit": "kW",
+    "power_alt": "7.95 PS (7.75 bhp) @ 8,000 rpm",
+    "power_rpm": 8000,
+    "torque": 9.03,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "Automatic CVT (V-Matic)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.3,
+    "fuel_reserve_liters": 1.3,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 5.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 106.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 18.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1260,
+    "length_mm": 1808,
+    "width_mm": 677,
+    "height_mm": 1151,
+    "ground_clearance_mm": 160,
+    "seat_height_mm": 765
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": []
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30 / 5W-30 (JASO MB)",
+    "engine_oil_capacity_liters": 0.55,
+    "engine_oil_capacity_notes": "0.55 L drain; 0.60 L with strainer; 0.75 L disassembly",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 54J Tubeless",
+    "tire_size_rear": "90/100-10 53J Tubeless",
+    "tire_pressure_front_psi": 22,
+    "tire_pressure_rear_psi": "29 (solo) / 36 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Every 6,000 km or 6 months",
+    "warranty": "3 years / 36,000 km",
+    "handbook_url": "https://ic4.maxabout.us/brochures/2025/05/HONDA_DIO-20250528103234.pdf"
+  },
+  "aliases": [
+    "Honda Dio",
+    "Dio 110 DLX",
+    "Dio 110 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0329",
+      "publisher": "Shyam Honda (Authorized HMSI Dealer OEM Sheet)",
+      "title": "Honda Dio 110 OBD2B Technical Specifications",
+      "url": "https://www.shyamhonda.com/product/dio-copy-1",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0330",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Dio 110 Official 2025 OBD2B Brochure (PDF)",
+      "url": "https://ic4.maxabout.us/brochures/2025/05/HONDA_DIO-20250528103234.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0331",
+      "publisher": "Autocar India",
+      "title": "Honda Dio 110 Specifications",
+      "url": "https://www.autocarindia.com/bikes/honda-bikes/dio/specifications",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "energy_storage",
+        "dimensions"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.width_mm",
+      "adopted_value": "677 mm W x 1,151 mm H / 5.0 Ah battery (2025 OBD2B DLX)",
+      "conflicting_value": "723 mm W x 1,150 mm H / 3.0 Ah battery (pre-2025 OBD2A)",
+      "adopted_source_url": "https://www.shyamhonda.com/product/dio-copy-1",
+      "conflicting_source_url": "https://www.bikewale.com/honda-bikes/dio/",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #9 best-selling scooter in India; HMSI omits ARAI mileage (owner-reported ~48-50 km/L)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Honda Dio 125 (123.92 cc)."
+  }
+}

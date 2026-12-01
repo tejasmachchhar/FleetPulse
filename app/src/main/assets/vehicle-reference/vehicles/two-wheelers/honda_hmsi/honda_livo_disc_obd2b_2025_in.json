@@ -1,0 +1,169 @@
+{
+  "id": "honda_livo_disc_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "livo",
+    "name": "Livo",
+    "official_product_name": "Honda Livo (Disc OBD2B)",
+    "variant": "Disc (OBD2B, Digital LCD)",
+    "generation": "2025 OBD2B Update",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "110cc Urban Commuter Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-Cooled, 4-Stroke, SI, PGM-FI, eSP, 2-Valve",
+    "engine_code": null,
+    "engine_displacement_cc": 109.51,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, 2-valve, air-cooled (47.0 x 63.121 mm)",
+    "power": 6.47,
+    "power_unit": "kW",
+    "power_alt": "8.79 PS (8.68 bhp) @ 7,500 rpm",
+    "power_rpm": 7500,
+    "torque": 9.3,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "4-Speed Manual (Multiplate Wet Clutch)",
+    "gear_count": 4,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 9.0,
+    "fuel_reserve_liters": 2.0,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 4.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 112.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1278,
+    "length_mm": 2020,
+    "width_mm": 751,
+    "height_mm": 1116,
+    "ground_clearance_mm": 163,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 70.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "BikeDekho claimed figure (HMSI omits formal ARAI in brochure table)",
+        "source_url": "https://www.bikedekho.com/honda/livo/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30",
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "80/100-18 M/C 47P Tubeless",
+    "tire_size_rear": "80/100-18 M/C 54P Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "33 (solo) / 41 (pillion)",
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "3 years / 42,000 km",
+    "handbook_url": "https://priorityhonda.grouppriority.com/wp-content/uploads/2025/05/eBrochure_LIVO-OBD2B.pdf"
+  },
+  "aliases": [
+    "Honda Livo 110",
+    "Livo Disc OBD2B",
+    "Livo BS6 OBD2B"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0332",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Livo OBD2B Official eBrochure (May 2025 PDF)",
+      "url": "https://priorityhonda.grouppriority.com/wp-content/uploads/2025/05/eBrochure_LIVO-OBD2B.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0333",
+      "publisher": "BikeDekho",
+      "title": "Honda Livo Specifications",
+      "url": "https://www.bikedekho.com/honda/livo/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "112 kg & 751 mm width (Official May 2025 OBD2B eBrochure Disc)",
+      "conflicting_value": "113-115 kg & 742 mm width (Drum / older portal listings)",
+      "adopted_source_url": "https://priorityhonda.grouppriority.com/wp-content/uploads/2025/05/eBrochure_LIVO-OBD2B.pdf",
+      "conflicting_source_url": "https://www.bikedekho.com/honda/livo/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "Retained official May 2025 Livo OBD2B eBrochure values."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official HMSI Livo OBD2B eBrochure PDF."
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "id": "mg_comet_ev_excite_17_3_kwh_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "jsw_mg_india",
+    "name": "JSW MG Motor India Pvt. Ltd.",
+    "brand": "MG"
+  },
+  "model": {
+    "id": "comet_ev",
+    "name": "Comet EV",
+    "official_product_name": "MG Comet EV Excite (17.3 kWh, Non-FC)",
+    "variant": "Excite (17.3 kWh, 3.3 kW AC, Non-FC)",
+    "generation": "1st Gen (MY2025/2026)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1",
+    "vehicle_type": "2-Door Urban Micro Electric Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "bev",
+    "fuel_type": "electric",
+    "e20_compliant": null,
+    "engine_type": null,
+    "engine_code": null,
+    "engine_displacement_cc": null,
+    "cylinder_count": null,
+    "engine_configuration": null,
+    "power": 30.89,
+    "power_unit": "kW",
+    "power_alt": "42 PS (41.4 bhp)",
+    "power_rpm": null,
+    "torque": 110.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Single-Speed Automatic",
+    "gear_count": 1,
+    "drive_type": "RWD",
+    "aftertreatment": null,
+    "motor": {
+      "type": "Permanent Magnet Synchronous Motor (PMSM)",
+      "peak_power_kw": 30.89,
+      "continuous_power_kw": null,
+      "peak_torque_nm": 110.0
+    },
+    "hybrid_configuration": null,
+    "battery": {
+      "capacity_kwh": 17.3,
+      "usable_kwh": null,
+      "voltage_v": null,
+      "capacity_ah": null,
+      "chemistry": "Lithium-ion Prismatic (IP67)"
+    },
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": null,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": 17.3,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": "Lithium-ion Prismatic"
+  },
+  "dimensions": {
+    "kerb_weight_kg": 817.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 4,
+    "seating_layout": "4 seats (2-door, 50:50 split rear)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2010,
+    "length_mm": 2974,
+    "width_mm": 1505,
+    "height_mm": 1640,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "ARAI MIDC",
+    "metrics": [
+      {
+        "metric_type": "electric_range",
+        "value": 230.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km",
+        "test_cycle": "ARAI MIDC",
+        "source_type": "certified",
+        "conditions": "Official MG Comet EV Excite 17.3 kWh range (3.3 kW AC 0-100% in 7 hr; no DC fast charging)",
+        "source_url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/MG%20Comet%20EV%20-%20Brochure.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": "Not applicable (BEV)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "145/70 R12",
+    "tire_size_rear": "145/70 R12",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 10,000 km or 12 months",
+    "warranty": "3 years / 1,00,000 km vehicle; 8 years / 1,20,000 km HV battery",
+    "handbook_url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/MG%20Comet%20EV%20-%20Brochure.pdf"
+  },
+  "aliases": [
+    "MG Comet EV Excite",
+    "Comet EV 17.3 kWh",
+    "JSW MG Comet EV"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0422",
+      "publisher": "JSW MG Motor India Pvt. Ltd.",
+      "title": "MG Comet EV Official 2026 Brochure (PDF)",
+      "url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/MG%20Comet%20EV%20-%20Brochure.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0423",
+      "publisher": "Autocar India",
+      "title": "MG Comet EV Excite Specifications & Kerb Weight",
+      "url": "https://www.autocarindia.com/cars/mg/comet/ev-excite-fc",
+      "source_type": "automotive_publication",
+      "covers_fields": [
+        "dimensions"
+      ]
+    },
+    {
+      "source_id": "src_0424",
+      "publisher": "MeraEV",
+      "title": "MG Comet EV Real-World Range & Drivetrain",
+      "url": "https://www.meraev.com/mg/comet-ev",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "powertrain",
+        "efficiency"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "energy_storage.battery_capacity_kwh",
+      "adopted_value": "17.3 kWh (Excite Non-FC, 3.3 kW AC per brochure p. 18)",
+      "conflicting_value": "17.4 kWh (Excite FC / Exclusive FC 7.4 kW AC variants)",
+      "adopted_source_url": "https://s7ap1.scene7.com/is/content/mgmotor/mgmotor/documents/MG%20Comet%20EV%20-%20Brochure.pdf",
+      "conflicting_source_url": "https://www.cardekho.com/mg/comet-ev/specs",
+      "resolution_status": "resolved_primary",
+      "notes": "Strictly locked to Excite Non-FC (17.3 kWh, rear drums, 3.3 kW AC)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official 2026 MG Comet EV brochure."
+  }
+}

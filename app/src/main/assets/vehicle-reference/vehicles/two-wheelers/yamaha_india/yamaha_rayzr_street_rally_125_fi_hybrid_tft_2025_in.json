@@ -1,0 +1,170 @@
+{
+  "id": "yamaha_rayzr_street_rally_125_fi_hybrid_tft_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "yamaha_india",
+    "name": "India Yamaha Motor Pvt. Ltd.",
+    "brand": "Yamaha"
+  },
+  "model": {
+    "id": "rayzr_125_fi_hybrid",
+    "name": "RayZR Street Rally 125 Fi Hybrid",
+    "official_product_name": "Yamaha RayZR Street Rally 125 Fi Hybrid (Street Rally - TFT)",
+    "variant": "Street Rally - TFT (OBD2B, E20)",
+    "generation": "2025/2026 OBD2B Color TFT Update",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "petrol_scooter",
+    "vehicle_class": "L2",
+    "vehicle_type": "125cc Mild-Hybrid Scooter"
+  },
+  "powertrain": {
+    "propulsion": "mild_hybrid",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Air-Cooled, 4-Stroke, SOHC, 2-Valve Blue Core Fi with SMG Hybrid Assist",
+    "engine_code": null,
+    "engine_displacement_cc": 125.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 2-valve, air-cooled (52.4 x 57.9 mm)",
+    "power": 6.0,
+    "power_unit": "kW",
+    "power_alt": "8.2 PS @ 6,500 rpm",
+    "power_rpm": 6500,
+    "torque": 10.3,
+    "torque_unit": "Nm",
+    "torque_rpm": 5000,
+    "torque_notes": "10.3 Nm @ 5,000 rpm with SMG Hybrid Power Assist",
+    "transmission": "V-Belt Automatic (Dry Centrifugal Clutch)",
+    "gear_count": null,
+    "drive_type": "Belt Drive (CVT)",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": "Smart Motor Generator (SMG) Hybrid Power Assist + Stop & Start System",
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 5.2,
+    "fuel_reserve_liters": 1.3,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 5.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 99.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": 21.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1280,
+    "length_mm": 1880,
+    "width_mm": 750,
+    "height_mm": 1190,
+    "ground_clearance_mm": 145,
+    "seat_height_mm": 785
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 71.33,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "Secondary ARAI claim (50-55 km/L real-world estimate on BikeDekho)",
+        "source_url": "https://www.maw2wheelers.com/scooter/rayzr-125-fi-hybrid-disc/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "90/90-12 Tubeless",
+    "tire_size_rear": "110/90-10 Tubeless",
+    "tire_pressure_front_psi": 22,
+    "tire_pressure_rear_psi": "29 (solo) / 36 (pillion)",
+    "service_interval_value": 3000,
+    "service_interval_unit": "km",
+    "service_interval_months": 3,
+    "service_schedule_summary": "1st at 1,000 km; subsequent every 3,000 km",
+    "warranty": "2 years / 24,000 km standard (+ 8 yr extended Protection Plus)",
+    "handbook_url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/ray-zr-streetrally125fihybrid.pdf?v=105"
+  },
+  "aliases": [
+    "Yamaha RayZR 125 Hybrid",
+    "RayZR Street Rally TFT",
+    "Yamaha Ray ZR 125"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0368",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha RayZR Street Rally 125 Fi Hybrid Official Product Page",
+      "url": "https://www.yamaha-motor-india.com/yamaha-ray-zrstreetrally125fihybrid.html",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0369",
+      "publisher": "India Yamaha Motor Pvt. Ltd.",
+      "title": "Yamaha RayZR Street Rally 125 Fi Hybrid Official Brochure (PDF)",
+      "url": "https://www.yamaha-motor-india.com/theme/v4/pdfs/brochure/ray-zr-streetrally125fihybrid.pdf?v=105",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0370",
+      "publisher": "BikeDekho",
+      "title": "Yamaha RayZR 125 Specifications",
+      "url": "https://www.bikedekho.com/yamaha/ray-zr-125/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "energy_storage",
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Yamaha India's highest-volume model in 2026; 99 kg kerb weight."
+  }
+}

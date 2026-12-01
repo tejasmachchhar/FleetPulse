@@ -1,0 +1,182 @@
+{
+  "id": "royal_enfield_himalayan_450_hanle_black_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "royal_enfield",
+    "name": "Royal Enfield (A unit of Eicher Motors Limited)",
+    "brand": "Royal Enfield"
+  },
+  "model": {
+    "id": "himalayan_450",
+    "name": "Himalayan 450",
+    "official_product_name": "Royal Enfield Himalayan 450 Summit — Hanle Black (452 cc Sherpa)",
+    "variant": "Summit — Hanle Black (452 cc Sherpa, OBD2B)",
+    "generation": "2nd Gen Sherpa 450 (2025/2026 OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "touring_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "452cc Adventure Touring Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Liquid-Cooled, Single-Cylinder, DOHC, 4-Valve, EFI Ride-by-Wire (Sherpa 450)",
+    "engine_code": "Sherpa 450",
+    "engine_displacement_cc": 452.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, DOHC 4-valve, liquid-cooled (84.0 x 81.5 mm)",
+    "power": 29.44,
+    "power_unit": "kW",
+    "power_alt": "40.02 PS @ 8,000 rpm",
+    "power_rpm": 8000,
+    "torque": 40.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 5500,
+    "transmission": "6-Speed Manual (Wet Multiplate Slip & Assist Clutch)",
+    "gear_count": 6,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 17.0,
+    "fuel_reserve_liters": 3.0,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 8.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 196.0,
+    "gross_weight_kg": 394.0,
+    "payload_kg": 198.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (adjustable 825-845 mm rider seat)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1510,
+    "length_mm": 2245,
+    "width_mm": 852,
+    "height_mm": 1316,
+    "ground_clearance_mm": 230,
+    "seat_height_mm": 825
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 29.15,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeDekho claimed figure (28.09 km/L highway tested)",
+        "source_url": "https://www.bikedekho.com/royal-enfield/himalayan/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-40 (API SN, JASO MA2 Semi-Synthetic)",
+    "engine_oil_capacity_liters": 2.1,
+    "engine_oil_capacity_notes": "2.1 L service refill incl. filter; 2.4 L dry fill",
+    "coolant_spec": "TOTAL COOLELF AUTO SUPRA -37 C (pre-mixed)",
+    "coolant_capacity_liters": 0.815,
+    "filter_specs": null,
+    "tire_size_front": "90/90-21 M/C 54H",
+    "tire_size_rear": "140/80R17 M/C 69H",
+    "tire_pressure_front_psi": 32,
+    "tire_pressure_rear_psi": 32,
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Oil & filter every 10,000 km / 12 mo (India interim inspection at 5,000 km / 6 mo)",
+    "warranty": "3 years / 30,000 km (36 months in Owner's Manual)",
+    "handbook_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-new-himalayan-450-owners-manual-uk-english.pdf"
+  },
+  "aliases": [
+    "RE Himalayan 450",
+    "Himalayan 450 Hanle Black",
+    "Royal Enfield Himalayan Sherpa"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0380",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield Himalayan 450 Updated India Technical Specifications (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-himalayan-450-updated-technical-specifications-india.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0381",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield New Himalayan 450 Official Owner's Manual (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-new-himalayan-450-owners-manual-uk-english.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0382",
+      "publisher": "BikeDekho",
+      "title": "Royal Enfield Himalayan 450 Specifications",
+      "url": "https://www.bikedekho.com/royal-enfield/himalayan/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "maintenance"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm",
+      "adopted_value": "2,245 mm L / 196 kg kerb (Official India Spec PDF)",
+      "conflicting_value": "2,285 mm L / 195 kg kerb (UK/Euro 5+ Owner's Manual)",
+      "adopted_source_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-himalayan-450-updated-technical-specifications-india.pdf",
+      "conflicting_source_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-new-himalayan-450-owners-manual-uk-english.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "First touring_motorcycle record in FleetPulse; locked India-spec 2,245 mm length and 196 kg kerb."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Unlocks touring_motorcycle subcategory in FleetPulse."
+  }
+}

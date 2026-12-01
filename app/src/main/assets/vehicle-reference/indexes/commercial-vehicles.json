@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.1.0-batch2",
+  "database_version": "1.3.0-batch4",
   "category_slug": "commercial-vehicles",
-  "record_count": 10,
+  "record_count": 15,
   "records": [
     {
       "id": "ashok_leyland_bada_dost_i4_lnt_fsd_ls_2025_in",
@@ -94,6 +94,97 @@
       "verification_status": "partially_verified"
     },
     {
+      "id": "ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in",
+      "manufacturer_id": "ashok_leyland",
+      "manufacturer_name": "Ashok Leyland Limited",
+      "brand": "Ashok Leyland",
+      "model": "Ecomet 1615 HE",
+      "variant": "4750 WB / 22 ft CBC Day Cab (4x2, BS6 Diesel)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "medium_commercial_vehicle",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Ashok Leyland Ecomet 1615 HE",
+        "Ecomet 1615 4750 WB",
+        "Ashok Leyland 1615 HE 22ft"
+      ],
+      "search_tokens": [
+        "1615",
+        "2025",
+        "22",
+        "22ft",
+        "4750",
+        "4x2",
+        "ashok",
+        "bs6",
+        "cab",
+        "cbc",
+        "commercial",
+        "day",
+        "diesel",
+        "ecomet",
+        "ft",
+        "he",
+        "leyland",
+        "medium",
+        "vehicle",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/ashok_leyland/ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "eicher_pro_2049_2935_wb_bs6_2025_in",
+      "manufacturer_id": "vecv_eicher",
+      "manufacturer_name": "VE Commercial Vehicles Limited (Eicher Trucks & Buses)",
+      "brand": "Eicher",
+      "model": "Pro 2049",
+      "variant": "2935 WB (3170 mm Cargo Body, BS6 Diesel)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "light_commercial_vehicle",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Eicher Pro 2049 BS6",
+        "Eicher 2049 4.9T",
+        "Eicher Pro 2049 10ft"
+      ],
+      "search_tokens": [
+        "10ft",
+        "2025",
+        "2049",
+        "2935",
+        "3170",
+        "9t",
+        "body",
+        "bs6",
+        "cargo",
+        "commercial",
+        "diesel",
+        "eicher",
+        "light",
+        "mm",
+        "pro",
+        "vehicle",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/vecv_eicher/eicher_pro_2049_2935_wb_bs6_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "isuzu_dmax_scab_2wd_hr_2_5_diesel_2026_in",
       "manufacturer_id": "isuzu_india",
       "manufacturer_name": "Isuzu Motors India Private Limited",
@@ -181,6 +272,52 @@
       "verification_status": "partially_verified"
     },
     {
+      "id": "mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in",
+      "manufacturer_id": "mahindra_auto",
+      "manufacturer_name": "Mahindra & Mahindra Limited",
+      "brand": "Mahindra",
+      "model": "Bolero Pik-Up ExtraLong",
+      "variant": "ExtraLong FB 1.7T (3264 WB, BS6 Diesel)",
+      "year": 2024,
+      "model_years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "pickup_truck",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Maha Bolero Pik-Up ExtraLong 1.7T",
+        "Bolero Pickup FB 1.7T BS6",
+        "Bolero Pikup ExtraLong 1.7T"
+      ],
+      "search_tokens": [
+        "2024",
+        "3264",
+        "7t",
+        "bolero",
+        "bs6",
+        "diesel",
+        "extralong",
+        "fb",
+        "maha",
+        "mahindra",
+        "pickup",
+        "pik",
+        "pikup",
+        "truck",
+        "up",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/mahindra_auto/mahindra_bolero_pik_up_extralong_fb_1_7t_bs6_2024_in.json",
+      "verification_status": "cross_verified"
+    },
+    {
       "id": "mahindra_jeeto_strong_diesel_2500_2025_in",
       "manufacturer_id": "mahindra_mlmm",
       "manufacturer_name": "Mahindra Last Mile Mobility Limited",
@@ -257,6 +394,56 @@
         "truck"
       ],
       "record_path": "vehicles/commercial-vehicles/maruti_suzuki/maruti_suzuki_super_carry_scng_std_esp_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_407_gold_sfc_2955_wb_bs6_ph2_2025_in",
+      "manufacturer_id": "tata_motors_cv",
+      "manufacturer_name": "Tata Motors Limited (Commercial Vehicles)",
+      "brand": "Tata Motors",
+      "model": "407 Gold SFC",
+      "variant": "29 WB High Deck (2955 mm WB, 4,650 kg GVW, BS6 Phase 2)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "light_commercial_vehicle",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Tata 407 Gold SFC 2955",
+        "Tata 407 Gold 29 WB",
+        "407 SFC B6M5 PU Gold"
+      ],
+      "search_tokens": [
+        "2025",
+        "29",
+        "2955",
+        "407",
+        "650",
+        "b6m5",
+        "bs6",
+        "commercial",
+        "deck",
+        "diesel",
+        "gold",
+        "gvw",
+        "high",
+        "kg",
+        "light",
+        "mm",
+        "motors",
+        "phase",
+        "pu",
+        "sfc",
+        "tata",
+        "vehicle",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_407_gold_sfc_2955_wb_bs6_ph2_2025_in.json",
       "verification_status": "officially_verified"
     },
     {
@@ -379,6 +566,55 @@
         "wb"
       ],
       "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_intra_v30_gold_lx_2450_diesel_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "tata_signa_5530_s_4x2_bs6_ph2_2025_in",
+      "manufacturer_id": "tata_motors_cv",
+      "manufacturer_name": "Tata Motors Limited (Commercial Vehicles)",
+      "brand": "Tata Motors",
+      "model": "Signa 5530.S",
+      "variant": "4x2 33 WB Signa Sleeper Cab (Cummins 6.7L OBD-II)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "commercial_vehicle",
+      "subcategory": "heavy_commercial_vehicle",
+      "propulsion": "ice",
+      "fuel_type": "diesel",
+      "aliases": [
+        "Tata Signa 5530.S 4x2",
+        "Signa 5530S Tractor Trailer",
+        "Tata 5530.S 55T"
+      ],
+      "search_tokens": [
+        "2025",
+        "33",
+        "4x2",
+        "5530",
+        "5530s",
+        "55t",
+        "7l",
+        "cab",
+        "commercial",
+        "cummins",
+        "diesel",
+        "heavy",
+        "ii",
+        "motors",
+        "obd",
+        "signa",
+        "sleeper",
+        "tata",
+        "tractor",
+        "trailer",
+        "vehicle",
+        "wb"
+      ],
+      "record_path": "vehicles/commercial-vehicles/tata_motors_cv/tata_signa_5530_s_4x2_bs6_ph2_2025_in.json",
       "verification_status": "officially_verified"
     },
     {

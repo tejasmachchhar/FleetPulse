@@ -1,0 +1,179 @@
+{
+  "id": "royal_enfield_bullet_350_standard_dual_abs_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "royal_enfield",
+    "name": "Royal Enfield (A unit of Eicher Motors Limited)",
+    "brand": "Royal Enfield"
+  },
+  "model": {
+    "id": "bullet_350",
+    "name": "Bullet 350",
+    "official_product_name": "Royal Enfield Bullet 350 Standard (Dual-Channel ABS, J-Series)",
+    "variant": "Standard (Dual-Channel ABS, 270 mm Rear Disc, OBD2B)",
+    "generation": "J-Series Platform (2023-2026 OBD2B)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "commuter_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "349cc Heritage Roadster"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": true,
+    "engine_type": "Single-Cylinder, 4-Stroke, Air-Oil Cooled, SOHC 2-Valve, EFI (J-Series)",
+    "engine_code": "J-Series 349",
+    "engine_displacement_cc": 349.0,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-cylinder, SOHC 2-valve, air-oil cooled (72.0 x 85.8 mm)",
+    "power": 14.87,
+    "power_unit": "kW",
+    "power_alt": "20.2 bhp @ 6,100 rpm",
+    "power_rpm": 6100,
+    "torque": 27.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4000,
+    "transmission": "5-Speed Constant Mesh Manual (Wet Multi-Plate Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 13.0,
+    "fuel_reserve_liters": 1.5,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 8.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 195.0,
+    "gross_weight_kg": 375.0,
+    "payload_kg": 180.0,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats (single bench)",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1390,
+    "length_mm": 2110,
+    "width_mm": 785,
+    "height_mm": 1125,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": 805
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 37.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI",
+        "source_type": "secondary_source",
+        "conditions": "BikeDekho claimed figure (BikeWale lists 35 km/L)",
+        "source_url": "https://www.bikedekho.com/royal-enfield/bullet-350/specifications"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 15W-50 (API SL, JASO MA2 Semi-Synthetic)",
+    "engine_oil_capacity_liters": 1.7,
+    "engine_oil_capacity_notes": "1.7 L service refill; 2.2 L dry fill",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "100/90-19 57P Tube Type",
+    "tire_size_rear": "120/80-18 62P Tube Type",
+    "tire_pressure_front_psi": 32,
+    "tire_pressure_rear_psi": "32 (solo) / 36 (pillion)",
+    "service_interval_value": 5000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Inspection every 5,000 km / 6 mo; engine oil & filter every 10,000 km / 12 mo",
+    "warranty": "3 years / 30,000 km",
+    "handbook_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield_bullet-350-owners-manual-english.pdf"
+  },
+  "aliases": [
+    "RE Bullet 350",
+    "Bullet 350 Standard Dual ABS",
+    "Royal Enfield Bullet J-Series"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0377",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield Bullet 350 Official Technical Specifications (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-bullet-350-technical-specifications.pdf",
+      "source_type": "official_spec_sheet",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0378",
+      "publisher": "Royal Enfield",
+      "title": "Royal Enfield Bullet 350 Official Owner's Manual (PDF)",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield_bullet-350-owners-manual-english.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0379",
+      "publisher": "BikeDekho",
+      "title": "Royal Enfield Bullet 350 Specifications",
+      "url": "https://www.bikedekho.com/royal-enfield/bullet-350/specifications",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "efficiency",
+        "maintenance",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.ground_clearance_mm",
+      "adopted_value": "170 mm GC & Dual-Channel ABS 270 mm rear disc (Official RE Spec PDF)",
+      "conflicting_value": "160 mm GC & Single-Channel ABS 153 mm rear drum (Military base trim on BikeDekho)",
+      "adopted_source_url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-bullet-350-technical-specifications.pdf",
+      "conflicting_source_url": "https://www.bikedekho.com/royal-enfield/bullet-350/specifications",
+      "resolution_status": "resolved_primary",
+      "notes": "Oct 2026 #10 best-selling motorcycle in India (26,866 units)."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Verified from official Royal Enfield Bullet 350 Technical Specifications PDF and Owner's Manual."
+  }
+}

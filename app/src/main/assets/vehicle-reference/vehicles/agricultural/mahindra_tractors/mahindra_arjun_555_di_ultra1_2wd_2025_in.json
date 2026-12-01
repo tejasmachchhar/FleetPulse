@@ -1,0 +1,197 @@
+{
+  "id": "mahindra_arjun_555_di_ultra1_2wd_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "mahindra_tractors",
+    "name": "Mahindra & Mahindra Limited (Farm Equipment Sector)",
+    "brand": "Mahindra"
+  },
+  "model": {
+    "id": "arjun_555_di",
+    "name": "Arjun 555 DI",
+    "official_product_name": "Mahindra Arjun 555 DI (Ultra-1, 2WD)",
+    "variant": "Ultra-1 2WD (49.3 HP, Power Steering, 8F+2R FCM)",
+    "generation": "Arjun Ultra-1 Series",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": "Arjun 555 DI Ultra-1"
+  },
+  "classification": {
+    "category": "agricultural",
+    "subcategory": "agricultural_tractor",
+    "vehicle_class": "Agricultural Tractor (36-50 HP)",
+    "vehicle_type": "2WD Utility Agricultural Tractor"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "diesel",
+    "e20_compliant": null,
+    "engine_type": "4-Cylinder Direct-Injection (DI) Water-Cooled Diesel (KA Technology)",
+    "engine_code": null,
+    "engine_displacement_cc": 3054.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, Naturally Aspirated DI Diesel",
+    "power": 36.7,
+    "power_unit": "kW",
+    "power_alt": "49.3 HP @ 2,100 rpm",
+    "power_rpm": 2100,
+    "torque": 187.0,
+    "torque_unit": "Nm",
+    "torque_rpm": null,
+    "transmission": "Full Constant Mesh (8F+2R, Side Shift; Single/Double Clutch)",
+    "gear_count": 8,
+    "drive_type": "2WD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": {
+      "power_kw": 33.5,
+      "power_hp": 44.9,
+      "rpm": "540 RPM (6-spline, 4-speed MSPTO)"
+    }
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 65.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 75.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 2350.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 1,
+    "seating_layout": "1 operator seat",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": 1800.0,
+    "wheel_count": 4,
+    "axle_configuration": "4x2 (2WD)",
+    "wheelbase_mm": 2125,
+    "length_mm": 3480,
+    "width_mm": 1965,
+    "height_mm": null,
+    "ground_clearance_mm": 445,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "TREM-IIIA / CFMTTI Budni T-888/1403/2013",
+    "metrics": [
+      {
+        "metric_type": "specific_fuel_consumption",
+        "value": 241.0,
+        "value_min": null,
+        "value_max": null,
+        "unit": "g_per_kwh",
+        "test_cycle": "CFMTTI Budni Commercial Test T-888/1403/2013",
+        "source_type": "certified",
+        "conditions": "Official CFMTTI Budni PTO specific fuel consumption",
+        "source_url": "https://5.imimg.com/data5/SELLER/Doc/2020/12/SQ/LW/FE/30036988/mahindra-arjun-555-di-tractor.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "7.50 x 16 (optional 6.00 x 16)",
+    "tire_size_rear": "16.9 x 28 (optional 14.9 x 28)",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": null,
+    "service_interval_unit": null,
+    "service_interval_months": null,
+    "service_schedule_summary": null,
+    "warranty": "2 years / 2,000 hours (standard per OEM model FAQ; Arjun range page cites 6-year warranty)",
+    "handbook_url": "https://www.mahindratractor.com/tractor/arjun-555-di"
+  },
+  "aliases": [
+    "Mahindra Arjun 555 DI",
+    "Arjun Ultra-1 555 DI",
+    "Mahindra 555 DI 2WD"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0448",
+      "publisher": "Mahindra & Mahindra Limited (Farm Equipment Sector)",
+      "title": "Mahindra Arjun 555 DI Official Product & FAQ Page",
+      "url": "https://www.mahindratractor.com/tractor/arjun-555-di",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0449",
+      "publisher": "CFMTTI Budni (Govt. of India)",
+      "title": "CFMTTI Budni Commercial Test Report T-888/1403/2013 — Mahindra Arjun 555 DI",
+      "url": "https://5.imimg.com/data5/SELLER/Doc/2020/12/SQ/LW/FE/30036988/mahindra-arjun-555-di-tractor.pdf",
+      "source_type": "government_certification",
+      "covers_fields": [
+        "model",
+        "efficiency",
+        "discrepancies"
+      ]
+    },
+    {
+      "source_id": "src_0450",
+      "publisher": "TractorJunction",
+      "title": "Mahindra Arjun 555 DI Specifications",
+      "url": "https://www.tractorjunction.com/mahindra-tractor/arjun-555-di/",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0451",
+      "publisher": "TractorKarvan",
+      "title": "Mahindra Arjun Ultra-1 555 DI Specifications",
+      "url": "https://tractorkarvan.com/tractor/mahindra-arjun-ultra-1-555-di",
+      "source_type": "agricultural_portal",
+      "covers_fields": [
+        "powertrain",
+        "discrepancies"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "efficiency.metrics[0].value",
+      "adopted_value": "241 g/kWh (CFMTTI Budni Report T-888/1403/2013)",
+      "conflicting_value": "251 g/kWh (TractorKarvan)",
+      "adopted_source_url": "https://5.imimg.com/data5/SELLER/Doc/2020/12/SQ/LW/FE/30036988/mahindra-arjun-555-di-tractor.pdf",
+      "conflicting_source_url": "https://tractorkarvan.com/tractor/mahindra-arjun-ultra-1-555-di",
+      "resolution_status": "resolved_regulatory",
+      "notes": "Retained regulatory CFMTTI Budni SFC (241 g/kWh) and official Mahindra 1,800 kg hydraulic lift."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-01",
+    "notes": "Distinct from Arjun Novo 605 DI and 4WD variants."
+  }
+}
