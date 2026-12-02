@@ -55,6 +55,35 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261202-REL-550 — Release FleetPulse 5.5.0
+- **Agent/session:** OpenCode Mobile session (release follow-up to AGENT-20261202-CHUNK9)
+- **Status:** Completed
+- **Started:** 2026-12-02 01:40 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `docs/development/RELEASE_HISTORY.md`, this ledger
+- **Objective:** publish the committed Chunk 9 work as a signed, versioned
+  release (versionCode 16 / versionName 5.5.0) with APK, AAB and checksums.
+- **Depends on:** `AGENT-20261202-CHUNK9`.
+- **Latest commit:** `5213643` — chore(release): version 5.5.0; tag `v5.5.0`
+  points at `5213643dc24a837b0d287ee0861c507ddce66538`.
+- **Tests/verification:** `./scripts/verify.sh` — 200 tests, lint and debug APK
+  green. `:app:lintRelease :app:assembleRelease :app:bundleRelease` with the
+  release keystore — green; APK signer `CN=FleetPulse Release`
+  (`SHA-256 eb501a2d…b9bb1`). Release workflow run `46789893664` — success;
+  GitHub Release `v5.5.0` published with `FleetPulse-5.5.0-release.apk`
+  (2,641,281 bytes), `.aab` and `SHA256SUMS`. On-device post-release check:
+  About shows `FleetPulse 5.5.0 (versionCode 16) · release build`, and the
+  manual check fetched the new release and reported "You're up to date
+  (5.5.0)" against "latest stable release v5.5.0". No FATAL/ANR.
+- **Docs updated:** `CHANGELOG.md` (dated 5.5.0 section; stale unreleased
+  entries moved to the versions that shipped them), `README.md` verification
+  status, `docs/development/RELEASE_HISTORY.md`, this ledger.
+- **Outstanding risks / notes:** the release workflow emitted only the existing
+  Gradle 8.9 end-of-life annotation (non-blocking). Tag `v5.5.0` is immutable;
+  ship 5.5.1 for fixes. Schema (v5), backup format (v4) and calculation rules
+  are unchanged from 5.4.0.
+
 ### AGENT-20261202-CHUNK9 — Chunk 6/7/8 gap closure + Chunk 9 (trip estimate)
 - **Agent/session:** OpenCode Mobile session (roadmap continuation)
 - **Status:** Completed (commit `79b8d1a`; push pending user authorization)

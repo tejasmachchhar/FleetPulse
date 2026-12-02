@@ -8,13 +8,12 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-02 against the Chunk 9 working tree (v5.4.0 plus
-> unreleased update-check, entry-default, trip-estimate and AI-prompt work).**
-> Verification level per feature is stated explicitly; "JVM-verified" means the
-> JVM unit suite (200 tests in the current tree; 141 at the v5.4.0 release) plus
-> compile/lint. A full runtime device pass has **not** been completed — see
-> "Known issues & gaps". Update this file whenever a feature's behaviour or
-> status changes.
+> **Last reviewed: 2026-12-02 against the 5.5.0 release.** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (200
+> tests in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> device pass has **not** been completed, although targeted smoke passes cover
+> the 5.5.0 changes — see "Known issues & gaps". Update this file whenever a
+> feature's behaviour or status changes.
 
 ## Status vocabulary
 
@@ -136,10 +135,8 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-11-30, v5.4.0)
+## Known issues & gaps (2026-12-02, v5.5.0)
 
 - ⚠️ No automated Room migration tests; migration SQL was executed manually against exported v1–v4 schemas for 5.3.0.
-- ⚠️ No instrumented (device) tests at all; CI is JVM-only.
 - ⚠️ No automated instrumented (device) tests; CI is JVM-only. Runtime behaviour is checked by ad-hoc device smoke tests on the target phone, with results recorded in the task ledger.
-- ⚠️ README still carries a 5.0.0-era verification narrative pending a full refresh (partially corrected in the 2026-11-30 documentation pass).
 - ⚠️ `BackupManager` source comment mentions `"version": 2` while `VERSION = 4` — comment-only drift; do not "fix" it by changing code semantics without a backup-format decision.

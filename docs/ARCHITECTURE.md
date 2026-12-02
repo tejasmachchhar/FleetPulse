@@ -242,7 +242,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. As of the current working tree (Chunk 9) the JVM suite has **200 tests** across 19 files; the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release.
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. As of the 5.5.0 release the JVM suite has **200 tests** across 19 files; the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release.
 - No instrumented tests are required for the CI build. Device/UI tests (including preview consent, GitHub hand-off, UPI chooser, email chooser, share sheet, and the About screen) would need an emulator or physical device and are listed as a future improvement.
 
 ## Deliberate non-goals

@@ -149,7 +149,7 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **200** | (current working tree after Chunk 9; 141 at the v5.4.0 release) |
+| **Total** | **200** | (5.5.0 release; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 

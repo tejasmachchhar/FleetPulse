@@ -28,6 +28,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.3.0 | `v5.3.0` | `1a22a39` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Break-even planning; schema v5; backup v4 |
 | 5.3.1 | `v5.3.1` | `ead42c4` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Calibration replace-in-transaction + clearing; tariff "Default now" and coverage warnings |
 | 5.4.0 | `v5.4.0` | `7beb90f` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Wizard step tabs, sticky headers and save summary |
+| 5.5.0 | `v5.5.0` | `5213643` | 2026-12-02 | [CHANGELOG](../../CHANGELOG.md) | Trip estimate, AI calibration prompt, Quick Entry defaults, wizard summary/category guard, star/share, app update check |
 
 ## Facts agents frequently need
 
@@ -39,8 +40,9 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 - `BackupManager.VERSION` is currently **4** and imports versions 1–4.
 - Room schema version is currently **5** with migrations 1→2 … 4→5.
 - Tags are immutable once published; ship a patch instead of moving a tag.
-- Pre-release verification for 5.4.0 (from CHANGELOG): 141 unit tests green;
-  `lintRelease assembleRelease bundleRelease` green.
+- Pre-release verification for 5.5.0 (from CHANGELOG): 200 unit tests green;
+  `lintRelease assembleRelease bundleRelease` green with the release keystore.
+  Published 2026-12-02 as a signed APK, AAB and `SHA256SUMS`.
 
 ## How to add an entry
 

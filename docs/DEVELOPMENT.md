@@ -138,7 +138,7 @@ Test suites:
 - `VehicleCatalogSearchTest` — normalisation, token matching, ranking, and manufacturer filtering against the bundled reference indexes.
 - `VehicleReferenceRepositoryTest` — parser and cache behaviour for bundled reference assets.
 
-Counts per suite are listed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md); the CHANGELOG's Verification sections record the total as of each release (200 in the current working tree after Chunk 9; 141 at v5.4.0).
+Counts per suite are listed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md); the CHANGELOG's Verification sections record the total as of each release (200 in the 5.5.0 release; 141 at v5.4.0).
 
 When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests; the bundled reference indexes are seed data and are fine for search tests.
 
