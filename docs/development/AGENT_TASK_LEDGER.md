@@ -57,7 +57,7 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261202-CHUNK9 — Chunk 6/7/8 gap closure + Chunk 9 (trip estimate)
 - **Agent/session:** OpenCode Mobile session (roadmap continuation)
-- **Status:** In progress
+- **Status:** Completed (commit `79b8d1a`; push pending user authorization)
 - **Started:** 2026-12-02 (late, UTC)
 - **Branch:** `main`
 - **Files in scope:**
@@ -80,15 +80,31 @@ its files — coordinate via a new note in your own entry or ask the user.
   audit, then implement Chunk 9 (pre-trip estimate + AI calibration prompt from
   the nominal pack voltage).
 - **Depends on:** `AGENT-20261130-DOCS-01` (docs system) — reviewed status only.
-- **Latest commit:** none yet (HEAD `4c85142`).
+- **Latest commit:** `79b8d1a` — feat: trip estimate, quick-entry defaults,
+  wizard category guard and star/share (24 files, +1413/−50).
 - **Tests/verification:** `:app:testDebugUnitTest` — 200 tests, 0 failures;
-  `:app:lintDebug :app:assembleDebug` — green. Device smoke pass and release
-  build pending.
-- **Docs updated:** all listed above; `USER_GUIDE.md` trip-estimate and
-  Quick Entry sections still to add before commit.
+  `:app:lintDebug :app:assembleDebug` and
+  `:app:assembleRelease` (release keystore) — green.
+  Device smoke on POCO F5 (release APK over 5.4.0 data): More → Trip estimate
+  shows plug/battery energy, ₹ cost, verified basis, 16.2% SoC, battery energy
+  left and **Enough charge**; switching to the petrol SP 125 shows the named
+  missing-inputs state; About shows **You're up to date (5.4.0)**, the star
+  card and a working Share sheet with the expected text; wizard pinned summary
+  (`Two-Wheelers · Ather Energy Limited`) and the category-change dialog
+  (names the manufacturer to be cleared; Confirm applies, Cancel keeps);
+  Quick Entry opened on Reo (last saved vehicle) and the default-tariff
+  checkbox appeared after typing a price. No FATAL/ANR.
+  Screenshot: `.opencode/screenshots/chunk9-trip-estimate.png`.
+- **Docs updated:** `CHANGELOG.md`, `README.md`, `docs/FEATURE_REGISTRY.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`,
+  `docs/CALCULATION_LOGIC.md`, `docs/DEVELOPMENT.md`, `docs/USER_GUIDE.md`,
+  `docs/development/DECISION_LOG.md` (D-013, D-014), this ledger.
 - **Outstanding risks / notes:** schema, backup format and calculation rules are
   unchanged. D18/D20 remain deferred. `TripEstimator` is a planning estimate
-  and must never be labelled as a measurement in UI copy.
+  and must never be labelled as a measurement in UI copy. The first attempt to
+  tap the category dialog's confirm during its enter animation was swallowed by
+  the system and treated as a dismiss; tapping after the dialog settled applied
+  the change — no code defect, but worth knowing for device tests.
 
 ### AGENT-20261130-DOCS-01 — Documentation modernization & multi-agent coordination system
 - **Agent/session:** OpenCode Mobile session (documentation task, GLM agent)
