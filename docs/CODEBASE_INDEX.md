@@ -15,6 +15,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
+| `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
+| `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/data/backup/` | JSON backup v4 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 4`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
@@ -44,6 +46,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `feedback/feature?origin={origin}` | `FeatureRequestScreen` |
 | `feedback/general?origin={origin}` | `GeneralFeedbackScreen` |
 | `about` | `AboutScreen` |
+| `trip` | `TripPlanScreen` |
 | `support` | `SupportFleetPulseScreen` |
 | `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
 
@@ -108,6 +111,8 @@ Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
 
 Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 (parsing/formatting), `domain/VerificationSuite.kt` (in-app parity suite),
+`domain/TripEstimator.kt` (pre-trip planning estimate),
+`domain/EntryDefaults.kt` (Quick Entry vehicle/tariff defaults),
 `domain/SampleData.kt` (demo dataset).
 
 ## 6. Backup & support entry points
@@ -135,13 +140,16 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 | `data/update/UpdateMetadataParserTest.kt` | 11 | Stable-only metadata, malformed JSON, URL allow-list, truncation |
 | `data/update/AppUpdateRepositoryTest.kt` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttle and cache replay |
 | `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
+| `domain/EntryDefaultsTest.kt` | 13 | Quick Entry vehicle fallback and date-scoped tariff write decisions |
+| `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
+| `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
 | `ui/screens/WizardStepNavigationTest.kt` | 7 | Wizard step-tab reachability and manual-entry navigation |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **171** | (current working tree after Chunk 8; 141 at the v5.4.0 release) |
+| **Total** | **200** | (current working tree after Chunk 9; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 

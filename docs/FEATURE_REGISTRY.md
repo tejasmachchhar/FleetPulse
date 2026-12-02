@@ -8,12 +8,13 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-01 against the Chunk 8 working tree (v5.4.0 plus
-> unreleased update-check work).** Verification level per feature is stated
-> explicitly; "JVM-verified" means the JVM unit suite (171 tests in the current
-> tree; 141 at the v5.4.0 release) plus compile/lint. A full runtime device
-> pass has **not** been completed — see "Known issues & gaps". Update this file
-> whenever a feature's behaviour or status changes.
+> **Last reviewed: 2026-12-02 against the Chunk 9 working tree (v5.4.0 plus
+> unreleased update-check, entry-default, trip-estimate and AI-prompt work).**
+> Verification level per feature is stated explicitly; "JVM-verified" means the
+> JVM unit suite (200 tests in the current tree; 141 at the v5.4.0 release) plus
+> compile/lint. A full runtime device pass has **not** been completed — see
+> "Known issues & gaps". Update this file whenever a feature's behaviour or
+> status changes.
 
 ## Status vocabulary
 
@@ -29,7 +30,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (171 tests in the current tree; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (200 tests in the current tree; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -44,6 +45,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Tariff resolution (date-effective history) | ✅ | `CalcEngine.kt` (`getEffectivePrice`, `currentTariffs`) | `TariffCoverageTest` | New tariffs never rewrite past costs |
 | Tariff coverage warnings (Settings + entry form) | ✅ | `CalcEngine.kt` (`missingTariffSources`), `ui/screens/SettingsScreen.kt`, `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | `TariffCoverageTest` (7) | Entry stays saveable with zero cost + warning |
 | Break-even planning (prospective) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (9) | Missing inputs named; "not viable" guard; distinct from measured savings |
+| Trip estimate (pre-trip distance → energy, cost, charge left) | ✅ | `domain/TripEstimator.kt`, `ui/screens/TripPlanScreen.kt` | `TripEstimatorTest` (12) | Verified → all-time → rated basis; names missing inputs; no zero-fill; planning estimate only |
 | Maintenance reminders (Overdue/Due Soon/OK/Logged, latest-per-category retirement) | ✅ | `CalcEngine.kt`, `notifications/ReminderWorker.kt` | `CalcEngineTest` | Km reminders use latest logged odometer only |
 | Calibration curve checks (duplicates, flat/falling, out-of-range) | ✅ | `CalcEngine.kt` (`CalibrationCheck`) | `CalcEngineTest` | Duplicate voltage = ERROR on check |
 | Data-quality model (OK / CHECK / ERROR) | ✅ | `CalcEngine.kt` | `CalcEngineTest` | ERROR entries blocked for new saves; existing retained |
@@ -61,7 +63,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Legacy FleetPulse v4 web-state import | ✅ | `BackupManager.kt` | `BackupManagerTest` | Normalised into `BackupPayload` |
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
-| Vehicle reference database v1.1.0-batch2 (bundled, 60 records) | ✅ | `vehicle-reference/`, `app/src/main/assets/vehicle-reference/`, `data/repo/VehicleReferenceRepository.kt` | `VehicleReferenceRepositoryTest` | CI validates root↔assets sync (`diff -r`) |
+| Vehicle reference database v1.3.0-batch4 (bundled, 131 records / 455 sources) | ✅ | `vehicle-reference/`, `app/src/main/assets/vehicle-reference/`, `data/repo/VehicleReferenceRepository.kt` | `VehicleReferenceRepositoryTest` (10) | CI validates root↔assets sync (`diff -r`) |
 | Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; one of two optional network uses — see [PRIVACY.md](../PRIVACY.md) |
 | App update check (latest stable GitHub release, validated link, throttled) | ✅ | `data/update/AppUpdate.kt`, `data/update/AppUpdateRepository.kt`, `ui/screens/AboutScreen.kt`, `ui/MainViewModel.kt` | `AppVersionTest` (7), `UpdateMetadataParserTest` (11), `AppUpdateRepositoryTest` (12) | No auto-download or install; drafts/prereleases excluded; `https://github.com/tejasmachchhar/FleetPulse/releases` URL allow-list; device-verified |
 | Catalogue search (normalise, token match, manufacturer filter) | ✅ | `data/repo/VehicleCatalogSearch.kt` | `VehicleCatalogSearchTest` (24) | Pure module; JVM-testable |
@@ -72,13 +74,14 @@ limitations. This is the authoritative answer to "what is implemented?".
 |---|---|---|---|---|
 | Single-activity Compose shell, 6 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
 | Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
-| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, sticky headers, save summary) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
+| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
 | Dashboard (KPIs, filters, charts, sample-mode banner) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/components/Charts.kt` | none (aggregates covered by engine tests) | Canvas charts, no chart library |
-| Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | engine-level coverage | IME-safe forms |
+| Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt` | `EntryDefaultsTest` (13) | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
+| Trip estimate screen (distance, voltage, energy/cost/charge-left, assumptions) | ☑️ | `ui/screens/TripPlanScreen.kt`, `ui/screens/MoreScreen.kt`, `domain/TripEstimator.kt` | `TripEstimatorTest` (12) | Device pass pending; no charging-time claim |
 | Usage log (filters, quality explanations, edit/delete) | ☑️ | `ui/screens/UsageLogScreen.kt` | engine-level coverage | — |
 | Analysis (mileage/cost/energy tabs, verified-vs-provisional, tariff history) | ☑️ | `ui/screens/AnalysisScreen.kt` | engine-level coverage | Never mixes EV and petrol series |
 | Maintenance screen (records, states, categories) | ☑️ | `ui/screens/MaintenanceScreen.kt` | engine-level coverage | — |
-| Calibration screen (curve editor, templates, confirmed replace, per-vehicle clear, paste import) | ☑️ | `ui/screens/CalibrationScreen.kt`, `ui/MainViewModel.kt` | `CalibrationImportTest` (7), `CalibrationTemplatesTest` (11) | 5.3.1: transactional replace + cleaning rules |
+| Calibration screen (curve editor, templates, confirmed replace, per-vehicle clear, paste import, AI prompt by voltage) | ☑️ | `ui/screens/CalibrationScreen.kt`, `ui/MainViewModel.kt` | `CalibrationImportTest` (7), `CalibrationTemplatesTest` (11), `AiCalibrationPromptTest` (4) | 5.3.1: transactional replace + cleaning rules; prompt is generated from the entered nominal voltage and copied via a plain hand-off |
 | Settings (bands, thresholds, categories, theme, tariffs grouped + "Default now", coverage warnings) | ☑️ | `ui/screens/SettingsScreen.kt`, `data/prefs/AppPreferences.kt` | indirect | — |
 | Data management screen (backup/CSV/sample) | ☑️ | `ui/screens/DataManagementScreen.kt` | via `BackupManagerTest` | SAF pickers; device pass pending |
 | Universal vehicle support (distance & operating-hours tracking) | ✅ | `Vehicle.trackingBasis`, `UsageEntry.distanceKm/hoursUsed`, engine | `CalcEngineTest` | Hours-tracked vehicles: agricultural/construction |
@@ -89,7 +92,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 |---|---|---|---|---|
 | Feedback & Support hub (bug/feature/general/email, consent gate, preview) | ☑️ | `ui/screens/FeedbackHubScreen.kt` + 4 form screens, `support/DiagnosticReport.kt` | `FeedbackSupportTest` (12) | No auto-submission; device hand-offs pending |
 | Diagnostics logger + redaction | ✅ | `support/DiagnosticsLogger.kt`, `support/DiagnosticsRedactor.kt` | `FeedbackSupportTest` | 2×64 KiB rotated, redacted, never uploaded |
-| About screen (verified links, build info, app update check) | ✅ | `ui/screens/AboutScreen.kt`, `data/update/` | `AppUpdateRepositoryTest` + `FeedbackSupportTest` | Links from `SupportConfig.kt`; update check never installs |
+| About screen (verified links, build info, app update check, star/share) | ✅ | `ui/screens/AboutScreen.kt`, `data/update/`, `support/SupportActions.kt` | `AppUpdateRepositoryTest` + `FeedbackSupportTest` | Links from `SupportConfig.kt`; update check never installs; star/share are plain hand-offs |
 | Support FleetPulse (UPI `tejasmachchhar1@axl`, QR, chooser, disclaimers) | ☑️ | `ui/screens/SupportFleetPulseScreen.kt`, `ui/components/QrCode.kt`, `support/SupportActions.kt` | `FeedbackSupportTest` | No payment verification; fallbacks when no UPI app |
 | Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
 | Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
@@ -99,7 +102,6 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Item | Status | Where it would land |
 |---|---|---|
 | Genuine device screenshots + full device acceptance pass | 🔜 | `docs/screenshots/`, `scripts/capture-screenshots.sh` |
-| Trip estimate (pre-trip distance, energy and cost estimate) — next roadmap chunk, not started | 🔜 | TBD after a design decision; likely `domain/` + a new screen |
 | Instrumented Compose tests (wizard, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (directory does not exist yet) |
 | Automated Room migration tests (`MigrationTestHelper`) | 🔜 | `app/src/androidTest/` |
 | Backup import-validation fuzz tests | 🔜 | `app/src/test/` |

@@ -27,6 +27,7 @@ import com.fleetpulse.app.data.update.UpdateCheckResult
 import com.fleetpulse.app.data.update.toUiState
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
+import com.fleetpulse.app.domain.EntryDefaults
 import com.fleetpulse.app.domain.EvalOptions
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.SampleData
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.util.UUID
 
 data class DashboardFilter(
     val vehicleId: String = "ALL",
@@ -271,6 +273,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Remembers the vehicle of the last saved entry for the next Quick Entry. */
+    fun setLastVehicleId(id: String) {
+        if (id.isNotBlank()) {
+            viewModelScope.launch { app.preferences.setLastVehicleId(id) }
+        }
+    }
+
     // Onboarding --------------------------------------------------------
     fun completeOnboarding(withDemoData: Boolean) {
         viewModelScope.launch {
@@ -368,7 +377,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Usage -------------------------------------------------------------
-    fun saveUsage(entry: UsageEntry, isNew: Boolean): Boolean {
+    fun saveUsage(entry: UsageEntry, isNew: Boolean, updateDefaultTariff: Boolean = false): Boolean {
         val current = rawState.value ?: run {
             toast("Still loading the local database. Try again in a moment.")
             return false
@@ -386,10 +395,60 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         viewModelScope.launch {
-            repo.saveUsage(entry.copy(isSample = false, createdAt = if (isNew) System.currentTimeMillis() else entry.createdAt))
-            toast(if (isNew) "Usage entry saved." else "Usage entry updated.")
+            val saved = entry.copy(isSample = false, createdAt = if (isNew) System.currentTimeMillis() else entry.createdAt)
+            repo.saveUsage(saved)
+            val tariffSaved = if (updateDefaultTariff) persistDefaultTariff(saved, current) else false
+            app.preferences.setLastVehicleId(saved.vehicleId)
+            toast(
+                buildString {
+                    append(if (isNew) "Usage entry saved." else "Usage entry updated.")
+                    if (tariffSaved) append(" Tariff saved as the default from ${saved.date}.")
+                },
+            )
         }
         return true
+    }
+
+    /**
+     * Makes the price typed on a usage entry the tariff in force from that
+     * date. Existing rows for the same source and date are corrected rather
+     * than duplicated; a price that already matches is a no-op. Historical
+     * costs before [UsageEntry.date] are never rewritten.
+     */
+    private suspend fun persistDefaultTariff(entry: UsageEntry, state: EngineState): Boolean {
+        val vehicle = state.vehicles.firstOrNull { it.id == entry.vehicleId } ?: return false
+        return when (
+            val write = EntryDefaults.tariffWrite(
+                price = entry.unitPrice,
+                date = entry.date,
+                energySource = vehicle.energySource,
+                priceHistory = state.priceHistory,
+            )
+        ) {
+            null -> false
+            is EntryDefaults.TariffWrite.Insert -> {
+                repo.savePrice(
+                    PriceEntry(
+                        id = UUID.randomUUID().toString(),
+                        energySource = vehicle.energySource,
+                        effectiveFrom = entry.date,
+                        price = write.price,
+                        note = "Saved from a usage entry",
+                    ),
+                )
+                true
+            }
+            is EntryDefaults.TariffWrite.Update -> {
+                repo.savePrice(
+                    write.existing.copy(
+                        price = write.price,
+                        note = "Updated from a usage entry",
+                        isSample = false,
+                    ),
+                )
+                true
+            }
+        }
     }
 
     fun deleteUsage(id: String) = viewModelScope.launch {

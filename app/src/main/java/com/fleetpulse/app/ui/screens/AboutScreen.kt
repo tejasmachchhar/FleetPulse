@@ -269,6 +269,37 @@ fun AboutScreen(
         }
 
         item {
+            SectionCard(
+                title = "Enjoying FleetPulse?",
+                subtitle = "Two quick ways to help the project",
+            ) {
+                Text(
+                    "FleetPulse is free, open source and has no accounts or ads. A star helps other " +
+                        "riders find it, and sharing is the fastest way to support development.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { open(SupportConfig.REPOSITORY_URL) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Star on GitHub") }
+                    Button(
+                        onClick = {
+                            SupportActions.shareText(
+                                context,
+                                "FleetPulse — offline-first mileage, energy and running-cost tracking " +
+                                    "for electric and petrol two-wheelers.\n${SupportConfig.REPOSITORY_URL}",
+                                "Share FleetPulse",
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Share app") }
+                }
+            }
+        }
+
+        item {
             SectionCard(title = "This build") {
                 Text(
                     "FleetPulse ${BuildInfo.VERSION_NAME} (versionCode ${BuildInfo.VERSION_CODE}) · " +

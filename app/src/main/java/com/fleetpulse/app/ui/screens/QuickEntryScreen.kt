@@ -63,6 +63,7 @@ import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
+import com.fleetpulse.app.domain.EntryDefaults
 import com.fleetpulse.app.domain.EvalOptions
 import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.domain.NumberText
@@ -93,6 +94,8 @@ fun QuickEntryScreen(
     mode: String,
     presetVehicleId: String?,
     editEntryId: String?,
+    lastVehicleId: String,
+    filterVehicleId: String,
     vm: MainViewModel,
     onDone: () -> Unit,
     onAddVehicle: () -> Unit,
@@ -135,7 +138,17 @@ fun QuickEntryScreen(
         return
     }
 
-    val initialVehicle = allowedVehicles.firstOrNull { it.id == presetVehicleId } ?: allowedVehicles.first()
+    // Fallback order: explicit preset → vehicle of the last saved entry → the
+    // dashboard's vehicle filter → the first allowed vehicle. Every candidate
+    // must exist in the current allowed set, so a deleted or archived vehicle
+    // never traps the form on an empty selection.
+    val initialVehicleId = EntryDefaults.chooseVehicleId(
+        presetVehicleId = presetVehicleId,
+        lastVehicleId = lastVehicleId,
+        filterVehicleId = filterVehicleId,
+        allowedVehicleIds = allowedVehicles.map { it.id },
+    ) ?: allowedVehicles.first().id
+    val initialVehicle = allowedVehicles.first { it.id == initialVehicleId }
     var vehicleId by rememberSaveable(isEdit, mode, presetVehicleId) {
         mutableStateOf(existing?.vehicleId ?: initialVehicle.id)
     }
@@ -172,6 +185,9 @@ fun QuickEntryScreen(
     var unitPrice by rememberSaveable(isEdit) {
         mutableStateOf(existing?.unitPrice?.let { NumberText.plain(it) } ?: "")
     }
+    // Offered only when the person types a price; bumped by the amount/price
+    // helper too, so a derived price can also become the default.
+    var saveAsDefaultTariff by rememberSaveable(isEdit, vehicleId) { mutableStateOf(true) }
     var includeInMileage by rememberSaveable(isEdit) {
         mutableStateOf(existing?.includeInMileage ?: true)
     }
@@ -668,6 +684,25 @@ fun QuickEntryScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (!isRideOnly && (NumberText.parse(unitPrice) ?: 0.0) > 0.0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = saveAsDefaultTariff,
+                                    onCheckedChange = { saveAsDefaultTariff = it },
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "Use as default energy rate for future entries",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Text(
+                                        "Effective from $date; earlier costs are unchanged.",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                         if (effectivePrice == null && unitPrice.isBlank() && !isRideOnly) {
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -787,7 +822,11 @@ fun QuickEntryScreen(
                             hoursUsed = if (vehicleUsesHours) NumberText.parse(hoursUsed) else null,
                             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
                         )
-                        val ok = vm.saveUsage(entry, existing == null)
+                        val ok = vm.saveUsage(
+                            entry,
+                            existing == null,
+                            updateDefaultTariff = saveAsDefaultTariff && !isRideOnly,
+                        )
                         if (ok) onDone() else saving = false
                     },
                     modifier = Modifier.weight(2f),

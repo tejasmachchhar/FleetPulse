@@ -106,6 +106,7 @@ import com.fleetpulse.app.ui.screens.OnboardingState
 import com.fleetpulse.app.ui.screens.QuickEntryScreen
 import com.fleetpulse.app.ui.screens.SettingsScreen
 import com.fleetpulse.app.ui.screens.SupportFleetPulseScreen
+import com.fleetpulse.app.ui.screens.TripPlanScreen
 import com.fleetpulse.app.ui.screens.UsageLogScreen
 import com.fleetpulse.app.ui.screens.UserGuideScreen
 import com.fleetpulse.app.ui.screens.VehiclesScreen
@@ -553,6 +554,7 @@ private fun MainScaffold(
                     onFeedback = { openDetail("feedback") },
                     onAbout = { openDetail("about") },
                     onAnalysis = { openDetail("analysis") },
+                    onTripPlan = { openDetail("trip") },
                 )
             }
             composable("calibration") {
@@ -633,6 +635,13 @@ private fun MainScaffold(
                     onCheckUpdate = { vm.checkForAppUpdate(manual = true) },
                 )
             }
+            composable("trip") {
+                TripPlanScreen(
+                    state = state,
+                    evaluation = snapshot.evaluation,
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable("support") {
                 SupportFleetPulseScreen(onBack = { navController.popBackStack() })
             }
@@ -679,6 +688,8 @@ private fun MainScaffold(
                     mode = mode,
                     presetVehicleId = vehicleId,
                     editEntryId = entryId,
+                    lastVehicleId = prefs.lastVehicleId,
+                    filterVehicleId = prefs.filterVehicleId,
                     vm = vm,
                     onDone = { navController.popBackStack() },
                     onAddVehicle = { vm.setCreating(true) },

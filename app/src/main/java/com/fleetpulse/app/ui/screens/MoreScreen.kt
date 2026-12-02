@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SupportAgent
@@ -61,6 +62,7 @@ fun MoreScreen(
     onFeedback: () -> Unit,
     onAbout: () -> Unit,
     onAnalysis: () -> Unit,
+    onTripPlan: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -116,6 +118,13 @@ fun MoreScreen(
                     subtitle = "Mileage, efficiency and cost breakdowns",
                     tint = FleetBlue,
                     onClick = onAnalysis,
+                )
+                MenuRow(
+                    icon = Icons.Default.Route,
+                    title = "Trip estimate",
+                    subtitle = "Energy and cost for a planned distance",
+                    tint = FleetViolet,
+                    onClick = onTripPlan,
                 )
                 MenuRow(
                     icon = Icons.Default.Folder,

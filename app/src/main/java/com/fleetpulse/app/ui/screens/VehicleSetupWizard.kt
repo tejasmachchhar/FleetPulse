@@ -82,6 +82,7 @@ import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
+import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -159,6 +160,9 @@ fun VehicleSetupWizard(
     var modelId by rememberSaveable { mutableStateOf("") }
     var isManual by rememberSaveable { mutableStateOf(false) }
     var cameFromSearch by rememberSaveable { mutableStateOf(false) }
+    // Non-null while a category change would discard a manufacturer/model
+    // selection and the person has not confirmed it yet.
+    var pendingCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
 
     var globalQuery by rememberSaveable { mutableStateOf("") }
     var manufacturerSearch by rememberSaveable { mutableStateOf("") }
@@ -439,6 +443,17 @@ fun VehicleSetupWizard(
         modelSearch = ""
     }
 
+    fun hasDependentSelection(): Boolean =
+        manufacturerId.isNotBlank() || modelId.isNotBlank() || selectedEntry != null
+
+    fun applyCategory(option: VehicleCategoryOption) {
+        resetDependents()
+        categoryId = option.id
+        isManual = false
+        cameFromSearch = false
+        moveTo(SetupStep.Manufacturer.index)
+    }
+
     fun startManual() {
         isManual = true
         cameFromSearch = false
@@ -642,6 +657,26 @@ fun VehicleSetupWizard(
                     onBack = { goBack() },
                 )
 
+                // One pinned line so the person can always see what the tabs
+                // describe, even after scrolling a long result list.
+                Text(
+                    text = listOfNotNull(
+                        category?.name,
+                        manufacturer?.name,
+                        model?.let { entry ->
+                            listOfNotNull(
+                                entry.model.takeIf { it.isNotBlank() },
+                                entry.variant.takeIf { it.isNotBlank() },
+                            ).joinToString(" ")
+                        },
+                    ).filter { it.isNotBlank() }.joinToString(" · ")
+                        .ifBlank { "New vehicle — choose a category to begin" },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
                 WizardStepTabs(
                     current = trackedStep,
                     isReachable = ::reachable,
@@ -713,11 +748,11 @@ fun VehicleSetupWizard(
                                         title = option.name,
                                         icon = iconForCategory(option),
                                         onClick = {
-                                            resetDependents()
-                                            categoryId = option.id
-                                            isManual = false
-                                            cameFromSearch = false
-                                            moveTo(SetupStep.Manufacturer.index)
+                                            when {
+                                                option.id == categoryId -> moveTo(SetupStep.Manufacturer.index)
+                                                hasDependentSelection() -> pendingCategoryId = option.id
+                                                else -> applyCategory(option)
+                                            }
                                         },
                                     )
                                 }
@@ -954,6 +989,38 @@ fun VehicleSetupWizard(
                 }
             }
         }
+    }
+
+    val pendingOption = pendingCategoryId?.let { id -> categories.firstOrNull { it.id == id } }
+    if (pendingCategoryId != null) {
+        val cleared = listOfNotNull(
+            manufacturer?.name?.takeIf { it.isNotBlank() },
+            model?.let { entry ->
+                listOfNotNull(
+                    entry.model.takeIf { it.isNotBlank() },
+                    entry.variant.takeIf { it.isNotBlank() },
+                ).joinToString(" ").takeIf { it.isNotBlank() }
+            },
+        )
+        ConfirmDialog(
+            title = "Change category?",
+            message = buildString {
+                append("Change the category to ${pendingOption?.name ?: "the selected one"}?")
+                if (cleared.isNotEmpty()) {
+                    append(" This will clear ")
+                    append(cleared.joinToString(" and "))
+                    append(".")
+                }
+                append(" You can choose again on the next steps.")
+            },
+            confirmLabel = "Change category",
+            destructive = true,
+            onConfirm = {
+                pendingOption?.let { applyCategory(it) }
+                pendingCategoryId = null
+            },
+            onDismiss = { pendingCategoryId = null },
+        )
     }
 }
 

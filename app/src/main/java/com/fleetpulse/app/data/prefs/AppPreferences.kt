@@ -23,6 +23,12 @@ data class AppPreferencesState(
     val filterCustomTo: String = "2027-12-31",
     /** Last entry form opened from the quick-entry action. */
     val lastEntryMode: String = "quick",
+    /**
+     * Vehicle used by the most recently saved usage entry. Empty until an
+     * entry is saved. Quick Entry prefers it over the first active vehicle so
+     * logging stays consistent across screens.
+     */
+    val lastVehicleId: String = "",
     /** False until DataStore has emitted its first value. */
     val loaded: Boolean = false,
 )
@@ -38,6 +44,7 @@ class AppPreferences(private val context: Context) {
         val filterFrom = stringPreferencesKey("filter_custom_from")
         val filterTo = stringPreferencesKey("filter_custom_to")
         val lastEntryMode = stringPreferencesKey("last_entry_mode")
+        val lastVehicle = stringPreferencesKey("last_vehicle_id")
     }
 
     val state: Flow<AppPreferencesState> = context.fleetDataStore.data.map { p ->
@@ -50,6 +57,7 @@ class AppPreferences(private val context: Context) {
             filterCustomFrom = p[Keys.filterFrom] ?: "2026-01-01",
             filterCustomTo = p[Keys.filterTo] ?: "2027-12-31",
             lastEntryMode = p[Keys.lastEntryMode] ?: "quick",
+            lastVehicleId = p[Keys.lastVehicle] ?: "",
             loaded = true,
         )
     }
@@ -84,5 +92,9 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setLastEntryMode(mode: String) {
         context.fleetDataStore.edit { it[Keys.lastEntryMode] = mode }
+    }
+
+    suspend fun setLastVehicleId(id: String) {
+        context.fleetDataStore.edit { it[Keys.lastVehicle] = id }
     }
 }

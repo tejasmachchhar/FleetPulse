@@ -51,6 +51,7 @@ import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
+import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.ChartSeries
 import com.fleetpulse.app.ui.components.DecimalField
@@ -121,7 +122,14 @@ fun CalibrationScreen(
         } catch (_: Exception) { null }
     }
     val nominalVoltage = vehicleRecord?.batteryVoltageV
-    val showAiPrompt = nominalVoltage != null && nominalVoltage != 48.0 && nominalVoltage != 60.0
+    // Editable so a manual vehicle (no reference record) can still generate a
+    // prompt; prefilled from the reference database when available.
+    var promptVoltage by remember(vehicleId) {
+        mutableStateOf(nominalVoltage?.let { formatNum(it, 1) } ?: "")
+    }
+    LaunchedEffect(nominalVoltage) {
+        if (promptVoltage.isBlank() && nominalVoltage != null) promptVoltage = formatNum(nominalVoltage, 1)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -216,25 +224,48 @@ fun CalibrationScreen(
             }
         }
 
-        if (showAiPrompt && nominalVoltage != null) {
-            item {
-                SectionCard(title = "Your vehicle has a different battery voltage?") {
+        item {
+            SectionCard(title = "Need a calibration curve?") {
+                Text(
+                    "Generate a copyable prompt for any external AI chatbot, then paste its JSON " +
+                        "output into the section below. Values are only as good as the source; check " +
+                        "them against the manufacturer's specification.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                DecimalField(
+                    label = "Nominal battery voltage (V)",
+                    value = promptVoltage,
+                    onValueChange = { promptVoltage = it },
+                    suffix = "V",
+                    placeholder = "e.g. 60",
+                )
+                val promptPackVoltage = promptVoltage.trim().toDoubleOrNull()
+                if (promptPackVoltage == null || promptPackVoltage <= 0.0) {
                     Text(
-                        "Your vehicle is ${formatNum(nominalVoltage, 1)} V (reference database) — this is not 60V or 48V. " +
-                            "Paste this prompt into any external AI chatbot to get a copy-pastable voltage→% curve, " +
-                            "then paste the output into the section below.",
+                        "Enter the nominal pack voltage to generate the prompt.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                } else {
+                    val prompt = aiCalibrationPrompt(promptPackVoltage)
                     SelectionContainer {
                         Text(
-                            AI_CALIBRATION_PROMPT,
+                            prompt,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
                         )
                     }
                     Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            if (SupportActions.copyText(context, "Calibration prompt", prompt)) {
+                                vm.toast("Calibration prompt copied.")
+                            } else {
+                                vm.toast("Could not copy the prompt.")
+                            }
+                        },
+                    ) { Text("Copy prompt") }
                     Text(
                         "Suggested AI model & settings: OpenAI's latest flagship (GPT-5 family) or Anthropic's Claude — " +
                             "set temperature 0, reasoning/thinking disabled; ask for plain JSON output only.",
@@ -613,23 +644,32 @@ private fun CalibrationPointDialog(
     }
 }
 
-/** The ready-made prompt handed to an external AI for a non-standard pack. */
-private val AI_CALIBRATION_PROMPT = """I need you to produce a standard rest-voltage calibration curve for an electric vehicle in a fleet-tracking app ("FleetPulse").
+/**
+ * Prompt for an external AI that embeds the pack's nominal voltage and keeps
+ * the output contract identical to [parseCalibrationPoints]. The voltage range
+ * is derived and explicitly labelled approximate: the user is told to check it
+ * against the manufacturer's specification rather than trusting invented data.
+ */
+internal fun aiCalibrationPrompt(nominalVoltage: Double): String {
+    val nominal = formatNum(nominalVoltage, 1)
+    val empty = formatNum(nominalVoltage * 0.85, 1)
+    val full = formatNum(nominalVoltage * 1.13, 1)
+    return """I need a rest-voltage calibration curve for an electric vehicle in a fleet-tracking app ("FleetPulse").
 
-Battery type: [60V Li-ion (16S NMC)] or [48V Li-ion (13S NMC)] — choose the one matching this vehicle.
+Pack nominal voltage: $nominal V (approximate rest range $empty-$full V; treat this as a starting point and confirm against the manufacturer's specification).
 
 Output format: output ONLY a JSON array of objects, one per line, in this exact format and nothing else:
-{"voltage": 60.5, "percent": 90.0}
+{"voltage": $full, "percent": 90.0}
 
 Rules:
-- Output 12-16 points from empty to full (0% to 100%), covering the full pack range.
-- Voltage values strictly increasing, rounded to 0.1 V.
+- Output 12-16 points from 0% to 100%, covering the full pack range.
+- Voltage values strictly increasing, rounded to 0.1 V, inside the $empty-$full V range.
 - Percent values strictly increasing from 0 to 100, rounded to 1 decimal.
 - Values are "rest" voltages (battery at rest, no charge or discharge), rounded to 1 decimal.
-- For 60V Li-ion (16S NMC): expect roughly 51–67.3 V range; typical full charge ≈ 67.3 V, empty ≈ 51.0 V.
-- For 48V Li-ion (13S NMC): expect roughly 41.5–54.6 V range; typical full ≈ 54.6 V, empty ≈ 41.5 V.
+- Do not invent chemistry-specific limits beyond the range above; state assumptions only if asked.
 
 Suggested settings: temperature 0, reasoning/thinking disabled, plain JSON output only."""
+}
 
 internal data class CalibrationTemplate(
     val label: String,

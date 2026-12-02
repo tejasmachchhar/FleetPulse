@@ -55,6 +55,41 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261202-CHUNK9 — Chunk 6/7/8 gap closure + Chunk 9 (trip estimate)
+- **Agent/session:** OpenCode Mobile session (roadmap continuation)
+- **Status:** In progress
+- **Started:** 2026-12-02 (late, UTC)
+- **Branch:** `main`
+- **Files in scope:**
+  - new: `domain/EntryDefaults.kt`, `domain/TripEstimator.kt`,
+    `ui/screens/TripPlanScreen.kt`, `test/.../EntryDefaultsTest.kt`,
+    `test/.../TripEstimatorTest.kt`, `test/.../AiCalibrationPromptTest.kt`
+  - update: `data/prefs/AppPreferences.kt`, `ui/MainViewModel.kt`,
+    `ui/screens/QuickEntryScreen.kt`, `ui/screens/VehicleSetupWizard.kt`,
+    `ui/screens/AboutScreen.kt`, `ui/screens/CalibrationScreen.kt`,
+    `ui/screens/MoreScreen.kt`, `MainActivity.kt`
+  - docs: `CHANGELOG.md`, `README.md`, `docs/FEATURE_REGISTRY.md`,
+    `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`,
+    `docs/CALCULATION_LOGIC.md`, `docs/DEVELOPMENT.md`, `docs/USER_GUIDE.md`,
+    this ledger
+  - docs review only: `docs/FEATURE_REGISTRY.md` status column,
+    `docs/CODEBASE_INDEX.md` test table
+- **Objective:** close the Chunk 6 (P1.4 default tariff, P1.6 filter↔entry
+  vehicle sync), Chunk 7 (P1.2 pinned wizard summary, BUG-12 category-change
+  confirmation) and Chunk 8 (P1.11 star & share) gaps found in the roadmap
+  audit, then implement Chunk 9 (pre-trip estimate + AI calibration prompt from
+  the nominal pack voltage).
+- **Depends on:** `AGENT-20261130-DOCS-01` (docs system) — reviewed status only.
+- **Latest commit:** none yet (HEAD `4c85142`).
+- **Tests/verification:** `:app:testDebugUnitTest` — 200 tests, 0 failures;
+  `:app:lintDebug :app:assembleDebug` — green. Device smoke pass and release
+  build pending.
+- **Docs updated:** all listed above; `USER_GUIDE.md` trip-estimate and
+  Quick Entry sections still to add before commit.
+- **Outstanding risks / notes:** schema, backup format and calculation rules are
+  unchanged. D18/D20 remain deferred. `TripEstimator` is a planning estimate
+  and must never be labelled as a measurement in UI copy.
+
 ### AGENT-20261130-DOCS-01 — Documentation modernization & multi-agent coordination system
 - **Agent/session:** OpenCode Mobile session (documentation task, GLM agent)
 - **Status:** Completed

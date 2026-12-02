@@ -82,6 +82,8 @@ The domain layer has no Android dependencies.
 
 - `CalcEngine` evaluates entries in date order, computes distances, energy, costs, full-to-full stretches, all-time statistics, battery wear, maintenance states, period metrics, and calibration checks. It also resolves the tariff in force per energy source (`currentTariffs`) and reports sources used by active vehicles with no effective tariff (`missingTariffSources`), which Settings and the entry form use for coverage warnings.
 - `PetrolPricing` implements the two-of-three quantity/unit-price/amount relationships.
+- `TripEstimator` turns a planned distance into energy, cost and remaining-charge estimates. It consumes the same `VehicleAllTimeStats`, calibration interpolation and date-scoped tariffs as `CalcEngine`, returns an explicit basis ("verified last charge", "all-time average", "rated range"), and names missing inputs instead of zero-filling. It is a planning estimate, not a second efficiency engine.
+- `EntryDefaults` holds the pure Quick Entry decisions: the vehicle fallback order (preset → last saved → dashboard filter → first) and whether a typed price should insert, update or leave the date-scoped tariff.
 - `NumberText` parses and formats editable decimal text without locale-dependent commas or silent coercion.
 - `VerificationSuite` runs the same reference cases shown in the in-app verification screen.
 - `SampleData` builds the synthetic demo dataset. Its numeric records are reference values; names and registration numbers are demo labels.
@@ -240,7 +242,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. As of the current working tree (Chunk 8) the JVM suite has **171 tests** across 16 files; the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release.
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. As of the current working tree (Chunk 9) the JVM suite has **200 tests** across 19 files; the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release.
 - No instrumented tests are required for the CI build. Device/UI tests (including preview consent, GitHub hand-off, UPI chooser, email chooser, share sheet, and the About screen) would need an emulator or physical device and are listed as a future improvement.
 
 ## Deliberate non-goals

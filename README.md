@@ -83,6 +83,8 @@ The script captures the Dashboard, Vehicles, Usage Log, Analysis, Maintenance, S
 - EV charging supports metered wall kWh or voltage-derived energy from the per-vehicle calibration curve.
 - Petrol entry accepts any two of quantity, ₹/L, and refilling amount and derives the third value.
 - Previous odometer, duplicate-reading detection, live preview, ERROR blocking, and CHECK warnings.
+- Opens with the vehicle you last logged against (then the dashboard filter), not always the first one.
+- An optional, checked-by-default **Use as default energy rate for future entries** checkbox writes the typed price as the tariff effective from that entry date; an unchanged price is a no-op and earlier costs never change.
 - **Include this entry for mileage estimation** is checked by default. Excluded entries stay in history and expenses but never contribute energy/fuel to a mileage denominator and cannot start or end a full-to-full interval.
 - Keyboard-safe forms and dialogs use `WindowInsets.safeDrawing` and bring-into-view scrolling on the IME inset.
 
@@ -100,6 +102,13 @@ The script captures the Dashboard, Vehicles, Usage Log, Analysis, Maintenance, S
 - Battery-wear breakdown, running-cost split, EV-vs-petrol savings, and historical tariff history.
 - Separate EV km/kWh and petrol km/L trends; the app never combines the units into a misleading single series.
 
+### Trip estimate
+
+- **More → Trip estimate** turns a planned distance into energy needed, estimated cost, and the charge left at the current pack voltage.
+- Electric vehicles use the last verified stretch first, then the all-time charge average, then the rated range; petrol vehicles use the verified refill efficiency.
+- The estimate states its basis, reuses the date-scoped tariff, and names any missing input instead of showing a zero.
+- A status line says **Enough charge**, **Charge needed before this trip**, or **Charge left not estimated**; battery wear, maintenance, traffic and charging time are explicitly excluded.
+
 ### Maintenance
 
 - Service records with date, odometer, category, description, amount, next-due date, next-due km, and remarks.
@@ -113,6 +122,8 @@ The script captures the Dashboard, Vehicles, Usage Log, Analysis, Maintenance, S
 - Per-EV voltage-to-battery-percentage curve with linear interpolation.
 - Live voltage checker showing the resulting percentage.
 - Duplicate, inverted, out-of-range, and missing-curve checks.
+- Standard 48 V / 60 V templates with a confirmation before replacing an existing curve.
+- A generated AI prompt for any other nominal pack voltage, with a **Copy prompt** action; pasted output is validated and cleaned before it is saved.
 - Clear warning that the sample curves are typical examples, not measurements of the user's pack.
 
 ### Settings
@@ -458,15 +469,17 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **171 tests** (16 files; 141 at the v5.4.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **200 tests** (19 files; 141 at the v5.4.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
 | `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
 | `BackupManagerTest` | 17 | JSON v4 round-trip, legacy import (v1–v4 + web-state), null semantics, rejection |
+| `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
 | `AppUpdateRepositoryTest` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttling and cache replay |
 | `FeedbackSupportTest` | 12 | Central links and email, UPI URI, report opt-outs, email drafts, GitHub URL encoding and length guard, safe stack traces, redaction |
+| `TripEstimatorTest` | 12 | Verified → all-time → rated basis selection, charge status, missing inputs, missing tariff |
 | `UpdateMetadataParserTest` | 11 | Stable-only release metadata, malformed JSON, URL allow-list, notes truncation |
 | `CalibrationTemplatesTest` | 11 | Standard 16S/13S NMC template curves |
 | `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
@@ -475,13 +488,14 @@ The repository's JVM suite contains **171 tests** (16 files; 141 at the v5.4.0 r
 | `WizardStepNavigationTest` | 7 | Wizard step-tab reachability, manual-entry navigation, step order |
 | `CalibrationImportTest` | 7 | Pasted-curve import cleaning rules |
 | `AppVersionTest` | 7 | Semantic-version parsing, ordering and prerelease handling |
+| `AiCalibrationPromptTest` | 4 | Voltage-scaled prompt range and the exact JSON import contract |
 | `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Current working tree (unreleased Chunk 8):
+Current working tree (unreleased Chunk 8/9):
 
-- `:app:testDebugUnitTest` — 171 tests, 0 failures
+- `:app:testDebugUnitTest` — 200 tests, 0 failures
 - `:app:lintDebug :app:assembleDebug` — green
 
 Latest recorded release verification (v5.4.0, from the [changelog](CHANGELOG.md)):

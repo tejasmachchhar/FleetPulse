@@ -131,3 +131,21 @@ Do not record routine implementation choices.
 - **Reason:** prevents duplicate wizard instances and duplicate back-stack entries; closing the wizard returns to the screen that opened it.
 - **Consequences:** new top-level screens must follow the same navigation pattern; do not add a second wizard entry point.
 - **Evidence:** commit `95f0a3f`; [../ARCHITECTURE.md](../ARCHITECTURE.md) "Navigation and entry flow" and "Universal vehicle support".
+
+### D-013 — Trip estimate reuses verified data and names its basis
+- **Date:** 2026-12-02 (unreleased)
+- **Context:** a pre-trip estimate could easily become a second efficiency engine that disagrees with the log.
+- **Options considered:** a separate consumption model; reuse the existing verified stretches/tariffs; hide the estimate when data is thin.
+- **Decision:** `domain/TripEstimator.kt` consumes `VehicleAllTimeStats`, `interpolateVoltage` and `getEffectivePrice`; electric efficiency falls back verified → all-time (converted with charger efficiency) → rated range, petrol verified → all-time. Missing inputs are named; no zero-fill and no cost when no tariff is effective. The result carries a human-readable basis and explicit exclusions.
+- **Reason:** an estimate that contradicts the measured log would undermine both; showing a basis keeps planning and measurement distinct.
+- **Consequences:** UI must always show the basis and "planning estimate" wording; new estimate types should follow the same `Insufficient`/`Estimate` result shape.
+- **Evidence:** `domain/TripEstimator.kt`, `ui/screens/TripPlanScreen.kt`, `TripEstimatorTest` (12), [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Trip estimate".
+
+### D-014 — Quick Entry defaults are pure, validated decisions
+- **Date:** 2026-12-02 (unreleased)
+- **Context:** remembering the last vehicle and offering a default tariff both involve small rules that are easy to get subtly wrong in Compose state.
+- **Options considered:** inline logic in the screen/ViewModel; a pure domain object with tests.
+- **Decision:** `domain/EntryDefaults.kt` owns the vehicle fallback (preset → last saved → dashboard filter → first allowed, each validated against the active list) and the tariff write decision (insert, update same-date row, or no-op). The ViewModel and screen only apply the decision.
+- **Reason:** the rules are safety-relevant — an archived vehicle must not trap the form, and a historical cost must never change silently.
+- **Consequences:** new defaults should be added here with tests rather than in Compose state; tariff write-back is date-scoped and never rewrites earlier rows.
+- **Evidence:** `domain/EntryDefaults.kt`, `EntryDefaultsTest` (13), `ui/MainViewModel.kt` (`persistDefaultTariff`).

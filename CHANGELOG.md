@@ -10,12 +10,18 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Added
 
+- **Trip estimate (More → Trip estimate).** Plan a distance and see the energy and cost it needs, the charge left at the current pack voltage, and an explicit status — enough charge, charge needed, or charge-left not estimated. Electric vehicles use the last verified stretch first, then the all-time charge average, then the rated range; petrol vehicles use the verified refill efficiency. The estimate names its basis, reuses the date-scoped tariff, and lists its assumptions. A missing input is named rather than zero-filled, and battery wear, maintenance and traffic are explicitly excluded.
+- **AI calibration prompt from the pack voltage.** The calibration screen now accepts a nominal battery voltage (prefilled from the reference database when known) and generates a copyable, locale-safe JSON prompt for any external AI, with a **Copy prompt** action. The prompt-scaling rule is covered by tests; pasted output still goes through the existing validated importer.
+- **Quick Entry remembers the vehicle you actually log against.** The form now falls back to the vehicle of the last saved entry (then the dashboard filter, then the first active vehicle) instead of always opening the first one. The preference is validated on read, so an archived or deleted vehicle cannot trap the form.
+- **Optional default tariff from an entry.** When a price is typed on an entry, a checked-by-default **Use as default energy rate for future entries** option writes the tariff effective from that entry date. An existing row for the same source and date is corrected rather than duplicated; an unchanged price is a no-op; costs before that date never change.
+- **Star and share card (About).** One card with **Star on GitHub** and **Share app** — both plain Android hand-offs with no new permission or background work.
 - **App update check (About → App updates).** The app now compares its installed version with the latest stable GitHub release and reports one explicit state: up to date, update available, offline, service unavailable, or invalid metadata. Release metadata is treated as untrusted: the tag must be a semantic version, drafts and prereleases are never offered as stable, and the release-page URL must be `https://github.com/tejasmachchhar/FleetPulse/releases/...`. The UI shows the release title, date, and a short notes preview, and opens the validated page only when the user taps **View release page**. FleetPulse never downloads or installs an APK. Automatic checks are throttled to one request per 24 hours and reuse cached metadata; manual checks bypass the throttle and always report the outcome. HTTP errors, rate limits, timeouts, malformed JSON, and invalid URLs are handled without blocking any offline feature.
 - **Vehicle reference database v1.1.0-batch2 is bundled with the app** (previously batch 1 with 30 records): 60 vehicle records, 226 sources, and 38 manufacturers across 8 categories, including the new batch 2 two-wheelers, three-wheelers, passenger vehicles, commercial vehicles, and agricultural machinery. The dataset ships in `app/src/main/assets/vehicle-reference/`, and a Gradle `Sync` task mirrors the root `vehicle-reference/` directory into assets before every build, so a fresh build never needs manual file copying. CI now validates both copies with the database validator and fails when they drift apart.
 - **Runtime reference refresh works for the first time.** The startup check (and the new **More → Refresh reference data** action, which reports the current `database_version` and the outcome via a toast) now compares the manifest published on GitHub with the version in use. On a version change it clears every cached index and vehicle record, caches the new manifest, re-downloads all listed category indexes, and re-enumerates the catalogue — so future data batches reach existing installs without a new APK. Vehicle records that are neither cached nor bundled (from a newer batch than the installed app) are fetched on demand and cached. Only schema 1.0.0 is accepted; incompatible remote schemas are refused and bundled data stays in use. All network work runs on `Dispatchers.IO` with short timeouts and failures are ignored — the app remains fully usable offline.
 
 ### Changed
 
+- **Add-vehicle wizard summary and safe category changes.** A single-line summary (`Category · Manufacturer · Model`) now sits under the header, above the step tabs, so the selection stays visible while scrolling. Changing category when a manufacturer or model is already selected opens a confirmation that names exactly what will be cleared; nothing is discarded silently.
 - The manifest declares the `INTERNET` permission for two optional, anonymous checks against this project's public GitHub repository: reference-database updates and the latest stable app release (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
 - The About and More screens' privacy notes and the README/PRIVACY/ARCHITECTURE/USER_GUIDE documents now describe both network uses accurately. The About screen no longer claims that the app has no `INTERNET` permission.
 - The More screen's privacy note and the README/PRIVACY documents were updated to describe the new permission and the refresh behaviour.
@@ -32,7 +38,7 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- `./gradlew :app:testDebugUnitTest` — 171 tests, 0 failures (30 new update-check tests; bundled-dataset expectations aligned to batch 4).
+- `./gradlew :app:testDebugUnitTest` — 200 tests, 0 failures (29 new since the 5.4.0 baseline: update-check, entry defaults, trip estimator and AI prompt tests; bundled-dataset expectations aligned to batch 4).
 - `:app:lintDebug` and `:app:assembleDebug` — green.
 - `python3 vehicle-reference/scripts/validate_database.py` on both copies, plus `diff -r vehicle-reference app/src/main/assets/vehicle-reference` — clean at v1.3.0-batch4 (131 records, 455 sources).
 - Device smoke test on the POCO F5 (release build, data preserved): **More → About → App updates** showed "You're up to date (5.4.0)" against the real GitHub release `v5.4.0`; the manual **Check for updates** action completed with no FATAL/ANR. Screenshot: `.opencode/screenshots/chunk8-app-update.png`.
@@ -40,7 +46,6 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Planned
 
-- Trip estimate (pre-trip distance, energy and cost estimate) — next roadmap chunk, not started.
 - Genuine device screenshots and a full device acceptance pass.
 - Instrumented UI tests for the wizard.
 - Migration tests for future Room schema versions.

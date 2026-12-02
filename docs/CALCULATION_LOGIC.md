@@ -272,6 +272,40 @@ missing, the UI names every missing item instead of showing a number. When a
 valid all-time average exists, the result labels the efficiency basis as
 `Actual (N valid charges)`; otherwise `Rated (no valid charge yet)`.
 
+## Trip estimate
+
+The trip estimate answers: "for this distance, how much energy and money does
+the trip need, and does the current charge cover it?" It is a planning
+estimate, not a second efficiency engine: it reads `VehicleAllTimeStats`,
+`interpolateVoltage` and `getEffectivePrice` exactly as the rest of the app
+does, and never re-derives a stretch.
+
+Electric vehicles pick the first available efficiency basis:
+
+1. the latest verified stretch (`latestValidEfficiency`, km per wall kWh);
+2. the all-time average km/charge converted with the charger efficiency
+   (`allTimeAvgKmPerCharge × chargerEfficiency ÷ batteryCapacity`);
+3. the rated range converted the same way (`ratedKmPerCharge`).
+
+Petrol vehicles use the latest verified refill efficiency (km/L), then the
+all-time average. If no basis exists, the result names the missing record
+("a rated range or a verified charge", "a verified full-to-full refill") and
+shows no number.
+
+```text
+energy needed (wall kWh) = distance / efficiency
+pack energy needed       = energy needed × charger efficiency
+remaining pack energy    = battery capacity × SoC% / 100
+cost                     = energy needed × effective tariff
+```
+
+`SoC%` comes from `interpolateVoltage` when a voltage and calibration curve
+exist. The status is **Enough charge** when the pack energy needed is at most
+the remaining energy, **Charge needed before this trip** otherwise, and
+**Charge left not estimated** when the voltage or curve is missing. A missing
+tariff leaves cost empty rather than zero. Battery wear, maintenance, traffic,
+temperature and charging time are explicitly excluded from the estimate.
+
 ## Period metrics
 
 The period bounds are inclusive on both ends. Supported keys:

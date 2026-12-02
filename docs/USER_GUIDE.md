@@ -37,7 +37,7 @@ The bottom bar contains:
 - **Usage Log** — all usage records with status filters.
 - **Analysis** — mileage, cost, energy, and savings details.
 - **Maintenance** — service records and reminders.
-- **More** — Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, and Calculation Verification.
+- **More** — Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
 
 The floating **+** button opens the quick-entry sheet: EV charge, petrol refill, ride/odometer only, or maintenance.
 
@@ -54,7 +54,9 @@ Open **Vehicles → Add vehicle**.
 3. **Model** — search and pick a variant. Its record loads in the background.
 4. **Details** — review the reference data, then fill in your own values.
 
-A step strip above the form shows **Find → Brand → Model → Details**. Completed steps are ticked; tap any reachable step to go back and change it. A step stays disabled until the choices it needs exist (for example, Model needs a brand). Search fields stay pinned while you scroll long result lists, and Details keeps its section header visible as you move through the form.
+A step strip above the form shows **Find → Brand → Model → Details**. Completed steps are ticked; tap any reachable step to go back and change it. A step stays disabled until the choices it needs exist (for example, Model needs a brand). Search fields stay pinned while you scroll long result lists, and Details keeps its section header visible as you move through the form. A one-line summary under the header (`Category · Manufacturer · Model`) stays pinned so you can always see what the steps describe.
+
+Changing the category after picking a manufacturer or model asks for confirmation first and names exactly what will be cleared. Nothing is discarded silently, and you can cancel and keep your selection.
 
 ### Add a vehicle manually
 
@@ -122,6 +124,10 @@ An archived vehicle still appears in historical analysis if selected, but remind
 ## Quick entry
 
 The form changes based on the vehicle's energy source and the selected shortcut.
+
+The vehicle field opens with the vehicle you last saved an entry for. If there is none, it uses the vehicle selected in the Dashboard filter, and finally the first active vehicle. An explicit deep link or vehicle-card action always wins. A deleted or archived vehicle is never preselected.
+
+When you type a unit price, an optional **Use as default energy rate for future entries** checkbox (on by default) appears. Leaving it checked writes that price as the tariff effective from the entry date: an existing row for the same energy source and date is corrected instead of duplicated, and an unchanged price does nothing. Costs before that date are never recalculated. Uncheck it for a one-off price.
 
 ### EV charge
 
@@ -236,6 +242,25 @@ Analysis has three tabs: mileage, cost, and energy.
 
 Savings use running cost (energy/fuel plus battery wear), not fuel price alone. A negative saving is possible and is shown honestly.
 
+## Trip estimate
+
+Open **More → Trip estimate** before a ride.
+
+1. Pick the vehicle (a chip row appears when you have more than one) and enter the trip distance.
+2. For an electric vehicle, optionally enter the current pack voltage. The field is prefilled from your latest reading, so change it to the voltage right now.
+3. Read the estimate: energy needed at the plug (and from the battery for an EV), estimated cost, the efficiency used and its basis, the charge before the trip, the energy left in the battery, and a status.
+
+The efficiency basis is chosen in this order:
+
+- **Electric:** the last verified full-to-full stretch, then the all-time charge average, then the rated range.
+- **Petrol:** the last verified full-to-full refill, then the all-time average.
+
+The status is **Enough charge for this trip**, **Charge needed before this trip**, or **Charge left not estimated** when no voltage or calibration curve exists. Energy and cost come from the same verified data and date-effective tariff as the rest of the app.
+
+If a required input is missing, the screen names it instead of showing a zero: a distance, a battery capacity, a rated range or verified charge (EV), or a verified full-to-full refill (petrol). Add the missing record and return.
+
+The trip estimate is **planning only**. It excludes battery wear, maintenance, traffic, load, temperature and charging time; real consumption will differ.
+
 ## Maintenance
 
 Open **Maintenance** or use the quick-entry shortcut.
@@ -294,6 +319,7 @@ The demo curve is a typical example, not a measurement of your pack. Replace it 
 ### Templates, import and clearing
 
 - **Apply template** copies a standard 60V (16S NMC) or 48V (13S NMC) curve to the selected vehicle. A confirmation first states how many existing points will be replaced — the replacement happens in one transaction, so an interrupted apply cannot leave half a curve.
+- **AI prompt** — enter the pack's nominal voltage (prefilled from the reference database when known; manual vehicles start blank) and tap **Copy prompt**. Paste the text into any external AI chatbot, then paste its JSON answer into Import. The prompt derives an approximate rest-voltage range from the voltage you entered and asks for plain JSON only; the app never trusts the answer, and the same cleaning rules apply. Check any generated curve against the manufacturer's specification.
 - **Import** accepts pasted JSON (an array or one object per line) and replaces the selected vehicle's curve after confirmation. Percentages are clamped to 0–100, non-positive voltages and incomplete objects are dropped, duplicate voltages keep the last supplied value, and the result is reported as a toast. If nothing valid was found, the app says so instead of importing an empty curve.
 - **Clear this vehicle's curve** deletes every point for the selected vehicle after confirmation. Only that vehicle is affected; other vehicles keep their curves.
 
@@ -422,6 +448,10 @@ Open **More → About FleetPulse** for the verified project destinations:
 - support and privacy-safe reporting guide.
 
 The screen also shows the current version, version code, build type, and package name. Feedback & Support stays focused on reporting and assistance instead of repeating the same link list.
+
+**App updates** compares the installed version with the latest stable release published on this project's GitHub repository and reports one explicit state: up to date, update available, offline, service unavailable, or invalid metadata. Automatic checks run at most once every 24 hours; **Check again** always runs immediately. If a newer stable version exists, the card shows its version, date, and a short notes preview, and **View release page** opens the validated GitHub release page. FleetPulse never downloads or installs an APK — update from the release page yourself if you choose to.
+
+**Enjoying FleetPulse?** offers **Star on GitHub** (opens the repository) and **Share app** (opens the Android share sheet with a short description and link). Both are one-way hand-offs; the app does not know whether you starred or shared.
 
 ## Calculation Verification
 
