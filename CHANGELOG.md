@@ -36,6 +36,7 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `:app:lintDebug` and `:app:assembleDebug` — green.
 - `python3 vehicle-reference/scripts/validate_database.py` on both copies, plus `diff -r vehicle-reference app/src/main/assets/vehicle-reference` — clean at v1.3.0-batch4 (131 records, 455 sources).
 - Device smoke test on the POCO F5 (release build, data preserved): **More → About → App updates** showed "You're up to date (5.4.0)" against the real GitHub release `v5.4.0`; the manual **Check for updates** action completed with no FATAL/ANR. Screenshot: `.opencode/screenshots/chunk8-app-update.png`.
+- GitHub Android CI run `46774424190` (after push) — green, including the asset-drift validation step.
 
 ### Planned
 

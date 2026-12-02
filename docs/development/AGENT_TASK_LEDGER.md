@@ -130,7 +130,8 @@ its files — coordinate via a new note in your own entry or ask the user.
   USER_GUIDE, DEVELOPMENT, FEATURE_REGISTRY, CODEBASE_INDEX, this ledger.
 - **Outstanding risks / notes:** update checks remain optional and throttled; the
   app stays fully usable offline. The About screen's old "no INTERNET permission"
-  claim was corrected. Pushing the commits is pending user authorization.
+  claim was corrected. Pushed to `origin/main` as `c516ffe`; GitHub Android CI run
+  `46774424190` passed (asset validation, 171 JVM tests, lint, and assemble).
 
 <!-- Register new tasks above this line. -->
 
@@ -156,7 +157,8 @@ its files — coordinate via a new note in your own entry or ask the user.
 - **Tests/verification:** `python3 vehicle-reference/scripts/validate_database.py`
   and the asset-copy validator both pass (131 records, 455 sources, 0 errors);
   `diff -r vehicle-reference app/src/main/assets/vehicle-reference` is clean;
-  `:app:testDebugUnitTest` passes. CI asset-drift step is unblocked.
+  `:app:testDebugUnitTest` passes. CI asset-drift step is unblocked; GitHub
+  Android CI run `46774424190` (after push) passed the validation step.
 - **Docs updated:** this ledger; `CHANGELOG.md` records the fix.
 - **Stash evidence:** all 30 tracked + 30 untracked vehicle records and the
   batch-2 report in `stash@{0}` are byte-identical to current `main`; every
