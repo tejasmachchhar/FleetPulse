@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.5.0] - 2026-12-02
 
 ### Added
 
@@ -16,8 +16,6 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - **Optional default tariff from an entry.** When a price is typed on an entry, a checked-by-default **Use as default energy rate for future entries** option writes the tariff effective from that entry date. An existing row for the same source and date is corrected rather than duplicated; an unchanged price is a no-op; costs before that date never change.
 - **Star and share card (About).** One card with **Star on GitHub** and **Share app** — both plain Android hand-offs with no new permission or background work.
 - **App update check (About → App updates).** The app now compares its installed version with the latest stable GitHub release and reports one explicit state: up to date, update available, offline, service unavailable, or invalid metadata. Release metadata is treated as untrusted: the tag must be a semantic version, drafts and prereleases are never offered as stable, and the release-page URL must be `https://github.com/tejasmachchhar/FleetPulse/releases/...`. The UI shows the release title, date, and a short notes preview, and opens the validated page only when the user taps **View release page**. FleetPulse never downloads or installs an APK. Automatic checks are throttled to one request per 24 hours and reuse cached metadata; manual checks bypass the throttle and always report the outcome. HTTP errors, rate limits, timeouts, malformed JSON, and invalid URLs are handled without blocking any offline feature.
-- **Vehicle reference database v1.1.0-batch2 is bundled with the app** (previously batch 1 with 30 records): 60 vehicle records, 226 sources, and 38 manufacturers across 8 categories, including the new batch 2 two-wheelers, three-wheelers, passenger vehicles, commercial vehicles, and agricultural machinery. The dataset ships in `app/src/main/assets/vehicle-reference/`, and a Gradle `Sync` task mirrors the root `vehicle-reference/` directory into assets before every build, so a fresh build never needs manual file copying. CI now validates both copies with the database validator and fails when they drift apart.
-- **Runtime reference refresh works for the first time.** The startup check (and the new **More → Refresh reference data** action, which reports the current `database_version` and the outcome via a toast) now compares the manifest published on GitHub with the version in use. On a version change it clears every cached index and vehicle record, caches the new manifest, re-downloads all listed category indexes, and re-enumerates the catalogue — so future data batches reach existing installs without a new APK. Vehicle records that are neither cached nor bundled (from a newer batch than the installed app) are fetched on demand and cached. Only schema 1.0.0 is accepted; incompatible remote schemas are refused and bundled data stays in use. All network work runs on `Dispatchers.IO` with short timeouts and failures are ignored — the app remains fully usable offline.
 
 ### Changed
 
@@ -30,19 +28,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 - **Bundled vehicle-reference assets match the root dataset again.** Batch 3 (`4a2e54d`) and batch 4 (`c6a6387`) updated `vehicle-reference/` but not `app/src/main/assets/vehicle-reference/`, so the CI asset-drift step failed. Running the canonical `:app:syncVehicleReferenceAssets` task restored the mirror at `v1.3.0-batch4` (131 records, 455 sources); both copies pass `validate_database.py` and `diff -r` is clean. Tag `v5.4.0` and its release artifacts are untouched.
 
-### Documentation
-
-- Added a multi-agent coordination system and reference indexes (no application code changed): `docs/development/` now holds `AGENT_WORKFLOW.md` (mandatory Git-inspection/commit protocol, six reusable task workflows, Git safety rules), `AGENT_TASK_LEDGER.md` (live task registration), `FILE_OWNERSHIP.md`, `DECISION_LOG.md`, `RELEASE_HISTORY.md`, and `DOCUMENTATION_MAP.md` (single-source-of-truth map and update triggers). New `docs/FEATURE_REGISTRY.md` and `docs/CODEBASE_INDEX.md` index feature status and code navigation.
-- Corrected factual drift against the code: ARCHITECTURE and DATABASE_SCHEMA no longer claim "no INTERNET permission"; DEVELOPMENT now describes backup format v4 and the full test-suite list; RELEASE_PROCESS points at `app/build.gradle.kts` for the live version instead of a stale 4.3.0 baseline; README's verification narrative, backup example, and test table now match v5.3.1 (134 tests).
-- Root `AGENTS.md` gained a mandatory "Multi-Agent Coordination" section; the device testing workflow it contains is unchanged.
-
 ### Verification
 
 - `./gradlew :app:testDebugUnitTest` — 200 tests, 0 failures (29 new since the 5.4.0 baseline: update-check, entry defaults, trip estimator and AI prompt tests; bundled-dataset expectations aligned to batch 4).
 - `:app:lintDebug` and `:app:assembleDebug` — green.
 - `python3 vehicle-reference/scripts/validate_database.py` on both copies, plus `diff -r vehicle-reference app/src/main/assets/vehicle-reference` — clean at v1.3.0-batch4 (131 records, 455 sources).
-- Device smoke test on the POCO F5 (release build, data preserved): **More → About → App updates** showed "You're up to date (5.4.0)" against the real GitHub release `v5.4.0`; the manual **Check for updates** action completed with no FATAL/ANR. Screenshot: `.opencode/screenshots/chunk8-app-update.png`.
-- GitHub Android CI run `46774424190` (after push) — green, including the asset-drift validation step.
+- Device smoke test on the POCO F5 (release build signed with the release key, existing data preserved): **More → Trip estimate** rendered plug/battery energy, cost, the verified basis, charge before the trip, energy left and **Enough charge** for an EV, and named the missing full-to-full refill for a petrol vehicle; **About** showed "You're up to date (5.4.0)" against the then-current release, the star/share card and a working Android share sheet; the wizard showed the pinned `Two-Wheelers · Ather Energy Limited` summary and the category-change dialog named the manufacturer it would clear (Confirm applied, Cancel kept it); Quick Entry opened on the last saved vehicle and showed the default-tariff checkbox after a price was typed. No FATAL exception or ANR in logcat.
+- `./gradlew :app:assembleRelease` with the release keystore — green; `versionName 5.5.0`, `versionCode 16`.
+- Screenshot: `.opencode/screenshots/chunk9-trip-estimate.png`.
 
 ### Planned
 
@@ -62,6 +55,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 ### Changed
 
 - **Sticky headers.** The search field stays pinned while scrolling global, manufacturer and model results, and Details is split into Vehicle, Reference data (or Category & energy), Battery & running costs, Ownership and Summary sections whose headers stick to the top while the form scrolls. The dialog card now uses the same surface colour as the headers so pinned content does not show through.
+
+### Documentation
+
+- Added a multi-agent coordination system and reference indexes (no application code changed): `docs/development/` now holds `AGENT_WORKFLOW.md` (mandatory Git-inspection/commit protocol, six reusable task workflows, Git safety rules), `AGENT_TASK_LEDGER.md` (live task registration), `FILE_OWNERSHIP.md`, `DECISION_LOG.md`, `RELEASE_HISTORY.md`, and `DOCUMENTATION_MAP.md` (single-source-of-truth map and update triggers). New `docs/FEATURE_REGISTRY.md` and `docs/CODEBASE_INDEX.md` index feature status and code navigation.
+- Corrected factual drift against the code: ARCHITECTURE and DATABASE_SCHEMA no longer claim "no INTERNET permission"; DEVELOPMENT now describes backup format v4 and the full test-suite list; RELEASE_PROCESS points at `app/build.gradle.kts` for the live version instead of a stale 4.3.0 baseline; README's verification narrative, backup example, and test table now match v5.3.1 (134 tests).
+- Root `AGENTS.md` gained a mandatory "Multi-Agent Coordination" section; the device testing workflow it contains is unchanged.
 
 ### Verification
 
@@ -90,6 +89,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - Break-even planning for electric vehicles. Three optional vehicle inputs — purchase price, comparable petrol km/L, and a horizon in months — feed a prospective estimate: petrol vs electric cost per kilometre (electric cost includes battery wear and the effective tariffs), the distance that recovers the purchase premium, and the suggested daily average over the chosen horizon. A live preview appears in the add-vehicle wizard while you type, the estimate shows on the vehicle's Dashboard card once computable, and the vehicle editor can change the inputs later.
 - Missing inputs are named explicitly instead of inventing numbers, and a zero-or-negative saving per kilometre is reported as never recovering the premium rather than showing a meaningless figure.
 - `CalcEngine.breakEvenPlan` pure domain function with JVM coverage: plan arithmetic, verified-vs-rated efficiency basis, battery-wear inclusion, missing-input naming, not-viable guards (cheaper petrol and an exact tie), tariff resolution by effective date, and zero/negative input handling.
+- **Vehicle reference database v1.1.0-batch2 is bundled with the app** (previously batch 1 with 30 records): 60 vehicle records, 226 sources, and 38 manufacturers across 8 categories, including the new batch 2 two-wheelers, three-wheelers, passenger vehicles, commercial vehicles, and agricultural machinery. The dataset ships in `app/src/main/assets/vehicle-reference/`, and a Gradle `Sync` task mirrors the root `vehicle-reference/` directory into assets before every build, so a fresh build never needs manual file copying. CI now validates both copies with the database validator and fails when they drift apart.
+- **Runtime reference refresh works for the first time.** The startup check (and the new **More → Refresh reference data** action, which reports the current `database_version` and the outcome via a toast) now compares the manifest published on GitHub with the version in use. On a version change it clears every cached index and vehicle record, caches the new manifest, re-downloads all listed category indexes, and re-enumerates the catalogue — so future data batches reach existing installs without a new APK. Vehicle records that are neither cached nor bundled (from a newer batch than the installed app) are fetched on demand and cached. Only schema 1.0.0 is accepted; incompatible remote schemas are refused and bundled data stays in use. All network work runs on `Dispatchers.IO` with short timeouts and failures are ignored — the app remains fully usable offline.
 
 ### Changed
 
@@ -393,7 +394,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.5.0
+[5.4.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.4.0
+[5.3.1]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.3.1
+[5.3.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.3.0
+[5.2.2]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.2.2
+[5.2.1]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.2.1
+[5.2.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.2.0
 [5.1.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.1.0
 [5.0.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.0.0
 [4.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v4.5.0

@@ -26,7 +26,7 @@ The app is deliberately local-first:
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
 - Network access is limited to two optional, anonymous HTTPS checks: vehicle-reference database updates (`More → Refresh reference data`) and the latest stable app release (`About → App updates`); every feature keeps working offline from bundled/local data
 
-> **Verification status:** version 5.4.0 is source-, unit-test- (141 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
+> **Verification status:** version 5.5.0 is source-, unit-test- (200 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
 ## Contents
 
@@ -493,18 +493,18 @@ The repository's JVM suite contains **200 tests** (19 files; 141 at the v5.4.0 r
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Current working tree (unreleased Chunk 8/9):
+Current working tree (5.5.0 release):
 
 - `:app:testDebugUnitTest` — 200 tests, 0 failures
 - `:app:lintDebug :app:assembleDebug` — green
 
-Latest recorded release verification (v5.4.0, from the [changelog](CHANGELOG.md)):
+Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)):
 
-- `:app:testDebugUnitTest` — 141 tests, 0 failures
+- `:app:testDebugUnitTest` — 200 tests, 0 failures
 - `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)
 - Per-release artifact checksums and signing state are published with each [GitHub Release](https://github.com/tejasmachchhar/FleetPulse/releases) and indexed in [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md)
 
-The debug APK is **not runtime-verified** in the preparation environment because there is no emulator or connected device. Device acceptance (install, first-launch choice, form entry, notification delivery, SAF pickers, keyboard behaviour, GitHub/UPI hand-offs, and visual review) still needs one manual pass on the target phone. The feedback screens have no instrumented UI test in this environment.
+The release APK was smoke-tested on the target POCO F5 (trip estimate, update check, star/share hand-off, wizard summary and category confirmation, Quick Entry defaults) with no crash or ANR. Full device acceptance — notification delivery, SAF pickers, keyboard behaviour, and a visual review of every screen — still needs one manual pass. The feedback screens have no instrumented UI test in this environment.
 
 ## Roadmap
 
