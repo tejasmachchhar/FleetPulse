@@ -250,6 +250,21 @@ its files — coordinate via a new note in your own entry or ask the user.
   claim was corrected. Pushed to `origin/main` as `c516ffe`; GitHub Android CI run
   `46774424190` passed (asset validation, 171 JVM tests, lint, and assemble).
 
+### AGENT-20261203-README-01 — Repository README refresh & screenshot showcase
+- **Agent/session:** OpenCode Mobile session (README/docs)
+- **Status:** Completed
+- **Started:** 2026-12-03 (UTC)
+- **Completed:** 2026-12-03 (UTC)
+- **Branch:** `main`
+- **Base commit:** `c452df4`
+- **Files in scope:** `README.md` (only), `docs/development/AGENT_TASK_LEDGER.md` (this entry)
+- **Objective:** Refresh the README to match the product-intent brief: broaden the overview beyond two-wheelers to all vehicle types, reorganize Key Features by capability (EV / ICE / multi-vehicle comparison / maintenance / analytics) with concise bullets, refine the offline claim to reflect optional anonymous network checks, align the table of contents, and keep all 16 existing genuine screenshots embedded with valid relative paths.
+- **Depends on:** —
+- **Latest commit:** `244cd2d` — docs(readme): refresh FleetPulse README with capability-based features and accurate offline framing
+- **Tests/verification:** manual link/anchor/path validation against repo; all 16 screenshot paths exist; every TOC anchor matches its heading; no build required (docs-only)
+- **Docs updated:** `README.md`
+- **Outstanding risks / notes:** preserved all existing verified sections (tech stack, install, verification, contributing, license, disclaimer); did not touch app source, screenshots, or unrelated files; staged only `README.md`; not pushed.
+
 <!-- Register new tasks above this line. -->
 
 ---
