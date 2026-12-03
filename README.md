@@ -15,7 +15,11 @@
   </p>
 </div>
 
-FleetPulse is a native Kotlin/Jetpack Compose Android application for a small personal fleet of electric and petrol two-wheelers. It records full-to-full mileage, wall energy or fuel consumption, historical tariffs, battery-wear cost, service reminders, and per-vehicle running costs.
+## Overview
+
+FleetPulse is a native Kotlin/Jetpack Compose Android application for personal Electric Vehicle (EV) and Petrol/Fossil-Fuel (ICE) fleets across vehicle types — cars, two-wheelers, and multi-vehicle households. It records full-to-full mileage, wall energy or fuel consumption, historical tariffs, battery-wear cost, service reminders, and per-vehicle running costs, and lets you compare real-world EV and fuel running costs side by side.
+
+Whether you drive a car, ride a two-wheeler, manage multiple vehicles, or compare EV and fuel costs side by side, FleetPulse helps track real-world vehicle efficiency and running costs.
 
 The app is deliberately local-first:
 
@@ -30,21 +34,24 @@ The app is deliberately local-first:
 
 ## Contents
 
+- [Overview](#overview)
+- [Key Features](#key-features)
 - [Screenshots](#screenshots)
-- [Features](#features)
-- [How the calculations work](#how-the-calculations-work)
-- [Tech stack](#tech-stack)
-- [Install](#install)
+- [How FleetPulse Works](#how-fleetpulse-works)
+- [Installation / Download](#installation-download)
+- [Technology Stack](#technology-stack)
+- [Privacy and Offline Use](#privacy-and-offline-use)
+- [Contributing](#contributing)
+- [License](#license)
 - [Build and test](#build-and-test)
 - [Project structure](#project-structure)
-- [Data, privacy, and backup](#data-privacy-and-backup)
+- [Vehicle reference database](#vehicle-reference-database)
 - [Feedback and diagnostics](#feedback-and-diagnostics)
 - [About and project links](#about-and-project-links)
 - [Support FleetPulse](#support-fleetpulse)
 - [Verification](#verification)
 - [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+- [Disclaimer](#disclaimer)
 
 ## Screenshots
 
@@ -98,57 +105,31 @@ To capture screens after installing the app:
 
 The helper uses `adb exec-out screencap -p`. It writes 16 named PNGs; the non-interactive `--shot` mode is useful when another script or an agent drives the UI. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#device-testing-and-screenshots) for the capture checklist and the downscale step.
 
-## Features
+## Key Features
 
-### Dashboard
+### ⚡ Electric vehicles (EV)
 
-- Fleet KPI cards for distance, energy/fuel spend, battery-wear allowance, running cost per km, maintenance, and EV-vs-petrol savings.
-- Vehicle and period filters: all data, current month, last 30/90 days, current/previous financial year, or a custom date range.
-- Fuel/energy chart, efficiency trend, per-vehicle spotlight, data-quality indicator, and a clear **Sample Mode** banner.
-- Month-to-month and per-vehicle comparisons without hiding unavailable values behind fake zeroes.
+- Log metered wall/charger energy in **kWh** (labelled *Measured*).
+- Alternatively, estimate charge intake using the vehicle's custom battery-pack voltage-to-SoC calibration curve with linear interpolation (labelled *Estimated*).
+- Model battery wear as a per-kilometre allowance, shown separately from cash energy cost.
+- Track home and public charging tariff changes over time; tariffs are date-effective and never rewrite an older entry's cost.
+- Efficiency reported as **km/kWh**, kept separate from fuel units.
 
-### Vehicles
+### ⛽ Petrol & ICE vehicles
 
-- Add, edit, archive, restore, and delete vehicles with cascade protection.
-- Electric or petrol energy source with source-specific fields.
-- Battery capacity, replacement rate, expected life, charge cycles, rated km/charge, and planned daily km for EV wear modelling.
-- Tank capacity, colour, registration, purchase date, notes, and initial odometer.
-- Archiving preserves history; deleting a vehicle removes its records only after confirmation and while at least one vehicle remains.
+- **Two-of-three refill calculation:** enter any two of litres, unit price (₹/L), or total amount (₹), and the third value is derived.
+- Track partial refills and accumulate them into verified full-to-full mileage stretches.
+- Maintain historical fuel-price information where supported.
+- Efficiency reported as **km/L**, kept separate from EV energy units.
 
-### Quick entry
+### ⚖️ Multi-vehicle comparison & break-even
 
-- One FAB with EV charge, petrol refill, odometer/ride-only, and maintenance shortcuts.
-- Forms adapt to the selected vehicle's energy source.
-- EV charging supports metered wall kWh or voltage-derived energy from the per-vehicle calibration curve.
-- Petrol entry accepts any two of quantity, ₹/L, and refilling amount and derives the third value.
-- Previous odometer, duplicate-reading detection, live preview, ERROR blocking, and CHECK warnings.
-- Opens with the vehicle you last logged against (then the dashboard filter), not always the first one.
-- An optional, checked-by-default **Use as default energy rate for future entries** checkbox writes the typed price as the tariff effective from that entry date; an unchanged price is a no-op and earlier costs never change.
-- **Include this entry for mileage estimation** is checked by default. Excluded entries stay in history and expenses but never contribute energy/fuel to a mileage denominator and cannot start or end a full-to-full interval.
-- Keyboard-safe forms and dialogs use `WindowInsets.safeDrawing` and bring-into-view scrolling on the IME inset.
+- Compare actual running cost per kilometre across vehicles.
+- Compare break-even distance and net EV-versus-fuel savings where the required data is available.
+- Keep EV energy units (kWh, km/kWh) and fuel units (L, km/L) separate — never combined into a misleading single series.
+- Never conceal missing or insufficient data behind misleading zero values; missing inputs are named.
 
-### Usage log
-
-- Card-based history with date, vehicle, fill type, odometer, distance, energy/fuel, cost, basis, status, and eligibility.
-- Status filters for OK, CHECK, ERROR, and all entries.
-- Data-quality explanations that say exactly why an entry needs attention.
-- Edit and confirmed delete actions.
-
-### Analysis
-
-- Mileage, cost, and energy tabs.
-- Verified-vs-provisional detail with the basis shown instead of silently mixing measured and estimated data.
-- Battery-wear breakdown, running-cost split, EV-vs-petrol savings, and historical tariff history.
-- Separate EV km/kWh and petrol km/L trends; the app never combines the units into a misleading single series.
-
-### Trip estimate
-
-- **More → Trip estimate** turns a planned distance into energy needed, estimated cost, and the charge left at the current pack voltage.
-- Electric vehicles use the last verified stretch first, then the all-time charge average, then the rated range; petrol vehicles use the verified refill efficiency.
-- The estimate states its basis, reuses the date-scoped tariff, and names any missing input instead of showing a zero.
-- A status line says **Enough charge**, **Charge needed before this trip**, or **Charge left not estimated**; battery wear, maintenance, traffic and charging time are explicitly excluded.
-
-### Maintenance
+### 🔧 Maintenance & service reminders
 
 - Service records with date, odometer, category, description, amount, next-due date, next-due km, and remarks.
 - Automatic retirement of older same-category reminders as **Completed**.
@@ -156,60 +137,15 @@ The helper uses `adb exec-out screencap -p`. It writes 16 named PNGs; the non-in
 - Daily local WorkManager reminder check with an Android notification; no network call is involved.
 - Km reminders use the latest odometer actually logged by the user.
 
-### Calibration
+### 📊 Analytics & efficiency
 
-- Per-EV voltage-to-battery-percentage curve with linear interpolation.
-- Live voltage checker showing the resulting percentage.
-- Duplicate, inverted, out-of-range, and missing-curve checks.
-- Standard 48 V / 60 V templates with a confirmation before replacing an existing curve.
-- A generated AI prompt for any other nominal pack voltage, with a **Copy prompt** action; pasted output is validated and cleaned before it is saved.
-- Clear warning that the sample curves are typical examples, not measurements of the user's pack.
+- **Full-to-full mileage engine:** a verified stretch runs from an eligible full charge/full tank to the next eligible full charge/full tank; partial fills accumulate into the next stretch and never produce an independent mileage result.
+- Efficiency = verified distance ÷ verified energy (km/kWh for EV, km/L for petrol).
+- Verified-vs-provisional labelling shows the basis instead of silently mixing measured and estimated data.
+- Mileage, cost, and energy analysis tabs, plus battery-wear breakdown, running-cost split, EV-vs-petrol savings, and historical tariff history.
+- **Trip estimate:** turn a planned distance into energy needed, estimated cost, and charge left at the current pack voltage; EV uses last verified stretch → all-time charge average → rated range; petrol uses verified refill efficiency; missing inputs are named, not zero-filled.
 
-### Settings
-
-- Charger efficiency, plausible-efficiency bands, maximum plausible distance, reminder thresholds, chart start month, maintenance categories, theme, notifications, and historical tariffs.
-- Historical tariffs are date-effective: a new price never rewrites an older entry's cost.
-- Material 3 light/dark/system theme.
-
-### Data management
-
-- JSON backup export/import through Android's Storage Access Framework.
-- Backup format v4 (`BackupManager.VERSION = 4`); the reader also imports older Android backups (v1–v4) and the legacy FleetPulse v4 web-state.
-- Import is parsed and previewed before any write; restore replaces the dataset in one Room transaction.
-- Evaluated CSV exports for usage and maintenance.
-- Sample-data load/removal with `isSample` separation.
-
-### Verification
-
-- In-app **Calculation Verification** screen runs the same reference suite as the JVM tests.
-- 30 executable cases cover workbook parity, full-to-full boundaries, partial fills, voltage interpolation, historical tariffs, battery wear, maintenance retirement, and edge cases.
-
-### Feedback & Support Centre
-
-- **More → Feedback & Support** provides Report a Bug, Suggest an Improvement, Send General Feedback, Email Feedback & Support, and Support FleetPulse in one native screen.
-- Bug reports use the same categories shown on GitHub, collect app/device/environment details automatically, and include redacted local error information only when the user leaves it enabled.
-- The exact report or email draft is shown in a preview before any external action. The user must review it and tick a consent box before opening GitHub, opening an email app, sharing through Android, or copying.
-- GitHub actions open a prefilled `issues/new` URL with title, body, and labels. The app never claims that an issue was submitted; GitHub sign-in and the final submit button remain with the user. Reports longer than a reliable prefilled link are shortened locally with an explicit note, and the preview shows the exact shortened text.
-- **Email Feedback & Support** uses `tejasmachchhar2019@gmail.com`. It offers Bug, Improvement, and General Feedback drafts, prefilled with the subject, body, app version, and only the device details the user approves. FleetPulse opens the user's email app; it never sends mail silently or confirms delivery. If no email app is installed, the draft can be copied or shared.
-- Android Sharesheet and clipboard alternatives work without a GitHub account.
-- Contextual report icons on Dashboard, Usage Log, Analysis, Maintenance, Quick Entry, and failed backup imports prefill only the screen name; vehicle names, registrations, odometer values, fuel/charging records, expenses, notes, database rows, location, and files are never included.
-- Local diagnostics are capped at two rotated files of 64 KiB, redacted before writing, and never uploaded automatically.
-
-### About screen
-
-- **More → About FleetPulse** contains the verified project destinations: GitHub repository, user guide, changelog, latest release, privacy policy, and support/reporting guide.
-- Feedback & Support stays focused on user actions rather than repeating a second list of project links.
-- The About screen also shows the current version, version code, build type, package name, and offline-only privacy summary.
-
-### Support FleetPulse
-
-- Optional UPI support using the verified ID `tejasmachchhar1@axl`, with a matching QR code, copy button, and Android UPI chooser. No fixed amount is set.
-- The UPI URI includes `cu=INR`, uses safe query escaping, and resolves installed handlers with package visibility for Android 11+. If no compatible app is found, the screen offers the QR code, copy, and share fallbacks instead of leaving the button unresponsive.
-- The UPI return path shows a thank-you dialog that explicitly says FleetPulse cannot verify payment completion. It never marks a donation as received.
-- The verified Buy Me a Coffee page is linked when available. GitHub Sponsors is hidden until the maintainer has a public Sponsors profile; setting `GITHUB_SPONSORS_URL` in `SupportConfig.kt` enables it without a UI rewrite.
-- No payment SDK, banking access, SMS permission, or custom payment backend is included.
-
-## How the calculations work
+## How FleetPulse Works
 
 The full rules are in [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md). The short version:
 
@@ -298,7 +234,7 @@ The demo dataset and verification suite reproduce the reference workbook values:
 | Petrol partial-refill stretch | 62.0 km/L |
 | Calibration at 60.0 V | 55.0% |
 
-## Tech stack
+## Technology Stack
 
 | Layer | Choice |
 |---|---|
@@ -312,13 +248,13 @@ The demo dataset and verification suite reproduce the reference workbook values:
 | SDK | `minSdk 26`, `compileSdk 35`, `targetSdk 35` |
 | Tests | JUnit 4, `kotlinx-coroutines-test`, `org.json` |
 
-## Install
+## Installation / Download
 
 ### Requirements
 
 - Android 8.0 (API 26) or newer
-- No internet connection is required
 - No account, subscription, or server is used
+- Core tracking works fully offline. The app holds an `INTERNET` permission for two optional, anonymous HTTPS checks only — vehicle-reference database updates and the latest stable app release check, both from this project's public GitHub repository. No user data is transmitted, no request is made when offline or not triggered, and every feature keeps working from bundled/local data.
 
 ### From a release
 
@@ -437,7 +373,7 @@ The vehicle catalogue that powers the setup wizard and calibration screens ships
 - Existing installs stay current without a new APK: on start (and on demand from **More → Refresh reference data**) the app compares the published `database_version` on GitHub with the version it uses. When they differ, it clears its cached index/record entries and re-caches the new manifest, indexes, and vehicle records. Vehicle records missing from the bundled assets are fetched on demand. Only schema version 1.0.0 is accepted; any other remote schema is refused.
 - The refresh is optional and fully offline-safe: with no connection the app silently keeps using the bundled data.
 
-## Data, privacy, and backup
+## Privacy and Offline Use
 
 - The database is `fleetpulse.db` in the app's private storage.
 - Preferences are in DataStore; Android auto-backup is disabled with `allowBackup="false"`.
