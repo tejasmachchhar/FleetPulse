@@ -57,11 +57,13 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261202-SHOTS-01 — Real device screenshots + enriched demo dataset
 - **Agent/session:** OpenCode Mobile session (screenshots/docs)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-02 (UTC)
+- **Completed:** 2026-12-03 (UTC)
 - **Branch:** `main`
 - **Base commit:** `119b01e`
 - **Files in scope:** `app/src/main/java/com/fleetpulse/app/domain/SampleData.kt`,
+  `app/src/main/java/com/fleetpulse/app/ui/screens/DataManagementScreen.kt`,
   `app/src/test/java/com/fleetpulse/app/data/backup/BackupManagerTest.kt`
   (fixture-size assertion only), `scripts/capture-screenshots.sh`,
   `docs/screenshots/**` (new), `README.md`, `docs/DEVELOPMENT.md`,
@@ -75,13 +77,20 @@ its files — coordinate via a new note in your own entry or ask the user.
   `VerificationSuite` unchanged (Vh1/Vh2/Vh3 records untouched; new records
   are additive and non-EV so `evDistance` stays 254.0 km); synthetic data
   only; no personal data in images; explicit-path staging.
-- **Latest commit:** (pending)
-- **Tests/verification:** (pending)
-- **Outstanding risks / notes:** the installed 5.5.0 build is a release APK;
-  rebuild with the local release keystore so `install -r` keeps data. Old
-  on-device test vehicles are removed through the app UI after the demo set
-  is loaded, then the demo is reloaded to recreate Vh1–Vh3 with the enriched
-  specification.
+- **Latest commit:** `0a38223` — `docs: add real app screenshots and decorate README`
+- **Tests/verification:** `:app:testDebugUnitTest` — 200 tests, 0 failures
+  (re-run 2026-12-03 after the final sample-data wording fix);
+  `:app:assembleRelease` with the release keystore — green; installed over
+  the existing app with `adb install -r` (data preserved); in-app
+  Calculation Verification — 30/30; 16 genuine screenshots captured on the
+  POCO F5, each 540×1200 PNG and ≤198 KB (2.6 MB total); README links checked
+  against the files on disk.
+- **Outstanding risks / notes:** the device demo dataset still contains the
+  pre-wording sample remarks for Vh4/Vh5 (the committed source has the
+  corrected petrol labels); reload sample data after the next install to
+  refresh visible text. Screenshot capture settings (animations, DND,
+  stay-awake) were restored afterwards. The phone was picked up mid-task, so
+  automation stopped and the user's foreground app was left untouched.
 
 ### AGENT-20261202-REL-550 — Release FleetPulse 5.5.0
 - **Agent/session:** OpenCode Mobile session (release follow-up to AGENT-20261202-CHUNK9)
