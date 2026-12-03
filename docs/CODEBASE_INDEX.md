@@ -113,7 +113,8 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 (parsing/formatting), `domain/VerificationSuite.kt` (in-app parity suite),
 `domain/TripEstimator.kt` (pre-trip planning estimate),
 `domain/EntryDefaults.kt` (Quick Entry vehicle/tariff defaults),
-`domain/SampleData.kt` (demo dataset).
+`domain/SampleData.kt` (synthetic demo dataset: 7 vehicles, 16 usage, 12
+service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 
 ## 6. Backup & support entry points
 
@@ -156,7 +157,7 @@ There is no `androidTest/` source set; CI is JVM-only.
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.3.1 / versionCode 14, minSdk 26,
+`app/build.gradle.kts` (versionName 5.5.0 / versionCode 16, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash
@@ -165,7 +166,8 @@ compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 ./gradlew :app:installDebug                # device install (adb)
 ./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease   # release-grade set
 python3 vehicle-reference/scripts/validate_database.py               # reference data check
-./scripts/capture-screenshots.sh docs/screenshots                    # needs a device
+./scripts/capture-screenshots.sh docs/screenshots                    # needs a device (interactive)
+./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png  # capture current screen
 ```
 
 Reports: `app/build/reports/tests/testDebugUnitTest/`, `app/build/reports/lint-results-debug.html`,

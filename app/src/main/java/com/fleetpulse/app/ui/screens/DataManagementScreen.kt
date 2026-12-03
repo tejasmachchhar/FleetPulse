@@ -223,7 +223,7 @@ fun DataManagementScreen(
                     }
                 } else {
                     Text(
-                        "No sample records are loaded. The reference demo includes three vehicles and the workbook " +
+                        "No sample records are loaded. The reference demo includes seven sample vehicles and the workbook " +
                             "figures used by the built-in verification suite.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -329,7 +329,7 @@ fun DataManagementScreen(
     if (showLoadDemo) {
         ConfirmDialog(
             title = "Load reference sample data?",
-            message = "Adds three sample vehicles (Demo EV 1, Demo EV 2, Demo Petrol) and the workbook records. " +
+            message = "Adds seven sample vehicles (electric bikes, a petrol bike, sedan, auto, an hours-tracked generator and an archived scooter) and the workbook records. " +
                 "Existing records with the same IDs are never overwritten. All sample rows are marked [SAMPLE]. " +
                 "If you already have entries, charts will combine both until you remove the samples.",
             confirmLabel = "Load samples",

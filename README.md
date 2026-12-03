@@ -48,16 +48,55 @@ The app is deliberately local-first:
 
 ## Screenshots
 
-**No runtime screenshots are committed yet.** This repository was prepared in a phone-hosted Linux environment with no emulator, no connected Android device, and no display. A JVM/Robolectric screenshot attempt was abandoned because Robolectric's native runtime is not supported on Linux aarch64. Publishing mockups, re-creations, or images from the legacy web prototype would misrepresent the Android app, so none are included.
+<p align="center">
+  <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="200" alt="Dashboard with fleet totals for the sample dataset"></a>
+  <a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="200" alt="Usage log with full-to-full verification results"></a>
+  <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="200" alt="Analysis cost-per-kilometre breakdown"></a>
+  <a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="200" alt="Trip estimate for a 25 km EV trip"></a>
+</p>
 
-To capture real screens after installing the app:
+**These are genuine captures from the running Android app.** They were taken on the target POCO F5 with the release-signed 5.5.0 build on 2 December 2026, using the synthetic `[SAMPLE]` demo dataset that ships with the app. No mockups, re-creations, or web-prototype images are used. The PNGs were downscaled to 540 px wide and recompressed; nothing in the UI was edited or retouched.
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="210" alt="Dashboard"></a><br><sub>Dashboard</sub></td>
+    <td align="center"><a href="docs/screenshots/02-vehicles.png"><img src="docs/screenshots/02-vehicles.png" width="210" alt="Garage"></a><br><sub>Garage</sub></td>
+    <td align="center"><a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="210" alt="Usage log"></a><br><sub>Usage log</sub></td>
+    <td align="center"><a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="210" alt="Usage entry details"></a><br><sub>Entry details</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/05-add-usage.png"><img src="docs/screenshots/05-add-usage.png" width="210" alt="Quick usage entry"></a><br><sub>Quick entry</sub></td>
+    <td align="center"><a href="docs/screenshots/06-maintenance.png"><img src="docs/screenshots/06-maintenance.png" width="210" alt="Maintenance reminders"></a><br><sub>Maintenance</sub></td>
+    <td align="center"><a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="210" alt="Analysis"></a><br><sub>Analysis</sub></td>
+    <td align="center"><a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="210" alt="Trip estimate"></a><br><sub>Trip estimate</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="210" alt="Vehicle setup"></a><br><sub>Vehicle setup</sub></td>
+    <td align="center"><a href="docs/screenshots/10-calibration.png"><img src="docs/screenshots/10-calibration.png" width="210" alt="Voltage calibration"></a><br><sub>Calibration</sub></td>
+    <td align="center"><a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="210" alt="Settings"></a><br><sub>Settings</sub></td>
+    <td align="center"><a href="docs/screenshots/12-data-management.png"><img src="docs/screenshots/12-data-management.png" width="210" alt="Data management"></a><br><sub>Data management</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/13-feedback-hub.png"><img src="docs/screenshots/13-feedback-hub.png" width="210" alt="Feedback and support"></a><br><sub>Feedback &amp; support</sub></td>
+    <td align="center"><a href="docs/screenshots/14-bug-report.png"><img src="docs/screenshots/14-bug-report.png" width="210" alt="Bug report"></a><br><sub>Bug report</sub></td>
+    <td align="center"><a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="210" alt="About FleetPulse"></a><br><sub>About</sub></td>
+    <td align="center"><a href="docs/screenshots/16-verification.png"><img src="docs/screenshots/16-verification.png" width="210" alt="Calculation verification"></a><br><sub>Verification</sub></td>
+  </tr>
+</table>
+
+The demo dataset behind these screens is synthetic and clearly marked `[SAMPLE]`: seven vehicles (electric bikes, a petrol bike, sedan, auto-rickshaw, an hours-tracked generator, and an archived scooter), 16 usage entries, 12 service records, and 42 calibration points. It is loaded from **More → Data Management → Load reference sample data** and can be removed there without touching genuine records.
+
+To capture screens after installing the app:
 
 ```bash
-# With a device connected over adb
+# Interactive: open each named screen, then press Enter
 ./scripts/capture-screenshots.sh docs/screenshots
+
+# Non-interactive: capture whatever is on screen now
+./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png
 ```
 
-The script captures the Dashboard, Vehicles, Usage Log, Analysis, Maintenance, Settings, Feedback & Support hub, bug report, report preview, Support FleetPulse, About, and Email Feedback screens. The screenshots can then be committed under `docs/screenshots/` and linked from this section. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#device-testing-and-screenshots) for the expected device checks.
+The helper uses `adb exec-out screencap -p`. It writes 16 named PNGs; the non-interactive `--shot` mode is useful when another script or an agent drives the UI. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#device-testing-and-screenshots) for the capture checklist and the downscale step.
 
 ## Features
 
@@ -510,7 +549,7 @@ The release APK was smoke-tested on the target POCO F5 (trip estimate, update ch
 
 These are maintenance intentions, not promises or dated commitments:
 
-- Complete a device acceptance pass and add genuine screenshots from the running app.
+- Complete the remaining device acceptance pass (notification delivery, SAF pickers, keyboard behaviour); the genuine screenshot set is now committed.
 - Add instrumented Compose tests for the feedback preview, consent gate, and UPI chooser once a device/emulator is available.
 - Add Room migration tests for future schema versions.
 - Add a signed release pipeline when the maintainer's signing keys and secrets are available.

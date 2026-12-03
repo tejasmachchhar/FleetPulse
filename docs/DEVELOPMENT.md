@@ -226,11 +226,14 @@ When a device or emulator is available:
 
 ## Device testing and screenshots
 
-Screenshots must come from the real app. Do not create mockups or label a web prototype screenshot as the Android UI. A Robolectric/Compose JVM render is not available on the current Linux aarch64 host because Robolectric's native runtime does not support that platform; leave screenshots pending rather than substituting generated images.
+Screenshots must come from the real app. Do not create mockups or label a web prototype screenshot as the Android UI. The committed set under `docs/screenshots/` was captured on the POCO F5 from the release-signed 5.5.0 build using the synthetic `[SAMPLE]` dataset. A Robolectric/Compose JVM render is not available on this Linux aarch64 host because Robolectric's native runtime does not support that platform; if no device is available, leave a screen out rather than substituting a generated image.
 
 ```bash
 # Start the app on the connected device first
 ./scripts/capture-screenshots.sh docs/screenshots
+
+# Or capture the current screen non-interactively
+./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png
 ```
 
 The helper uses `adb exec-out screencap -p` and writes:
@@ -238,19 +241,23 @@ The helper uses `adb exec-out screencap -p` and writes:
 - `01-dashboard.png`
 - `02-vehicles.png`
 - `03-usage-log.png`
-- `04-analysis.png`
-- `05-maintenance.png`
-- `06-settings.png`
-- `07-feedback-hub.png`
-- `08-bug-report.png`
-- `09-report-preview.png`
-- `10-support-fleetpulse.png`
-- `11-about.png`
-- `12-email-feedback.png`
+- `04-usage-detail.png`
+- `05-add-usage.png`
+- `06-maintenance.png`
+- `07-analysis.png`
+- `08-trip-estimate.png`
+- `09-vehicle-setup.png`
+- `10-calibration.png`
+- `11-settings.png`
+- `12-data-management.png`
+- `13-feedback-hub.png`
+- `14-bug-report.png`
+- `15-about.png`
+- `16-verification.png`
 
-Navigate to each screen before capturing the corresponding file, or adapt the script for your device automation. Review the images for personal data before committing. Use the synthetic demo dataset.
+Navigate to each screen before capturing the corresponding file, or drive the UI with `adb shell input` and use `--shot`. Turn off window, transition, and animator animations and Do Not Disturb for a clean status bar, then restore them afterwards. Review every image for names, registration numbers, notes, and notifications before committing.
 
-If no device is available, leave the screenshot section honest and pending. Do not add fake images.
+Downscale the raw 1080 px captures to **540 px wide** and recompress so each PNG stays under 250 KB (the committed set used Pillow's LANCZOS resize with PNG `optimize=True`). Keep the aspect ratio and do not crop, annotate, or retouch the UI.
 
 ## Debugging
 

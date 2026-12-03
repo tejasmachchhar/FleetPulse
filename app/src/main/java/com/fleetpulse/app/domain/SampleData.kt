@@ -2,11 +2,15 @@ package com.fleetpulse.app.domain
 
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
+import com.fleetpulse.app.data.db.FILL_FULL_TANK
+import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
+import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SOURCE_PETROL
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.TRACKING_BASIS_OPERATING_HOURS
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import java.time.LocalDate
@@ -14,11 +18,13 @@ import java.time.LocalDate
 /**
  * Reference/demo dataset derived from FleetPulse v4 `getInitialSampleState()`.
  *
- * The numeric records preserve the reference workbook values used by the
- * verification suite. Vehicle names and the registration number are synthetic
- * demo labels; they are not a real fleet. Every record is flagged
- * `isSample = true`, and sample records are never mixed with genuine records
- * without explicit user action.
+ * Vh1–Vh3 and their records preserve the reference workbook values used by the
+ * verification suite exactly. Vh4–Vh7 are additional synthetic records that
+ * exercise a petrol car, partial refills, operating-hours tracking and
+ * archiving without changing those pinned figures. Vehicle names and the
+ * registration numbers are synthetic demo labels; they are not a real fleet.
+ * Every record is flagged `isSample = true`, and sample records are never
+ * mixed with genuine records without explicit user action.
  */
 object SampleData {
 
@@ -27,7 +33,7 @@ object SampleData {
     fun settings(): SettingsEntity = SettingsEntity(
         id = 1,
         chargerEfficiency = 89.0,
-        maxPlausibleDistance = 250.0,
+        maxPlausibleDistance = 600.0,
         excludeImplausible = true,
         warnDays = 14,
         warnKm = 200,
@@ -57,6 +63,9 @@ object SampleData {
             chargeCycles = 2500,
             ratedKmPerCharge = 120.0,
             dailyKmPlan = 15.0,
+            acquisitionPriceInr = 35_000.0,
+            comparablePetrolKmL = 40.0,
+            bepHorizonMonths = 24.0,
             tankCapacity = null,
             color = "#2563EB",
             notes = "Primary electric commuter bike",
@@ -98,6 +107,76 @@ object SampleData {
             tankCapacity = 11.0,
             color = "#EA580C",
             notes = "11L tank commuter petrol bike",
+            isSample = true,
+        ),
+        Vehicle(
+            id = "Vh4",
+            name = "Demo Petrol Sedan",
+            type = "Sedan",
+            energySource = SOURCE_PETROL,
+            category = "passenger_vehicle",
+            subcategory = "sedan",
+            regNo = "DEMO-0004",
+            purchaseDate = "2022-03-18",
+            initialOdometer = 43350.0,
+            tankCapacity = 50.0,
+            tankCapacityLiters = 50.0,
+            seatingCapacity = 5,
+            wheelCount = 4,
+            powerKw = 85.0,
+            engineDisplacementCc = 1498.0,
+            torqueNm = 150.0,
+            engineOilGrade = "5W-30",
+            color = "#7C3AED",
+            notes = "Family petrol sedan - partial refills accumulate into the next full tank",
+            isSample = true,
+        ),
+        Vehicle(
+            id = "Vh5",
+            name = "Demo Petrol Auto",
+            type = "Auto Rickshaw",
+            energySource = SOURCE_PETROL,
+            category = "three_wheeler",
+            subcategory = "passenger_auto_rickshaw",
+            purchaseDate = "2024-01-09",
+            initialOdometer = 15920.0,
+            seatingCapacity = 3,
+            wheelCount = 3,
+            powerKw = 9.0,
+            engineDisplacementCc = 236.0,
+            color = "#0891B2",
+            notes = "City auto with a steady ~29.5 km/L",
+            isSample = true,
+        ),
+        Vehicle(
+            id = "Vh6",
+            name = "Demo Petrol Generator",
+            type = "Generator",
+            energySource = SOURCE_PETROL,
+            category = "other",
+            trackingBasis = TRACKING_BASIS_OPERATING_HOURS,
+            purchaseDate = "2020-02-11",
+            initialOdometer = 0.0,
+            initialOperatingHours = 1850.0,
+            tankCapacity = 25.0,
+            powerKw = 5.5,
+            engineDisplacementCc = 420.0,
+            engineOilGrade = "10W-30",
+            color = "#CA8A04",
+            notes = "Tracked in engine hours instead of distance",
+            isSample = true,
+        ),
+        Vehicle(
+            id = "Vh7",
+            name = "Demo Old Scooter",
+            type = "Scooter",
+            energySource = SOURCE_PETROL,
+            purchaseDate = "2016-07-04",
+            initialOdometer = 29800.0,
+            tankCapacity = 5.0,
+            color = "#64748B",
+            notes = "Archived demo: sold in 2025, history kept for reporting",
+            archived = true,
             isSample = true,
         ),
     )
@@ -144,6 +223,155 @@ object SampleData {
             remarks = "[SAMPLE] Verified full charge stretch #2",
             isSample = true,
             createdAt = 3L,
+        ),
+        // Vh4 petrol sedan: two full-tank intervals, the second one closed
+        // through a partial refill so the accumulation rule is visible.
+        UsageEntry(
+            id = "u_sample_4",
+            date = "2026-10-05",
+            vehicleId = "Vh4",
+            odometer = 43800.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 42.0,
+            remarks = "[SAMPLE] Full tank baseline",
+            isSample = true,
+            createdAt = 11L,
+        ),
+        UsageEntry(
+            id = "u_sample_5",
+            date = "2026-10-22",
+            vehicleId = "Vh4",
+            odometer = 44250.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 21.5,
+            remarks = "[SAMPLE] 450 km highway commute",
+            isSample = true,
+            createdAt = 12L,
+        ),
+        UsageEntry(
+            id = "u_sample_6",
+            date = "2026-11-03",
+            vehicleId = "Vh4",
+            odometer = 44400.0,
+            fillType = FILL_PARTIAL_REFILL,
+            energyAdded = 10.0,
+            remarks = "[SAMPLE] Partial refill - closes with the next full tank",
+            isSample = true,
+            createdAt = 13L,
+        ),
+        UsageEntry(
+            id = "u_sample_7",
+            date = "2026-11-12",
+            vehicleId = "Vh4",
+            odometer = 44680.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 11.5,
+            remarks = "[SAMPLE] Closing full tank after the partial refill",
+            isSample = true,
+            createdAt = 14L,
+        ),
+        // Vh5 petrol auto: three full fills with a steady km/L figure.
+        UsageEntry(
+            id = "u_sample_8",
+            date = "2026-10-10",
+            vehicleId = "Vh5",
+            odometer = 16050.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 8.4,
+            remarks = "[SAMPLE] Full tank baseline",
+            isSample = true,
+            createdAt = 15L,
+        ),
+        UsageEntry(
+            id = "u_sample_9",
+            date = "2026-10-28",
+            vehicleId = "Vh5",
+            odometer = 16290.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 8.1,
+            remarks = "[SAMPLE] 240 km city shift",
+            isSample = true,
+            createdAt = 16L,
+        ),
+        UsageEntry(
+            id = "u_sample_10",
+            date = "2026-11-14",
+            vehicleId = "Vh5",
+            odometer = 16535.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 8.3,
+            remarks = "[SAMPLE] 245 km city shift",
+            isSample = true,
+            createdAt = 17L,
+        ),
+        // Vh6 generator: operating-hours entries, no odometer reading.
+        UsageEntry(
+            id = "u_sample_11",
+            date = "2026-10-06",
+            vehicleId = "Vh6",
+            odometer = null,
+            fillType = FILL_RIDE_ONLY,
+            hoursUsed = 5.5,
+            remarks = "[SAMPLE] Site power - 5.5 engine hours",
+            isSample = true,
+            createdAt = 18L,
+        ),
+        UsageEntry(
+            id = "u_sample_12",
+            date = "2026-10-19",
+            vehicleId = "Vh6",
+            odometer = null,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 18.0,
+            hoursUsed = 4.0,
+            remarks = "[SAMPLE] Petrol top-up after site work",
+            isSample = true,
+            createdAt = 19L,
+        ),
+        UsageEntry(
+            id = "u_sample_13",
+            date = "2026-11-08",
+            vehicleId = "Vh6",
+            odometer = null,
+            fillType = FILL_RIDE_ONLY,
+            hoursUsed = 6.0,
+            remarks = "[SAMPLE] Backup power - 6.0 engine hours",
+            isSample = true,
+            createdAt = 20L,
+        ),
+        // Vh7 archived scooter: historical petrol fills kept for all-time reports.
+        UsageEntry(
+            id = "u_sample_14",
+            date = "2025-06-14",
+            vehicleId = "Vh7",
+            odometer = 31200.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 4.2,
+            remarks = "[SAMPLE] Archived vehicle history",
+            isSample = true,
+            createdAt = 21L,
+        ),
+        UsageEntry(
+            id = "u_sample_15",
+            date = "2025-07-02",
+            vehicleId = "Vh7",
+            odometer = 31390.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 4.1,
+            remarks = "[SAMPLE] Archived vehicle history",
+            isSample = true,
+            createdAt = 22L,
+        ),
+        UsageEntry(
+            id = "u_sample_16",
+            date = "2025-08-19",
+            vehicleId = "Vh7",
+            odometer = 31585.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 4.3,
+            remarks = "[SAMPLE] Last fill before the vehicle was archived",
+            isSample = true,
+            createdAt = 23L,
         ),
     )
 
@@ -246,12 +474,83 @@ object SampleData {
             isSample = true,
             createdAt = 7L,
         ),
+        MaintenanceEntry(
+            id = "m_sample_8",
+            date = "2026-10-22",
+            vehicleId = "Vh4",
+            odometer = 44250.0,
+            category = "Routine service",
+            description = "Engine oil, oil filter, air filter",
+            amount = 4850.0,
+            nextDueDate = "2027-04-22",
+            nextDueKm = 49250.0,
+            remarks = "[SAMPLE] Petrol service interval",
+            isSample = true,
+            createdAt = 8L,
+        ),
+        MaintenanceEntry(
+            id = "m_sample_9",
+            date = "2026-11-02",
+            vehicleId = "Vh4",
+            odometer = 44400.0,
+            category = "Tyres",
+            description = "Front tyre replacement",
+            amount = 7200.0,
+            nextDueDate = null,
+            nextDueKm = 54000.0,
+            remarks = "[SAMPLE] Km-based tyre reminder",
+            isSample = true,
+            createdAt = 9L,
+        ),
+        MaintenanceEntry(
+            id = "m_sample_10",
+            date = "2026-09-20",
+            vehicleId = "Vh5",
+            odometer = 15950.0,
+            category = "Routine service",
+            description = "Fuel line and filter check",
+            amount = 950.0,
+            nextDueDate = "2026-12-05",
+            nextDueKm = null,
+            remarks = "[SAMPLE] Date-based reminder inside the 14-day window",
+            isSample = true,
+            createdAt = 10L,
+        ),
+        MaintenanceEntry(
+            id = "m_sample_11",
+            date = "2026-10-19",
+            vehicleId = "Vh6",
+            odometer = 0.0,
+            category = "Routine service",
+            description = "Annual service and carburettor check",
+            amount = 3600.0,
+            nextDueDate = "2027-04-19",
+            nextDueKm = null,
+            remarks = "[SAMPLE] Hours-tracked vehicle: date-based reminder",
+            isSample = true,
+            createdAt = 11L,
+        ),
+        MaintenanceEntry(
+            id = "m_sample_12",
+            date = "2025-08-19",
+            vehicleId = "Vh7",
+            odometer = 31585.0,
+            category = "Routine service",
+            description = "Final service before sale",
+            amount = 650.0,
+            nextDueDate = null,
+            nextDueKm = null,
+            remarks = "[SAMPLE] Archived vehicle history",
+            isSample = true,
+            createdAt = 12L,
+        ),
     )
 
     fun priceHistory(): List<PriceEntry> = listOf(
         PriceEntry("p_sample_1", SOURCE_ELECTRICITY, "2026-01-01", 7.00, "[SAMPLE] home tariff per kWh", true),
         PriceEntry("p_sample_2", SOURCE_ELECTRICITY, "2026-10-01", 7.50, "[SAMPLE] tariff revised", true),
         PriceEntry("p_sample_3", SOURCE_PETROL, "2026-01-01", 94.50, "[SAMPLE] pump price per litre", true),
+        PriceEntry("p_sample_5", SOURCE_PETROL, "2025-01-01", 88.00, "[SAMPLE] 2025 pump price (archived history)", true),
         PriceEntry("p_sample_4", SOURCE_PETROL, "2026-10-15", 95.20, "[SAMPLE] price revised", true),
     )
 

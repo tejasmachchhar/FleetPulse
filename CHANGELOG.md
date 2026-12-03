@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Added
+
+- **Real device screenshots and README gallery.** Sixteen genuine captures from the release-signed Android app now live in `docs/screenshots/` and appear as a hero strip and labelled gallery in the README: dashboard, garage, usage log and entry detail, quick entry, maintenance, analysis, trip estimate, vehicle setup, calibration, settings, data management, feedback hub, bug report, about, and calculation verification. They were taken on the POCO F5 with the synthetic `[SAMPLE]` dataset, then downscaled to 540 px wide and recompressed; no mockups or retouched UI.
+- **Richer synthetic demo dataset.** `domain/SampleData.kt` now seeds seven vehicles instead of three: the original EV/petrol workbook fixtures (Vh1–Vh3, unchanged) plus a petrol sedan (Vh4), petrol auto-rickshaw (Vh5), hours-tracked petrol generator (Vh6), and an archived 2025 scooter (Vh7). It adds 13 usage entries, 5 service records, and a 2025 petrol tariff (₹88.00/L), and raises the default plausible-distance threshold from 250 km to 600 km so a normal car refill is not falsely flagged. The extra vehicles are petrol or hours-based only, because the engine does not model Diesel/CNG running cost.
+
+### Changed
+
+- `scripts/capture-screenshots.sh` now supports non-interactive `--shot <path.png>` and `--serial <serial>` in addition to the interactive 16-screen walkthrough.
+- **More → Data Management** copy now describes the seven-vehicle sample set, and `BackupManagerTest` derives the legacy-fixture size from `SampleData` instead of a hardcoded three-vehicle expectation.
+
+### Verification
+
+- `:app:testDebugUnitTest` — 200 tests, 0 failures after the sample-data and backup-fixture changes.
+- `:app:assembleRelease` with the release keystore — green; installed over the existing app with `adb install -r`, preserving data.
+- In-app **Calculation Verification** — 30 of 30 checks passed on the device after loading the refreshed sample data.
+- All 16 screenshots captured from the running 5.5.0 release build on the POCO F5; each PNG is 540 px wide and under 250 KB.
+
 ## [5.5.0] - 2026-12-02
 
 ### Added

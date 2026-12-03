@@ -55,6 +55,34 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261202-SHOTS-01 — Real device screenshots + enriched demo dataset
+- **Agent/session:** OpenCode Mobile session (screenshots/docs)
+- **Status:** In progress
+- **Started:** 2026-12-02 (UTC)
+- **Branch:** `main`
+- **Base commit:** `119b01e`
+- **Files in scope:** `app/src/main/java/com/fleetpulse/app/domain/SampleData.kt`,
+  `app/src/test/java/com/fleetpulse/app/data/backup/BackupManagerTest.kt`
+  (fixture-size assertion only), `scripts/capture-screenshots.sh`,
+  `docs/screenshots/**` (new), `README.md`, `docs/DEVELOPMENT.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/FEATURE_REGISTRY.md`, `CHANGELOG.md`,
+  this ledger.
+- **Objective:** capture genuine FleetPulse screenshots from the POCO F5
+  (release-signed build installed with `install -r`, no data clear), enrich
+  the bundled sample dataset so the demo covers the built feature set, and
+  decorate the README with a hero strip and gallery.
+- **Constraints:** keep every calculation pinned by `CalcEngineTest` and
+  `VerificationSuite` unchanged (Vh1/Vh2/Vh3 records untouched; new records
+  are additive and non-EV so `evDistance` stays 254.0 km); synthetic data
+  only; no personal data in images; explicit-path staging.
+- **Latest commit:** (pending)
+- **Tests/verification:** (pending)
+- **Outstanding risks / notes:** the installed 5.5.0 build is a release APK;
+  rebuild with the local release keystore so `install -r` keeps data. Old
+  on-device test vehicles are removed through the app UI after the demo set
+  is loaded, then the demo is reloaded to recreate Vh1–Vh3 with the enriched
+  specification.
+
 ### AGENT-20261202-REL-550 — Release FleetPulse 5.5.0
 - **Agent/session:** OpenCode Mobile session (release follow-up to AGENT-20261202-CHUNK9)
 - **Status:** Completed

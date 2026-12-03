@@ -95,12 +95,13 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Support FleetPulse (UPI `tejasmachchhar1@axl`, QR, chooser, disclaimers) | ☑️ | `ui/screens/SupportFleetPulseScreen.kt`, `ui/components/QrCode.kt`, `support/SupportActions.kt` | `FeedbackSupportTest` | No payment verification; fallbacks when no UPI app |
 | Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
 | Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
+| Genuine device screenshot set (16 screens) | ✅ | `docs/screenshots/`, `scripts/capture-screenshots.sh` | — | POCO F5, release 5.5.0, synthetic `[SAMPLE]` data; 540 px wide, ≤250 KB each |
 
 ## Planned (no implementation yet)
 
 | Item | Status | Where it would land |
 |---|---|---|
-| Genuine device screenshots + full device acceptance pass | 🔜 | `docs/screenshots/`, `scripts/capture-screenshots.sh` |
+| Full device acceptance pass (notifications, SAF pickers, keyboard, TalkBack) | 🔜 | manual device checklist in `docs/DEVELOPMENT.md` |
 | Instrumented Compose tests (wizard, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (directory does not exist yet) |
 | Automated Room migration tests (`MigrationTestHelper`) | 🔜 | `app/src/androidTest/` |
 | Backup import-validation fuzz tests | 🔜 | `app/src/test/` |

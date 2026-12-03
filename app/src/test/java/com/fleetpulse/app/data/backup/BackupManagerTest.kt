@@ -66,7 +66,7 @@ class BackupManagerTest {
     fun `legacy raw v4 state is accepted`() {
         val rawState = dataOf(sampleNativeJson()).toString()
         val parsed = BackupManager.parse(rawState).getOrThrow()
-        assertEquals(3, parsed.vehicles.size)
+        assertEquals(SampleData.vehicles().size, parsed.vehicles.size)
         assertTrue(parsed.vehicles.any { it.name == "Demo Petrol" })
         assertEquals(89.0, parsed.settings.chargerEfficiency, 0.0001)
     }
@@ -186,19 +186,35 @@ class BackupManagerTest {
     fun `legacy v2 backup imports with defaults`() {
         val data = dataOf(sampleNativeJson())
         data.put("version", 2)
+        // A legacy v2 backup predates the universal taxonomy, the tracking
+        // basis and the distance/hours columns. Strip them so the parser has
+        // to supply its documented defaults.
+        data.getJSONArray("vehicles").let { vehicles ->
+            for (i in 0 until vehicles.length()) {
+                vehicles.getJSONObject(i).apply {
+                    remove("category")
+                    remove("trackingBasis")
+                }
+            }
+        }
+        data.getJSONArray("usageEntries").let { entries ->
+            for (i in 0 until entries.length()) {
+                entries.getJSONObject(i).apply {
+                    remove("distanceKm")
+                    remove("hoursUsed")
+                }
+            }
+        }
         val parsed = BackupManager.parse(data.toString()).getOrThrow()
         assertTrue(parsed.vehicles.isNotEmpty())
         val v = parsed.vehicles.first()
         assertEquals("two_wheeler", v.category)
         assertEquals("distance_km", v.trackingBasis)
         assertTrue(parsed.usage.isNotEmpty())
-        val u = parsed.usage.first()
         // Absent distance/hours stay null so CalcEngine keeps deriving
         // distance from odometer deltas and the log shows the odometer.
-        assertNull(u.distanceKm)
-        assertNull(u.hoursUsed)
-        assertTrue(parsed.vehicles.all { it.category.isNotBlank() })
         assertTrue(parsed.usage.all { it.hoursUsed == null && it.distanceKm == null })
+        assertTrue(parsed.vehicles.all { it.category.isNotBlank() })
     }
 
     @Test
@@ -206,15 +222,23 @@ class BackupManagerTest {
         // BUG-02: the writer emits JSONObject.NULL; the parser must not
         // coerce it to 0.0 or every restore reports 0 km driven.
         val original = sampleInput()
-        assertTrue(original.usage.all { it.distanceKm == null && it.hoursUsed == null })
+        val expectedDistance = original.usage.map { it.distanceKm }
+        val expectedHours = original.usage.map { it.hoursUsed }
+        assertTrue(expectedDistance.any { it == null })
+        assertTrue(expectedHours.any { it == null })
+        assertTrue(expectedHours.any { it != null })
 
         val parsed = BackupManager.parse(sampleNativeJson()).getOrThrow()
-        assertTrue(parsed.usage.all { it.distanceKm == null && it.hoursUsed == null })
+        assertEquals(expectedDistance, parsed.usage.map { it.distanceKm })
+        assertEquals(expectedHours, parsed.usage.map { it.hoursUsed })
 
         val json = JSONObject(sampleNativeJson())
         val entries = json.getJSONObject("data").getJSONArray("usageEntries")
         assertTrue(
-            (0 until entries.length()).all { entries.getJSONObject(it).isNull("distanceKm") },
+            (0 until entries.length()).all { i ->
+                entries.getJSONObject(i).isNull("distanceKm") == (expectedDistance[i] == null) &&
+                    entries.getJSONObject(i).isNull("hoursUsed") == (expectedHours[i] == null)
+            },
         )
     }
 
