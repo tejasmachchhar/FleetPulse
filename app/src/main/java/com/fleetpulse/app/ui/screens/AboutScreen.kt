@@ -93,7 +93,7 @@ fun AboutScreen(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(
-                            "FleetPulse",
+                            "FleetPulse - Smart Vehicle Management",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )

@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/assets/fleetpulse-logo.svg" width="104" height="104" alt="FleetPulse logo">
-  <h1>FleetPulse</h1>
+  <h1>FleetPulse - Smart Vehicle Management</h1>
   <p><strong>Offline-first Android tracking for vehicle usage, mileage, fuel and charging expenses, maintenance, and running costs.</strong></p>
   <p>
     <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white">

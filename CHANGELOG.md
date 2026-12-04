@@ -15,6 +15,7 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Changed
 
+- **App and repository title.** The launcher label (`app_name`) and the About-screen identity line now read **"FleetPulse - Smart Vehicle Management"**, and the README title matches. The product name, package id (`com.fleetpulse.app`), GitHub URLs, and release titles are unchanged.
 - `scripts/capture-screenshots.sh` now supports non-interactive `--shot <path.png>` and `--serial <serial>` in addition to the interactive 16-screen walkthrough.
 - **More → Data Management** copy now describes the seven-vehicle sample set, and `BackupManagerTest` derives the legacy-fixture size from `SampleData` instead of a hardcoded three-vehicle expectation.
 
