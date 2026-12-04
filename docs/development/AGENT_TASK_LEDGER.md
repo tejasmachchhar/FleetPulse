@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261204-TITLE-01 — Rename repo & app title to "FleetPulse - Smart Vehicle Management"
+- **Agent/session:** OpenCode Mobile session (rename task)
+- **Status:** Completed
+- **Started:** 2026-12-04 (UTC)
+- **Branch:** main
+- **Files in scope:** `app/src/main/res/values/strings.xml` (`app_name`), `README.md` (h1), `app/src/main/java/com/fleetpulse/app/ui/screens/AboutScreen.kt` (app identity line), `CHANGELOG.md` (entry), this ledger
+- **Objective:** User request — rename the displayed title of the repository (README title) and the app (launcher label + About identity) to "FleetPulse - Smart Vehicle Management". Product name stays FleetPulse; no package/class/URL renames.
+- **Depends on:** —
+- **Latest commit:** `bbf8c58` (feat(app): rename displayed title); ledger update is a separate docs commit
+- **Tests/verification:** `./gradlew assembleRelease` (release keystore `fleetpulse-release`) — green; `adb install -r` over 5.5.0 preserving data — Success; clean launch via monkey; `logcat -d -s AndroidRuntime:E '*:F'` — no FATAL/ANR; resources.arsc contains the new label; device UI verified: dashboard header and About identity line render "FleetPulse - Smart Vehicle Management" without layout breakage (screenshots `.opencode/screenshots/rename-dashboard.png`, `rename-about.png`). Unit tests not run — no test-covered logic changed (string resource + one UI literal).
+- **Docs updated:** `CHANGELOG.md` ([Unreleased] → Changed), this ledger
+- **Outstanding risks / notes:** dashboard header now wraps to 3 lines at `headlineMedium` (acceptable; may tighten later if user wants). Launcher label is long and may truncate on the home screen. GitHub repo name itself (tejasmachchhar/FleetPulse) not renamed — needs owner action on GitHub; all hardcoded URLs stay valid. `DiagnosticReport` metadata now carries the full title via `app_name` (intended).
+
 ### AGENT-20261202-SHOTS-01 — Real device screenshots + enriched demo dataset
 - **Agent/session:** OpenCode Mobile session (screenshots/docs)
 - **Status:** Completed
