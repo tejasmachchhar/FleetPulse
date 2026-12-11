@@ -304,6 +304,32 @@ its files — coordinate via a new note in your own entry or ask the user.
 - **Docs updated:** schema v6 / backup v5, calculation semantics, feature registry, codebase index, architecture test count, user guide, README and changelog
 - **Outstanding risks / notes:** schema v6 migration is additive (two nullable SoC columns); backup format bumps to v5 and keeps reading v1–v5. `maxPlausibleDistance` remains only as a documented fallback when reference/vehicle specs are missing. No automated Room migration test and no on-device pass in this session; JVM/lint/build verification only.
 
+### AGENT-20261211-CHUNK2 — Dashboard & analytics enhancements (Chunk 2)
+- **Agent/session:** OpenCode Mobile session (Chunk 2 implementation)
+- **Status:** Completed
+- **Started:** 2026-12-11 (UTC)
+- **Branch:** `main`
+- **Base commit:** `3d9136e5c1395749fcffba987381f7edc7a8af63`
+- **Files in scope:**
+  - `app/src/main/java/com/fleetpulse/app/data/db/Entities.kt`, `FleetDatabase.kt`, `app/schemas/` (schema v7: reserve events, calibration timestamp, low-efficiency threshold)
+  - `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt` (migration registration)
+  - `app/src/main/java/com/fleetpulse/app/domain/` — new `BatteryHealth.kt`, `ReserveMileage.kt`, `EfficiencyAlert.kt`, `NextEventPrediction.kt`; `CalcEngine.kt`
+  - `app/src/main/java/com/fleetpulse/app/data/backup/BackupManager.kt`, `data/repo/FleetRepository.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt`, `MainActivity.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/` — `DashboardScreen.kt`, `DashboardInsights.kt` (SoH, reserve dialog, BEP explainer, next-event and hint cards), `SettingsScreen.kt` (threshold)
+  - tests under `app/src/test/java/com/fleetpulse/app/` (`Chunk2InsightsTest`, `BackupManagerTest`)
+  - `docs/CALCULATION_LOGIC.md`, `docs/DATABASE_SCHEMA.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `docs/development/FILE_OWNERSHIP.md`, `README.md`, `CHANGELOG.md`, this ledger
+- **Objective:** Chunk 2 only — SoH monitoring (honest confidence/insufficient states), BEP explainer reusing the existing formula, reserve-to-reserve mileage tracking, low-efficiency maintenance alert, and expected next refuel/charge date. No Chunk 3 work.
+- **Depends on:** `AGENT-20261211-CHUNK1`
+- **Latest commit:** `e3bd437` — `feat(dashboard): add SoH, BEP explainer, reserve mileage and next-event insights`
+- **Tests/verification:**
+  - `./gradlew --no-daemon :app:testDebugUnitTest` — 249 tests across 25 files, 0 failures (new `Chunk2InsightsTest` 17 tests; `BackupManagerTest` 19)
+  - `./gradlew --no-daemon :app:lintDebug :app:assembleDebug` — green; lint warnings are pre-existing (GradleDependency, ModifierParameter, PluralsCandidate)
+  - Schema `app/schemas/.../7.json` inspected against `MIGRATION_6_7` SQL (columns, default `20.0`, indices, FKs match)
+  - No instrumented tests and no on-device pass in this session; Compose cards are compile-verified only
+- **Docs updated:** `CALCULATION_LOGIC.md` (SoH, reserve, alert, prediction semantics), `DATABASE_SCHEMA.md` (v7 + migration), `FEATURE_REGISTRY.md`, `CODEBASE_INDEX.md`, `ARCHITECTURE.md` (test count), `USER_GUIDE.md`, `README.md`, `CHANGELOG.md`, `development/FILE_OWNERSHIP.md`, this ledger
+- **Outstanding risks / notes:** SoH is estimated only from metered wide charge cycles with dashboard SoC; voltage/OCV alone cannot measure capacity and stays unavailable. Reserve-to-reserve is an alternative estimate and never mixed into full-to-full totals. `calibration_points.recordedAt` is null on pre-v7 rows and the card shows "Not recorded" rather than inventing a time. No Room migration instrumentation test exists; migration correctness rests on schema/migration inspection. Prediction quality depends on log freshness; stale or irregular logs fall back to rough or unavailable states.
+
 <!-- Register new tasks above this line. -->
 
 ---
