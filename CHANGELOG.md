@@ -26,6 +26,21 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - In-app **Calculation Verification** — 30 of 30 checks passed on the device after loading the refreshed sample data.
 - All 16 screenshots captured from the running 5.5.0 release build on the POCO F5; each PNG is 540 px wide and under 250 KB.
 
+### Usage logging & calculation integrity (2026-12-11)
+
+- **Optional dashboard battery % on EV charging logs.** Full and partial charges can record Battery % before/after alongside the existing voltage inputs. Dashboard readings override the voltage-derived percentage for that side, impossible values and backwards transitions are rejected, and a full charge is 100% without inventing a stored reading. The fields are offered only when the vehicle's reference record identifies a battery-electric or plug-in powertrain.
+- **Ride-only rows no longer distort efficiency.** They stay in history and total distance, but are excluded from km/L, km/kWh, full-to-full mileage, running cost per km, break-even, and measured EV-vs-ICE savings. The odometer gap is absorbed by the next normal reading so a full-to-full stretch keeps its real distance.
+- **Tariff prefill for new logs.** New usage entries start with the unit price effective on the selected date. Editing or clearing it creates a per-entry override; a missing tariff stays blank and is reported instead of fabricated, and history is never rewritten.
+- **Vehicle-specific plausible distance.** The global 250 km cap is replaced by the vehicle's tank capacity × rated km/L, or its rated electric range, with a 1.3 allowance. Each partial refill/charge since the last full fill widens the allowance, so 5–10 partial refills are accepted. Missing specifications fall back to the configured limit and the CHECK message says which basis applied.
+- **Usage-log JSON import.** The Usage Log has an Import action with a copyable AI prompt (no API key, no in-app AI call), paste or `.json` picker, full-document validation, per-row Valid/Duplicate/Invalid preview, duplicate detection against history and within the payload, and a transactional append of valid rows only. Existing records are never edited or partially imported.
+- **Schema v6 / backup v5.** Adds nullable `socBefore` and `socAfter` to `usage_entries` via an additive migration; backups now write version 5 and still read v1–v5, restoring absent percentages as `null`.
+
+### Verification (2026-12-11)
+
+- `:app:testDebugUnitTest` — 230 tests, 0 failures, including new battery-SoC, ride-only, tariff, vehicle-range, and JSON-import suites.
+- `:app:lintDebug` and `:app:assembleDebug` — green.
+- No device deployment was required for this documentation-only verification note; runtime testing remains on the project roadmap.
+
 ## [5.5.0] - 2026-12-02
 
 ### Added

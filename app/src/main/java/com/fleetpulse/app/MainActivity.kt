@@ -512,6 +512,8 @@ private fun MainScaffold(
                     onEditEntry = { id -> openEntry("quick", null, id) },
                     onDeleteEntry = vm::deleteUsage,
                     onReportProblem = { openFeedbackDetail("bug", "Usage log") },
+                    onPreviewImport = vm::previewUsageImport,
+                    onCommitImport = vm::commitUsageImport,
                 )
             }
             composable("analysis") {

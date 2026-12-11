@@ -346,7 +346,7 @@ fun DashboardScreen(
                             parseColor(v.color),
                             months.map { m ->
                                 val logs = chartLogs.filter { it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) }
-                                logs.sumOf { it.totalCost } + logs.sumOf { it.distance } * wear
+                                logs.sumOf { it.totalCost } + logs.sumOf { it.mileageDistance } * wear
                             },
                         )
                     },
@@ -455,7 +455,7 @@ fun DashboardScreen(
                     val logs = chartLogs.filter { it.entry.date.startsWith(m.ym) }
                     logs.sumOf { it.totalCost } + logs.sumOf { log ->
                         val wear = eval.periodStatsByVehicle[log.entry.vehicleId]?.batteryWearCostPerKm ?: 0.0
-                        log.distance * wear
+                        log.mileageDistance * wear
                     }
                 }
                 TrendChart(

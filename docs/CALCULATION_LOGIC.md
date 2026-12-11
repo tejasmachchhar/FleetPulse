@@ -23,23 +23,48 @@ For each vehicle, the previous odometer starts at `vehicle.initialOdometer`.
 
 - **First entry** (`i == 0`):
   - If `odometer < initialOdometer`, the entry is ERROR.
-  - If `odometer - initialOdometer > maxPlausibleDistance`, the entry is CHECK, its distance is forced to `0`, and it is treated as the starting reading. The message asks the user to set the initial odometer correctly.
+  - If `odometer - initialOdometer` exceeds the vehicle's plausible range, the entry is CHECK, its distance is forced to `0`, and it is treated as the starting reading. The message asks the user to set the initial odometer correctly.
   - Otherwise, distance is `odometer - initialOdometer`.
 - **Later entries**:
   - If `odometer < previousValidOdometer`, the entry is ERROR (rollback).
   - Otherwise, distance is `odometer - previousValidOdometer`.
   - A zero difference adds a CHECK note ("Duplicate odometer reading").
-  - A gap larger than `maxPlausibleDistance` adds a CHECK note.
+  - A gap larger than the vehicle's plausible range adds a CHECK note naming the actual limit and its basis.
 
 `previousValidOdometer` and the vehicle's current odometer are updated only for entries with no ERROR. A bad rollback therefore does not corrupt the next comparison. The current odometer is the maximum valid reading seen for that vehicle.
 
 The first reading being far above the initial odometer is deliberately treated as a zero-distance baseline rather than a huge fake trip. This is common when a user starts tracking long after buying the vehicle.
 
+### Vehicle-specific plausible range
+
+The old global 250 km cap is no longer applied to every vehicle. `domain/VehicleSpecs.kt` derives the limit from the vehicle itself:
+
+```text
+electric: rated km per charge (wizard field, or reference efficiency metric)
+liquid:   tank capacity (wizard field, or reference fuel_tank_liters)
+          × rated km/L (reference fuel_economy / km_per_liter)
+limit   = base range × 1.3 allowance × (1 + partial fills since the last full fill)
+```
+
+The 1.3 factor allows reserve fuel, optimistic ratings, and rounding. Each partial refill or partial charge since the last full fill adds one more tank range to the allowance, so **5–10 consecutive partial refills never look like a distance error** on a small tank. The multiplier is capped at 12 to keep a pathological series from disabling the guard entirely.
+
+When the vehicle has neither wizard fields nor reference data for the needed values, the configured `settings.maxPlausibleDistance` is used and the CHECK message says that the configured fallback applied. No specification is invented. A CHECK note never discards or rewrites the record: the distance stays visible and can still feed the full-to-full stretch.
+
+## Ride-only participation
+
+`fillType == "Ride only"` is an odometer observation, not an efficiency input.
+
+- It stays visible in the usage log, keeps its display distance, and still contributes to physical total distance.
+- Its energy is `0`, its basis is `null`, and its **mileage-eligible distance is `0`**.
+- It never opens or closes a full-to-full interval and never creates a verified or provisional efficiency by itself.
+- The odometer gap it represents is absorbed by the next non-Ride-only reading, so a full-to-full stretch that contains a Ride-only row keeps the physically correct distance. The row simply does not add an independent ratio point.
+- Km/L, km/kWh, full-to-full mileage, running cost per km, break-even efficiency, and measured EV-vs-petrol savings all use the mileage-eligible distance, not the displayed total.
+
 ## Energy or fuel per entry
 
 ### Electric vehicle, ride only
 
-`fillType == "Ride only"` stores distance and cost basis but no energy. Energy is `0`, and the basis is `null`.
+`fillType == "Ride only"` stores the odometer reading and display distance but no energy. Energy is `0`, the basis is `null`, and the row never participates in an efficiency or cost-per-km denominator itself. The next non-Ride-only reading absorbs its odometer gap; see [Ride-only participation](#ride-only-participation).
 
 ### Electric vehicle, metered
 
@@ -54,14 +79,15 @@ If the metered value exceeds the approximate wall capacity (`batteryCapacity / c
 
 ### Electric vehicle, voltage-derived
 
-If `energyAdded` is absent and `voltsBefore` is present:
+If `energyAdded` is absent and either `voltsBefore` or `socBefore` is present:
 
-1. Interpolate `voltsBefore` to a battery percentage.
-2. If the curve is missing, the entry is ERROR.
-3. For a full charge, `percentAfter = 100`.
-4. For a partial charge, `voltsAfter` is required; otherwise ERROR.
-5. If `percentAfter < percentBefore`, the entry is ERROR.
-6. Otherwise:
+1. Interpolate `voltsBefore` to a battery percentage when provided.
+2. If dashboard `socBefore` is present, it overrides the voltage estimate for that side. A disagreement over 15 percentage points adds a CHECK note but does not reject the entry.
+3. If neither side has a usable input, the entry is ERROR.
+4. For a full charge, `percentAfter = 100`; an explicitly entered `socAfter` below 99 is contradictory and ERROR. The stored `socAfter` stays `null` when the person did not enter it — the engine applies the 100% rule without fabricating a stored reading.
+5. For a partial charge, `voltsAfter` or `socAfter` is required; otherwise ERROR.
+6. If `percentAfter < percentBefore`, the entry is ERROR.
+7. Otherwise:
 
 ```text
 wall energy = (percentAfter - percentBefore) / 100
@@ -69,13 +95,15 @@ wall energy = (percentAfter - percentBefore) / 100
 basis       = Estimated
 ```
 
+Dashboard percentages are optional and are offered only when the vehicle's reference record advertises a battery-electric / plug-in powertrain. A petrol vehicle never gets the fields. Values must be finite and within 0–100. When the reference record does not identify a powertrain, the app allows the optional fields for electric vehicles and still relies on the 0–100 / transition checks.
+
 The charger efficiency is clamped to the fallback `89%` only when the configured value is not greater than zero.
 
 Out-of-range voltages are clamped by the interpolation step and add a CHECK note.
 
 ### Electric vehicle, missing input
 
-If there is no metered energy and no `voltsBefore`, the entry is ERROR: enter either metered kWh or Volts Before.
+If there is no metered energy and no usable `voltsBefore` / `socBefore`, the entry is ERROR: enter metered kWh, Battery % before, or Volts Before.
 
 ### Petrol vehicle
 
@@ -190,7 +218,7 @@ For a period:
 
 - **Verified** uses only completed, valid, eligible full-to-full stretches whose **closing entry date** falls inside the period.
 - A verified stretch may have started before the period; its full stretch distance/energy/cost are included when it closes inside the period.
-- **Provisional** uses all non-error distance in the period divided by all eligible energy in the period.
+- **Provisional** uses all non-error **mileage-eligible** distance in the period divided by all eligible energy in the period. Ride-only rows contribute zero to both sides of this ratio.
 - If no verified denominator exists, the provisional value is used and labelled `Provisional`.
 - If neither exists, the metric is `null` and shown as unavailable, never as zero.
 
@@ -345,19 +373,22 @@ verifiedEfficiency = verifiedDistance / verifiedEnergy, or null
 Then:
 
 ```text
-provisionalEfficiency = distance / eligibleEnergy, or null
+mileageDistance = sum of distance where fillType != Ride only
+provisionalEfficiency = mileageDistance / eligibleEnergy, or null
 efficiencyUsed        = verifiedEfficiency ?: provisionalEfficiency
 efficiencyBasis       = Verified / Provisional / Not enough data
 
-simpleEnergyCostPerKm   = energySpend / distance, or null
+simpleEnergyCostPerKm   = energySpend / mileageDistance, or null
 verifiedEnergyCostPerKm = verifiedEnergyCost / verifiedDistance, or null
 energyCostPerKmUsed     = verifiedEnergyCostPerKm ?: simpleEnergyCostPerKm
 energyCostBasis         = Verified / Provisional / Not enough data
 
-batteryWearInPeriod = distance * batteryWearCostPerKm
+batteryWearInPeriod = mileageDistance * batteryWearCostPerKm
 runningCostPerKm    = energyCostPerKmUsed + batteryWearCostPerKm
 totalRunningCost    = energySpend + batteryWearInPeriod
 ```
+
+Fleet totals, EV-vs-petrol savings, maintenance-per-km, and the weighted average cost per km use the same mileage-eligible distance for their denominators. Displayed total distance still includes Ride-only rows, so history and odometer totals remain complete.
 
 `totalRunningCost` and `runningCostPerKm` answer different questions. The per-km rate uses verified energy cost, while the total includes every saved entry's energy/fuel cost, including a baseline or partial fill whose cost is not part of a verified stretch. This is why the reference total is ₹477.75 while the rate is ₹1.79/km.
 

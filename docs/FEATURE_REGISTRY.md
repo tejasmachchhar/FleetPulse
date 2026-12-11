@@ -8,9 +8,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-02 against the 5.5.0 release.** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (200
-> tests in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> **Last reviewed: 2026-12-11 (usage-logging & calculation-integrity work).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (230
+> tests after the 2026-12-11 work; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0 changes — see "Known issues & gaps". Update this file whenever a
 > feature's behaviour or status changes.
@@ -29,7 +29,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (200 tests in the current tree; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (230 tests in the current tree; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -42,7 +42,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Petrol two-of-three pricing helper | ✅ | `domain/PetrolPricing.kt` | `PetrolPricingTest` | Rejects null/non-finite/zero |
 | Battery wear allowance model | ✅ | `CalcEngine.kt` | `CalcEngineTest` | Separate from cash costs; Actual-vs-Rated source label |
 | Tariff resolution (date-effective history) | ✅ | `CalcEngine.kt` (`getEffectivePrice`, `currentTariffs`) | `TariffCoverageTest` | New tariffs never rewrite past costs |
-| Tariff coverage warnings (Settings + entry form) | ✅ | `CalcEngine.kt` (`missingTariffSources`), `ui/screens/SettingsScreen.kt`, `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | `TariffCoverageTest` (7) | Entry stays saveable with zero cost + warning |
+| Tariff coverage warnings (Settings + entry form) | ✅ | `CalcEngine.kt` (`missingTariffSources`), `ui/screens/SettingsScreen.kt`, `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | `TariffCoverageTest` (7), `TariffPrefillTest` | Entry stays saveable with zero cost + warning; new logs prefill the effective tariff, overrides stay per-entry, missing history stays blank |
+| Battery % inputs (optional dashboard SoC for EV charging) | ✅ | `domain/BatterySoc.kt`, `ui/screens/QuickEntryScreen.kt`, `domain/CalcEngine.kt` | `BatterySocTest` | 0–100 validation, after ≥ before, full charge = 100%; dashboard value overrides voltage estimate; stored `null` when not entered |
+| Vehicle-specific plausible distance (tank × rated km/L, rated EV range, partial-fill scaling) | ✅ | `domain/VehicleSpecs.kt`, `domain/CalcEngine.kt` | `VehicleSpecsTest` | 5–10 partial refills widen the allowance; missing specs fall back to `settings.maxPlausibleDistance` with an explicit message |
 | Break-even planning (prospective) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (9) | Missing inputs named; "not viable" guard; distinct from measured savings |
 | Trip estimate (pre-trip distance → energy, cost, charge left) | ✅ | `domain/TripEstimator.kt`, `ui/screens/TripPlanScreen.kt` | `TripEstimatorTest` (12) | Verified → all-time → rated basis; names missing inputs; no zero-fill; planning estimate only |
 | Maintenance reminders (Overdue/Due Soon/OK/Logged, latest-per-category retirement) | ✅ | `CalcEngine.kt`, `notifications/ReminderWorker.kt` | `CalcEngineTest` | Km reminders use latest logged odometer only |
@@ -75,9 +77,10 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
 | Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
 | Dashboard (KPIs, filters, charts, sample-mode banner) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/components/Charts.kt` | none (aggregates covered by engine tests) | Canvas charts, no chart library |
-| Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt` | `EntryDefaultsTest` (13) | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
+| Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking, optional battery %, tariff prefill) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt`, `domain/BatterySoc.kt` | `EntryDefaultsTest` (13), `BatterySocTest`, `TariffPrefillTest` | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
 | Trip estimate screen (distance, voltage, energy/cost/charge-left, assumptions) | ☑️ | `ui/screens/TripPlanScreen.kt`, `ui/screens/MoreScreen.kt`, `domain/TripEstimator.kt` | `TripEstimatorTest` (12) | Device pass pending; no charging-time claim |
-| Usage log (filters, quality explanations, edit/delete) | ☑️ | `ui/screens/UsageLogScreen.kt` | engine-level coverage | — |
+| Usage log (filters, quality explanations, edit/delete, Ride-only exclusion) | ☑️ | `ui/screens/UsageLogScreen.kt`, `domain/CalcEngine.kt` | `RideOnlyExclusionTest`, engine-level coverage | Ride-only rows stay visible but are excluded from efficiency, cost-per-km, BEP and EV-vs-ICE savings |
+| Usage-log JSON import (copyable prompt, paste/file, preview, duplicate + invalid reporting, transactional append) | ☑️ | `domain/UsageImport.kt`, `ui/screens/UsageImportDialog.kt`, `ui/MainViewModel.kt`, `data/repo/FleetRepository.kt` | `UsageImportTest` | Versioned `fleetpulse.usage.v1`; existing rows never edited; invalid rows reported, never silently merged |
 | Analysis (mileage/cost/energy tabs, verified-vs-provisional, tariff history) | ☑️ | `ui/screens/AnalysisScreen.kt` | engine-level coverage | Never mixes EV and petrol series |
 | Maintenance screen (records, states, categories) | ☑️ | `ui/screens/MaintenanceScreen.kt` | engine-level coverage | — |
 | Calibration screen (curve editor, templates, confirmed replace, per-vehicle clear, paste import, AI prompt by voltage) | ☑️ | `ui/screens/CalibrationScreen.kt`, `ui/MainViewModel.kt` | `CalibrationImportTest` (7), `CalibrationTemplatesTest` (11), `AiCalibrationPromptTest` (4) | 5.3.1: transactional replace + cleaning rules; prompt is generated from the entered nominal voltage and copied via a plain hand-off |

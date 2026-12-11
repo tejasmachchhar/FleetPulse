@@ -49,6 +49,28 @@ class BackupManagerTest {
     }
 
     @Test
+    fun `battery percentages survive a v5 round trip and stay absent when missing`() {
+        val usage = SampleData.usageEntries().mapIndexed { index, entry ->
+            if (index == 0) entry.copy(socBefore = 20.0, socAfter = 96.5) else entry
+        }
+        val json = BackupManager.buildJson(sampleInput().copy(usage = usage))
+        assertEquals(5, JSONObject(json).getInt("version"))
+
+        val parsed = BackupManager.parse(json).getOrThrow()
+        assertEquals(20.0, parsed.usage.first().socBefore!!, 1e-9)
+        assertEquals(96.5, parsed.usage.first().socAfter!!, 1e-9)
+        assertNull(parsed.usage.drop(1).first().socBefore)
+
+        val legacy = dataOf(sampleNativeJson())
+        val legacyUsage = legacy.getJSONArray("usageEntries").getJSONObject(0)
+        legacyUsage.remove("socBefore")
+        legacyUsage.remove("socAfter")
+        val legacyParsed = BackupManager.parse(legacy.toString()).getOrThrow()
+        assertNull(legacyParsed.usage.first().socBefore)
+        assertNull(legacyParsed.usage.first().socAfter)
+    }
+
+    @Test
     fun `mileage eligibility is preserved and legacy backups default to included`() {
         val data = dataOf(sampleNativeJson())
         data.getJSONArray("usageEntries").getJSONObject(0).put("includeInMileage", false)

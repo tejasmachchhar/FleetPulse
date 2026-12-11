@@ -188,7 +188,7 @@ interface MetaDao {
         SettingsEntity::class,
         MetaEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -270,6 +270,18 @@ abstract class FleetDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN acquisitionPriceInr REAL")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN comparablePetrolKmL REAL")
                 db.execSQL("ALTER TABLE vehicles ADD COLUMN bepHorizonMonths REAL")
+            }
+        }
+
+        /**
+         * Optional dashboard state-of-charge readings for EV charging logs.
+         * Both columns are nullable so every existing record keeps its exact
+         * voltage/metered-kWh behaviour and no value is invented on upgrade.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usage_entries ADD COLUMN socBefore REAL")
+                db.execSQL("ALTER TABLE usage_entries ADD COLUMN socAfter REAL")
             }
         }
 

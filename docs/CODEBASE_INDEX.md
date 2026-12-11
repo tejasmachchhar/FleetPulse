@@ -17,6 +17,9 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
+| `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
+| `…/domain/VehicleSpecs.kt` | Vehicle-specific plausible distance from tank/rated range, scaled by partial fills | `tankLiters`, `ratedKmL`, `plausibleRange` |
+| `…/domain/UsageImport.kt` | Versioned usage-log JSON parser, validation, duplicate detection and preview | `UsageImport`, `UsageImportPreview`, `UsageImportRow` |
 | `…/data/backup/` | JSON backup v4 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 4`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
@@ -31,7 +34,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 |---|---|
 | `dashboard` | `DashboardScreen` |
 | `vehicles` | `VehiclesScreen` |
-| `usage` | `UsageLogScreen` |
+| `usage` | `UsageLogScreen` (+ `UsageImportDialog`: prompt → paste/file → preview → confirm) |
 | `analysis` | `AnalysisScreen` |
 | `maintenance` | `MaintenanceScreen` |
 | `more` | `MoreScreen` |
@@ -142,6 +145,12 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `data/update/AppUpdateRepositoryTest.kt` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttle and cache replay |
 | `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
 | `domain/EntryDefaultsTest.kt` | 13 | Quick Entry vehicle fallback and date-scoped tariff write decisions |
+| `domain/BatterySocTest.kt` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and engine energy derivation |
+| `domain/VehicleSpecsTest.kt` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |
+| `domain/UsageImportTest.kt` | 9 | Valid/invalid/duplicate imports, malformed envelopes, no mutation of history |
+| `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
+| `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
+
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |

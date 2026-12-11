@@ -31,6 +31,8 @@ import com.fleetpulse.app.domain.EntryDefaults
 import com.fleetpulse.app.domain.EvalOptions
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.SampleData
+import com.fleetpulse.app.domain.UsageImport
+import com.fleetpulse.app.domain.UsageImportPreview
 import com.fleetpulse.app.domain.VerificationResult
 import com.fleetpulse.app.domain.VerificationSuite
 import com.fleetpulse.app.support.BuildInfo
@@ -454,6 +456,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteUsage(id: String) = viewModelScope.launch {
         repo.deleteUsage(id)
         toast("Usage entry deleted.")
+    }
+
+    // Usage import -------------------------------------------------------
+    /**
+     * Parses and validates an import without writing anything. The returned
+     * preview is what the confirmation screen shows; [commitUsageImport]
+     * appends only its valid rows.
+     */
+    fun previewUsageImport(json: String): Result<UsageImportPreview> {
+        val current = rawState.value
+            ?: return Result.failure(IllegalStateException("Still loading the local database. Try again in a moment."))
+        return UsageImport.parse(
+            json = json,
+            vehicles = current.vehicles,
+            existing = current.usageEntries,
+            settings = current.settings,
+            calibration = current.calibration,
+            priceHistory = current.priceHistory,
+        )
+    }
+
+    /** Appends a confirmed preview in one transaction. Existing logs are preserved untouched. */
+    fun commitUsageImport(preview: UsageImportPreview) {
+        val entries = preview.validEntries
+        if (entries.isEmpty()) {
+            toast("Nothing to import — no valid rows.")
+            return
+        }
+        val skipped = preview.totalCount - entries.size
+        viewModelScope.launch {
+            repo.appendUsage(entries)
+            toast(
+                buildString {
+                    append("Imported ${entries.size} usage ")
+                    append(if (entries.size == 1) "entry." else "entries.")
+                    if (skipped > 0) append(" $skipped skipped (duplicate or invalid).")
+                    append(" Existing records were not modified.")
+                },
+            )
+        }
     }
 
     // Maintenance -------------------------------------------------------

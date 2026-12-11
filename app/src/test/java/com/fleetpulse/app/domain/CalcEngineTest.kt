@@ -249,7 +249,8 @@ class CalcEngineTest {
             ),
             usageEntries = listOf(
                 UsageEntry("a", "2026-11-01", "E1", 0.0, FILL_FULL_CHARGE, 2.0),
-                UsageEntry("b", "2026-11-02", "E1", 100.0, FILL_RIDE_ONLY, null),
+                UsageEntry("b", "2026-11-02", "E1", 40.0, FILL_RIDE_ONLY, null),
+                UsageEntry("c", "2026-11-03", "E1", 100.0, FILL_PARTIAL_CHARGE, 1.0),
             ),
             maintenanceEntries = emptyList(),
             priceHistory = emptyList(),
@@ -259,7 +260,9 @@ class CalcEngineTest {
         val stats = CalcEngine.evaluate(state, EvalOptions(referenceDate = ref))
             .periodStatsByVehicle.getValue("E1")
         assertEquals("Provisional", stats.efficiencyBasis)
-        assertEquals(50.0, stats.efficiencyUsed!!, 1e-9)
+        // The Ride-only 0→40 km stays out of the ratio, but the next
+        // non-ride-only reading at 100 km still absorbs the whole 0→100 gap.
+        assertEquals(100.0 / 3.0, stats.efficiencyUsed!!, 1e-9)
         assertNull(stats.verifiedEfficiency)
     }
 
@@ -449,7 +452,10 @@ class CalcEngineTest {
                     "b", "2026-11-02", "E1", 50.0, FILL_PARTIAL_CHARGE, 1.0,
                     includeInMileage = false,
                 ),
-                UsageEntry("c", "2026-11-03", "E1", 100.0, FILL_RIDE_ONLY, null),
+                UsageEntry(
+                    "c", "2026-11-03", "E1", 100.0, FILL_PARTIAL_CHARGE, 1.0,
+                    includeInMileage = false,
+                ),
             ),
             maintenanceEntries = emptyList(),
             priceHistory = emptyList(),

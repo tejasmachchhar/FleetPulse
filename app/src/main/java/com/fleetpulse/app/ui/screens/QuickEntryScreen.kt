@@ -40,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,7 @@ import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.CalcEngine
+import com.fleetpulse.app.domain.BatterySoc
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EntryDefaults
 import com.fleetpulse.app.domain.EvalOptions
@@ -182,8 +184,23 @@ fun QuickEntryScreen(
     var voltsAfter by rememberSaveable(isEdit) {
         mutableStateOf(existing?.voltsAfter?.let { NumberText.plain(it) } ?: "")
     }
+    // Dashboard SoC is offered only when the vehicle's own reference record
+    // advertises a battery-electric / plug-in powertrain. It stays optional.
+    val socSupported = BatterySoc.supportsDashboardSoc(vehicle)
+    var socBefore by rememberSaveable(isEdit, vehicleId) {
+        mutableStateOf(existing?.socBefore?.let { NumberText.plain(it) } ?: "")
+    }
+    var socAfter by rememberSaveable(isEdit, vehicleId) {
+        mutableStateOf(existing?.socAfter?.let { NumberText.plain(it) } ?: "")
+    }
     var unitPrice by rememberSaveable(isEdit) {
         mutableStateOf(existing?.unitPrice?.let { NumberText.plain(it) } ?: "")
+    }
+    // A price typed (or cleared) by the person must never be overwritten by a
+    // later date/vehicle change. New entries start with the effective tariff
+    // prefilled below.
+    var priceEdited by rememberSaveable(isEdit, vehicleId) {
+        mutableStateOf(existing?.unitPrice != null)
     }
     // Offered only when the person types a price; bumped by the amount/price
     // helper too, so a derived price can also become the default.
@@ -317,9 +334,29 @@ fun QuickEntryScreen(
         CalcEngine.getEffectivePrice(vehicle.energySource, date, state.priceHistory)
     }
 
+    // Prefill the latest applicable tariff for a new log. The field stays
+    // editable: typing a different price marks it as an override and later
+    // date/vehicle changes leave it alone. Missing history stays blank.
+    LaunchedEffect(effectivePrice, vehicleId, isEdit, isRideOnly, isEv) {
+        if (isEdit || isRideOnly || priceEdited) return@LaunchedEffect
+        val text = effectivePrice?.let { NumberText.plain(it) } ?: ""
+        if (unitPrice != text) unitPrice = text
+        if (!isEv && text.isNotBlank()) {
+            val order = petrolManualOrder.split(',').filter { it.isNotBlank() }.toMutableList()
+            if ("price" !in order) {
+                order.add("price")
+                petrolManualOrder = order.takeLast(2).joinToString(",")
+            }
+            if (NumberText.parse(energyAdded) != null) {
+                recalcPetrolFromManualFields(petrolManualOrder.split(',').filter { it.isNotBlank() })
+            }
+        }
+    }
+
     val draft = remember(
         existing, vehicleId, date, odometer, activeFillType, energyMode, energyAdded,
-        voltsBefore, voltsAfter, unitPrice, remarks, includeInMileage, isRideOnly,
+        voltsBefore, voltsAfter, socBefore, socAfter, unitPrice, remarks, includeInMileage, isRideOnly,
+        socSupported,
     ) {
         UsageEntry(
             id = existing?.id ?: "preview-entry",
@@ -335,6 +372,16 @@ fun QuickEntryScreen(
             },
             voltsBefore = if (isEv && energyMode == "voltage" && !isRideOnly) NumberText.parse(voltsBefore) else null,
             voltsAfter = if (isEv && energyMode == "voltage" && !isRideOnly && !isFull) NumberText.parse(voltsAfter) else null,
+            socBefore = if (isEv && energyMode == "voltage" && socSupported && !isRideOnly) {
+                NumberText.parse(socBefore)
+            } else {
+                null
+            },
+            socAfter = if (isEv && energyMode == "voltage" && socSupported && !isRideOnly && !isFull) {
+                NumberText.parse(socAfter)
+            } else {
+                null
+            },
             unitPrice = if (isRideOnly) null else NumberText.parse(unitPrice),
             remarks = remarks.trim(),
             isSample = false,
@@ -366,9 +413,22 @@ fun QuickEntryScreen(
         (unitPrice.isBlank() || (NumberText.parse(unitPrice) ?: 0.0) > 0.0) &&
         (petrolAmount.isBlank() || (NumberText.parse(petrolAmount) ?: 0.0) > 0.0)
     val hoursValue = NumberText.parse(hoursUsed)
-    val canSave = !saving && (odoValue != null || (vehicleUsesHours && hoursValue != null)) && !duplicateOdo && petrolValuesValid &&
+    val socValidation = if (isEv && socSupported && !isRideOnly) {
+        BatterySoc.validate(
+            before = NumberText.parse(socBefore),
+            after = NumberText.parse(socAfter),
+            isFullCharge = isFull,
+        )
+    } else {
+        null
+    }
+    val socValuesValid = socValidation?.errors.isNullOrEmpty()
+    val hasBatteryInput = NumberText.parse(voltsBefore) != null ||
+        (socSupported && NumberText.parse(socBefore) != null)
+    val canSave = !saving && (odoValue != null || (vehicleUsesHours && hoursValue != null)) && !duplicateOdo &&
+        petrolValuesValid && socValuesValid &&
         (isRideOnly || (if (isEv && energyMode == "meter") NumberText.parse(energyAdded)?.let { it > 0 } == true
-        else if (isEv) NumberText.parse(voltsBefore) != null
+        else if (isEv) hasBatteryInput
         else NumberText.parse(energyAdded)?.let { it > 0 } == true)) &&
         preview?.status != "ERROR"
 
@@ -618,11 +678,49 @@ fun QuickEntryScreen(
                                     placeholder = "e.g. 67.3",
                                 )
                             }
+                            if (socSupported) {
+                                Text(
+                                    "Dashboard battery % (optional)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                DecimalField(
+                                    "Battery % before charge",
+                                    socBefore,
+                                    { socBefore = it },
+                                    suffix = "%",
+                                    placeholder = "e.g. 20",
+                                )
+                                if (!isFull) {
+                                    DecimalField(
+                                        "Battery % after charge",
+                                        socAfter,
+                                        { socAfter = it },
+                                        suffix = "%",
+                                        placeholder = "e.g. 80",
+                                    )
+                                }
+                                Text(
+                                    "When entered, the dashboard reading is used for that side; the voltage " +
+                                        "estimate is kept for comparison. Leave blank to use voltage only.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                socValidation?.errors?.forEach { message ->
+                                    Text(
+                                        message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = FleetRed,
+                                    )
+                                }
+                            }
                             Text(
                                 if (isFull) {
-                                    "A full charge is treated as 100%. Battery % before charge comes from the voltage calibration curve."
+                                    "A full charge is treated as 100%. Battery % before charge comes from the " +
+                                        "dashboard reading when entered, otherwise from the voltage calibration curve."
                                 } else {
-                                    "Both voltages are converted to % using this vehicle's calibration curve."
+                                    "Voltages are converted to % using this vehicle's calibration curve. " +
+                                        "Dashboard percentages override that estimate when provided."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -659,7 +757,10 @@ fun QuickEntryScreen(
                         DecimalField(
                             if (isEv) "Unit price (optional)" else "Unit price (₹/L, optional)",
                             unitPrice,
-                            { if (isEv) unitPrice = it else updatePetrolField("price", it) },
+                            {
+                                priceEdited = true
+                                if (isEv) unitPrice = it else updatePetrolField("price", it)
+                            },
                             suffix = if (isEv) "₹/kWh" else "₹/L",
                             placeholder = effectivePrice?.let { formatNum(it, 2) } ?: "No tariff configured",
                         )
@@ -679,8 +780,9 @@ fun QuickEntryScreen(
                             }
                         }
                         Text(
-                            "Leave blank to use the historical tariff effective on $date" +
-                                (effectivePrice?.let { ": ${formatINR(it, 2)} per ${if (isEv) "kWh" else "litre"}" } ?: ""),
+                            "Prefilled with the ${vehicle.energySource} tariff effective on $date" +
+                                (effectivePrice?.let { ": ${formatINR(it, 2)} per ${if (isEv) "kWh" else "litre"}" } ?: " — none configured") +
+                                ". Edit or clear the field to override it for this entry only.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

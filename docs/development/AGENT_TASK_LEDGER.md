@@ -278,6 +278,32 @@ its files — coordinate via a new note in your own entry or ask the user.
 - **Docs updated:** `README.md`
 - **Outstanding risks / notes:** preserved all existing verified sections (tech stack, install, verification, contributing, license, disclaimer); did not touch app source, screenshots, or unrelated files; staged only `README.md`; not pushed.
 
+### AGENT-20261211-CHUNK1 — Usage logging & calculation integrity (Chunk 1)
+- **Agent/session:** OpenCode Mobile session (Chunk 1 implementation)
+- **Status:** Completed (pending commit record)
+- **Started:** 2026-12-11 (UTC)
+- **Branch:** `main`
+- **Files in scope:**
+  - `app/src/main/java/com/fleetpulse/app/data/db/Entities.kt`, `FleetDatabase.kt`, `app/schemas/` (schema v6)
+  - `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt` (migration registration)
+  - `app/src/main/java/com/fleetpulse/app/domain/` — `CalcEngine.kt`, new `BatterySoc.kt`, `VehicleSpecs.kt`, `UsageImport.kt`, `EntryDefaults.kt`
+  - `app/src/main/java/com/fleetpulse/app/data/backup/BackupManager.kt`
+  - `app/src/main/java/com/fleetpulse/app/data/repo/FleetRepository.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/QuickEntryScreen.kt`, `UsageLogScreen.kt`, new `UsageImportDialog.kt`
+  - `app/src/main/java/com/fleetpulse/app/MainActivity.kt` (Usage Log host signature)
+  - tests under `app/src/test/java/com/fleetpulse/app/`
+  - `docs/DATABASE_SCHEMA.md`, `docs/CALCULATION_LOGIC.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `README.md`, `CHANGELOG.md`, this ledger
+- **Objective:** Chunk 1 only — optional battery % inputs, Ride Only exclusion from efficiency/cost calculations, latest-tariff unit-price prefill, vehicle-specific plausible-range validation, and a local JSON usage-log bulk import. No Chunk 2 work.
+- **Depends on:** —
+- **Latest commit:** pending (recorded next)
+- **Tests/verification:**
+  - `:app:testDebugUnitTest` — 230 tests, 0 failures
+  - `:app:lintDebug :app:assembleDebug` — green
+  - New suites: `BatterySocTest` (6), `VehicleSpecsTest` (6), `UsageImportTest` (9), `RideOnlyExclusionTest` (4), `TariffPrefillTest` (4); `BackupManagerTest` +1
+- **Docs updated:** schema v6 / backup v5, calculation semantics, feature registry, codebase index, architecture test count, user guide, README and changelog
+- **Outstanding risks / notes:** schema v6 migration is additive (two nullable SoC columns); backup format bumps to v5 and keeps reading v1–v5. `maxPlausibleDistance` remains only as a documented fallback when reference/vehicle specs are missing. No automated Room migration test and no on-device pass in this session; JVM/lint/build verification only.
+
 <!-- Register new tasks above this line. -->
 
 ---

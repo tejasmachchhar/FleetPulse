@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **5**
+- Current version: **6**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `5.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `6.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -99,6 +99,8 @@ No secondary indices are declared. Queries order by `id`.
 | `energyAdded` | `REAL` | yes | — | Metered wall kWh or petrol litres |
 | `voltsBefore` | `REAL` | yes | — | EV voltage before charging |
 | `voltsAfter` | `REAL` | yes | — | EV voltage after a partial charge |
+| `socBefore` | `REAL` | yes | — | Optional dashboard battery % before charging (0–100) |
+| `socAfter` | `REAL` | yes | — | Optional dashboard battery % after a partial charge (0–100); `null` on a full charge means the engine applies 100% |
 | `unitPrice` | `REAL` | yes | — | Explicit ₹/kWh or ₹/L; overrides tariff |
 | `remarks` | `TEXT` | no | — | Free text; demo rows carry `[SAMPLE]` |
 | `isSample` | `INTEGER` | no | — | Boolean 0/1 |
@@ -117,6 +119,8 @@ Foreign key: `vehicleId` → `vehicles.id` on delete cascade.
 The `includeInMileage` column is the v1→v2 addition. It controls energy/fuel participation and boundary eligibility in the full-to-full calculation, not deletion or expense inclusion. The odometer distance between readings remains real travel and contributes to a stretch.
 
 `distanceKm` and `hoursUsed` are the v2→v3 additions. Both are nullable and **null is meaningful**: `distanceKm = null` tells `CalcEngine` to derive distance from odometer deltas, and `hoursUsed = null` tells the usage log to show the odometer rather than operating hours. Backup restore preserves absent/null values exactly — it never coerces them to `0.0`, because `distanceKm = 0.0` would be read as an explicit zero-kilometre distance and `hoursUsed = 0.0` would replace the odometer with zero operating hours.
+
+`socBefore` and `socAfter` are the v5→v6 additions. Both are nullable and optional. A missing value means "not recorded", never zero: a full charge with `socAfter = null` still evaluates as 100%, but the stored row is not rewritten to claim the person entered a reading.
 
 ### `maintenance_entries`
 
@@ -274,6 +278,17 @@ ALTER TABLE vehicles ADD COLUMN bepHorizonMonths REAL;
 
 All nullable: existing vehicles keep working unchanged, and the break-even estimate only appears once every input and tariff is present.
 
+### Version 5 → 6
+
+Optional dashboard battery percentages for EV charging logs:
+
+```sql
+ALTER TABLE usage_entries ADD COLUMN socBefore REAL;
+ALTER TABLE usage_entries ADD COLUMN socAfter REAL;
+```
+
+Both columns are nullable, so every existing usage row keeps its exact voltage or metered-kWh behaviour. No value is backfilled or invented: `null` means the person did not record a dashboard percentage. The migration is additive and does not touch any other table.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -283,6 +298,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_2_3,
         FleetDatabase.MIGRATION_3_4,
         FleetDatabase.MIGRATION_4_5,
+        FleetDatabase.MIGRATION_5_6,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
@@ -310,7 +326,7 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 
 ## Backup mapping
 
-JSON v4 (`format: "fleetpulse-backup"`, `version: 4`) maps to the tables as follows:
+JSON v5 (`format: "fleetpulse-backup"`, `version: 5`) maps to the tables as follows:
 
 | JSON section | Table |
 |---|---|
@@ -321,9 +337,9 @@ JSON v4 (`format: "fleetpulse-backup"`, `version: 4`) maps to the tables as foll
 | `data.calibration` | `calibration_points` |
 | `data.settings` | `app_settings` |
 
-`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files.
+`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings.
 
-Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
+Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
 The backup writer identifies itself with:
 

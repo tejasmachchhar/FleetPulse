@@ -50,7 +50,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 4
+    const val VERSION = 5
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -160,6 +160,8 @@ object BackupManager {
                 energyAdded = o.nullableDouble("energyAdded"),
                 voltsBefore = o.nullableDouble("voltsBefore"),
                 voltsAfter = o.nullableDouble("voltsAfter"),
+                socBefore = o.nullableDouble("socBefore"),
+                socAfter = o.nullableDouble("socAfter"),
                 unitPrice = o.nullableDouble("unitPrice"),
                 remarks = o.optString("remarks", ""),
                 isSample = o.optBoolean("isSample", false),
@@ -382,6 +384,8 @@ object BackupManager {
         put("energyAdded", u.energyAdded ?: JSONObject.NULL)
         put("voltsBefore", u.voltsBefore ?: JSONObject.NULL)
         put("voltsAfter", u.voltsAfter ?: JSONObject.NULL)
+        put("socBefore", u.socBefore ?: JSONObject.NULL)
+        put("socAfter", u.socAfter ?: JSONObject.NULL)
         put("unitPrice", u.unitPrice ?: JSONObject.NULL)
         put("includeInMileage", u.includeInMileage)
         put("remarks", u.remarks); put("isSample", u.isSample); put("createdAt", u.createdAt)

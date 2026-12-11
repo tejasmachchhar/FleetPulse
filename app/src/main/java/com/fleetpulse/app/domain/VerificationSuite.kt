@@ -203,7 +203,8 @@ object VerificationSuite {
             ),
             usageEntries = listOf(
                 UsageEntry("t1", "2026-11-01", "Vp1", 0.0, FILL_FULL_CHARGE, 2.0),
-                UsageEntry("t2", "2026-11-05", "Vp1", 100.0, FILL_RIDE_ONLY, null),
+                UsageEntry("t2", "2026-11-02", "Vp1", 40.0, FILL_RIDE_ONLY, null),
+                UsageEntry("t3", "2026-11-05", "Vp1", 100.0, FILL_PARTIAL_CHARGE, 1.0),
             ),
             maintenanceEntries = emptyList(),
             priceHistory = sample.priceHistory,
@@ -214,9 +215,9 @@ object VerificationSuite {
             .periodStatsByVehicle.getValue("Vp1")
         check(
             "Provisional efficiency — labelled, never verified",
-            "Provisional · 50.0 km/kWh",
+            "Provisional · 33.3 km/kWh",
             "${prov.efficiencyBasis} · ${f1(prov.provisionalEfficiency)} km/kWh",
-            prov.efficiencyBasis == "Provisional" && f1(prov.provisionalEfficiency) == "50.0" &&
+            prov.efficiencyBasis == "Provisional" && f1(prov.provisionalEfficiency) == "33.3" &&
                 prov.verifiedEfficiency == null,
         )
 

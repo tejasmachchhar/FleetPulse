@@ -6,6 +6,7 @@ import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.FILL_PARTIAL_CHARGE
+import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
@@ -61,7 +62,15 @@ data class EvaluatedUsage(
     val energySource: String,
     val pctBefore: Double?,
     val pctAfter: Double?,
+    /** Physical odometer delta, kept for history and display. */
     val distance: Double,
+    /**
+     * Distance that participates in efficiency / cost-per-km ratios. Ride-only
+     * records contribute 0; the odometer gap they represent is attributed to
+     * the next non-ride-only reading so a full-to-full stretch is never
+     * understated.
+     */
+    val mileageDistance: Double = 0.0,
     val trackingHours: Double = 0.0,
     val energyUsed: Double,
     val basis: String?,
@@ -106,7 +115,10 @@ data class VehicleAllTimeStats(
 data class PeriodStats(
     val vehicle: Vehicle,
     val entriesCount: Int,
+    /** Physical distance in the period, including Ride-only records. */
     val distance: Double,
+    /** Distance used for efficiency and per-km cost denominators. */
+    val mileageDistance: Double = 0.0,
     val trackingHours: Double = 0.0,
     val energyAdded: Double,
     val measuredEnergy: Double,
@@ -453,6 +465,9 @@ object CalcEngine {
             list.sortWith(compareBy({ it.first.date }, { it.second }))
 
             var prevOdo = vehicle?.initialOdometer ?: 0.0
+            var prevMileageOdo = vehicle?.initialOdometer ?: 0.0
+            var mileageReadingCount = 0
+            var partialsSinceFull = 0
             var hasPrevFull = false
             var accDistSinceFull = 0.0
             var accEnergySinceFull = 0.0
@@ -462,13 +477,26 @@ object CalcEngine {
 
             for (i in list.indices) {
                 val e = list[i].first
+                val isRideOnly = e.fillType == FILL_RIDE_ONLY
                 val errors = mutableListOf<String>()
                 val checks = mutableListOf<String>()
                 var distance = 0.0
+                var mileageDistance = 0.0
                 var trackingHours = 0.0
                 val odoNum = e.odometer
                 val explicitDistance = e.distanceKm
                 val hoursUsed = e.hoursUsed
+                val plausibleRange = vehicle?.let {
+                    VehicleSpecs.plausibleRange(it, settings, partialsSinceFull)
+                }
+                val plausibleKm = plausibleRange?.km ?: settings.maxPlausibleDistance
+
+                fun rangeMessage(gap: Double): String {
+                    val limit = plausibleRange?.let { r ->
+                        "${fmt(r.km)} km (${r.basis})"
+                    } ?: "${fmt(plausibleKm)} km (configured fallback)"
+                    return "Distance gap (${fmt1(gap)} km) exceeds the plausible range for this vehicle: $limit."
+                }
 
                 if (e.date.isBlank() || vehicle == null) {
                     errors.add("Missing mandatory fields (Date or Vehicle)")
@@ -485,16 +513,24 @@ object CalcEngine {
                 } else if (explicitDistance != null && usesDistance) {
                     distance = explicitDistance
                     if (distance < 0) errors.add("Distance is negative.")
-                    if (i == 0 && distance > settings.maxPlausibleDistance) {
-                        checks.add("First explicit distance entry exceeds the configured maximum plausible distance.")
+                    if (i == 0 && distance > plausibleKm) {
+                        checks.add(
+                            "First explicit distance entry (${fmt1(distance)} km) exceeds the plausible range " +
+                                "for this vehicle: ${plausibleRange?.let { "${fmt(it.km)} km (${it.basis})" } ?: "${fmt(plausibleKm)} km"}.",
+                        )
                     }
+                    if (!isRideOnly) mileageDistance = distance
                 } else if (odoNum != null && !odoNum.isNaN() && usesDistance) {
                     if (i == 0) {
                         val diff = odoNum - vehicle.initialOdometer
                         if (diff < 0) {
                             errors.add("Odometer (${fmt1(odoNum)}) is below Initial Odometer (${fmt(vehicle.initialOdometer)})")
-                        } else if (diff > settings.maxPlausibleDistance) {
-                            checks.add("First entry is far above the Initial Odometer; used as 0 km.")
+                        } else if (diff > plausibleKm) {
+                            checks.add(
+                                "First entry is ${fmt1(diff)} km above the Initial Odometer, beyond the " +
+                                    "plausible range (${fmt(plausibleKm)} km); it is used as the 0 km baseline. " +
+                                    "Correct the initial odometer or the reading if that is wrong.",
+                            )
                             distance = 0.0
                         } else {
                             distance = diff
@@ -506,10 +542,18 @@ object CalcEngine {
                         } else {
                             distance = diff
                             if (diff == 0.0) checks.add("Duplicate odometer reading (0 km since previous entry)")
-                            if (diff > settings.maxPlausibleDistance) {
-                                checks.add("Distance gap (${fmt1(diff)} km) exceeds max plausible distance (${fmt(settings.maxPlausibleDistance)} km)")
-                            }
+                            if (!isRideOnly && diff > plausibleKm) checks.add(rangeMessage(diff))
                         }
+                    }
+                    if (!isRideOnly && errors.isEmpty()) {
+                        mileageDistance = if (mileageReadingCount == 0) {
+                            val diff = odoNum - vehicle.initialOdometer
+                            if (diff < 0 || diff > plausibleKm) 0.0 else diff
+                        } else {
+                            (odoNum - prevMileageOdo).coerceAtLeast(0.0)
+                        }
+                        prevMileageOdo = odoNum
+                        mileageReadingCount++
                     }
                 } else if (!usesDistance && (odoNum == null || odoNum.isNaN())) {
                     errors.add("Missing mandatory fields (Odometer)")
@@ -525,6 +569,13 @@ object CalcEngine {
                     }
                 }
 
+                // A partial refill does not reset the full-to-full interval, so
+                // the next reading may legitimately be several tank ranges away.
+                when (e.fillType) {
+                    FILL_FULL_CHARGE, FILL_FULL_TANK -> partialsSinceFull = 0
+                    FILL_PARTIAL_CHARGE, FILL_PARTIAL_REFILL -> partialsSinceFull++
+                }
+
                 // Energy calculation
                 var pctBefore: Double? = null
                 var pctAfter: Double? = null
@@ -532,51 +583,102 @@ object CalcEngine {
                 var basis: String? = null
 
                 if (vehicle != null && vehicle.energySource == SOURCE_ELECTRICITY) {
+                    val isFullCharge = e.fillType == FILL_FULL_CHARGE
+                    val socSupported = BatterySoc.supportsDashboardSoc(vehicle)
+                    val soc = BatterySoc.validate(e.socBefore, e.socAfter, isFullCharge)
+                    errors.addAll(soc.errors)
+                    val socBefore = if (socSupported) e.socBefore else null
+                    val socAfter = if (socSupported) e.socAfter else null
+                    if (!socSupported && (e.socBefore != null || e.socAfter != null)) {
+                        checks.add(
+                            "Battery % is not advertised by this vehicle's reference data; " +
+                                "metered kWh or voltage is used instead.",
+                        )
+                    }
+
+                    var voltsPctBefore: Double? = null
+                    var voltsPctAfter: Double? = null
+                    var voltsMissingCurve = false
+                    if (e.voltsBefore != null) {
+                        val vb = interpolateVoltage(vehicleId, e.voltsBefore!!, state.calibration)
+                        if (vb.missingCurve) {
+                            voltsMissingCurve = true
+                        } else {
+                            voltsPctBefore = vb.percent
+                            if (vb.outOfRange) {
+                                checks.add("Volts Before (${fmt(e.voltsBefore)} V) is outside calibration range")
+                            }
+                        }
+                    }
+                    if (e.voltsAfter != null) {
+                        val va = interpolateVoltage(vehicleId, e.voltsAfter!!, state.calibration)
+                        if (va.missingCurve) {
+                            voltsMissingCurve = true
+                        } else {
+                            voltsPctAfter = va.percent
+                            if (va.outOfRange) {
+                                checks.add("Volts After (${fmt(e.voltsAfter)} V) is outside calibration range")
+                            }
+                        }
+                    }
+
                     if (e.fillType == FILL_RIDE_ONLY) {
                         energyUsed = 0.0
                         basis = null
-                    } else if (e.energyAdded != null && e.energyAdded > 0) {
-                        energyUsed = e.energyAdded!!
-                        basis = BASIS_MEASURED
-                        val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
-                        val maxWall = ((vehicle.batteryCapacity ?: 3.0) / eff) * 1.15
-                        if (energyUsed > maxWall) {
-                            checks.add("Energy added (${fmt2(energyUsed)} kWh) exceeds battery wall capacity")
-                        }
-                    } else if (e.voltsBefore != null) {
-                        val vb = interpolateVoltage(vehicleId, e.voltsBefore!!, state.calibration)
-                        if (vb.missingCurve) {
-                            errors.add("Missing voltage calibration curve for this vehicle")
-                        } else {
-                            pctBefore = vb.percent
-                            if (vb.outOfRange) checks.add("Volts Before (${fmt(e.voltsBefore)}) V) is outside calibration range")
-                            if (e.fillType == FILL_FULL_CHARGE) {
-                                pctAfter = 100.0
-                            } else if (e.fillType == FILL_PARTIAL_CHARGE) {
-                                if (e.voltsAfter != null) {
-                                    val va = interpolateVoltage(vehicleId, e.voltsAfter!!, state.calibration)
-                                    pctAfter = va.percent
-                                    if (va.outOfRange) checks.add("Volts After (${fmt(e.voltsAfter)} V) is outside calibration range")
-                                } else {
-                                    errors.add("Partial charge without meter requires Volts After")
-                                }
-                            }
-                            if (pctBefore != null && pctAfter != null) {
-                                if (pctAfter!! < pctBefore!!) {
-                                    errors.add(
-                                        "Battery % after charge (${fmt0(pctAfter!!)}%) is lower than before charge " +
-                                            "(${fmt0(pctBefore!!)}%)",
-                                    )
-                                } else {
-                                    val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
-                                    energyUsed = ((pctAfter!! - pctBefore!!) / 100.0) *
-                                        ((vehicle.batteryCapacity ?: 0.0) / eff)
-                                    basis = BASIS_ESTIMATED
-                                }
-                            }
-                        }
+                        pctBefore = null
+                        pctAfter = null
                     } else {
-                        errors.add("Enter either metered kWh or Volts Before")
+                        // Dashboard percentages win over the voltage estimate for
+                        // that side; the other side still falls back to voltage.
+                        pctBefore = socBefore ?: voltsPctBefore
+                        pctAfter = when {
+                            isFullCharge -> 100.0
+                            socAfter != null -> socAfter
+                            else -> voltsPctAfter
+                        }
+                        BatterySoc.compatibilityNote(voltsPctBefore, socBefore, "before charge")
+                            ?.let { checks.add(it) }
+                        BatterySoc.compatibilityNote(voltsPctAfter, socAfter, "after charge")
+                            ?.let { checks.add(it) }
+
+                        if (e.energyAdded != null && e.energyAdded > 0) {
+                            energyUsed = e.energyAdded!!
+                            basis = BASIS_MEASURED
+                            val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
+                            val maxWall = ((vehicle.batteryCapacity ?: 3.0) / eff) * 1.15
+                            if (energyUsed > maxWall) {
+                                checks.add("Energy added (${fmt2(energyUsed)} kWh) exceeds battery wall capacity")
+                            }
+                        } else if (pctBefore == null) {
+                            when {
+                                e.voltsBefore != null && voltsMissingCurve ->
+                                    errors.add("Missing voltage calibration curve for this vehicle")
+                                e.socBefore != null && !socSupported ->
+                                    errors.add(
+                                        "Battery % is not supported by this vehicle's reference data; " +
+                                            "enter metered kWh or Volts Before.",
+                                    )
+                                else -> errors.add("Enter either metered kWh, Battery % before, or Volts Before")
+                            }
+                        } else if (pctAfter == null) {
+                            errors.add(
+                                if (isFullCharge) {
+                                    "A full charge needs Battery % before or Volts Before."
+                                } else {
+                                    "Partial charge needs Battery % after or Volts After."
+                                },
+                            )
+                        } else if (pctAfter!! < pctBefore!!) {
+                            errors.add(
+                                "Battery % after charge (${fmt0(pctAfter!!)}%) is lower than before charge " +
+                                    "(${fmt0(pctBefore!!)}%)",
+                            )
+                        } else {
+                            val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
+                            energyUsed = ((pctAfter!! - pctBefore!!) / 100.0) *
+                                ((vehicle.batteryCapacity ?: 0.0) / eff)
+                            basis = BASIS_ESTIMATED
+                        }
                     }
                 } else if (vehicle != null && vehicle.energySource == SOURCE_PETROL) {
                     if (e.fillType == FILL_RIDE_ONLY) {
@@ -585,9 +687,10 @@ object CalcEngine {
                     } else if (e.energyAdded != null && e.energyAdded > 0) {
                         energyUsed = e.energyAdded!!
                         basis = BASIS_MEASURED
-                        if ((vehicle.tankCapacity ?: 0.0) > 0 && energyUsed > vehicle.tankCapacity!! * 1.05) {
+                        val tank = VehicleSpecs.tankLiters(vehicle)
+                        if (tank != null && tank > 0 && energyUsed > tank * 1.05) {
                             checks.add(
-                                "Petrol quantity (${fmt2(energyUsed)} L) exceeds tank capacity (${fmt(vehicle.tankCapacity!!)} L)",
+                                "Petrol quantity (${fmt2(energyUsed)} L) exceeds tank capacity (${fmt(tank)} L)",
                             )
                         }
                     } else {
@@ -634,7 +737,7 @@ object CalcEngine {
                             stretchValidPossible = true
                         }
                     } else {
-                        accDistSinceFull += distance
+                        accDistSinceFull += mileageDistance
                         // Excluded entries keep their distance and cost but never
                         // contribute fuel/energy to the mileage denominator.
                         if (e.includeInMileage) {
@@ -704,6 +807,7 @@ object CalcEngine {
                     pctBefore = pctBefore,
                     pctAfter = pctAfter,
                     distance = distance,
+                    mileageDistance = mileageDistance,
                     trackingHours = trackingHours,
                     energyUsed = energyUsed,
                     basis = basis,
@@ -893,6 +997,9 @@ object CalcEngine {
             }
 
             val distance = pLogs.sumOf { it.distance }
+            // Ride-only records remain visible in history but never act as a
+            // ratio input; this denominator mirrors the stretch measurement.
+            val mileageDistance = pLogs.sumOf { it.mileageDistance }
             val energyAdded = pLogs.sumOf { it.energyUsed }
             // Expenses always include every saved entry, but a provisional
             // efficiency denominator must respect the eligibility control.
@@ -914,8 +1021,8 @@ object CalcEngine {
             val estimatedVerifiedEnergy = estimatedStretches.sumOf { it.stretchEnergy ?: 0.0 }
 
             val verifiedEfficiency = if (verifiedEnergy > 0) verifiedDistance / verifiedEnergy else null
-            val provisionalEfficiency = if (distance > 0 && eligibleEnergy > 0) {
-                distance / eligibleEnergy
+            val provisionalEfficiency = if (mileageDistance > 0 && eligibleEnergy > 0) {
+                mileageDistance / eligibleEnergy
             } else {
                 null
             }
@@ -926,7 +1033,7 @@ object CalcEngine {
                 else -> "Not enough data"
             }
 
-            val simpleEnergyCostPerKm = if (distance > 0) energySpend / distance else null
+            val simpleEnergyCostPerKm = if (mileageDistance > 0) energySpend / mileageDistance else null
             val verifiedEnergyCostPerKm = if (verifiedDistance > 0) verifiedEnergyCost / verifiedDistance else null
             val energyCostPerKmUsed = verifiedEnergyCostPerKm ?: simpleEnergyCostPerKm
             val energyCostBasis = when {
@@ -936,7 +1043,7 @@ object CalcEngine {
             }
 
             val batteryWearCostPerKm = allTime.batteryWearCostPerKm
-            val batteryWearInPeriod = distance * batteryWearCostPerKm
+            val batteryWearInPeriod = mileageDistance * batteryWearCostPerKm
             val runningCostPerKm = energyCostPerKmUsed?.plus(batteryWearCostPerKm)
             val totalRunningCost = energySpend + batteryWearInPeriod
 
@@ -946,7 +1053,7 @@ object CalcEngine {
                     it.entry.date <= periodBounds.end
             }
             val maintenanceSpend = pMaint.sumOf { it.entry.amount }
-            val maintenanceCostPerKm = if (distance > 0) maintenanceSpend / distance else null
+            val maintenanceCostPerKm = if (mileageDistance > 0) maintenanceSpend / mileageDistance else null
             val allInCostPerKm = if (runningCostPerKm != null && maintenanceCostPerKm != null) {
                 runningCostPerKm + maintenanceCostPerKm
             } else {
@@ -962,6 +1069,7 @@ object CalcEngine {
                 vehicle = v,
                 entriesCount = pLogs.size,
                 distance = distance,
+                mileageDistance = mileageDistance,
                 trackingHours = pLogs.sumOf { it.trackingHours },
                 energyAdded = energyAdded,
                 measuredEnergy = measuredEnergy,
@@ -1085,21 +1193,22 @@ object CalcEngine {
         val wear = stats.sumOf { it.batteryWearInPeriod }
         val running = electricity + petrol + wear
         val maintenance = stats.sumOf { it.maintenanceSpend }
+        val mileageDistance = stats.sumOf { it.mileageDistance }
 
-        val withBasis = stats.filter { it.runningCostPerKm != null && it.distance > 0 }
-        val basisDist = withBasis.sumOf { it.distance }
-        val avgCost = if (basisDist > 0) withBasis.sumOf { (it.runningCostPerKm ?: 0.0) * it.distance } / basisDist else null
+        val withBasis = stats.filter { it.runningCostPerKm != null && it.mileageDistance > 0 }
+        val basisDist = withBasis.sumOf { it.mileageDistance }
+        val avgCost = if (basisDist > 0) withBasis.sumOf { (it.runningCostPerKm ?: 0.0) * it.mileageDistance } / basisDist else null
 
         val mostEconomical = stats
-            .filter { it.runningCostPerKm != null && it.distance > 0 }
+            .filter { it.runningCostPerKm != null && it.mileageDistance > 0 }
             .minByOrNull { it.runningCostPerKm ?: Double.MAX_VALUE }
 
-        val evStats = stats.filter { it.isElectric && it.runningCostPerKm != null && it.distance > 0 }
-        val petStats = stats.filter { !it.isElectric && it.runningCostPerKm != null && it.distance > 0 }
-        val evDist = evStats.sumOf { it.distance }
-        val petDist = petStats.sumOf { it.distance }
-        val evCost = if (evDist > 0) evStats.sumOf { (it.runningCostPerKm ?: 0.0) * it.distance } / evDist else null
-        val petCost = if (petDist > 0) petStats.sumOf { (it.runningCostPerKm ?: 0.0) * it.distance } / petDist else null
+        val evStats = stats.filter { it.isElectric && it.runningCostPerKm != null && it.mileageDistance > 0 }
+        val petStats = stats.filter { !it.isElectric && it.runningCostPerKm != null && it.mileageDistance > 0 }
+        val evDist = evStats.sumOf { it.mileageDistance }
+        val petDist = petStats.sumOf { it.mileageDistance }
+        val evCost = if (evDist > 0) evStats.sumOf { (it.runningCostPerKm ?: 0.0) * it.mileageDistance } / evDist else null
+        val petCost = if (petDist > 0) petStats.sumOf { (it.runningCostPerKm ?: 0.0) * it.mileageDistance } / petDist else null
         val savings = if (evCost != null && petCost != null && evDist > 0) (petCost - evCost) * evDist else null
 
         return FleetTotals(
@@ -1116,7 +1225,7 @@ object CalcEngine {
             petrolCostPerKm = petCost,
             evCostPerKm = evCost,
             maintenanceSpend = maintenance,
-            maintenancePerKm = if (distance > 0) maintenance / distance else null,
+            maintenancePerKm = if (mileageDistance > 0) maintenance / mileageDistance else null,
         )
     }
 

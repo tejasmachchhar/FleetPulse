@@ -69,9 +69,12 @@ fun UsageLogScreen(
     onEditEntry: (String) -> Unit,
     onDeleteEntry: (String) -> Unit,
     onReportProblem: () -> Unit,
+    onPreviewImport: (String) -> Result<com.fleetpulse.app.domain.UsageImportPreview>,
+    onCommitImport: (com.fleetpulse.app.domain.UsageImportPreview) -> Unit,
 ) {
     var statusFilter by remember { mutableStateOf("ALL") }
     var pendingDelete by remember { mutableStateOf<EvaluatedUsage?>(null) }
+    var showImport by remember { mutableStateOf(false) }
 
     val filtered = evaluated
         .filter { selectedVehicle == "ALL" || it.entry.vehicleId == selectedVehicle }
@@ -99,6 +102,9 @@ fun UsageLogScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
+                    }
+                    TextButton(onClick = { showImport = true }) {
+                        Text("Import")
                     }
                     TextButton(onClick = { onAdd(selectedVehicle.takeIf { it != "ALL" }) }) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
@@ -200,6 +206,15 @@ fun UsageLogScreen(
             destructive = true,
             onConfirm = { onDeleteEntry(row.entry.id) },
             onDismiss = { pendingDelete = null },
+        )
+    }
+
+    if (showImport) {
+        UsageImportDialog(
+            vehicles = vehicles,
+            onPreview = onPreviewImport,
+            onCommit = onCommitImport,
+            onDismiss = { showImport = false },
         )
     }
 }

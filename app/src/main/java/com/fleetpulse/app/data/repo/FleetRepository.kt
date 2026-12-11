@@ -52,6 +52,17 @@ class FleetRepository(private val db: FleetDatabase) {
 
     // Usage --------------------------------------------------------------
     suspend fun saveUsage(entry: UsageEntry) = db.usageDao().upsert(entry)
+
+    /**
+     * Appends a whole import in one transaction. Existing rows are never
+     * touched; a partial write cannot happen because either every entry in
+     * this list is stored or the transaction rolls back.
+     */
+    suspend fun appendUsage(entries: List<UsageEntry>) {
+        if (entries.isEmpty()) return
+        db.withTransaction { db.usageDao().upsertAll(entries) }
+    }
+
     suspend fun deleteUsage(id: String) = db.usageDao().deleteById(id)
     suspend fun sampleUsageCount(): Int = db.usageDao().sampleCount()
 

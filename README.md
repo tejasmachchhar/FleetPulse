@@ -389,7 +389,7 @@ Backup format:
 ```json
 {
   "format": "fleetpulse-backup",
-  "version": 4,
+  "version": 5,
   "exportedAt": "2026-11-30T10:00:00Z",
   "data": {
     "vehicles": [],
@@ -402,7 +402,7 @@ Backup format:
 }
 ```
 
-Each usage entry may carry `"includeInMileage": true|false` (optional). Older files without the field import as `true`. Absent or `null` nullable fields are restored as `null`, never coerced to `0.0` — `distanceKm = null` means "derive from odometer deltas" and coercing it would falsify restored history. The Room schema is at version 5 with non-destructive migrations 1→2 … 4→5.
+Each usage entry may carry `"includeInMileage": true|false` (optional). Older files without the field import as `true`. EV entries may also carry optional `socBefore` / `socAfter` dashboard percentages; older files restore them as `null`, not zero. Absent or `null` nullable fields are restored as `null`, never coerced to `0.0` — `distanceKm = null` means "derive from odometer deltas" and coercing it would falsify restored history. The Room schema is at version 6 with non-destructive migrations 1→2 … 5→6, and the backup format is version 5 while still reading v1–v5.
 
 See [PRIVACY.md](PRIVACY.md) and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full field mapping, migration history, and restore rules.
 
@@ -444,14 +444,19 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **200 tests** (19 files; 141 at the v5.4.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **230 tests** (24 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
 | `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
-| `BackupManagerTest` | 17 | JSON v4 round-trip, legacy import (v1–v4 + web-state), null semantics, rejection |
+| `BackupManagerTest` | 18 | JSON v5 round-trip, legacy import (v1–v4 + web-state), SoC null semantics, rejection |
 | `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
+| `UsageImportTest` | 9 | Versioned usage-log JSON, invalid/duplicate reporting, no mutation of existing history |
+| `BatterySocTest` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and energy derivation |
+| `VehicleSpecsTest` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |
+| `RideOnlyExclusionTest` | 4 | Ride-only rows excluded from ratios, savings and break-even |
+| `TariffPrefillTest` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
 | `AppUpdateRepositoryTest` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttling and cache replay |
 | `FeedbackSupportTest` | 12 | Central links and email, UPI URI, report opt-outs, email drafts, GitHub URL encoding and length guard, safe stack traces, redaction |
 | `TripEstimatorTest` | 12 | Verified → all-time → rated basis selection, charge status, missing inputs, missing tariff |
@@ -468,9 +473,9 @@ The repository's JVM suite contains **200 tests** (19 files; 141 at the v5.4.0 r
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Current working tree (5.5.0 release):
+Current working tree (usage logging & calculation integrity, 2026-12-11):
 
-- `:app:testDebugUnitTest` — 200 tests, 0 failures
+- `:app:testDebugUnitTest` — 230 tests, 0 failures
 - `:app:lintDebug :app:assembleDebug` — green
 
 Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)):

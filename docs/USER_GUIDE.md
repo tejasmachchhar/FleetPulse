@@ -143,7 +143,9 @@ Enter either:
 - **Volts before** — for a full charge; the app interpolates the battery percentage from the calibration curve and uses 100% as the after value; or
 - **Volts before and after** — for a partial charge.
 
-If you use voltage mode, the EV needs calibration points. Without a curve, the entry is an error and cannot be saved as a new entry.
+In voltage mode, optional **Battery % before/after charge** fields appear for vehicles whose reference record identifies a battery-electric or plug-in powertrain. These are dashboard readings, not estimates: when entered they override the voltage-derived percentage for that side, and a large disagreement adds a CHECK note rather than blocking the entry. They must be between 0 and 100, and the after value cannot be lower than the before value. A full charge is 100%; entering a lower after value is an error. Leaving them blank keeps voltage-only behaviour.
+
+If you use voltage mode, the EV needs calibration points unless you enter dashboard percentages for every required side. Without a curve and without percentages, the entry is an error and cannot be saved as a new entry.
 
 ### Petrol refill
 
@@ -153,11 +155,11 @@ Enter the quantity in litres and optionally the unit price or total amount. The 
 - amount + quantity → unit price
 - amount + unit price → quantity
 
-The derived field is labelled. Leaving the unit price blank lets the historical tariff apply automatically. If no tariff is effective on the chosen date, the form says so and offers a shortcut to Settings; the entry can still be saved, but it will not add a cost.
+The derived field is labelled. The unit price is prefilled with the tariff effective on the chosen date. Edit or clear the field to override it for this entry only; a manually edited or cleared price is never overwritten by a later date or vehicle change. If no tariff is effective on the chosen date, the form says so and offers a shortcut to Settings; the entry can still be saved, but it will not add a cost. A missing tariff is never fabricated.
 
 ### Ride/odometer only
 
-Records the odometer and distance without energy or fuel. Use it for a trip reading, a baseline, or a non-refuel event.
+Records the odometer and distance without energy or fuel. Use it for a trip reading, a baseline, or a non-refuel event. The reading stays visible in history and counts in displayed total distance, but it is excluded from km/L, km/kWh, full-to-full mileage, running cost per km, break-even, and EV-vs-petrol savings. The odometer gap it represents is absorbed by the next normal reading, so a stretch that contains a Ride-only row still has the correct distance.
 
 ### Maintenance shortcut
 
@@ -228,6 +230,24 @@ The Usage Log lists records by date.
 - **Edit** opens the same quick-entry form in edit mode.
 - **Delete** asks for confirmation and removes the record.
 - ERROR entries explain what must be fixed. They remain in history but are excluded from calculations.
+
+### Import usage logs from JSON
+
+The Usage Log screen has an **Import** action for adding entries in bulk without retyping them.
+
+1. Open **Import** and copy the generated prompt into any AI chat. The prompt describes the exact versioned schema, the allowed fill types for each vehicle, and which fields are optional. FleetPulse does not call an AI service and needs no API key.
+2. Paste the assistant's JSON reply, or open a `.json` file with Android's document picker.
+3. Press **Preview**. The app validates the whole document and shows every row as **Valid**, **Duplicate**, or **Invalid**, with the reason.
+4. Press **Import** to append only the valid rows.
+
+Rules:
+
+- The envelope must use the `fleetpulse.usage.v1` schema and version `1`.
+- Existing entries are never edited, merged, or deleted. Only new valid rows are appended, in one transaction.
+- Duplicates are matched against history and against earlier rows in the same document by vehicle, date, fill type, and reading (or an explicit ID). Duplicates are skipped and reported; the first copy wins.
+- Invalid rows are skipped with a clear reason. If every row is invalid, nothing is imported; there is no silent partial import.
+- Unknown vehicles, disallowed fill types, dates other than `yyyy-MM-dd`, negative quantities, impossible battery percentages, Ride-only rows carrying energy/price, and battery values on non-electric vehicles are rejected.
+- Imported rows use the current calculation engine and appear in history immediately. They can be edited or deleted like any other entry.
 
 ## Analysis
 
@@ -343,7 +363,7 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
-Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v4. `includeInMileage` is included.
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v5. `includeInMileage` and the optional `socBefore` / `socAfter` readings are included.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 
@@ -353,7 +373,7 @@ Back up regularly. A local database can be lost if the phone is lost, reset, or 
 2. Review the preview: vehicles, usage, maintenance, prices, calibration, and settings.
 3. Confirm the restore.
 
-Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v4 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. A field that is missing, null, or contains the leftover text `null` from an older restore — such as distance on an odometer-based vehicle — is restored as missing, not as `0` or the text `null`, so usage logs keep showing the real odometer and derived distance after a restore.
+Restore replaces the entire local dataset in one transaction. If the write fails, the existing data remains. Import accepts format v5 (and earlier native versions) and the legacy FleetPulse v4 raw state JSON. Old files without `includeInMileage` import as included. Old files without `socBefore` / `socAfter` import those fields as missing, not as zero. A field that is missing, null, or contains the leftover text `null` from an older restore — such as distance on an odometer-based vehicle — is restored as missing, not as `0` or the text `null`, so usage logs keep showing the real odometer and derived distance after a restore.
 
 Importing a backup replaces current data. Export a fresh backup first if you are unsure.
 

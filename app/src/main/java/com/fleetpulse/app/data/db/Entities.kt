@@ -112,6 +112,10 @@ data class UsageEntry(
     val energyAdded: Double? = null,
     val voltsBefore: Double? = null,
     val voltsAfter: Double? = null,
+    /** Dashboard state-of-charge before charging, 0–100. Nullable/optional. */
+    val socBefore: Double? = null,
+    /** Dashboard state-of-charge after charging, 0–100. Nullable/optional. */
+    val socAfter: Double? = null,
     val unitPrice: Double? = null,
     val remarks: String = "",
     val isSample: Boolean = false,
