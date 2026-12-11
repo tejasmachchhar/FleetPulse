@@ -296,7 +296,7 @@ its files — coordinate via a new note in your own entry or ask the user.
   - `docs/DATABASE_SCHEMA.md`, `docs/CALCULATION_LOGIC.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `README.md`, `CHANGELOG.md`, this ledger
 - **Objective:** Chunk 1 only — optional battery % inputs, Ride Only exclusion from efficiency/cost calculations, latest-tariff unit-price prefill, vehicle-specific plausible-range validation, and a local JSON usage-log bulk import. No Chunk 2 work.
 - **Depends on:** —
-- **Latest commit:** pending (recorded next)
+- **Latest commit:** `66b84f39556d3befcd837ce27e793a355de91d63` — `feat(app): usage logging and calculation integrity (Chunk 1)`
 - **Tests/verification:**
   - `:app:testDebugUnitTest` — 230 tests, 0 failures
   - `:app:lintDebug :app:assembleDebug` — green
