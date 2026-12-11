@@ -1,0 +1,531 @@
+package com.fleetpulse.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.data.db.ReserveEvent
+import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.domain.BatteryHealth
+import com.fleetpulse.app.domain.BreakEvenResult
+import com.fleetpulse.app.domain.EfficiencyAlert
+import com.fleetpulse.app.domain.NextEventPrediction
+import com.fleetpulse.app.domain.ReserveMileage
+import com.fleetpulse.app.ui.components.AppDateField
+import com.fleetpulse.app.ui.components.DecimalField
+import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.VehicleDot
+import com.fleetpulse.app.ui.components.formatDate
+import com.fleetpulse.app.ui.components.formatINR
+import com.fleetpulse.app.ui.components.formatNum
+import com.fleetpulse.app.ui.theme.FleetAmber
+import com.fleetpulse.app.ui.theme.FleetGreen
+import com.fleetpulse.app.ui.theme.FleetViolet
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/* ------------------------------------------------------------------------- */
+/* Battery health (SoH)                                                      */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun BatteryHealthCard(vehicle: Vehicle, estimate: BatteryHealth.Estimate) {
+    val confidenceColor = when (estimate.confidence) {
+        BatteryHealth.Confidence.HIGH -> FleetGreen
+        BatteryHealth.Confidence.MEDIUM -> FleetViolet
+        BatteryHealth.Confidence.LOW -> FleetAmber
+        BatteryHealth.Confidence.INSUFFICIENT -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    SectionCard(
+        title = "Battery health · ${vehicle.name}",
+        subtitle = "Estimated state of health (SoH), not a verified measurement",
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                estimate.sohPercent?.let { "${formatNum(it, 1)}%" } ?: "Not available",
+                style = MaterialTheme.typography.headlineSmall,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                color = if (estimate.hasEstimate) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.weight(1f),
+            )
+            AssistChip(
+                onClick = {},
+                label = {
+                    Text(
+                        BatteryHealth.confidenceLabel(estimate.confidence),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+            )
+        }
+        Text(
+            BatteryHealth.confidenceDetail(estimate.confidence),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        LabelValueRow("Basis", estimate.basisLabel)
+        if (estimate.hasEstimate) {
+            estimate.capacityKwh?.let { capacity ->
+                LabelValueRow(
+                    "Estimated capacity",
+                    "${formatNum(capacity, 2)} kWh" + (estimate.ratedCapacityKwh?.let { rated ->
+                        " of ${formatNum(rated, 2)} kWh rated"
+                    } ?: ""),
+                )
+            }
+            LabelValueRow("Charges used", "${estimate.sessionsUsed} wide metered")
+            estimate.spreadPercentagePoints?.let {
+                LabelValueRow("Spread between estimates", "${formatNum(it, 1)} points")
+            }
+        }
+        estimate.rangeRetentionPercent?.let {
+            LabelValueRow("Range retention (calculated)", "${formatNum(it, 1)}% of rated")
+        }
+        LabelValueRow(
+            "Last calibrated",
+            estimate.lastCalibratedAt?.let { millis ->
+                runCatching {
+                    Instant.ofEpochMilli(millis)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate()
+                        .toString()
+                }.getOrNull()?.let { formatDate(it) }
+            } ?: "Not recorded",
+        )
+
+        Text(
+            estimate.explanation,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "SoH is estimated from metered wall kWh and dashboard Battery % over wide charges. " +
+                "Charger loss, temperature, charge taper and BMS rounding all affect the result. " +
+                "Range retention is a calculated comparison with rated range and is not battery health.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Low-efficiency maintenance hint                                           */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun EfficiencyAlertCard(
+    vehicle: Vehicle,
+    result: EfficiencyAlert.Result,
+    onOpenMaintenance: () -> Unit,
+) {
+    SectionCard(
+        title = "Mileage below rated · ${vehicle.name}",
+        subtitle = "A hint to inspect the vehicle, not a maintenance diagnosis",
+        trailing = {
+            TextButton(onClick = onOpenMaintenance) { Text("Maintenance") }
+        },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Default.Warning,
+                contentDescription = null,
+                tint = FleetAmber,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "${formatNum(result.actualEfficiency ?: 0.0, 1)} ${result.unit} verified vs " +
+                    "${formatNum(result.ratedEfficiency ?: 0.0, 1)} ${result.unit} rated",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Text(
+            result.message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LabelValueRow("Shortfall", "${formatNum(result.shortfallPercent ?: 0.0, 1)}%")
+        LabelValueRow("Inspection threshold", "${formatNum(result.thresholdPercent, 0)}%")
+        LabelValueRow("Verified stretches", "${result.recordsUsed}")
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Reserve-to-reserve                                                        */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun ReserveMileageRow(
+    summary: ReserveMileage.Summary,
+    onRecord: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Reserve-to-reserve (alternative estimate)",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onRecord) {
+                Text(if (summary.events.isEmpty()) "Record" else "Readings")
+            }
+        }
+        if (summary.hasEstimate) {
+            Text(
+                "${formatNum(summary.efficiencyKmL ?: 0.0, 1)} km/L · " +
+                    "${summary.validIntervals} interval${if (summary.validIntervals == 1) "" else "s"} · " +
+                    "${formatNum(summary.distanceKm, 0)} km on ${formatNum(summary.fuelLiters, 1)} L",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                summary.message,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                summary.message,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+fun ReserveEventDialog(
+    vehicle: Vehicle,
+    events: List<ReserveEvent>,
+    currentOdometerKm: Double?,
+    onSave: (ReserveEvent) -> Boolean,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var date by remember { mutableStateOf(LocalDate.now().toString()) }
+    var odometer by remember {
+        mutableStateOf(currentOdometerKm?.takeIf { it > 0 }?.let { formatNum(it, 1) } ?: "")
+    }
+    var remarks by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Reserve readings · ${vehicle.name}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Record the odometer each time this vehicle reaches reserve. Two readings " +
+                        "make one alternative estimate. Refills logged between them are used once, " +
+                        "and never counted in full-to-full mileage.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AppDateField(label = "Reserve date", value = date, onValueChange = { date = it })
+                DecimalField(
+                    label = "Odometer at reserve",
+                    value = odometer,
+                    onValueChange = { odometer = it },
+                    suffix = "km",
+                )
+                OutlinedTextField(
+                    value = remarks,
+                    onValueChange = { remarks = it },
+                    label = { Text("Remarks (optional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    singleLine = true,
+                )
+                if (events.isNotEmpty()) {
+                    Text(
+                        "Recorded readings",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    events.sortedBy { it.date }.forEach { event ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "${formatDate(event.date)} · ${formatNum(event.odometer, 0)} km",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(
+                                onClick = { onDelete(event.id) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = "Delete reserve reading",
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val km = odometer.toDoubleOrNull() ?: return@TextButton
+                    val saved = onSave(
+                        ReserveEvent(
+                            id = "res_${System.currentTimeMillis()}",
+                            vehicleId = vehicle.id,
+                            date = date,
+                            odometer = km,
+                            remarks = remarks.trim(),
+                        ),
+                    )
+                    if (saved) onDismiss()
+                },
+            ) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+/* ------------------------------------------------------------------------- */
+/* Expected next refuel / charge                                             */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun NextEventCard(
+    vehicles: List<Vehicle>,
+    predictions: Map<String, NextEventPrediction.Prediction>,
+) {
+    SectionCard(
+        title = "Expected next refuel or charge",
+        subtitle = "Estimate from recent distance, remaining range and efficiency",
+    ) {
+        vehicles.forEach { vehicle ->
+            val prediction = predictions[vehicle.id] ?: return@forEach
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                VehicleDot(vehicle.color, 10.dp)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        vehicle.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        nextEventHeadline(prediction),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = when (prediction.status) {
+                            NextEventPrediction.Status.RELIABLE -> FleetGreen
+                            NextEventPrediction.Status.ROUGH -> FleetAmber
+                            NextEventPrediction.Status.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    prediction.remainingRangeKm?.let {
+                        Text(
+                            "Remaining range ≈ ${formatNum(it, 0)} km · " +
+                                "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        prediction.detail,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Text(
+            "Dates are estimates only. They are hidden when recent usage is too irregular, " +
+                "too sparse or too old to support one.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun nextEventHeadline(prediction: NextEventPrediction.Prediction): String {
+    val noun = if (prediction.kind == NextEventPrediction.Kind.CHARGE) "charge" else "refuel"
+    return when (prediction.status) {
+        NextEventPrediction.Status.UNAVAILABLE -> "Next $noun: not enough reliable data"
+        NextEventPrediction.Status.ROUGH -> {
+            val early = prediction.earliestDays ?: 0
+            val late = prediction.latestDays ?: 0
+            "Next $noun in about $early–$late days (rough estimate)"
+        }
+        NextEventPrediction.Status.RELIABLE -> {
+            val date = prediction.date?.let { formatDate(it.toString()) } ?: "—"
+            "Next $noun ≈ $date (${prediction.days} days)"
+        }
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Break-even explainer                                                      */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun BreakEvenExplainerButton(
+    result: BreakEvenResult,
+    vehicle: Vehicle,
+) {
+    var show by remember { mutableStateOf(false) }
+    IconButton(onClick = { show = true }, modifier = Modifier.size(28.dp)) {
+        Icon(
+            Icons.Default.Info,
+            contentDescription = "How break-even is calculated",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+    if (show) {
+        BreakEvenExplainerDialog(result = result, vehicle = vehicle, onDismiss = { show = false })
+    }
+}
+
+@Composable
+fun BreakEvenExplainerDialog(
+    result: BreakEvenResult,
+    vehicle: Vehicle,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("How break-even is calculated") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Break-even estimates how much the ${vehicle.name} must be used for lower running " +
+                        "cost to repay the extra purchase price compared with the petrol alternative.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text("What is included", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "• EV energy: electricity tariff ÷ EV efficiency in km/kWh\n" +
+                        "• EV battery wear: battery price ÷ (rated cycles × km per charge)\n" +
+                        "• Petrol energy: petrol price ÷ petrol km/L\n" +
+                        "Maintenance, insurance, resale value and charging losses are not included.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("Formula", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "break-even km = price premium ÷ (petrol ₹/km − EV ₹/km)",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                )
+                when (result) {
+                    is BreakEvenResult.Plan -> {
+                        val plan = result.plan
+                        LabelValueRow("EV running cost", "${formatINR(plan.evCostPerKm, 2)}/km")
+                        LabelValueRow("Petrol running cost", "${formatINR(plan.petrolCostPerKm, 2)}/km")
+                        LabelValueRow("Saving per km", "${formatINR(plan.savingsPerKm, 2)}/km")
+                        LabelValueRow("Price premium", formatINR(plan.pricePremium, 0))
+                        LabelValueRow("Break-even distance", "${formatNum(plan.bepDistanceKm, 0)} km")
+                        LabelValueRow("At current use", "${formatNum(plan.suggestedDailyKm, 1)} km/day")
+                        Text("Assumptions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "• EV efficiency: ${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh (${plan.evEfficiencyBasis})\n" +
+                                "• Electricity tariff: ${formatINR(plan.electricityPrice, 2)}/kWh\n" +
+                                "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L\n" +
+                                "• Petrol reference: ${formatNum(plan.petrolKmL, 1)} km/L\n" +
+                                "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    is BreakEvenResult.Insufficient -> {
+                        Text(
+                            "Not available yet",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = FleetAmber,
+                        )
+                        Text(
+                            "Every input is required before an estimate is shown. Missing:",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        result.missing.forEach { item ->
+                            Text(
+                                "• $item",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            "The result also depends on usage and price history: verified charges or the rated " +
+                                "range set the EV efficiency, and the effective electricity and petrol tariffs " +
+                                "come from the date-scoped tariff list.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    is BreakEvenResult.NotViable -> {
+                        Text(
+                            "The premium is not recovered",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = FleetAmber,
+                        )
+                        LabelValueRow("EV running cost", "${formatINR(result.evCostPerKm, 2)}/km")
+                        LabelValueRow("Petrol running cost", "${formatINR(result.petrolCostPerKm, 2)}/km")
+                        Text(
+                            "At these prices and efficiencies the EV does not save money per kilometre, so " +
+                                "there is no break-even distance. No figure is invented.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                Text(
+                    "The result changes whenever usage, tariffs, efficiency or the price premium changes. " +
+                        "It is only shown when every input is available; missing data yields no estimate " +
+                        "rather than a guessed one.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
+    )
+}

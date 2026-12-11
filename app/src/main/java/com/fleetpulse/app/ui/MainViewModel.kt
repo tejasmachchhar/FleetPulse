@@ -12,6 +12,7 @@ import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.UsageEntry
@@ -458,6 +459,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         toast("Usage entry deleted.")
     }
 
+    // Reserve readings ---------------------------------------------------
+    /**
+     * Stores a reserve odometer reading. It is validated against the current
+     * odometer history and deduplicated by vehicle/date/reading so a double tap
+     * cannot create a phantom interval.
+     */
+    fun saveReserveEvent(event: ReserveEvent): Boolean {
+        val current = rawState.value ?: run {
+            toast("Still loading the local database. Try again in a moment.")
+            return false
+        }
+        val vehicle = current.vehicles.firstOrNull { it.id == event.vehicleId }
+        if (vehicle == null) {
+            toast("Choose a vehicle for this reserve reading.")
+            return false
+        }
+        if (event.odometer < 0) {
+            toast("Odometer cannot be negative.")
+            return false
+        }
+        if (event.date.isBlank() || runCatching { LocalDate.parse(event.date) }.isFailure) {
+            toast("Enter a valid reserve date.")
+            return false
+        }
+        val duplicate = current.reserveEvents.any {
+            it.id != event.id &&
+                it.vehicleId == event.vehicleId &&
+                it.date == event.date &&
+                kotlin.math.abs(it.odometer - event.odometer) < 0.0001
+        }
+        if (duplicate) {
+            toast("A reserve reading for this vehicle, date and odometer already exists.")
+            return false
+        }
+        viewModelScope.launch {
+            repo.saveReserveEvent(event.copy(isSample = false, createdAt = System.currentTimeMillis()))
+            toast("Reserve reading saved for ${vehicle.name}.")
+        }
+        return true
+    }
+
+    fun deleteReserveEvent(id: String, vehicleName: String) = viewModelScope.launch {
+        repo.deleteReserveEvent(id)
+        toast("Reserve reading removed for $vehicleName.")
+    }
+
     // Usage import -------------------------------------------------------
     /**
      * Parses and validates an import without writing anything. The returned
@@ -526,7 +573,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Calibration -------------------------------------------------------
     fun saveCalibration(point: CalibrationPoint) = viewModelScope.launch {
-        repo.saveCalibration(point.copy(isSample = false))
+        repo.saveCalibration(
+            point.copy(isSample = false, recordedAt = System.currentTimeMillis()),
+        )
         toast("Calibration point saved.")
     }
 
@@ -538,14 +587,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Replaces the selected vehicle's curve with a standard template. */
     fun applyCalibrationTemplate(vehicleId: String, points: List<CalibrationPoint>) =
         viewModelScope.launch {
-            repo.replaceCalibration(vehicleId, points.map { it.copy(vehicleId = vehicleId) })
+            val now = System.currentTimeMillis()
+            repo.replaceCalibration(
+                vehicleId,
+                points.map { it.copy(vehicleId = vehicleId, recordedAt = now) },
+            )
             toast("Applied the ${points.size}-point template to ${vehicleName(vehicleId)}.")
         }
 
     /** Replaces the selected vehicle's curve with a pasted/imported curve. */
     fun importCalibrationCurve(vehicleId: String, points: List<CalibrationPoint>) =
         viewModelScope.launch {
-            repo.replaceCalibration(vehicleId, points.map { it.copy(vehicleId = vehicleId) })
+            val now = System.currentTimeMillis()
+            repo.replaceCalibration(
+                vehicleId,
+                points.map { it.copy(vehicleId = vehicleId, recordedAt = now) },
+            )
             toast("Imported ${points.size} calibration points for ${vehicleName(vehicleId)}.")
         }
 
@@ -587,6 +644,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 prices = s.priceHistory,
                 calibration = s.calibration,
                 settings = s.settings,
+                reserveEvents = s.reserveEvents,
             ),
         )
     }
@@ -606,6 +664,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 maintenance = payload.maintenance,
                 prices = payload.prices,
                 calibration = payload.calibration,
+                reserveEvents = payload.reserveEvents,
                 settings = payload.settings,
             )
         }.onSuccess {

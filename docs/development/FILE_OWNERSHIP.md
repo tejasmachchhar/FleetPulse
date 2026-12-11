@@ -36,7 +36,7 @@ tasks should rarely hold the same area at once.
 | Calculation engine (pure domain) | `app/src/main/java/com/fleetpulse/app/domain/` | Formulas, data-quality rules, tariffs, break-even, verification suite; **no Android imports** |
 | Database & migrations | `app/src/main/java/com/fleetpulse/app/data/db/`, `app/schemas/` | Entities, DAOs, `FleetDatabase`, non-destructive migrations |
 | Repository & reference data | `app/src/main/java/com/fleetpulse/app/data/repo/` | Flows, transactional restore, demo data, vehicle catalogue search, reference refresh |
-| Backup / CSV | `app/src/main/java/com/fleetpulse/app/data/backup/` | JSON v4 build/parse, legacy import, null-semantics, CSV exports |
+| Backup / CSV | `app/src/main/java/com/fleetpulse/app/data/backup/` | JSON v6 build/parse, legacy import, null-semantics, CSV exports |
 | Preferences | `app/src/main/java/com/fleetpulse/app/data/prefs/` | DataStore keys, onboarding state |
 | View model | `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt` | Snapshot combination, validation, one-shot messages; **frequent overlap point** — coordinate |
 | Screens (one per feature) | `app/src/main/java/com/fleetpulse/app/ui/screens/<Screen>.kt` | Compose UI for a single screen; agents usually take whole screens, not shared ones |

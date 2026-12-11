@@ -143,6 +143,9 @@ The helper uses `adb exec-out screencap -p`. It writes 16 named PNGs; the non-in
 - Efficiency = verified distance ÷ verified energy (km/kWh for EV, km/L for petrol).
 - Verified-vs-provisional labelling shows the basis instead of silently mixing measured and estimated data.
 - Mileage, cost, and energy analysis tabs, plus battery-wear breakdown, running-cost split, EV-vs-petrol savings, and historical tariff history.
+- **Battery-health insight:** estimated EV SoH from metered wide charges, with confidence, last calibration time, and an honest "not available" state when voltage-only data cannot measure capacity.
+- **Reserve-to-reserve mileage:** record the odometer at reserve and see a clearly labelled alternative km/L estimate that never mixes with full-to-full totals.
+- **Low-efficiency inspection hint and next refuel/charge estimate:** compare the last verified stretches with the rated figure, and project the next refuel or charge from recent daily distance and remaining range without inventing a date on weak data.
 - **Trip estimate:** turn a planned distance into energy needed, estimated cost, and charge left at the current pack voltage; EV uses last verified stretch → all-time charge average → rated range; petrol uses verified refill efficiency; missing inputs are named, not zero-filled.
 
 ## How FleetPulse Works
@@ -444,13 +447,14 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **230 tests** (24 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **249 tests** (25 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
 | `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
-| `BackupManagerTest` | 18 | JSON v5 round-trip, legacy import (v1–v4 + web-state), SoC null semantics, rejection |
+| `BackupManagerTest` | 19 | JSON v6 round-trip, legacy import (v1–v6 + web-state), SoC null semantics, reserve readings, calibration timestamps, rejection |
+| `Chunk2InsightsTest` | 17 | SoH confidence and unavailable states, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula |
 | `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
 | `UsageImportTest` | 9 | Versioned usage-log JSON, invalid/duplicate reporting, no mutation of existing history |
 | `BatterySocTest` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and energy derivation |
@@ -475,7 +479,7 @@ The repository's JVM suite contains **230 tests** (24 files; 200 at the v5.5.0 r
 
 Current working tree (usage logging & calculation integrity, 2026-12-11):
 
-- `:app:testDebugUnitTest` — 230 tests, 0 failures
+- `:app:testDebugUnitTest` — 249 tests, 0 failures
 - `:app:lintDebug :app:assembleDebug` — green
 
 Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)):

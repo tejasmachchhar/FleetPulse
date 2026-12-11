@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.R
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
@@ -98,6 +99,8 @@ fun DashboardScreen(
     onOpenAnalysis: () -> Unit,
     onAddVehicle: () -> Unit,
     onRemoveSamples: () -> Unit,
+    onSaveReserve: (ReserveEvent) -> Boolean,
+    onDeleteReserve: (String, String) -> Unit,
 ) {
     val state = snapshot.state
     val eval = snapshot.evaluation
@@ -135,6 +138,7 @@ fun DashboardScreen(
     var showCustomDialog by remember { mutableStateOf(false) }
     var showRemoveSamples by remember { mutableStateOf(false) }
     var showIssues by remember { mutableStateOf(false) }
+    var reserveVehicleId by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxWidth()) {
         // The app header and filters stay pinned while the figures scroll, so the
@@ -226,6 +230,16 @@ fun DashboardScreen(
             }
         }
 
+        // Low-efficiency hints. Shown only when the verified average and the
+        // latest stretch are both below the configured threshold, so a single
+        // bad tank or a noisy odometer cannot raise one.
+        targetVehicles.forEach { v ->
+            val alert = eval.efficiencyAlertsByVehicle[v.id]
+            if (alert?.triggered == true) {
+                item { EfficiencyAlertCard(v, alert, onOpenMaintenance) }
+            }
+        }
+
         item { SectionHeader("Mileage scoreboard", "Latest verified full-to-full results") }
         items(targetVehicles) { v ->
             val st = eval.vehicleAllTimeStats[v.id]
@@ -251,22 +265,51 @@ fun DashboardScreen(
                 // preview explains missing inputs; the dashboard stays quiet.
                 if (isEv) {
                     val bep = CalcEngine.breakEvenPlan(v, st, snapshot.state.priceHistory, LocalDate.now())
-                    if (bep is BreakEvenResult.Plan) {
-                        val p = bep.plan
-                        Text(
-                            "Break-even ≈ " + formatNum(p.suggestedDailyKm, 1) + " km/day · " +
-                                formatNum(p.bepDistanceKm, 0) + " km over " +
-                                formatNum(p.horizonMonths, 0) + " months (" +
-                                formatINR(p.evCostPerKm, 2) + "/km vs " +
-                                formatINR(p.petrolCostPerKm, 2) + "/km petrol)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = FleetGreen,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (bep is BreakEvenResult.Plan) {
+                            val p = bep.plan
+                            Text(
+                                "Break-even ≈ " + formatNum(p.suggestedDailyKm, 1) + " km/day · " +
+                                    formatNum(p.bepDistanceKm, 0) + " km over " +
+                                    formatNum(p.horizonMonths, 0) + " months (" +
+                                    formatINR(p.evCostPerKm, 2) + "/km vs " +
+                                    formatINR(p.petrolCostPerKm, 2) + "/km petrol)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = FleetGreen,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(top = 8.dp),
+                            )
+                        } else {
+                            Text(
+                                "Break-even not available yet — tap the info action to see what is missing",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(top = 8.dp),
+                            )
+                        }
+                        BreakEvenExplainerButton(result = bep, vehicle = v)
+                    }
+                } else {
+                    eval.reserveByVehicle[v.id]?.let { summary ->
+                        ReserveMileageRow(summary = summary, onRecord = { reserveVehicleId = v.id })
                     }
                 }
             }
         }
+
+        // Battery health for EVs. Each card states its confidence and the last
+        // calibration time; insufficient data shows an honest unavailable state.
+        targetVehicles.filter { it.energySource == SOURCE_ELECTRICITY }.forEach { v ->
+            val health = eval.batteryHealthByVehicle[v.id]
+            if (health != null) {
+                item { BatteryHealthCard(v, health) }
+            }
+        }
+
+        item { NextEventCard(targetVehicles, eval.nextEventByVehicle) }
 
         // Charts
         item {
@@ -585,6 +628,17 @@ fun DashboardScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showIssues = false }) { Text("Close") } },
+        )
+    }
+    val reserveVehicle = reserveVehicleId?.let { id -> activeVehicles.firstOrNull { it.id == id } }
+    if (reserveVehicle != null) {
+        ReserveEventDialog(
+            vehicle = reserveVehicle,
+            events = state.reserveEvents.filter { it.vehicleId == reserveVehicle.id },
+            currentOdometerKm = eval.vehicleAllTimeStats[reserveVehicle.id]?.currentOdometer,
+            onSave = onSaveReserve,
+            onDelete = { id -> onDeleteReserve(id, reserveVehicle.name) },
+            onDismiss = { reserveVehicleId = null },
         )
     }
 }

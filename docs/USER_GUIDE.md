@@ -211,6 +211,39 @@ The period includes both endpoints. The `last_30`/`last_90` labels match the ref
 
 Unavailable values are shown as unavailable, not as zero.
 
+### Insight cards
+
+The dashboard also shows derived cards beneath the mileage scoreboard:
+
+- **Battery health (EV).** An estimated SoH percentage with **Data confidence**
+  (High / Medium / Low / Insufficient) and the **Last calibrated** date. It is
+  calculated from metered wall kWh and dashboard Battery % over wide charges
+  (at least 40 points). Narrow top-ups and voltage-only charges cannot measure
+  capacity, so when the data is not good enough the card says **Not available**
+  and explains what to log instead of showing a made-up percentage. **Range
+  retention** is a separate calculated comparison with rated range; it is not
+  battery health.
+- **Break-even explainer.** The info action beside the EV break-even line opens
+  a plain-language explanation: what the estimate means, which electricity,
+  battery-wear and petrol costs are included, the formula, the exact efficiency
+  basis and tariffs used, and the assumptions. The numbers come from the same
+  calculation as the scoreboard.
+- **Reserve-to-reserve (fuel vehicles).** Record the odometer each time the
+  vehicle reaches reserve with the **Record/Readings** action. Two readings and
+  at least one eligible refill between them produce an **alternative estimate**
+  in km/L, with the interval count, distance and fuel. It is kept separate from
+  full-to-full mileage and never counted twice. With fewer readings, the card
+  explains what is missing.
+- **Mileage below rated.** When the last three verified full-to-full stretches
+  average at least the configured shortfall (default 20%) below the rated
+  figure, a card suggests checking tyre pressure, brakes, chain/drive, air
+  filter and alignment. Rated mileage is an ideal-condition reference, so this
+  is an inspection hint, not a claim that a service is required.
+- **Expected next refuel or charge.** An estimate from recent daily distance
+  and remaining range. EV and fuel vehicles use separate inputs. It shows a
+  date only when usage is regular and the horizon is under 60 days; otherwise
+  it shows a rough day range or explains why no date is available.
+
 ### Interpreting efficiency
 
 The app distinguishes:
@@ -349,6 +382,7 @@ Settings contains:
 
 - **Behaviour** — charger efficiency, max plausible km between readings, exclude implausible efficiency.
 - **Plausible efficiency band** — EV min/max in km/kWh; petrol min/max in km/L.
+- **Low-mileage maintenance hint** — how far below rated mileage (default 20%) raises the dashboard inspection card. It needs three verified stretches and never claims a service is required.
 - **Reminders** — warning days and warning km.
 - **Chart start month** — the first month shown in charts.
 - **Maintenance categories** — one category per line.
@@ -363,7 +397,7 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
-Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, and settings in format v5. `includeInMileage` and the optional `socBefore` / `socAfter` readings are included.
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, reserve readings, and settings in format v6. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings and the low-efficiency threshold are included. Older backups (v1–v5) still import; missing reserve readings become an empty list and absent timestamps stay absent.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 

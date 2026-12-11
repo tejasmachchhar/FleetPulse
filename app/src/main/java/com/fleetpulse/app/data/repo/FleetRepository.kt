@@ -6,6 +6,7 @@ import com.fleetpulse.app.data.db.FleetDatabase
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MetaEntity
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
@@ -22,19 +23,36 @@ class FleetRepository(private val db: FleetDatabase) {
     val maintenanceEntries: Flow<List<MaintenanceEntry>> = db.maintenanceDao().observeAll()
     val priceHistory: Flow<List<PriceEntry>> = db.priceDao().observeAll()
     val calibration: Flow<List<CalibrationPoint>> = db.calibrationDao().observeAll()
+    val reserveEvents: Flow<List<ReserveEvent>> = db.reserveEventDao().observeAll()
     val settings: Flow<SettingsEntity> = db.settingsDao().observe().map { it ?: SettingsEntity() }
 
+    private data class CoreData(
+        val vehicles: List<Vehicle>,
+        val usage: List<UsageEntry>,
+        val maintenance: List<MaintenanceEntry>,
+        val reserve: List<ReserveEvent>,
+    )
+
+    private data class ConfigData(
+        val prices: List<PriceEntry>,
+        val calibration: List<CalibrationPoint>,
+        val settings: SettingsEntity,
+    )
+
     val state: Flow<EngineState> = combine(
-        combine(vehicles, usageEntries, maintenanceEntries) { v, u, m -> Triple(v, u, m) },
-        combine(priceHistory, calibration, settings) { p, c, s -> Triple(p, c, s) },
-    ) { (v, u, m), (p, c, s) ->
+        combine(vehicles, usageEntries, maintenanceEntries, reserveEvents) { v, u, m, r ->
+            CoreData(v, u, m, r)
+        },
+        combine(priceHistory, calibration, settings) { p, c, s -> ConfigData(p, c, s) },
+    ) { core, config ->
         EngineState(
-            vehicles = v,
-            usageEntries = u,
-            maintenanceEntries = m,
-            priceHistory = p,
-            calibration = c,
-            settings = s,
+            vehicles = core.vehicles,
+            usageEntries = core.usage,
+            maintenanceEntries = core.maintenance,
+            reserveEvents = core.reserve,
+            priceHistory = config.prices,
+            calibration = config.calibration,
+            settings = config.settings,
         )
     }
 
@@ -94,6 +112,11 @@ class FleetRepository(private val db: FleetDatabase) {
     suspend fun clearCalibration(vehicleId: String) =
         db.calibrationDao().deleteForVehicle(vehicleId)
 
+    // Reserve events -----------------------------------------------------
+    suspend fun saveReserveEvent(event: ReserveEvent) = db.reserveEventDao().upsert(event)
+
+    suspend fun deleteReserveEvent(id: String) = db.reserveEventDao().deleteById(id)
+
     /**
      * Loads the reference workbook demo data. Only inserts records; existing
      * user records with the same IDs are never overwritten.
@@ -115,6 +138,9 @@ class FleetRepository(private val db: FleetDatabase) {
         val existingCal = db.calibrationDao().getAll().map { it.id }.toSet()
         db.calibrationDao().upsertAll(SampleData.calibration().filter { it.id !in existingCal })
 
+        val existingReserve = db.reserveEventDao().getAll().map { it.id }.toSet()
+        db.reserveEventDao().upsertAll(SampleData.reserveEvents().filter { it.id !in existingReserve })
+
         if (db.settingsDao().get() == null) db.settingsDao().upsert(SampleData.settings())
     }
 
@@ -127,6 +153,7 @@ class FleetRepository(private val db: FleetDatabase) {
         db.usageDao().deleteSamples()
         db.maintenanceDao().deleteSamples()
         db.calibrationDao().deleteSamples()
+        db.reserveEventDao().deleteSamples()
         db.vehicleDao().deleteSampleVehiclesWithoutUserData()
         // Sample tariffs are kept while genuine usage still depends on them so
         // historical costs never change retroactively.
@@ -140,6 +167,7 @@ class FleetRepository(private val db: FleetDatabase) {
     suspend fun snapshotMaintenance(): List<MaintenanceEntry> = db.maintenanceDao().getAll()
     suspend fun snapshotPrices(): List<PriceEntry> = db.priceDao().getAll()
     suspend fun snapshotCalibration(): List<CalibrationPoint> = db.calibrationDao().getAll()
+    suspend fun snapshotReserveEvents(): List<ReserveEvent> = db.reserveEventDao().getAll()
     suspend fun snapshotVehicles(): List<Vehicle> = db.vehicleDao().getAll()
     suspend fun snapshotSettings(): SettingsEntity = db.settingsDao().get() ?: SettingsEntity()
 
@@ -150,18 +178,21 @@ class FleetRepository(private val db: FleetDatabase) {
         maintenance: List<MaintenanceEntry>,
         prices: List<PriceEntry>,
         calibration: List<CalibrationPoint>,
+        reserveEvents: List<ReserveEvent>,
         settings: SettingsEntity,
     ) = db.withTransaction {
         db.usageDao().deleteAll()
         db.maintenanceDao().deleteAll()
         db.priceDao().deleteAll()
         db.calibrationDao().deleteAll()
+        db.reserveEventDao().deleteAll()
         db.vehicleDao().deleteAll()
         db.vehicleDao().upsertAll(vehicles)
         db.usageDao().upsertAll(usage)
         db.maintenanceDao().upsertAll(maintenance)
         db.priceDao().upsertAll(prices)
         db.calibrationDao().upsertAll(calibration)
+        db.reserveEventDao().upsertAll(reserveEvents)
         db.settingsDao().upsert(settings)
         db.metaDao().upsert(MetaEntity("restoredAt", System.currentTimeMillis().toString()))
     }

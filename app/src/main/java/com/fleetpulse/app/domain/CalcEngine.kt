@@ -10,6 +10,7 @@ import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SOURCE_PETROL
 import com.fleetpulse.app.data.db.TRACKING_BASIS_BOTH
@@ -47,6 +48,8 @@ data class EngineState(
     val priceHistory: List<PriceEntry>,
     val calibration: List<CalibrationPoint>,
     val settings: SettingsEntity,
+    /** Reserve odometer readings for liquid-fuel vehicles (v7). */
+    val reserveEvents: List<ReserveEvent> = emptyList(),
 )
 
 data class EvalOptions(
@@ -150,6 +153,12 @@ data class PeriodStats(
     val maintenanceSpend: Double,
     val maintenanceCostPerKm: Double?,
     val allInCostPerKm: Double?,
+    /** Reserve-to-reserve alternative estimate; never part of full-to-full totals. */
+    val reserveEfficiency: Double? = null,
+    val reserveDistance: Double = 0.0,
+    val reserveFuel: Double = 0.0,
+    val reserveIntervals: Int = 0,
+    val reserveCostPerKm: Double? = null,
 ) {
     val isElectric: Boolean get() = vehicle.energySource == SOURCE_ELECTRICITY
 }
@@ -179,6 +188,10 @@ data class EvalResult(
     val nearestReminderByVehicle: Map<String, EvaluatedMaintenance?>,
     val periodBounds: PeriodFilter,
     val calibrationChecks: List<CalibrationCheck>,
+    val batteryHealthByVehicle: Map<String, BatteryHealth.Estimate> = emptyMap(),
+    val reserveByVehicle: Map<String, ReserveMileage.Summary> = emptyMap(),
+    val efficiencyAlertsByVehicle: Map<String, EfficiencyAlert.Result> = emptyMap(),
+    val nextEventByVehicle: Map<String, NextEventPrediction.Prediction> = emptyMap(),
 ) {
     val errorCount: Int get() = evaluatedUsage.count { it.status == STATUS_ERROR }
     val checkCount: Int get() = evaluatedUsage.count { it.status == STATUS_CHECK }
@@ -979,6 +992,9 @@ object CalcEngine {
         }
 
         // Period-filtered metrics
+        val reserveByVehicle = vehicles.associate { v ->
+            v.id to ReserveMileage.evaluate(v, state.reserveEvents, evaluatedUsage)
+        }
         val periodBounds = getPeriodBounds(
             options.periodKey,
             options.referenceDate,
@@ -1035,9 +1051,29 @@ object CalcEngine {
 
             val simpleEnergyCostPerKm = if (mileageDistance > 0) energySpend / mileageDistance else null
             val verifiedEnergyCostPerKm = if (verifiedDistance > 0) verifiedEnergyCost / verifiedDistance else null
-            val energyCostPerKmUsed = verifiedEnergyCostPerKm ?: simpleEnergyCostPerKm
+            val reservePeriod = reserveByVehicle[v.id]?.intervals
+                .orEmpty()
+                .filter {
+                    it.valid &&
+                        it.to.date >= periodBounds.start &&
+                        it.to.date <= periodBounds.end
+                }
+            val reserveDistance = reservePeriod.sumOf { it.distanceKm }
+            val reserveFuel = reservePeriod.sumOf { it.fuelLiters }
+            val reserveIntervals = reservePeriod.size
+            val reserveEfficiency = if (reserveFuel > 0) reserveDistance / reserveFuel else null
+            val reserveCostPerKm = if (reserveDistance > 0) {
+                reservePeriod.sumOf { it.fuelCost } / reserveDistance
+            } else {
+                null
+            }
+            // Reserve-to-reserve is an alternative basis used only when no
+            // verified full-to-full interval exists. It never replaces or adds
+            // to full-to-full totals.
+            val energyCostPerKmUsed = verifiedEnergyCostPerKm ?: reserveCostPerKm ?: simpleEnergyCostPerKm
             val energyCostBasis = when {
                 verifiedEnergyCostPerKm != null -> "Verified"
+                reserveCostPerKm != null -> "Reserve-to-reserve"
                 simpleEnergyCostPerKm != null -> "Provisional"
                 else -> "Not enough data"
             }
@@ -1113,6 +1149,37 @@ object CalcEngine {
                 maintenanceSpend = maintenanceSpend,
                 maintenanceCostPerKm = maintenanceCostPerKm,
                 allInCostPerKm = allInCostPerKm,
+                reserveEfficiency = reserveEfficiency,
+                reserveDistance = reserveDistance,
+                reserveFuel = reserveFuel,
+                reserveIntervals = reserveIntervals,
+                reserveCostPerKm = reserveCostPerKm,
+            )
+        }
+
+        // Derived insights. These reuse the same evaluated usage and all-time
+        // stats as every other figure; no separate calculation path is created.
+        val batteryHealthByVehicle = LinkedHashMap<String, BatteryHealth.Estimate>()
+        val efficiencyAlertsByVehicle = LinkedHashMap<String, EfficiencyAlert.Result>()
+        val nextEventByVehicle = LinkedHashMap<String, NextEventPrediction.Prediction>()
+        for (v in vehicles) {
+            batteryHealthByVehicle[v.id] = BatteryHealth.estimate(
+                vehicle = v,
+                usage = evaluatedUsage,
+                calibration = state.calibration,
+                settings = state.settings,
+                allTime = vehicleAllTimeStats[v.id],
+            )
+            efficiencyAlertsByVehicle[v.id] = EfficiencyAlert.evaluate(
+                vehicle = v,
+                evaluatedUsage = evaluatedUsage,
+                settings = state.settings,
+            )
+            nextEventByVehicle[v.id] = NextEventPrediction.predict(
+                vehicle = v,
+                allTime = vehicleAllTimeStats[v.id],
+                usage = evaluatedUsage,
+                today = refDate,
             )
         }
 
@@ -1139,6 +1206,10 @@ object CalcEngine {
             nearestReminderByVehicle = nearestReminderByVehicle,
             periodBounds = periodBounds,
             calibrationChecks = calibrationChecks,
+            batteryHealthByVehicle = batteryHealthByVehicle,
+            reserveByVehicle = reserveByVehicle,
+            efficiencyAlertsByVehicle = efficiencyAlertsByVehicle,
+            nextEventByVehicle = nextEventByVehicle,
         )
     }
 

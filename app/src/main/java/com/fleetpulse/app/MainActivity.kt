@@ -480,6 +480,8 @@ private fun MainScaffold(
                     onOpenAnalysis = { openDetail("analysis") },
                     onAddVehicle = { vm.setCreating(true) },
                     onRemoveSamples = { vm.removeSampleData() },
+                    onSaveReserve = vm::saveReserveEvent,
+                    onDeleteReserve = { id, name -> vm.deleteReserveEvent(id, name) },
                 )
             }
             composable("vehicles") {

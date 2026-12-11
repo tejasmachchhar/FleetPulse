@@ -1,6 +1,7 @@
 package com.fleetpulse.app.data.backup
 
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.SOURCE_PETROL
@@ -54,7 +55,7 @@ class BackupManagerTest {
             if (index == 0) entry.copy(socBefore = 20.0, socAfter = 96.5) else entry
         }
         val json = BackupManager.buildJson(sampleInput().copy(usage = usage))
-        assertEquals(5, JSONObject(json).getInt("version"))
+        assertEquals(6, JSONObject(json).getInt("version"))
 
         val parsed = BackupManager.parse(json).getOrThrow()
         assertEquals(20.0, parsed.usage.first().socBefore!!, 1e-9)
@@ -91,6 +92,50 @@ class BackupManagerTest {
         assertEquals(SampleData.vehicles().size, parsed.vehicles.size)
         assertTrue(parsed.vehicles.any { it.name == "Demo Petrol" })
         assertEquals(89.0, parsed.settings.chargerEfficiency, 0.0001)
+    }
+
+    @Test
+    fun `v6 preserves reserve readings calibration timestamps and hint threshold`() {
+        val vehicleId = SampleData.vehicles().first().id
+        val calibration = SampleData.calibration().mapIndexed { index, point ->
+            if (index == 0) point.copy(recordedAt = 1_710_000_000_000) else point
+        }
+        val reserve = listOf(
+            ReserveEvent(
+                id = "res_test",
+                vehicleId = vehicleId,
+                date = "2026-11-05",
+                odometer = 12_345.5,
+                remarks = "reserve light on",
+                createdAt = 1_720_000_000_000,
+            ),
+        )
+        val input = sampleInput().copy(
+            calibration = calibration,
+            reserveEvents = reserve,
+            settings = SampleData.settings().copy(lowEfficiencyWarningPct = 25.0),
+        )
+        val json = BackupManager.buildJson(input)
+        assertEquals(6, JSONObject(json).getInt("version"))
+
+        val parsed = BackupManager.parse(json).getOrThrow()
+        assertEquals(1, parsed.reserveEvents.size)
+        assertEquals(12_345.5, parsed.reserveEvents.first().odometer, 1e-9)
+        assertEquals("reserve light on", parsed.reserveEvents.first().remarks)
+        assertEquals(1_710_000_000_000, parsed.calibration.first { it.recordedAt != null }.recordedAt)
+        assertNull(parsed.calibration.last().recordedAt)
+        assertEquals(25.0, parsed.settings.lowEfficiencyWarningPct, 1e-9)
+    }
+
+    @Test
+    fun `legacy backups without reserve readings default to empty`() {
+        val data = dataOf(sampleNativeJson())
+        data.remove("reserveEvents")
+        data.getJSONObject("settings").remove("lowEfficiencyWarningPct")
+        val parsed = BackupManager.parse(data.toString()).getOrThrow()
+
+        assertTrue(parsed.reserveEvents.isEmpty())
+        assertEquals(20.0, parsed.settings.lowEfficiencyWarningPct, 1e-9)
     }
 
     @Test

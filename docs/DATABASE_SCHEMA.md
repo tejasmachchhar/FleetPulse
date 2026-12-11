@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **6**
+- Current version: **7**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `6.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `7.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -29,14 +29,19 @@ vehicles (1) ──< usage_entries
     │
     ├──< maintenance_entries
     │
-    └──< calibration_points
+    ├──< calibration_points
+    │
+    └──< reserve_events
 
 price_history       (independent, matched by energySource + date)
 app_settings        (single row, id = 1)
 app_meta            (independent key/value metadata)
 ```
 
-`usage_entries`, `maintenance_entries`, and `calibration_points` reference `vehicles.id` with `ON DELETE CASCADE`. Deleting a vehicle therefore removes its dependent records. The UI protects this operation by requiring confirmation and by keeping at least one vehicle in the fleet.
+`usage_entries`, `maintenance_entries`, `calibration_points`, and
+`reserve_events` reference `vehicles.id` with `ON DELETE CASCADE`. Deleting a
+vehicle therefore removes its dependent records. The UI protects this operation
+by requiring confirmation and by keeping at least one vehicle in the fleet.
 
 ## Tables
 
@@ -176,10 +181,34 @@ No foreign key. Prices are historical: the effective price for an entry is the l
 | `percent` | `REAL` | no | Battery percentage at that voltage |
 | `note` | `TEXT` | no | Free text |
 | `isSample` | `INTEGER` | no | Boolean 0/1 |
+| `recordedAt` | `INTEGER` | yes | Epoch millis when the point was saved; `NULL` for rows that predate schema v7 |
 
 Index: `index_calibration_points_vehicleId`.
 
 The engine sorts points by voltage and interpolates linearly. Duplicate voltages and flat/falling curves are flagged in the evaluation result. Calibration is only used for voltage-derived EV energy.
+
+### `reserve_events`
+
+Odometer readings taken when a liquid-fuel vehicle reached reserve. Kept
+separate from `usage_entries` on purpose: a reserve reading is never a
+full-tank fill, so it cannot open, close or distort a full-to-full stretch.
+
+| Column | SQLite type | Null | Notes |
+|---|---|---:|---|
+| `id` | `TEXT` | no | Primary key |
+| `vehicleId` | `TEXT` | no | FK to `vehicles.id`, cascade delete |
+| `date` | `TEXT` | no | Local ISO `yyyy-MM-dd` |
+| `odometer` | `REAL` | no | Odometer at reserve |
+| `remarks` | `TEXT` | no | Free text, may be blank |
+| `isSample` | `INTEGER` | no | Boolean 0/1 |
+| `createdAt` | `INTEGER` | no | Epoch millis; breaks ties between same-date readings |
+
+Indices: `index_reserve_events_vehicleId`, `index_reserve_events_date`.
+
+Two consecutive readings form one interval. Eligible refills with
+`includeInMileage = true` whose dates fall in `(first.date, second.date]` are
+the denominator. The calculation rules are in
+[CALCULATION_LOGIC.md](CALCULATION_LOGIC.md#reserve-to-reserve-mileage).
 
 ### `app_settings`
 
@@ -198,6 +227,7 @@ Single-row table with `id = 1`.
 | `evPlausibleMax` | `REAL` | no | `80.0` | Upper EV efficiency bound, km/kWh |
 | `petrolPlausibleMin` | `REAL` | no | `20.0` | Lower petrol efficiency bound, km/L |
 | `petrolPlausibleMax` | `REAL` | no | `90.0` | Upper petrol efficiency bound, km/L |
+| `lowEfficiencyWarningPct` | `REAL` | no | `20.0` | Shortfall below rated mileage that raises the dashboard inspection hint |
 | `maintenanceCategories` | `TEXT` | no | newline list | Custom + default categories |
 
 The plausibility bounds compare the engine's full-to-full efficiency value: km/kWh for EV, km/L for petrol. The labels in the settings UI describe them as efficiency bands. They are not consumption-per-100-km values.
@@ -289,6 +319,33 @@ ALTER TABLE usage_entries ADD COLUMN socAfter REAL;
 
 Both columns are nullable, so every existing usage row keeps its exact voltage or metered-kWh behaviour. No value is backfilled or invented: `null` means the person did not record a dashboard percentage. The migration is additive and does not touch any other table.
 
+### Version 6 → 7
+
+Reserve-to-reserve readings, calibration timestamps and the low-efficiency
+hint threshold:
+
+```sql
+CREATE TABLE IF NOT EXISTS reserve_events (
+    id TEXT NOT NULL PRIMARY KEY,
+    vehicleId TEXT NOT NULL,
+    date TEXT NOT NULL,
+    odometer REAL NOT NULL,
+    remarks TEXT NOT NULL,
+    isSample INTEGER NOT NULL,
+    createdAt INTEGER NOT NULL,
+    FOREIGN KEY(vehicleId) REFERENCES vehicles(id) ON DELETE CASCADE
+);
+CREATE INDEX index_reserve_events_vehicleId ON reserve_events(vehicleId);
+CREATE INDEX index_reserve_events_date ON reserve_events(date);
+
+ALTER TABLE calibration_points ADD COLUMN recordedAt INTEGER;
+ALTER TABLE app_settings ADD COLUMN lowEfficiencyWarningPct REAL NOT NULL DEFAULT 20.0;
+```
+
+Everything is additive. `recordedAt` is nullable, so existing calibration rows
+show **Not recorded** instead of a fabricated time. The threshold defaults to
+the documented 20% so an existing settings row behaves exactly as before.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -299,6 +356,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_3_4,
         FleetDatabase.MIGRATION_4_5,
         FleetDatabase.MIGRATION_5_6,
+        FleetDatabase.MIGRATION_6_7,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
@@ -326,7 +384,7 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 
 ## Backup mapping
 
-JSON v5 (`format: "fleetpulse-backup"`, `version: 5`) maps to the tables as follows:
+JSON v6 (`format: "fleetpulse-backup"`, `version: 6`) maps to the tables as follows:
 
 | JSON section | Table |
 |---|---|
@@ -335,9 +393,10 @@ JSON v5 (`format: "fleetpulse-backup"`, `version: 5`) maps to the tables as foll
 | `data.maintenanceEntries` | `maintenance_entries` |
 | `data.priceHistory` | `price_history` |
 | `data.calibration` | `calibration_points` |
+| `data.reserveEvents` | `reserve_events` |
 | `data.settings` | `app_settings` |
 
-`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings.
+`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 

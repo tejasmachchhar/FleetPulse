@@ -4,6 +4,7 @@ import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.DEFAULT_CATEGORY_TEXT
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
@@ -21,6 +22,7 @@ data class BackupPayload(
     val prices: List<PriceEntry>,
     val calibration: List<CalibrationPoint>,
     val settings: SettingsEntity,
+    val reserveEvents: List<ReserveEvent> = emptyList(),
 )
 
 data class BackupBuildInput(
@@ -30,6 +32,7 @@ data class BackupBuildInput(
     val prices: List<PriceEntry>,
     val calibration: List<CalibrationPoint>,
     val settings: SettingsEntity,
+    val reserveEvents: List<ReserveEvent> = emptyList(),
 )
 
 /**
@@ -50,7 +53,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 5
+    const val VERSION = 6
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -65,6 +68,7 @@ object BackupManager {
         data.put("maintenanceEntries", JSONArray().apply { input.maintenance.forEach { put(maintJson(it)) } })
         data.put("priceHistory", JSONArray().apply { input.prices.forEach { put(priceJson(it)) } })
         data.put("calibration", JSONArray().apply { input.calibration.forEach { put(calibrationJson(it)) } })
+        data.put("reserveEvents", JSONArray().apply { input.reserveEvents.forEach { put(reserveEventJson(it)) } })
         data.put("settings", settingsJson(input.settings))
         root.put("data", data)
         return root.toString(2)
@@ -231,10 +235,36 @@ object BackupManager {
                 percent = o.optDouble("percent", 0.0),
                 note = o.optString("note", ""),
                 isSample = o.optBoolean("isSample", false),
+                recordedAt = o.optLongOrNull("recordedAt"),
             )
         }
         require(calibration.map { it.id }.toSet().size == calibration.size) {
             "Duplicate calibration point IDs in backup"
+        }
+
+        val reserveJson = data.optJSONArray("reserveEvents") ?: JSONArray()
+        val reserveEvents = (0 until reserveJson.length()).mapNotNull { i ->
+            val o = reserveJson.optJSONObject(i)
+                ?: throw IllegalArgumentException("Reserve reading #${i + 1} is not an object")
+            val vehicleId = o.optString("vehicleId")
+            require(vehicleId in vehicleIds) {
+                "Reserve reading #${i + 1} references a vehicle that is not in the backup: $vehicleId"
+            }
+            ReserveEvent(
+                id = o.optString("id").ifBlank { "res_${System.nanoTime()}_$i" },
+                vehicleId = vehicleId,
+                date = o.optString("date"),
+                odometer = o.optDouble("odometer", Double.NaN),
+                remarks = o.optString("remarks", ""),
+                isSample = o.optBoolean("isSample", false),
+                createdAt = o.optLong("createdAt", i.toLong()),
+            )
+        }
+        require(reserveEvents.map { it.id }.toSet().size == reserveEvents.size) {
+            "Duplicate reserve reading IDs in backup"
+        }
+        require(reserveEvents.all { !it.odometer.isNaN() }) {
+            "Some reserve readings have no odometer value"
         }
 
         val s = data.optJSONObject("settings")
@@ -257,6 +287,8 @@ object BackupManager {
             evPlausibleMax = evBounds?.optDouble("max", 80.0) ?: 80.0,
             petrolPlausibleMin = petBounds?.optDouble("min", 20.0) ?: 20.0,
             petrolPlausibleMax = petBounds?.optDouble("max", 90.0) ?: 90.0,
+            lowEfficiencyWarningPct = s?.optDouble("lowEfficiencyWarningPct", 20.0)
+                ?.takeIf { it in 1.0..95.0 } ?: 20.0,
             maintenanceCategories = categories.joinToString("\n"),
         )
 
@@ -268,11 +300,12 @@ object BackupManager {
             "Some service reminders have invalid next-due dates"
         }
         require(prices.all { validDate(it.effectiveFrom) }) { "Some tariffs have invalid effective dates" }
+        require(reserveEvents.all { validDate(it.date) }) { "Some reserve readings have invalid dates" }
         require(vehicles.all { it.purchaseDate.isBlank() || validDate(it.purchaseDate) }) {
             "Some vehicles have invalid purchase dates"
         }
 
-        BackupPayload(vehicles, usage, maintenance, prices, calibration, settings)
+        BackupPayload(vehicles, usage, maintenance, prices, calibration, settings, reserveEvents)
     }
 
     // CSV exports ------------------------------------------------------
@@ -408,6 +441,13 @@ object BackupManager {
     private fun calibrationJson(c: CalibrationPoint) = JSONObject().apply {
         put("id", c.id); put("vehicleId", c.vehicleId); put("voltage", c.voltage)
         put("percent", c.percent); put("note", c.note); put("isSample", c.isSample)
+        put("recordedAt", c.recordedAt ?: JSONObject.NULL)
+    }
+
+    private fun reserveEventJson(r: ReserveEvent) = JSONObject().apply {
+        put("id", r.id); put("vehicleId", r.vehicleId); put("date", r.date)
+        put("odometer", r.odometer); put("remarks", r.remarks)
+        put("isSample", r.isSample); put("createdAt", r.createdAt)
     }
 
     private fun settingsJson(s: SettingsEntity) = JSONObject().apply {
@@ -415,6 +455,7 @@ object BackupManager {
         put("maxPlausibleDistance", s.maxPlausibleDistance)
         put("excludeImplausible", s.excludeImplausible)
         put("warnDays", s.warnDays); put("warnKm", s.warnKm)
+        put("lowEfficiencyWarningPct", s.lowEfficiencyWarningPct)
         put("chartStartMonth", s.chartStartMonth)
         put("plausibleBounds", JSONObject().apply {
             put("Electricity", JSONObject().apply {
@@ -452,5 +493,11 @@ object BackupManager {
         if (!has(key)) return null
         val d = optDouble(key, Double.NaN)
         return if (d.isNaN()) null else d.toInt()
+    }
+
+    private fun JSONObject.optLongOrNull(key: String): Long? {
+        if (isNull(key) || !has(key)) return null
+        val v = optLong(key, Long.MIN_VALUE)
+        return if (v == Long.MIN_VALUE) null else v
     }
 }

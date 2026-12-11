@@ -98,6 +98,7 @@ fun SettingsScreen(
     var evMax by remember(settings) { mutableStateOf(NumberText.plain(settings.evPlausibleMax)) }
     var petrolMin by remember(settings) { mutableStateOf(NumberText.plain(settings.petrolPlausibleMin)) }
     var petrolMax by remember(settings) { mutableStateOf(NumberText.plain(settings.petrolPlausibleMax)) }
+    var lowEfficiencyPct by remember(settings) { mutableStateOf(NumberText.plain(settings.lowEfficiencyWarningPct)) }
     var categories by remember(settings) { mutableStateOf(settings.categoryList()) }
     var newCategory by remember { mutableStateOf("") }
     var priceEditor by remember { mutableStateOf<PriceEntry?>(null) }
@@ -142,6 +143,8 @@ fun SettingsScreen(
                 evPlausibleMax = evMax.toDoubleOrNull()?.takeIf { it > 0 } ?: settings.evPlausibleMax,
                 petrolPlausibleMin = petrolMin.toDoubleOrNull()?.takeIf { it > 0 } ?: settings.petrolPlausibleMin,
                 petrolPlausibleMax = petrolMax.toDoubleOrNull()?.takeIf { it > 0 } ?: settings.petrolPlausibleMax,
+                lowEfficiencyWarningPct = lowEfficiencyPct.toDoubleOrNull()
+                    ?.takeIf { it in 1.0..95.0 } ?: settings.lowEfficiencyWarningPct,
                 maintenanceCategories = categories.joinToString("\n"),
             ),
         )
@@ -196,6 +199,28 @@ fun SettingsScreen(
                     DecimalField("Petrol min", petrolMin, { petrolMin = it }, suffix = "km/L", modifier = Modifier.weight(1f))
                     DecimalField("Petrol max", petrolMax, { petrolMax = it }, suffix = "km/L", modifier = Modifier.weight(1f))
                 }
+            }
+        }
+
+        item {
+            SectionCard(
+                title = "Low-mileage maintenance hint",
+                subtitle = "Dashboard inspection reminder, never a diagnosis",
+            ) {
+                DecimalField(
+                    "Shortfall below rated mileage",
+                    lowEfficiencyPct,
+                    { lowEfficiencyPct = it },
+                    suffix = "%",
+                )
+                Text(
+                    "When verified mileage stays this far below the vehicle's rated figure, the dashboard " +
+                        "suggests checking tyre pressure, brakes, chain/drive, air filter and alignment. " +
+                        "Needs at least 3 verified full-to-full stretches; rated mileage is an ideal-condition " +
+                        "reference, and normal real-world mileage varies by 10–15%. Default 20%.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 

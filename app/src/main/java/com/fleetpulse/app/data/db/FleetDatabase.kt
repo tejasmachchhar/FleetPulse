@@ -155,6 +155,30 @@ interface CalibrationDao {
 }
 
 @Dao
+interface ReserveEventDao {
+    @Query("SELECT * FROM reserve_events ORDER BY date ASC, createdAt ASC")
+    fun observeAll(): Flow<List<ReserveEvent>>
+
+    @Query("SELECT * FROM reserve_events ORDER BY date ASC, createdAt ASC")
+    suspend fun getAll(): List<ReserveEvent>
+
+    @Upsert
+    suspend fun upsert(event: ReserveEvent)
+
+    @Upsert
+    suspend fun upsertAll(events: List<ReserveEvent>)
+
+    @Query("DELETE FROM reserve_events WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM reserve_events WHERE isSample = 1")
+    suspend fun deleteSamples()
+
+    @Query("DELETE FROM reserve_events")
+    suspend fun deleteAll()
+}
+
+@Dao
 interface SettingsDao {
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun observe(): Flow<SettingsEntity?>
@@ -185,10 +209,11 @@ interface MetaDao {
         MaintenanceEntry::class,
         PriceEntry::class,
         CalibrationPoint::class,
+        ReserveEvent::class,
         SettingsEntity::class,
         MetaEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -197,6 +222,7 @@ abstract class FleetDatabase : RoomDatabase() {
     abstract fun maintenanceDao(): MaintenanceDao
     abstract fun priceDao(): PriceDao
     abstract fun calibrationDao(): CalibrationDao
+    abstract fun reserveEventDao(): ReserveEventDao
     abstract fun settingsDao(): SettingsDao
     abstract fun metaDao(): MetaDao
 
@@ -282,6 +308,41 @@ abstract class FleetDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE usage_entries ADD COLUMN socBefore REAL")
                 db.execSQL("ALTER TABLE usage_entries ADD COLUMN socAfter REAL")
+            }
+        }
+
+        /**
+         * Reserve-to-reserve tracking plus the inputs behind the Chunk 2
+         * insights. Everything is additive:
+         *
+         * - `reserve_events` is a brand-new table, so no usage row changes.
+         * - `calibration_points.recordedAt` is nullable; existing points show
+         *   "Not recorded" instead of a fabricated calibration time.
+         * - `lowEfficiencyWarningPct` defaults to the documented 20% so an
+         *   existing settings row behaves exactly as before the upgrade.
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `reserve_events` (
+                        `id` TEXT NOT NULL,
+                        `vehicleId` TEXT NOT NULL,
+                        `date` TEXT NOT NULL,
+                        `odometer` REAL NOT NULL,
+                        `remarks` TEXT NOT NULL,
+                        `isSample` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`),
+                        FOREIGN KEY(`vehicleId`) REFERENCES `vehicles`(`id`)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_reserve_events_vehicleId` ON `reserve_events` (`vehicleId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_reserve_events_date` ON `reserve_events` (`date`)")
+                db.execSQL("ALTER TABLE calibration_points ADD COLUMN recordedAt INTEGER")
+                db.execSQL("ALTER TABLE app_settings ADD COLUMN lowEfficiencyWarningPct REAL NOT NULL DEFAULT 20.0")
             }
         }
 

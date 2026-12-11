@@ -8,6 +8,15 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Dashboard & analytics enhancements (2026-12-11)
+
+- **Estimated EV battery health (SoH).** The dashboard now shows a battery-health card with a percentage only when metered wall kWh and dashboard Battery % describe wide charges (≥40 points). It reports data confidence, the number of charges used, estimate spread, range retention as a separate calculated figure, and the last calibration time. Narrow top-ups and voltage/OCV-only charges cannot measure capacity, so an honest **Not available** state replaces a fabricated number.
+- **Break-even explainer.** An info action beside the EV break-even line explains, in plain language, what the estimate means, the included electricity, battery-wear and petrol costs, the formula, the exact efficiency basis and tariffs used, and the assumptions. It reads the existing `BreakEvenPlan`, so the explanation cannot drift from the calculation.
+- **Reserve-to-reserve mileage.** Fuel vehicles can record the odometer at reserve. Two readings and the eligible refills between them produce an alternative km/L estimate with cost per km. It is stored separately, never enters a full-to-full stretch, and is used for cost per km only when no verified basis exists.
+- **Low-efficiency maintenance hint.** When the last three verified stretches are at least the configured shortfall (default 20%) below the rated mileage, the dashboard suggests inspecting tyre pressure, brakes, chain/drive, air filter and alignment. The wording says rated mileage is a reference and does not claim a service is required. The threshold is editable in Settings.
+- **Expected next refuel or charge.** A reactive estimate from recent daily distance and remaining range, with separate EV and fuel paths. It shows a date only for regular, recent data under a 60-day horizon; otherwise it shows a rough range or an explicit unavailable reason.
+- **Schema v7 / backup v6.** Adds `reserve_events`, nullable `calibration_points.recordedAt`, and `app_settings.lowEfficiencyWarningPct` via an additive migration. Backups include reserve readings, calibration timestamps and the threshold, and still read v1–v6.
+
 ### Added
 
 - **Real device screenshots and README gallery.** Sixteen genuine captures from the release-signed Android app now live in `docs/screenshots/` and appear as a hero strip and labelled gallery in the README: dashboard, garage, usage log and entry detail, quick entry, maintenance, analysis, trip estimate, vehicle setup, calibration, settings, data management, feedback hub, bug report, about, and calculation verification. They were taken on the POCO F5 with the synthetic `[SAMPLE]` dataset, then downscaled to 540 px wide and recompressed; no mockups or retouched UI.

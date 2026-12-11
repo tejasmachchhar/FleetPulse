@@ -20,13 +20,17 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
 | `…/domain/VehicleSpecs.kt` | Vehicle-specific plausible distance from tank/rated range, scaled by partial fills | `tankLiters`, `ratedKmL`, `plausibleRange` |
 | `…/domain/UsageImport.kt` | Versioned usage-log JSON parser, validation, duplicate detection and preview | `UsageImport`, `UsageImportPreview`, `UsageImportRow` |
-| `…/data/backup/` | JSON backup v4 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 4`) |
+| `…/domain/BatteryHealth.kt` | Estimated EV state of health from metered wide charge cycles, with confidence and honest unavailable state | `BatteryHealth.estimate`, `Estimate`, `Confidence` |
+| `…/domain/ReserveMileage.kt` | Reserve-to-reserve alternative mileage for fuel vehicles; disjoint refill windows | `ReserveMileage.evaluate`, `Summary`, `Interval` |
+| `…/domain/EfficiencyAlert.kt` | Rated-vs-verified low-efficiency inspection hint (last 3 stretches) | `EfficiencyAlert.evaluate`, `Result` |
+| `…/domain/NextEventPrediction.kt` | Expected next refuel/charge with reliability gates and separate EV/ICE paths | `NextEventPrediction.predict`, `Prediction`, `Status` |
+| `…/data/backup/` | JSON backup v6 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 6`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
 | `…/ui/` | View model, components, theme, screens | `MainViewModel`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v5 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `app/schemas/` | Exported Room schemas v1–v7 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -116,13 +120,16 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 (parsing/formatting), `domain/VerificationSuite.kt` (in-app parity suite),
 `domain/TripEstimator.kt` (pre-trip planning estimate),
 `domain/EntryDefaults.kt` (Quick Entry vehicle/tariff defaults),
+`domain/BatteryHealth.kt` (estimated SoH),
+`domain/ReserveMileage.kt` (reserve-to-reserve), `domain/EfficiencyAlert.kt`
+(low-mileage hint), `domain/NextEventPrediction.kt` (next refuel/charge),
 `domain/SampleData.kt` (synthetic demo dataset: 7 vehicles, 16 usage, 12
 service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 
 ## 6. Backup & support entry points
 
-- `data/backup/BackupManager.kt`: `VERSION = 4`, build/parse (accepts versions
-  1–4 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
+- `data/backup/BackupManager.kt`: `VERSION = 6`, build/parse (accepts versions
+  1–6 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
   contract — see decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
 - `support/SupportConfig.kt`: every external URL/UPI ID/email. Screens must not
   hardcode destinations.
@@ -135,7 +142,8 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | Test | @Test count | Covers |
 |---|---:|---|
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
-| `data/backup/BackupManagerTest.kt` | 17 | v4 round-trip, legacy import, null semantics, rejection |
+| `data/backup/BackupManagerTest.kt` | 19 | v6 round-trip, legacy import, null semantics, rejection |
+| `domain/Chunk2InsightsTest.kt` | 17 | SoH confidence/unavailable, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula reconciliation |
 | `data/repo/VehicleCatalogSearchTest.kt` | 24 | Normalisation, matching, ranking, manufacturer filter |
 | `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |
 | `ui/screens/CalibrationTemplatesTest.kt` | 11 | Template curves (16S/13S NMC) |

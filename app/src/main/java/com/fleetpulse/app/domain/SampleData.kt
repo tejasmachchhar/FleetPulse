@@ -7,6 +7,7 @@ import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SOURCE_PETROL
 import com.fleetpulse.app.data.db.SettingsEntity
@@ -47,6 +48,13 @@ object SampleData {
     fun cleanSettings(today: LocalDate = LocalDate.now()): SettingsEntity = SettingsEntity(
         chartStartMonth = "%04d-%02d".format(today.year, today.monthValue),
     )
+
+    /**
+     * Demo reserve readings stay empty on purpose. They are an alternative
+     * estimate, and seeding them would make demo cost bases differ from the
+     * workbook parity figures pinned by the test suite.
+     */
+    fun reserveEvents(): List<ReserveEvent> = emptyList()
 
     fun vehicles(): List<Vehicle> = listOf(
         Vehicle(

@@ -6,7 +6,7 @@ The engine is pure Kotlin. It has no Android dependencies and is exercised by JV
 
 ## Inputs and ordering
 
-The engine receives an `EngineState` containing vehicles, usage entries, maintenance entries, price history, calibration points, and settings. It also receives `EvalOptions` with a reference date and a period filter.
+The engine receives an `EngineState` containing vehicles, usage entries, maintenance entries, price history, calibration points, reserve readings, and settings. It also receives `EvalOptions` with a reference date and a period filter.
 
 Usage entries are grouped by vehicle and sorted by:
 
@@ -299,6 +299,153 @@ the purchase premium is never recovered through running cost. If any input is
 missing, the UI names every missing item instead of showing a number. When a
 valid all-time average exists, the result labels the efficiency basis as
 `Actual (N valid charges)`; otherwise `Rated (no valid charge yet)`.
+
+The dashboard shows the same plan and an **info** action. That dialog restates
+the meaning, the included EV and petrol terms, the formula above, the exact
+efficiency basis, tariff, petrol reference and battery-wear figures used, and
+the assumptions (maintenance, insurance, resale and charging losses are
+excluded). It is explanatory only: the numbers come from `breakEvenPlan`, so
+the dialog can never drift from the calculation.
+
+## Battery health (estimated SoH)
+
+`domain/BatteryHealth.kt` estimates electric-vehicle battery state of health
+from **metered wide charge cycles** only:
+
+```text
+battery-side energy = metered wall kWh × (chargerEfficiency / 100)
+capacity estimate   = battery-side energy ÷ (ΔBattery% / 100)
+SoH                 = capacity estimate ÷ rated battery capacity × 100
+```
+
+Eligibility rules:
+
+- the entry is valid and its energy basis is `Measured` (metered kWh), not a
+  voltage-derived estimate;
+- `socBefore` is present and either `socAfter` is present or the entry is a
+  full charge (treated as 100%);
+- the SoC span is at least **40 points** — narrow top-ups amplify charger loss
+  and BMS rounding, so they are ignored;
+- the resulting capacity is within 40–130% of the rated capacity; anything
+  outside is treated as bad data rather than health.
+
+The estimate is the **median** of qualifying capacity values, so one outlier
+cannot move it. Confidence is derived from the number of cycles and their
+spread:
+
+| Condition | Confidence |
+|---|---|
+| SoH outside 20–120%, or spread > 25 points | Insufficient — no percentage shown |
+| ≥ 5 cycles and spread ≤ 6 points | High |
+| ≥ 3 cycles and spread ≤ 12 points | Medium |
+| otherwise | Low |
+
+**Voltage cannot measure capacity.** OCV and a calibration curve indicate the
+state of charge, not how many kWh the pack holds. A voltage-only charge is
+counted and named in the unavailable explanation, but it never produces a SoH
+percentage. Range retention (verified km/charge ÷ rated km/charge, shown as a
+percentage of rated) is a separate **calculated** comparison and is never
+labelled battery health: riding style, terrain and load move it far more than
+degradation.
+
+Every result states its basis (`Estimated · metered wide charges` or
+`Estimated · insufficient data`), the number of charges used, the estimate
+spread, and the last calibration time. Calibration rows created before schema
+v7 have no timestamp, so the card says **Not recorded** rather than inventing
+one.
+
+## Reserve-to-reserve mileage
+
+`domain/ReserveMileage.kt` supports riders who always refuel at reserve and
+therefore rarely complete a literal full-to-full interval.
+
+```text
+interval distance = odometer at next reserve − odometer at reserve
+interval fuel     = eligible refills whose date is after the first reading
+                    and on or before the second reading
+reserve efficiency = total valid interval distance ÷ total interval fuel
+```
+
+Design rules:
+
+- Reserve readings are a separate table, never a synthetic full-tank fill.
+  They cannot open, close or contribute to a full-to-full stretch, so the same
+  fuel is never counted in both metrics.
+- Consecutive intervals use disjoint half-open date windows
+  (`from.date < refill.date ≤ to.date`), so one refill cannot be counted twice.
+- Only refills with `includeInMileage = true` are denominators, matching the
+  full-to-full eligibility rule.
+- An interval is ignored when the dates do not advance, the odometer does not
+  increase, no eligible refill falls in the window, or the implied efficiency
+  is more than 3× or less than 25% of the rated km/L.
+- Two readings are the minimum. With none or one, the UI explains what is
+  missing instead of showing a number.
+- The figure is always labelled an **alternative estimate**, not verified
+  full-to-full mileage.
+
+For per-km energy cost the fallback order is:
+
+```text
+verified full-to-full cost per km
+  → reserve-to-reserve cost per km (only when no verified interval exists)
+  → provisional cost per km
+```
+
+Reserve data therefore affects `energyCostPerKmUsed` only when the verified
+basis is absent; it never replaces or adds to a verified total.
+
+## Low-efficiency maintenance hint
+
+`domain/EfficiencyAlert.kt` compares the average of the **last three verified
+full-to-full stretches** with the vehicle's rated efficiency:
+
+- petrol: `VehicleSpecs.ratedKmL` (reference `fuel_economy`);
+- electric: rated electric range ÷ rated battery capacity (km/kWh).
+
+The hint is raised only when:
+
+- at least 3 verified stretches exist (provisional data never qualifies);
+- the average shortfall is at least `settings.lowEfficiencyWarningPct`
+  (default **20%**);
+- the latest verified stretch is also below the threshold.
+
+Requiring the latest stretch as well prevents a single bad tank, traffic day or
+soft tyre from raising a warning. The message explicitly says rated mileage is
+an ideal-condition reference, that real-world mileage varies by 10–15%, and
+that this is a reason to **inspect** tyre pressure, brakes, chain/drive, air
+filter and alignment — not proof that maintenance is required. The card links
+to the Maintenance screen.
+
+## Next refuel or charge estimate
+
+`domain/NextEventPrediction.kt` projects when the vehicle will next need
+refuelling or charging. EV and ICE paths are separate and never share a
+formula.
+
+Reliability gates (returned as `Unavailable` with the reason shown):
+
+- at least 3 distance readings in the last 60 days;
+- the readings span at least 14 days;
+- at least 50 km of recent distance;
+- the latest usable reading is at most 21 days old;
+- average use is at least 1 km/day.
+
+```text
+average daily km = recent distance ÷ calendar span
+remaining range (EV)  = latest Battery% × km per full charge
+remaining range (ICE) = estimated fuel × efficiency
+estimated days        = remaining range ÷ average daily km
+```
+
+EV remaining range uses the engine's verified km/charge when available and the
+rated range otherwise (labelled). ICE remaining fuel is estimated from tank
+capacity minus fuel consumed since the last full tank plus eligible litres
+added since then, clamped to the tank; the app has no fuel-level sensor. The
+estimate is marked **Rough** — and shows a day range instead of a date — when
+day-to-day usage is irregular (coefficient of variation > 0.9), when rated
+efficiency or an estimated fuel level was used, or when the horizon exceeds 60
+days. Beyond 60 days no precise date is shown. Adding a valid entry changes
+the inputs and the card recomputes on the next Room emission.
 
 ## Trip estimate
 

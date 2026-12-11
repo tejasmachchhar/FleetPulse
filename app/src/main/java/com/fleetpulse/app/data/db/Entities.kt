@@ -195,6 +195,44 @@ data class CalibrationPoint(
     val percent: Double,
     val note: String = "",
     val isSample: Boolean = false,
+    /**
+     * Epoch millis when this point was saved. Null on rows that predate the
+     * v6→v7 migration: the app shows "Not recorded" rather than inventing a
+     * calibration time.
+     */
+    val recordedAt: Long? = null,
+)
+
+/**
+ * An odometer reading taken when a liquid-fuel vehicle reached reserve.
+ *
+ * Reserve-to-reserve tracking is deliberately a separate record rather than a
+ * synthetic usage fill: it must never enter a full-to-full interval, so it can
+ * never double-count fuel or be mistaken for verified efficiency. The fuel
+ * used between two consecutive events is the eligible refill quantity logged
+ * in that window.
+ */
+@Entity(
+    tableName = "reserve_events",
+    foreignKeys = [
+        ForeignKey(
+            entity = Vehicle::class,
+            parentColumns = ["id"],
+            childColumns = ["vehicleId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("vehicleId"), Index("date")],
+)
+data class ReserveEvent(
+    @PrimaryKey val id: String,
+    val vehicleId: String,
+    /** Local calendar date, ISO `yyyy-MM-dd`, like usage entries. */
+    val date: String,
+    val odometer: Double,
+    val remarks: String = "",
+    val isSample: Boolean = false,
+    val createdAt: Long = 0L,
 )
 
 /**
@@ -214,6 +252,13 @@ data class SettingsEntity(
     val evPlausibleMax: Double = 80.0,
     val petrolPlausibleMin: Double = 20.0,
     val petrolPlausibleMax: Double = 90.0,
+    /**
+     * How far below the vehicle's rated efficiency (percent) triggers the
+     * low-efficiency maintenance hint. 20% is deliberately conservative:
+     * ratings are optimistic and normal usage varies by 10–15%.
+     */
+    @ColumnInfo(defaultValue = "20.0")
+    val lowEfficiencyWarningPct: Double = 20.0,
     /** Newline separated custom + default maintenance categories. */
     val maintenanceCategories: String = DEFAULT_CATEGORY_TEXT,
 )

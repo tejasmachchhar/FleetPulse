@@ -8,8 +8,8 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-11 (usage-logging & calculation-integrity work).** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (230
+> **Last reviewed: 2026-12-11 (dashboard & analytics enhancements, Chunk 2).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (249
 > tests after the 2026-12-11 work; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0 changes — see "Known issues & gaps". Update this file whenever a
@@ -29,7 +29,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (230 tests in the current tree; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (249 tests in the current tree; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -46,6 +46,10 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Battery % inputs (optional dashboard SoC for EV charging) | ✅ | `domain/BatterySoc.kt`, `ui/screens/QuickEntryScreen.kt`, `domain/CalcEngine.kt` | `BatterySocTest` | 0–100 validation, after ≥ before, full charge = 100%; dashboard value overrides voltage estimate; stored `null` when not entered |
 | Vehicle-specific plausible distance (tank × rated km/L, rated EV range, partial-fill scaling) | ✅ | `domain/VehicleSpecs.kt`, `domain/CalcEngine.kt` | `VehicleSpecsTest` | 5–10 partial refills widen the allowance; missing specs fall back to `settings.maxPlausibleDistance` with an explicit message |
 | Break-even planning (prospective) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (9) | Missing inputs named; "not viable" guard; distinct from measured savings |
+| Battery health / estimated SoH (metered wide charges, confidence, honest unavailable state) | ✅ | `domain/BatteryHealth.kt`, `domain/CalcEngine.kt` (`batteryHealthByVehicle`) | `Chunk2InsightsTest` | Voltage/OCV cannot measure capacity; median of ≥40-point metered cycles; range retention is calculated and separate |
+| Reserve-to-reserve mileage (alternative estimate, never mixed with full-to-full) | ✅ | `domain/ReserveMileage.kt`, `domain/CalcEngine.kt` (`reserveByVehicle`) | `Chunk2InsightsTest` | Separate `reserve_events` table; disjoint refill windows; cost fallback only when no verified interval exists |
+| Low-efficiency maintenance hint (rated vs last 3 verified stretches) | ✅ | `domain/EfficiencyAlert.kt`, `domain/VehicleSpecs.kt` | `Chunk2InsightsTest` | Configurable 20% default; needs 3 verified stretches; framed as "inspect", not "service required" |
+| Next refuel/charge estimate (separate EV and ICE paths) | ✅ | `domain/NextEventPrediction.kt` | `Chunk2InsightsTest` | Reliability gates on recency/span/volume; rough range instead of a date on weak data; >60 days shows no date |
 | Trip estimate (pre-trip distance → energy, cost, charge left) | ✅ | `domain/TripEstimator.kt`, `ui/screens/TripPlanScreen.kt` | `TripEstimatorTest` (12) | Verified → all-time → rated basis; names missing inputs; no zero-fill; planning estimate only |
 | Maintenance reminders (Overdue/Due Soon/OK/Logged, latest-per-category retirement) | ✅ | `CalcEngine.kt`, `notifications/ReminderWorker.kt` | `CalcEngineTest` | Km reminders use latest logged odometer only |
 | Calibration curve checks (duplicates, flat/falling, out-of-range) | ✅ | `CalcEngine.kt` (`CalibrationCheck`) | `CalcEngineTest` | Duplicate voltage = ERROR on check |
@@ -57,10 +61,10 @@ limitations. This is the authoritative answer to "what is implemented?".
 
 | Feature | Status | Source | Tests | Notes / limits |
 |---|---|---|---|---|
-| Room database schema v5 (7 entities, cascading FKs) | ✅ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | manual migration SQL runs (5.3.0); no automated migration test ⚠️ | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
-| Non-destructive migrations 1→5 | ✅ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_4_5`) | none automated ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
+| Room database schema v7 (8 entities, cascading FKs) | ✅ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | manual migration SQL runs (5.3.0); no automated migration test ⚠️ | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Non-destructive migrations 1→7 | ✅ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_6_7`) | none automated ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
 | Repository flows & transactional restore | ✅ | `data/repo/FleetRepository.kt` (`state`, `restoreAll`, `replaceCalibration`, `clearCalibration`) | indirect via backup tests | Restore replaces all tables in one transaction |
-| JSON backup v4 export/import (preview → confirm) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 4`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (17) | Imports versions 1–4; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| JSON backup v6 export/import (preview → confirm) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 6`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (19) | Imports versions 1–6; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md); reserve readings and calibration timestamps round-trip |
 | Legacy FleetPulse v4 web-state import | ✅ | `BackupManager.kt` | `BackupManagerTest` | Normalised into `BackupPayload` |
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
@@ -76,7 +80,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Single-activity Compose shell, 6 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
 | Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
 | Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
-| Dashboard (KPIs, filters, charts, sample-mode banner) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/components/Charts.kt` | none (aggregates covered by engine tests) | Canvas charts, no chart library |
+| Dashboard (KPIs, filters, charts, sample-mode banner, SoH/BEP explainer/reserve/next-event insights) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/screens/DashboardInsights.kt`, `ui/components/Charts.kt` | engine aggregates via `Chunk2InsightsTest`; Compose UI untested | Canvas charts; info action explains the BEP formula and assumptions |
 | Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking, optional battery %, tariff prefill) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt`, `domain/BatterySoc.kt` | `EntryDefaultsTest` (13), `BatterySocTest`, `TariffPrefillTest` | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
 | Trip estimate screen (distance, voltage, energy/cost/charge-left, assumptions) | ☑️ | `ui/screens/TripPlanScreen.kt`, `ui/screens/MoreScreen.kt`, `domain/TripEstimator.kt` | `TripEstimatorTest` (12) | Device pass pending; no charging-time claim |
 | Usage log (filters, quality explanations, edit/delete, Ride-only exclusion) | ☑️ | `ui/screens/UsageLogScreen.kt`, `domain/CalcEngine.kt` | `RideOnlyExclusionTest`, engine-level coverage | Ride-only rows stay visible but are excluded from efficiency, cost-per-km, BEP and EV-vs-ICE savings |
