@@ -55,49 +55,6 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
-### AGENT-20261212-HOME-UX — Home dashboard guided, action-oriented redesign
-- **Agent/session:** OpenCode Mobile session (Home dashboard UX redesign)
-- **Status:** In progress
-- **Started:** 2026-12-12 (device-local)
-- **Branch:** `main`
-- **Files in scope:**
-  - `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardScreen.kt`
-  - `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardInsights.kt`
-  - `app/src/main/java/com/fleetpulse/app/ui/screens/AnalysisScreen.kt`
-  - `app/src/main/java/com/fleetpulse/app/MainActivity.kt`
-    (`onOpenVehicle`, `analysis?tab=…`, `vehicles?focus=…`, route normalisation)
-  - `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`
-    (scroll to the focused vehicle)
-  - `app/src/main/java/com/fleetpulse/app/ui/components/Charts.kt`
-    (category-label ellipsis)
-  - new: `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardPresentation.kt`
-  - new: `app/src/test/java/com/fleetpulse/app/ui/screens/DashboardPresentationTest.kt`
-  - `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`,
-    `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`, this ledger
-  - `strings.xml` needed no change; new Home copy is in the composable
-- **Objective:** Reorganize Home around a guided hierarchy (scope → vehicles →
-  attention → running summary → mileage → detailed analytics links), move
-  charts/SoH/next-event detail to Analysis, and make empty/low-data states
-  honest and compact. UI/information architecture only — no formula, schema or
-  backup changes.
-- **Depends on:** —
-- **Latest commit:** pending
-- **Tests/verification:** `./gradlew :app:testDebugUnitTest` — 254 tests, 0
-  failures (includes 5 new `DashboardPresentationTest` cases);
-  `./gradlew :app:assembleDebug` — green. Device (POCO F5, `127.0.0.1:5555`):
-  `install -r` preserving data, clean launch, no FATAL/ANR; verified All-all-time,
-  single-vehicle, no-usage-in-period, 6-vehicle collapsed/expanded, Garage focus
-  scroll, Analysis `usage`/`costs`/`energy` tabs and SoH card. Screenshots in
-  `.opencode/screenshots/final-home-*.png`, `final-analysis-usage.png`,
-  `analysis-costs.png`, `analysis-energy.png`.
-- **Docs updated:** `CHANGELOG.md`, `docs/USER_GUIDE.md`,
-  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
-  this ledger.
-- **Outstanding risks / notes:** moves existing Home charts into Analysis tabs
-  and adds optional `tab`/`focus` route arguments; no formula, schema or backup
-  change. The global quick-entry FAB still overlays mid-scroll list content (as
-  before). `VehiclesScreen` scroll target is index-based (header + active list).
-
 ### AGENT-20261204-TITLE-01 — Rename repo & app title to "FleetPulse - Smart Vehicle Management"
 - **Agent/session:** OpenCode Mobile session (rename task)
 - **Status:** Completed
@@ -380,6 +337,50 @@ its files — coordinate via a new note in your own entry or ask the user.
 ## Completed / Archived
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
+
+### AGENT-20261212-HOME-UX — Home dashboard guided, action-oriented redesign
+- **Agent/session:** OpenCode Mobile session (Home dashboard UX redesign)
+- **Status:** Completed
+- **Started:** 2026-12-12 (device-local)
+- **Completed:** 2026-12-12 (device-local)
+- **Branch:** `main`
+- **Files in scope:**
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardScreen.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardInsights.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/AnalysisScreen.kt`
+  - `app/src/main/java/com/fleetpulse/app/MainActivity.kt`
+    (`onOpenVehicle`, `analysis?tab=…`, `vehicles?focus=…`, route normalisation)
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`
+    (scroll to the focused vehicle)
+  - `app/src/main/java/com/fleetpulse/app/ui/components/Charts.kt`
+    (category-label ellipsis)
+  - new: `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardPresentation.kt`
+  - new: `app/src/test/java/com/fleetpulse/app/ui/screens/DashboardPresentationTest.kt`
+  - `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`,
+    `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`, this ledger
+  - `strings.xml` needed no change; new Home copy is in the composable
+- **Objective:** Reorganize Home around a guided hierarchy (scope → vehicles →
+  attention → running summary → mileage → detailed analytics links), move
+  charts/SoH/next-event detail to Analysis, and make empty/low-data states
+  honest and compact. UI/information architecture only — no formula, schema or
+  backup changes.
+- **Depends on:** —
+- **Latest commit:** `28cb76c` (code + docs); this ledger update is a separate docs commit
+- **Tests/verification:** `./gradlew :app:testDebugUnitTest` — 254 tests, 0
+  failures (includes 5 new `DashboardPresentationTest` cases);
+  `./gradlew :app:assembleDebug` — green. Device (POCO F5, `127.0.0.1:5555`):
+  `install -r` preserving data, clean launch, no FATAL/ANR; verified All-all-time,
+  single-vehicle, no-usage-in-period, 6-vehicle collapsed/expanded, Garage focus
+  scroll, Analysis `usage`/`costs`/`energy` tabs and SoH card. Screenshots in
+  `.opencode/screenshots/final-home-*.png`, `final-analysis-usage.png`,
+  `analysis-costs.png`, `analysis-energy.png`.
+- **Docs updated:** `CHANGELOG.md`, `docs/USER_GUIDE.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
+  this ledger.
+- **Outstanding risks / notes:** moves existing Home charts into Analysis tabs
+  and adds optional `tab`/`focus` route arguments; no formula, schema or backup
+  change. The global quick-entry FAB still overlays mid-scroll list content (as
+  before). `VehiclesScreen` scroll target is index-based (header + active list).
 
 ### AGENT-20261201-GIT-01 — Batch 2 stash audit and vehicle-reference asset sync
 - **Agent/session:** OpenCode Mobile session (git/CI repair)
