@@ -29,6 +29,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.3.1 | `v5.3.1` | `ead42c4` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Calibration replace-in-transaction + clearing; tariff "Default now" and coverage warnings |
 | 5.4.0 | `v5.4.0` | `7beb90f` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Wizard step tabs, sticky headers and save summary |
 | 5.5.0 | `v5.5.0` | `5213643` | 2026-12-02 | [CHANGELOG](../../CHANGELOG.md) | Trip estimate, AI calibration prompt, Quick Entry defaults, wizard summary/category guard, star/share, app update check |
+| 5.6.0 | `v5.6.0` | `5abbd6a` | 2026-12-12 | [CHANGELOG](../../CHANGELOG.md) | Guided Home redesign (attention list, honest empty states, charts and SoH moved to Analysis), usage/calculation integrity (battery % on charges, ride-only exclusion, tariff prefill, vehicle-specific plausible distance, JSON import), schema v7 / backup v6 |
 
 ## Facts agents frequently need
 
@@ -37,12 +38,14 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 - Schema version and backup format version are documented in
   [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) and defined in
   `data/db/FleetDatabase.kt` / `data/backup/BackupManager.kt`.
-- `BackupManager.VERSION` is currently **4** and imports versions 1–4.
-- Room schema version is currently **5** with migrations 1→2 … 4→5.
+- `BackupManager.VERSION` is currently **6** and imports versions 1–6.
+- Room schema version is currently **7** with migrations 1→2 … 6→7.
 - Tags are immutable once published; ship a patch instead of moving a tag.
-- Pre-release verification for 5.5.0 (from CHANGELOG): 200 unit tests green;
-  `lintRelease assembleRelease bundleRelease` green with the release keystore.
-  Published 2026-12-02 as a signed APK, AAB and `SHA256SUMS`.
+- Pre-release verification for 5.6.0 (from CHANGELOG): 254 unit tests green;
+  `verify.sh` and the tag workflow's `lintRelease assembleRelease
+  bundleRelease` green with the release keystore. Published 2026-12-12 as a
+  signed APK (2,690,261 bytes), AAB and `SHA256SUMS`; APK signer
+  `CN=FleetPulse Release` (`SHA-256 eb501a2d…b9bb1`), the same key as 5.5.0.
 
 ## How to add an entry
 

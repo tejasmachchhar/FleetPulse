@@ -58,7 +58,7 @@ its files — coordinate via a new note in your own entry or ask the user.
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-12 04:00 (UTC)
 - **Branch:** `main`
 - **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
@@ -69,18 +69,29 @@ its files — coordinate via a new note in your own entry or ask the user.
   release with APK, AAB and checksums via the tag-triggered workflow.
 - **Depends on:** `AGENT-20261211-DASH-02` (Home redesign) and the
   usage-integrity chunk, both already committed on `main`.
-- **Latest commit:** none yet (release prep uncommitted)
-- **Tests/verification:** pending — `./scripts/verify.sh` re-run for the 254-test
-  tree; device smoke already done on the development build (Home states,
-  attention list, Garage hand-off, Analysis tabs, clean logcat).
-- **Docs updated:** `CHANGELOG.md` (5.6.0 section now holds only the two new
+- **Latest commit:** `5abbd6a` — chore(release): version 5.6.0; tag `v5.6.0`
+  points at `5abbd6a7a5ff844dfdb0475c42567d7ec3e6d02e`.
+- **Tests/verification:** `./scripts/verify.sh` — 254 tests across 26 files,
+  0 failures; lint and debug APK green. Android CI run `48931704087` — success;
+  Release workflow run `48931715295` — success. GitHub Release `v5.6.0`
+  published 2026-12-12 with `FleetPulse-5.6.0-release.apk` (2,690,261 bytes),
+  `.aab` (5,799,462 bytes) and `SHA256SUMS`; downloaded APK matches its
+  checksum and verifies with `CN=FleetPulse Release`
+  (`SHA-256 eb501a2d…b9bb1`), same key as 5.5.0. Device smoke on the
+  development build: Home states, attention list, Garage hand-off, Analysis
+  tabs, no FATAL/ANR.
+- **Docs updated:** `CHANGELOG.md` (5.6.0 section now holds only the new
   chunks; the stray screenshot/sample-data/title entries that cited the 5.5.0
   build moved into the 5.5.0 section), `README.md` (5.6.0 counts, refreshed
   Dashboard/Analysis screenshots, honest smoke-test wording),
-  `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`.
-- **Outstanding risks / notes:** the signed 5.6.0 APK must not be installed over
-  the debug build on the phone (signature mismatch would need an uninstall that
-  deletes app data). Tag `v5.6.0` is immutable once pushed.
+  `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`,
+  `docs/DEVELOPMENT.md`, `docs/development/RELEASE_HISTORY.md` (5.6.0 row,
+  schema v7 / backup v6 facts), this ledger.
+- **Outstanding risks / notes:** the signed 5.6.0 APK was not installed over the
+  debug build on the phone (signature mismatch would need an uninstall that
+  deletes app data); post-release About/update-check verification on a signed
+  install is therefore still outstanding. Tag `v5.6.0` is immutable; ship
+  5.6.1 for fixes. Schema (v7) and backup format (v6) advanced from 5.5.0.
 
 ### AGENT-20261204-TITLE-01 — Rename repo & app title to "FleetPulse - Smart Vehicle Management"
 - **Agent/session:** OpenCode Mobile session (rename task)
