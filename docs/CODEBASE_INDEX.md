@@ -175,7 +175,7 @@ There is no `androidTest/` source set; CI is JVM-only.
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.5.0 / versionCode 16, minSdk 26,
+`app/build.gradle.kts` (versionName 5.6.0 / versionCode 17, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

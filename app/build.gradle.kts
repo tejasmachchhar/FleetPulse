@@ -47,8 +47,8 @@ android {
         applicationId = "com.fleetpulse.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "5.5.0"
+        versionCode = 17
+        versionName = "5.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

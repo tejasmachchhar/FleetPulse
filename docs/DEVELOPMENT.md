@@ -226,7 +226,7 @@ When a device or emulator is available:
 
 ## Device testing and screenshots
 
-Screenshots must come from the real app. Do not create mockups or label a web prototype screenshot as the Android UI. The committed set under `docs/screenshots/` was captured on the POCO F5 from the release-signed 5.5.0 build using the synthetic `[SAMPLE]` dataset. A Robolectric/Compose JVM render is not available on this Linux aarch64 host because Robolectric's native runtime does not support that platform; if no device is available, leave a screen out rather than substituting a generated image.
+Screenshots must come from the real app. Do not create mockups or label a web prototype screenshot as the Android UI. The committed set under `docs/screenshots/` was captured on the POCO F5 using the synthetic `[SAMPLE]` dataset: the Dashboard and Analysis images are from the 5.6.0 development build (2026-12-12), the rest from the release-signed 5.5.0 build. A Robolectric/Compose JVM render is not available on this Linux aarch64 host because Robolectric's native runtime does not support that platform; if no device is available, leave a screen out rather than substituting a generated image.
 
 ```bash
 # Start the app on the connected device first

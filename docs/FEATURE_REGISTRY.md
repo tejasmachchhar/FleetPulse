@@ -8,7 +8,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-11 (dashboard & analytics enhancements, Chunk 2).** Verification level per
+> **Last reviewed: 2026-12-12 (5.6.0 release: Home redesign, usage/calculation integrity).** Verification level per
 > feature is stated explicitly; "JVM-verified" means the JVM unit suite (249
 > tests after the 2026-12-11 work; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
@@ -29,7 +29,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (249 tests in the current tree; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (254 tests in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -102,7 +102,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Support FleetPulse (UPI `tejasmachchhar1@axl`, QR, chooser, disclaimers) | ☑️ | `ui/screens/SupportFleetPulseScreen.kt`, `ui/components/QrCode.kt`, `support/SupportActions.kt` | `FeedbackSupportTest` | No payment verification; fallbacks when no UPI app |
 | Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
 | Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
-| Genuine device screenshot set (16 screens) | ✅ | `docs/screenshots/`, `scripts/capture-screenshots.sh` | — | POCO F5, release 5.5.0, synthetic `[SAMPLE]` data; 540 px wide, ≤250 KB each |
+| Genuine device screenshot set (16 screens) | ✅ | `docs/screenshots/`, `scripts/capture-screenshots.sh` | — | POCO F5, release-signed 5.5.0 set; Dashboard and Analysis refreshed from the 5.6.0 build on 2026-12-12; synthetic `[SAMPLE]` data; 540 px wide, ≤250 KB each |
 
 ## Planned (no implementation yet)
 

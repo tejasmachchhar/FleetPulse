@@ -55,6 +55,33 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
+- **Agent/session:** OpenCode Mobile session (release of the committed Home
+  redesign and usage/calculation integrity work)
+- **Status:** In progress
+- **Started:** 2026-12-12 04:00 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `docs/screenshots/01-dashboard.png`, `docs/screenshots/07-analysis.png`,
+  `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`,
+  `docs/development/RELEASE_HISTORY.md`, this ledger
+- **Objective:** publish the committed 5.6.0 work (versionCode 17) as a signed
+  release with APK, AAB and checksums via the tag-triggered workflow.
+- **Depends on:** `AGENT-20261211-DASH-02` (Home redesign) and the
+  usage-integrity chunk, both already committed on `main`.
+- **Latest commit:** none yet (release prep uncommitted)
+- **Tests/verification:** pending — `./scripts/verify.sh` re-run for the 254-test
+  tree; device smoke already done on the development build (Home states,
+  attention list, Garage hand-off, Analysis tabs, clean logcat).
+- **Docs updated:** `CHANGELOG.md` (5.6.0 section now holds only the two new
+  chunks; the stray screenshot/sample-data/title entries that cited the 5.5.0
+  build moved into the 5.5.0 section), `README.md` (5.6.0 counts, refreshed
+  Dashboard/Analysis screenshots, honest smoke-test wording),
+  `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`.
+- **Outstanding risks / notes:** the signed 5.6.0 APK must not be installed over
+  the debug build on the phone (signature mismatch would need an uninstall that
+  deletes app data). Tag `v5.6.0` is immutable once pushed.
+
 ### AGENT-20261204-TITLE-01 — Rename repo & app title to "FleetPulse - Smart Vehicle Management"
 - **Agent/session:** OpenCode Mobile session (rename task)
 - **Status:** Completed

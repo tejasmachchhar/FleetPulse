@@ -30,7 +30,7 @@ The app is deliberately local-first:
 - Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
 - Network access is limited to two optional, anonymous HTTPS checks: vehicle-reference database updates (`More → Refresh reference data`) and the latest stable app release (`About → App updates`); every feature keeps working offline from bundled/local data
 
-> **Verification status:** version 5.5.0 is source-, unit-test- (200 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
+> **Verification status:** version 5.6.0 is source-, unit-test- (254 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
 
 ## Contents
 
@@ -56,17 +56,17 @@ The app is deliberately local-first:
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="200" alt="Dashboard with fleet totals for the sample dataset"></a>
+  <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="200" alt="Home with filters, sample-data notice and compact vehicle cards"></a>
   <a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="200" alt="Usage log with full-to-full verification results"></a>
-  <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="200" alt="Analysis cost-per-kilometre breakdown"></a>
+  <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="200" alt="Analysis Costs tab with the monthly running-cost chart"></a>
   <a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="200" alt="Trip estimate for a 25 km EV trip"></a>
 </p>
 
-**These are genuine captures from the running Android app.** They were taken on the target POCO F5 with the release-signed 5.5.0 build on 2 December 2026, using the synthetic `[SAMPLE]` demo dataset that ships with the app. No mockups, re-creations, or web-prototype images are used. The PNGs were downscaled to 540 px wide and recompressed; nothing in the UI was edited or retouched.
+**These are genuine captures from the running Android app.** The Dashboard and Analysis images were refreshed on 12 December 2026 from the 5.6.0 development build; the remaining screens are from the release-signed 5.5.0 build on 2 December 2026. All use the synthetic `[SAMPLE]` demo dataset that ships with the app. No mockups, re-creations, or web-prototype images are used. The PNGs were downscaled to 540 px wide and recompressed; nothing in the UI was edited or retouched.
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="210" alt="Dashboard"></a><br><sub>Dashboard</sub></td>
+    <td align="center"><a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="210" alt="Home"></a><br><sub>Home</sub></td>
     <td align="center"><a href="docs/screenshots/02-vehicles.png"><img src="docs/screenshots/02-vehicles.png" width="210" alt="Garage"></a><br><sub>Garage</sub></td>
     <td align="center"><a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="210" alt="Usage log"></a><br><sub>Usage log</sub></td>
     <td align="center"><a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="210" alt="Usage entry details"></a><br><sub>Entry details</sub></td>
@@ -447,13 +447,13 @@ FleetPulse remains fully usable without donating. Optional support methods are c
 
 ## Verification
 
-The repository's JVM suite contains **249 tests** (25 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
+The repository's JVM suite contains **254 tests** (26 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
 
 | Test suite | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
 | `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
-| `BackupManagerTest` | 19 | JSON v6 round-trip, legacy import (v1–v6 + web-state), SoC null semantics, reserve readings, calibration timestamps, rejection |
+| `BackupManagerTest` | 20 | JSON v6 round-trip, legacy import (v1–v6 + web-state), SoC null semantics, reserve readings, calibration timestamps, rejection |
 | `Chunk2InsightsTest` | 17 | SoH confidence and unavailable states, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula |
 | `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
 | `UsageImportTest` | 9 | Versioned usage-log JSON, invalid/duplicate reporting, no mutation of existing history |
@@ -466,6 +466,7 @@ The repository's JVM suite contains **249 tests** (25 files; 200 at the v5.5.0 r
 | `TripEstimatorTest` | 12 | Verified → all-time → rated basis selection, charge status, missing inputs, missing tariff |
 | `UpdateMetadataParserTest` | 11 | Stable-only release metadata, malformed JSON, URL allow-list, notes truncation |
 | `CalibrationTemplatesTest` | 11 | Standard 16S/13S NMC template curves |
+| `DashboardPresentationTest` | 5 | Home attention policy, honest low-data rows, mileage guidance |
 | `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
 | `BreakEvenTest` | 9 | Break-even planning arithmetic, missing-input naming, not-viable guards |
 | `TariffCoverageTest` | 7 | Tariff coverage warnings mirroring the per-entry lookup |
@@ -477,9 +478,9 @@ The repository's JVM suite contains **249 tests** (25 files; 200 at the v5.5.0 r
 | `NumberTextTest` | 3 | Editable-number parsing and formatting |
 | `VerificationSuiteTest` | 1 | All in-app verification cases pass |
 
-Current working tree (usage logging & calculation integrity, 2026-12-11):
+Current working tree (5.6.0 release preparation, 2026-12-12):
 
-- `:app:testDebugUnitTest` — 249 tests, 0 failures
+- `:app:testDebugUnitTest` — 254 tests, 0 failures
 - `:app:lintDebug :app:assembleDebug` — green
 
 Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)):
@@ -488,7 +489,7 @@ Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)
 - `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)
 - Per-release artifact checksums and signing state are published with each [GitHub Release](https://github.com/tejasmachchhar/FleetPulse/releases) and indexed in [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md)
 
-The release APK was smoke-tested on the target POCO F5 (trip estimate, update check, star/share hand-off, wizard summary and category confirmation, Quick Entry defaults) with no crash or ANR. Full device acceptance — notification delivery, SAF pickers, keyboard behaviour, and a visual review of every screen — still needs one manual pass. The feedback screens have no instrumented UI test in this environment.
+The 5.5.0 release APK was smoke-tested on the target POCO F5 (trip estimate, update check, star/share hand-off, wizard summary and category confirmation, Quick Entry defaults) with no crash or ANR. For 5.6.0 the development build was smoke-tested the same way: the redesigned Home with all vehicles, one vehicle and an empty period, the Attention list, the Garage hand-off and the new Analysis tabs, with no FATAL exception or ANR in logcat. CI signs the published APK and AAB and verifies the APK signature, checksums and version against the tag. The signed 5.6.0 APK is not installed over the debug build on this phone (the signatures differ, so installing it would require uninstalling and losing app data). Full device acceptance — notification delivery, SAF pickers, keyboard behaviour, and a visual review of every screen — still needs one manual pass. The feedback screens have no instrumented UI test in this environment.
 
 ## Roadmap
 

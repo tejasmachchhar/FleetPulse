@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.6.0] - 2026-12-12
 
 ### Home dashboard redesign (2026-12-12)
 
@@ -44,24 +44,6 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - **Expected next refuel or charge.** A reactive estimate from recent daily distance and remaining range, with separate EV and fuel paths. It shows a date only for regular, recent data under a 60-day horizon; otherwise it shows a rough range or an explicit unavailable reason.
 - **Schema v7 / backup v6.** Adds `reserve_events`, nullable `calibration_points.recordedAt`, and `app_settings.lowEfficiencyWarningPct` via an additive migration. Backups include reserve readings, calibration timestamps and the threshold, and still read v1–v6.
 
-### Added
-
-- **Real device screenshots and README gallery.** Sixteen genuine captures from the release-signed Android app now live in `docs/screenshots/` and appear as a hero strip and labelled gallery in the README: dashboard, garage, usage log and entry detail, quick entry, maintenance, analysis, trip estimate, vehicle setup, calibration, settings, data management, feedback hub, bug report, about, and calculation verification. They were taken on the POCO F5 with the synthetic `[SAMPLE]` dataset, then downscaled to 540 px wide and recompressed; no mockups or retouched UI.
-- **Richer synthetic demo dataset.** `domain/SampleData.kt` now seeds seven vehicles instead of three: the original EV/petrol workbook fixtures (Vh1–Vh3, unchanged) plus a petrol sedan (Vh4), petrol auto-rickshaw (Vh5), hours-tracked petrol generator (Vh6), and an archived 2025 scooter (Vh7). It adds 13 usage entries, 5 service records, and a 2025 petrol tariff (₹88.00/L), and raises the default plausible-distance threshold from 250 km to 600 km so a normal car refill is not falsely flagged. The extra vehicles are petrol or hours-based only, because the engine does not model Diesel/CNG running cost.
-
-### Changed
-
-- **App and repository title.** The launcher label (`app_name`) and the About-screen identity line now read **"FleetPulse - Smart Vehicle Management"**, and the README title matches. The product name, package id (`com.fleetpulse.app`), GitHub URLs, and release titles are unchanged.
-- `scripts/capture-screenshots.sh` now supports non-interactive `--shot <path.png>` and `--serial <serial>` in addition to the interactive 16-screen walkthrough.
-- **More → Data Management** copy now describes the seven-vehicle sample set, and `BackupManagerTest` derives the legacy-fixture size from `SampleData` instead of a hardcoded three-vehicle expectation.
-
-### Verification
-
-- `:app:testDebugUnitTest` — 200 tests, 0 failures after the sample-data and backup-fixture changes.
-- `:app:assembleRelease` with the release keystore — green; installed over the existing app with `adb install -r`, preserving data.
-- In-app **Calculation Verification** — 30 of 30 checks passed on the device after loading the refreshed sample data.
-- All 16 screenshots captured from the running 5.5.0 release build on the POCO F5; each PNG is 540 px wide and under 250 KB.
-
 ### Usage logging & calculation integrity (2026-12-11)
 
 - **Optional dashboard battery % on EV charging logs.** Full and partial charges can record Battery % before/after alongside the existing voltage inputs. Dashboard readings override the voltage-derived percentage for that side, impossible values and backwards transitions are rejected, and a full charge is 100% without inventing a stored reading. The fields are offered only when the vehicle's reference record identifies a battery-electric or plug-in powertrain.
@@ -77,6 +59,25 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `:app:lintDebug` and `:app:assembleDebug` — green.
 - No device deployment was required for this documentation-only verification note; runtime testing remains on the project roadmap.
 
+### Verification (2026-12-12)
+
+- `./gradlew :app:testDebugUnitTest` — 254 tests, 0 failures (26 files; 54 more
+  than the 5.5.0 baseline of 200, including 5 new `DashboardPresentationTest`
+  cases).
+- `:app:lintDebug` and `:app:assembleDebug` — green via `./scripts/verify.sh`.
+- Device smoke test on the POCO F5 (development build, existing data
+  preserved): Home checked with all vehicles, one vehicle and a period with no
+  usage; the six-vehicle list collapsed and expanded; attention rows, running
+  summary, mileage/break-even/reserve blocks and analytics links rendered; a
+  vehicle card opened the Garage scrolled to that vehicle; the new Analysis
+  `Distance & usage`, `Costs` and `Energy & battery` (SoH) tabs opened from
+  Home; no FATAL exception or ANR in logcat.
+- Release APK/AAB signing and publication are performed by the `v5.6.0` tag
+  workflow; checksums and the signing state are attached to the GitHub Release.
+- Screenshots: `docs/screenshots/01-dashboard.png` and `07-analysis.png`
+  refreshed from the 5.6.0 development build; raw device captures in
+  `.opencode/screenshots/final-home-*.png` and `final-analysis-usage.png`.
+
 ## [5.5.0] - 2026-12-02
 
 ### Added
@@ -87,6 +88,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - **Optional default tariff from an entry.** When a price is typed on an entry, a checked-by-default **Use as default energy rate for future entries** option writes the tariff effective from that entry date. An existing row for the same source and date is corrected rather than duplicated; an unchanged price is a no-op; costs before that date never change.
 - **Star and share card (About).** One card with **Star on GitHub** and **Share app** — both plain Android hand-offs with no new permission or background work.
 - **App update check (About → App updates).** The app now compares its installed version with the latest stable GitHub release and reports one explicit state: up to date, update available, offline, service unavailable, or invalid metadata. Release metadata is treated as untrusted: the tag must be a semantic version, drafts and prereleases are never offered as stable, and the release-page URL must be `https://github.com/tejasmachchhar/FleetPulse/releases/...`. The UI shows the release title, date, and a short notes preview, and opens the validated page only when the user taps **View release page**. FleetPulse never downloads or installs an APK. Automatic checks are throttled to one request per 24 hours and reuse cached metadata; manual checks bypass the throttle and always report the outcome. HTTP errors, rate limits, timeouts, malformed JSON, and invalid URLs are handled without blocking any offline feature.
+- **Real device screenshots and README gallery.** Sixteen genuine captures from the release-signed Android app live in `docs/screenshots/` and appear as a hero strip and labelled gallery in the README: dashboard, garage, usage log and entry detail, quick entry, maintenance, analysis, trip estimate, vehicle setup, calibration, settings, data management, feedback hub, bug report, about, and calculation verification. They were taken on the POCO F5 with the synthetic `[SAMPLE]` dataset, then downscaled to 540 px wide and recompressed; no mockups or retouched UI.
+- **Richer synthetic demo dataset.** `domain/SampleData.kt` seeds seven vehicles instead of three: the original EV/petrol workbook fixtures (Vh1–Vh3, unchanged) plus a petrol sedan (Vh4), petrol auto-rickshaw (Vh5), hours-tracked petrol generator (Vh6), and an archived 2025 scooter (Vh7). It adds 13 usage entries, 5 service records, and a 2025 petrol tariff (₹88.00/L), and raises the default plausible-distance threshold from 250 km to 600 km so a normal car refill is not falsely flagged. The extra vehicles are petrol or hours-based only, because the engine does not model Diesel/CNG running cost.
 
 ### Changed
 
@@ -94,6 +97,9 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - The manifest declares the `INTERNET` permission for two optional, anonymous checks against this project's public GitHub repository: reference-database updates and the latest stable app release (see PRIVACY.md). No user data is ever transmitted, and no request is made when the app is offline.
 - The About and More screens' privacy notes and the README/PRIVACY/ARCHITECTURE/USER_GUIDE documents now describe both network uses accurately. The About screen no longer claims that the app has no `INTERNET` permission.
 - The More screen's privacy note and the README/PRIVACY documents were updated to describe the new permission and the refresh behaviour.
+- **App and repository title.** The launcher label (`app_name`) and the About-screen identity line read **"FleetPulse - Smart Vehicle Management"**, and the README title matches. The product name, package id (`com.fleetpulse.app`), GitHub URLs, and release titles are unchanged.
+- `scripts/capture-screenshots.sh` supports non-interactive `--shot <path.png>` and `--serial <serial>` in addition to the interactive 16-screen walkthrough.
+- **More → Data Management** copy describes the seven-vehicle sample set, and `BackupManagerTest` derives the legacy-fixture size from `SampleData` instead of a hardcoded three-vehicle expectation.
 
 ### Fixed
 
@@ -106,11 +112,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `python3 vehicle-reference/scripts/validate_database.py` on both copies, plus `diff -r vehicle-reference app/src/main/assets/vehicle-reference` — clean at v1.3.0-batch4 (131 records, 455 sources).
 - Device smoke test on the POCO F5 (release build signed with the release key, existing data preserved): **More → Trip estimate** rendered plug/battery energy, cost, the verified basis, charge before the trip, energy left and **Enough charge** for an EV, and named the missing full-to-full refill for a petrol vehicle; **About** showed "You're up to date (5.4.0)" against the then-current release, the star/share card and a working Android share sheet; the wizard showed the pinned `Two-Wheelers · Ather Energy Limited` summary and the category-change dialog named the manufacturer it would clear (Confirm applied, Cancel kept it); Quick Entry opened on the last saved vehicle and showed the default-tariff checkbox after a price was typed. No FATAL exception or ANR in logcat.
 - `./gradlew :app:assembleRelease` with the release keystore — green; `versionName 5.5.0`, `versionCode 16`.
+- In-app **Calculation Verification** — 30 of 30 checks passed on the device after loading the refreshed seven-vehicle sample data.
+- All 16 screenshots captured from the running 5.5.0 release build on the POCO F5; each PNG is 540 px wide and under 250 KB.
 - Screenshot: `.opencode/screenshots/chunk9-trip-estimate.png`.
 
 ### Planned
 
-- Genuine device screenshots and a full device acceptance pass.
 - Instrumented UI tests for the wizard.
 - Migration tests for future Room schema versions.
 - A deliberate Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it.
