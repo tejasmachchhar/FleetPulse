@@ -201,48 +201,79 @@ The Dashboard shows fleet-level and per-vehicle information.
 
 The period includes both endpoints. The `last_30`/`last_90` labels match the reference implementation even though both endpoints are inclusive.
 
-### Cards and charts
+### Home layout
 
-- Total distance, energy/fuel spend, battery-wear allowance, running cost per km, maintenance, and EV-vs-petrol savings.
-- Fuel/energy chart and efficiency trend.
-- Per-vehicle spotlight with current odometer and reminder status.
-- Data-quality count for entries needing attention.
-- **Sample Mode** banner when demo records are present.
+Home is ordered so the next action is always obvious:
 
-Unavailable values are shown as unavailable, not as zero.
+1. **Filters** — vehicle and period.
+2. **Sample Mode notice** — compact, with **Remove**.
+3. **Your vehicles** — up to three compact cards; **Show all** expands the
+   rest. Each card shows period distance, running cost, the latest verified
+   efficiency, an overdue/due-soon service badge, and **Log**/**Service**
+   actions. Tapping a card opens the Garage scrolled to that vehicle.
+4. **What needs attention** — only items that need a decision: overdue or
+   due-soon service, a verified mileage shortfall, entries flagged for a check,
+   missing tank/battery capacity, and a reliable next charge/refuel estimate.
+   Each row has one action. A prediction without enough data is explained in
+   Analysis instead of repeating a "not enough data" row per vehicle.
+5. **Running summary** — distance, running cost per km, energy paid, estimated
+   battery wear (marked as an allowance, not money paid), the most economical
+   vehicle, EV-vs-petrol savings, and maintenance spend (kept separate from
+   running cost).
+6. **Mileage & efficiency** — verified full-to-full results first; provisional
+   values are labelled. Fuel vehicles also show the reserve-to-reserve
+   alternative; EVs show the break-even line with its explainer.
+7. **Detailed analytics** — links to the Analysis tabs and the full usage log.
+
+Home draws no empty charts. If the selected period has no records, the summary
+says so and offers **Show all time**.
+
+### Analysis tabs
+
+- **Distance & usage** — period distance, monthly average, distance by vehicle,
+  monthly distance, fleet/vehicle monthly trend, and the expected next refuel or
+  charge.
+- **Mileage** — verified and provisional efficiency history.
+- **Costs** — cost per km split into energy, battery wear and maintenance,
+  monthly running cost, and the EV-vs-petrol comparison.
+- **Energy & battery** — battery health (SoH), battery-wear estimation, measured
+  vs estimated energy, and tariffs.
+
+The dashboard links open Analysis on the matching tab. The More screen opens it
+on **Mileage** by default.
 
 ### Insight cards
 
-The dashboard also shows derived cards beneath the mileage scoreboard:
-
-- **Battery health (EV).** An estimated SoH percentage with **Data confidence**
-  (High / Medium / Low / Insufficient) and the **Last calibrated** date. It is
-  calculated from metered wall kWh and dashboard Battery % over wide charges
-  (at least 40 points). Narrow top-ups and voltage-only charges cannot measure
-  capacity, so when the data is not good enough the card says **Not available**
-  and explains what to log instead of showing a made-up percentage. **Range
-  retention** is a separate calculated comparison with rated range; it is not
-  battery health.
-- **Break-even explainer.** The info action beside the EV break-even line opens
-  a plain-language explanation: what the estimate means, which electricity,
-  battery-wear and petrol costs are included, the formula, the exact efficiency
-  basis and tariffs used, and the assumptions. The numbers come from the same
-  calculation as the scoreboard.
-- **Reserve-to-reserve (fuel vehicles).** Record the odometer each time the
-  vehicle reaches reserve with the **Record/Readings** action. Two readings and
-  at least one eligible refill between them produce an **alternative estimate**
-  in km/L, with the interval count, distance and fuel. It is kept separate from
-  full-to-full mileage and never counted twice. With fewer readings, the card
-  explains what is missing.
+- **Battery health (EV)** — in **Analysis → Energy & battery**. An estimated SoH
+  percentage with **Data confidence** (High / Medium / Low / Insufficient) and
+  the **Last calibrated** date. It is calculated from metered wall kWh and
+  dashboard Battery % over wide charges (at least 40 points). Narrow top-ups and
+  voltage-only charges cannot measure capacity, so when the data is not good
+  enough the card says **Not available** and explains what to log instead of
+  showing a made-up percentage. **Range retention** is a separate calculated
+  comparison with rated range; it is not battery health.
+- **Break-even explainer.** The info action beside the EV break-even line on
+  Home opens a plain-language explanation: what the estimate means, which
+  electricity, battery-wear and petrol costs are included, the formula, the
+  exact efficiency basis and tariffs used, and the assumptions. The numbers come
+  from the same calculation as the summary.
+- **Reserve-to-reserve (fuel vehicles).** On Home, record the odometer each time
+  the vehicle reaches reserve with the **Record/Readings** action. Two readings
+  and at least one eligible refill between them produce an **alternative
+  estimate** in km/L, with the interval count, distance and fuel. It is kept
+  separate from full-to-full mileage and never counted twice. With fewer
+  readings, the card explains what is missing.
 - **Mileage below rated.** When the last three verified full-to-full stretches
   average at least the configured shortfall (default 20%) below the rated
-  figure, a card suggests checking tyre pressure, brakes, chain/drive, air
-  filter and alignment. Rated mileage is an ideal-condition reference, so this
-  is an inspection hint, not a claim that a service is required.
-- **Expected next refuel or charge.** An estimate from recent daily distance
-  and remaining range. EV and fuel vehicles use separate inputs. It shows a
-  date only when usage is regular and the horizon is under 60 days; otherwise
-  it shows a rough day range or explains why no date is available.
+  figure, a row under **What needs attention** suggests checking tyre pressure,
+  brakes, chain/drive, air filter and alignment. Rated mileage is an
+  ideal-condition reference, so this is an inspection hint, not a claim that a
+  service is required.
+- **Expected next refuel or charge.** In **Analysis → Distance & usage** and,
+  when reliable, as one row under **What needs attention**. EV and fuel vehicles
+  use separate inputs. It shows a date only when usage is regular and the
+  horizon is under 60 days; otherwise it shows a rough day range or explains why
+  no date is available.
 
 ### Interpreting efficiency
 

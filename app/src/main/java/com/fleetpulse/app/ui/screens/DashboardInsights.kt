@@ -336,44 +336,70 @@ fun NextEventCard(
     vehicles: List<Vehicle>,
     predictions: Map<String, NextEventPrediction.Prediction>,
 ) {
+    val available = vehicles.mapNotNull { vehicle ->
+        predictions[vehicle.id]?.takeIf { it.available }?.let { vehicle to it }
+    }
+    val unavailableCount = vehicles.size - available.size
+
     SectionCard(
         title = "Expected next refuel or charge",
         subtitle = "Estimate from recent distance, remaining range and efficiency",
     ) {
-        vehicles.forEach { vehicle ->
-            val prediction = predictions[vehicle.id] ?: return@forEach
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                VehicleDot(vehicle.color, 10.dp)
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        vehicle.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        nextEventHeadline(prediction),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = when (prediction.status) {
-                            NextEventPrediction.Status.RELIABLE -> FleetGreen
-                            NextEventPrediction.Status.ROUGH -> FleetAmber
-                            NextEventPrediction.Status.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                    prediction.remainingRangeKm?.let {
+        if (available.isEmpty()) {
+            val single = vehicles.singleOrNull()?.let { predictions[it.id] }
+            Text(
+                if (single != null && vehicles.size == 1) {
+                    "No estimate yet. ${single.detail}"
+                } else {
+                    "No vehicle has enough recent, regular usage for an estimate. " +
+                        "Each one needs at least 3 distance readings in the last 60 days."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            available.forEach { (vehicle, prediction) ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    VehicleDot(vehicle.color, 10.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            "Remaining range ≈ ${formatNum(it, 0)} km · " +
-                                "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                            vehicle.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            nextEventHeadline(prediction),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = when (prediction.status) {
+                                NextEventPrediction.Status.RELIABLE -> FleetGreen
+                                NextEventPrediction.Status.ROUGH -> FleetAmber
+                                NextEventPrediction.Status.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                        prediction.remainingRangeKm?.let {
+                            Text(
+                                "Remaining range ≈ ${formatNum(it, 0)} km · " +
+                                    "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            prediction.detail,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(
-                        prediction.detail,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
+            }
+            if (unavailableCount > 0) {
+                Text(
+                    "$unavailableCount ${if (unavailableCount == 1) "vehicle needs" else "vehicles need"} " +
+                        "newer, more regular readings before an estimate is shown.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         Text(

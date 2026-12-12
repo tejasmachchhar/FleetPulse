@@ -330,7 +330,7 @@ private fun MainScaffold(
     isCreating: Boolean = false,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
+    val currentRoute = backStackEntry?.destination?.route?.substringBefore("?")
     val isTopLevel = bottomDestinations.any { it.route == currentRoute }
     var showQuickSheet by remember { mutableStateOf(false) }
     var autoOpenMaintenance by remember { mutableStateOf(false) }
@@ -475,19 +475,31 @@ private fun MainScaffold(
                     onAddEntry = { vehicleId, mode -> openEntry(mode ?: "quick", vehicleId) },
                     onEditEntry = { id -> openEntry("quick", null, id) },
                     onOpenUsage = { navigateTopLevel("usage") },
-                    onOpenData = { openDetail("data") },
                     onOpenMaintenance = { navigateTopLevel("maintenance") },
-                    onOpenAnalysis = { openDetail("analysis") },
+                    onOpenAnalysis = { tab -> openDetail("analysis?tab=$tab") },
+                    onOpenVehicles = { navigateTopLevel("vehicles") },
+                    onOpenVehicle = { id ->
+                        navController.navigate("vehicles?focus=${Uri.encode(id)}") {
+                            launchSingleTop = true
+                        }
+                    },
                     onAddVehicle = { vm.setCreating(true) },
                     onRemoveSamples = { vm.removeSampleData() },
                     onSaveReserve = vm::saveReserveEvent,
                     onDeleteReserve = { id, name -> vm.deleteReserveEvent(id, name) },
                 )
             }
-            composable("vehicles") {
+            composable(
+                route = "vehicles?focus={focus}",
+                arguments = listOf(navArgument("focus") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }),
+            ) { entry ->
                 VehiclesScreen(
                     vm = vm,
                     vehicles = state.vehicles,
+                    focusVehicleId = entry.arguments?.getString("focus").orEmpty().ifBlank { null },
                     evaluation = snapshot.evaluation,
                     nextId = vm::nextVehicleId,
                     onSave = { vehicle, isNew ->
@@ -518,9 +530,16 @@ private fun MainScaffold(
                     onCommitImport = vm::commitUsageImport,
                 )
             }
-            composable("analysis") {
+            composable(
+                route = "analysis?tab={tab}",
+                arguments = listOf(navArgument("tab") {
+                    type = NavType.StringType
+                    defaultValue = "mileage"
+                }),
+            ) { entry ->
                 AnalysisScreen(
                     snapshot = snapshot,
+                    initialTab = entry.arguments?.getString("tab").orEmpty().ifBlank { "mileage" },
                     onVehicleFilter = vm::setVehicleFilter,
                     onPeriodFilter = vm::setPeriodFilter,
                     onReportProblem = { context -> openFeedbackDetail("bug", context) },

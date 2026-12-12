@@ -48,7 +48,7 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 
 - `MainActivity` is the only activity. It enables edge-to-edge drawing, collects preferences and the UI snapshot, and shows either onboarding, a loading state, or the main scaffold.
 - `MainScaffold` owns the `NavHost`, bottom navigation, FAB, and quick-entry bottom sheet.
-- Top-level destinations are Dashboard, Vehicles, Usage Log, Analysis, Maintenance, and More. Detail destinations are Feedback & Support, bug/feature/general report forms, Support FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and the entry form.
+- Bottom destinations are Dashboard, Vehicles, Usage Log, Maintenance, and More. Analysis is a detail destination reached from Home or More (`analysis?tab=usage|mileage|costs|energy`); `vehicles?focus=<id>` opens the Garage scrolled to one vehicle. Other detail destinations are Feedback & Support, bug/feature/general report forms, Support FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and the entry form.
 - `Scaffold` uses `WindowInsets.safeDrawing`; full-screen editors use the same inset policy. Editable fields request bring-into-view when the IME inset changes.
 - Screens receive immutable data and callbacks. They do not open the database directly.
 - `ui/components/` contains shared cards, fields, empty states, and Canvas charts. No chart library is used.

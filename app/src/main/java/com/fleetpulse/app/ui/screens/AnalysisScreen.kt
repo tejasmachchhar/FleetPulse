@@ -1,11 +1,15 @@
 package com.fleetpulse.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,6 +49,7 @@ import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.LineChart
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.TrendChart
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.formatINR
@@ -58,6 +64,7 @@ import com.fleetpulse.app.ui.theme.PetrolColor
 @Composable
 fun AnalysisScreen(
     snapshot: UiSnapshot,
+    initialTab: String = "mileage",
     onVehicleFilter: (String) -> Unit,
     onPeriodFilter: (String) -> Unit,
     onReportProblem: (String) -> Unit,
@@ -66,7 +73,7 @@ fun AnalysisScreen(
     val state = snapshot.state
     val eval = snapshot.evaluation
     val filter = snapshot.filter
-    var tab by remember { mutableStateOf("mileage") }
+    var tab by remember(initialTab) { mutableStateOf(initialTab) }
 
     val activeVehicles = state.vehicles.filter { !it.archived }
     val selectedVehicleId = filter.vehicleId.takeIf {
@@ -80,12 +87,13 @@ fun AnalysisScreen(
     val stats = vehicles.mapNotNull { eval.periodStatsByVehicle[it.id] }
     val totals = CalcEngine.fleetTotals(stats)
     val months = CalcEngine.monthWindow(state.settings.chartStartMonth)
-    val logs = eval.evaluatedUsage.filter {
+    // Charts use the full 12-month window, independent of the KPI period.
+    val chartLogs = eval.evaluatedUsage.filter {
         it.status != "ERROR" &&
-            it.entry.date >= eval.periodBounds.start &&
-            it.entry.date <= eval.periodBounds.end &&
             (selectedVehicleId == "ALL" || it.entry.vehicleId == selectedVehicleId)
     }
+    val chartHasDistance = chartLogs.any { it.distance > 0 && months.any { m -> it.entry.date.startsWith(m.ym) } }
+    val chartHasCost = chartLogs.any { it.totalCost > 0 && months.any { m -> it.entry.date.startsWith(m.ym) } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -146,6 +154,7 @@ fun AnalysisScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(
                     listOf(
+                        "usage" to "Distance & usage",
                         "mileage" to "Mileage",
                         "costs" to "Costs",
                         "energy" to "Energy & battery",
@@ -178,6 +187,181 @@ fun AnalysisScreen(
                     title = "No data in this filter",
                     message = "Add usage entries or choose another period.",
                 )
+            }
+        }
+
+        if (tab == "usage") {
+            val periodDistance = stats.sumOf { it.distance }
+            val windowDistance = chartLogs
+                .filter { log -> months.any { m -> log.entry.date.startsWith(m.ym) } }
+                .sumOf { it.distance }
+            val activeMonths = months.count { m ->
+                chartLogs.any { it.entry.date.startsWith(m.ym) && it.distance > 0 }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    KpiCard(
+                        "Period distance",
+                        "${formatNum(periodDistance, 0)} km",
+                        eval.periodBounds.label,
+                        Modifier.weight(1f),
+                    )
+                    KpiCard(
+                        "Monthly average",
+                        if (activeMonths > 0) {
+                            "${formatNum(windowDistance / activeMonths, 0)} km"
+                        } else {
+                            "—"
+                        },
+                        if (activeMonths > 0) {
+                            "Across $activeMonths ${if (activeMonths == 1) "month" else "months"} with data"
+                        } else {
+                            "No distance in the chart window"
+                        },
+                        Modifier.weight(1f),
+                    )
+                }
+            }
+
+            item {
+                SectionCard(title = "Total distance by vehicle", subtitle = "Selected period") {
+                    if (periodDistance > 0) {
+                        val rows = stats.filter { it.distance > 0 }.sortedByDescending { it.distance }
+                        val maxDistance = rows.maxOfOrNull { it.distance } ?: 0.0
+                        rows.forEach { stat ->
+                            val vehicle = vehicles.firstOrNull { it.id == stat.vehicle.id }
+                                ?: stat.vehicle
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    VehicleDot(vehicle.color, 9.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        vehicle.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Text(
+                                        "${formatNum(stat.distance, 0)} km",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(MaterialTheme.colorScheme.outlineVariant),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(
+                                                if (maxDistance > 0) {
+                                                    (stat.distance / maxDistance).toFloat().coerceIn(0f, 1f)
+                                                } else {
+                                                    0f
+                                                },
+                                            )
+                                            .fillMaxHeight()
+                                            .background(parseColor(vehicle.color)),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        val withoutDistance = stats.size - rows.size
+                        if (withoutDistance > 0) {
+                            Text(
+                                "$withoutDistance ${if (withoutDistance == 1) "vehicle had" else "vehicles had"} " +
+                                    "no distance in this period.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        Text(
+                            "No distance recorded in this period. Log an odometer reading or choose another period.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item {
+                SectionCard(title = "Monthly distance travelled", subtitle = "12-month window") {
+                    if (chartHasDistance) {
+                        GroupedBarChart(
+                            labels = months.map { it.label },
+                            series = vehicles.map { v ->
+                                ChartSeries(
+                                    v.name,
+                                    parseColor(v.color),
+                                    months.map { m ->
+                                        chartLogs.filter {
+                                            it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym)
+                                        }.sumOf { it.distance }
+                                    },
+                                )
+                            },
+                        )
+                    } else {
+                        Text(
+                            "No distance in the 12-month chart window yet. The chart appears after your first usage entry.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item {
+                val selected = vehicles.singleOrNull()
+                SectionCard(
+                    title = if (selected != null) "Vehicle monthly trend" else "Fleet monthly trend",
+                    subtitle = if (selected != null) {
+                        "${selected.name} · distance (bars) and running cost (line)"
+                    } else {
+                        "Distance (bars) and running cost (line)"
+                    },
+                ) {
+                    if (chartHasDistance || chartHasCost) {
+                        val distanceValues = months.map { m ->
+                            chartLogs.filter { it.entry.date.startsWith(m.ym) }.sumOf { it.distance }
+                        }
+                        val costValues = months.map { m ->
+                            val logsForMonth = chartLogs.filter { it.entry.date.startsWith(m.ym) }
+                            logsForMonth.sumOf { it.totalCost } + logsForMonth.sumOf { log ->
+                                val wear = eval.periodStatsByVehicle[log.entry.vehicleId]?.batteryWearCostPerKm ?: 0.0
+                                log.mileageDistance * wear
+                            }
+                        }
+                        TrendChart(
+                            labels = months.map { it.label },
+                            distance = ChartSeries(
+                                "Distance km",
+                                selected?.let { parseColor(it.color) } ?: Color(0xFF2563EB),
+                                distanceValues,
+                            ),
+                            cost = ChartSeries(
+                                "Cost ₹",
+                                FleetViolet,
+                                costValues,
+                            ),
+                        )
+                    } else {
+                        Text(
+                            "No distance or running cost in the chart window yet.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item {
+                NextEventCard(vehicles = vehicles, predictions = eval.nextEventByVehicle)
             }
         }
 
@@ -327,7 +511,7 @@ fun AnalysisScreen(
                                     v.name,
                                     parseColor(v.color),
                                     months.map { m ->
-                                        val values = logs.filter {
+                                        val values = chartLogs.filter {
                                             it.entry.vehicleId == v.id &&
                                                 it.entry.date.startsWith(m.ym) &&
                                                 it.isValidForAverage
@@ -350,7 +534,7 @@ fun AnalysisScreen(
                                     v.name,
                                     parseColor(v.color),
                                     months.map { m ->
-                                        val stretches = logs.filter {
+                                        val stretches = chartLogs.filter {
                                             it.entry.vehicleId == v.id &&
                                                 it.entry.date.startsWith(m.ym) &&
                                                 it.isValidForAverage
@@ -405,6 +589,36 @@ fun AnalysisScreen(
                         ),
                         stacked = true,
                     )
+                }
+            }
+            item {
+                SectionCard(title = "Monthly running cost", subtitle = "12-month window · energy spend + battery wear") {
+                    if (chartHasCost) {
+                        GroupedBarChart(
+                            labels = months.map { it.label },
+                            series = vehicles.map { v ->
+                                val wear = eval.periodStatsByVehicle[v.id]?.batteryWearCostPerKm ?: 0.0
+                                ChartSeries(
+                                    v.name,
+                                    parseColor(v.color),
+                                    months.map { m ->
+                                        val logsForMonth = chartLogs.filter {
+                                            it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym)
+                                        }
+                                        logsForMonth.sumOf { it.totalCost } +
+                                            logsForMonth.sumOf { it.mileageDistance } * wear
+                                    },
+                                )
+                            },
+                            valuePrefix = "₹",
+                        )
+                    } else {
+                        Text(
+                            "No running cost in the 12-month chart window yet. Costs appear after you log fuel or charging.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             items(vehicles, key = { "cost-" + it.id }) { v ->
@@ -474,6 +688,14 @@ fun AnalysisScreen(
         }
 
         if (tab == "energy") {
+            vehicles.filter { it.energySource == SOURCE_ELECTRICITY }.forEach { v ->
+                val health = eval.batteryHealthByVehicle[v.id]
+                if (health != null) {
+                    item(key = "soh-" + v.id) {
+                        BatteryHealthCard(vehicle = v, estimate = health)
+                    }
+                }
+            }
             items(vehicles.filter { it.energySource == SOURCE_ELECTRICITY }, key = { "battery-" + it.id }) { v ->
                 val p = eval.periodStatsByVehicle[v.id]
                 val a = eval.vehicleAllTimeStats[v.id]

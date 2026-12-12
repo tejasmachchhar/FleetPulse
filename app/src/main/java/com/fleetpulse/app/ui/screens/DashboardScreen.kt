@@ -1,11 +1,12 @@
 package com.fleetpulse.app.ui.screens
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,17 +16,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DirectionsBike
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -42,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -50,41 +63,44 @@ import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
-import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
-import com.fleetpulse.app.domain.EvaluatedUsage
+import com.fleetpulse.app.domain.EvaluatedMaintenance
 import com.fleetpulse.app.domain.PeriodFilter
 import com.fleetpulse.app.domain.PeriodStats
-import com.fleetpulse.app.ui.DashboardFilter
+import com.fleetpulse.app.domain.VehicleAllTimeStats
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.components.ConfirmDialog
-import com.fleetpulse.app.ui.components.DonutChart
-import com.fleetpulse.app.ui.components.DonutSlice
 import com.fleetpulse.app.ui.components.EmptyState
-import com.fleetpulse.app.ui.components.GroupedBarChart
-import com.fleetpulse.app.ui.components.KpiCard
 import com.fleetpulse.app.ui.components.LabelValueRow
-import com.fleetpulse.app.ui.components.LineChart
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
-import com.fleetpulse.app.ui.components.TrendChart
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.components.parseColor
-import com.fleetpulse.app.ui.components.ChartSeries
-import com.fleetpulse.app.ui.theme.ElectricColor
 import com.fleetpulse.app.ui.theme.FleetAmber
+import com.fleetpulse.app.ui.theme.FleetBlue
 import com.fleetpulse.app.ui.theme.FleetGreen
-import java.time.LocalDate
 import com.fleetpulse.app.ui.theme.FleetRed
 import com.fleetpulse.app.ui.theme.FleetViolet
-import com.fleetpulse.app.ui.theme.PetrolColor
+import java.time.LocalDate
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * Home dashboard.
+ *
+ * The screen answers five questions in order:
+ * 1. Which vehicles am I tracking? (compact header + filter chips + vehicle cards)
+ * 2. How are they doing? (running summary)
+ * 3. What needs attention? (only real, actionable items)
+ * 4. What is verified? (mileage section, clearly separated from estimates)
+ * 5. Where is the detail? (links into the Analysis tabs and the usage log)
+ *
+ * Charts and long explanations deliberately live in Analysis. Home renders no
+ * empty graph: when there is no usage history it shows one next step instead.
+ */
 @Composable
 fun DashboardScreen(
     snapshot: UiSnapshot,
@@ -94,9 +110,10 @@ fun DashboardScreen(
     onAddEntry: (String, String?) -> Unit,
     onEditEntry: (String) -> Unit,
     onOpenUsage: () -> Unit,
-    onOpenData: () -> Unit,
     onOpenMaintenance: () -> Unit,
-    onOpenAnalysis: () -> Unit,
+    onOpenAnalysis: (String) -> Unit,
+    onOpenVehicles: () -> Unit,
+    onOpenVehicle: (String) -> Unit,
     onAddVehicle: () -> Unit,
     onRemoveSamples: () -> Unit,
     onSaveReserve: (ReserveEvent) -> Boolean,
@@ -112,14 +129,13 @@ fun DashboardScreen(
     }
 
     val activeIds = activeVehicles.map { it.id }.toSet()
-    // A vehicle can be archived while it is the active filter; fall back to the
-    // whole active fleet instead of showing an archived vehicle on the dashboard.
     val selectedVehicleId = filter.vehicleId.takeIf { it == "ALL" || it in activeIds } ?: "ALL"
     val targetVehicles = if (selectedVehicleId == "ALL") {
         activeVehicles
     } else {
         activeVehicles.filter { it.id == selectedVehicleId }
     }
+    val targetIds = targetVehicles.map { it.id }.toSet()
     val targetStats = targetVehicles.mapNotNull { eval.periodStatsByVehicle[it.id] }
     val totals = CalcEngine.fleetTotals(targetStats)
 
@@ -128,28 +144,44 @@ fun DashboardScreen(
     val sampleCal = state.calibration.count { it.isSample }
     val sampleMode = sampleUsage + sampleMaint + sampleCal > 0
 
-    val months = CalcEngine.monthWindow(state.settings.chartStartMonth)
-    // Monthly trend charts always show the 12-month window, independent of the
-    // selected KPI period, otherwise every month except the current one is zero.
-    val chartLogs = eval.evaluatedUsage.filter {
-        it.status != "ERROR" && (selectedVehicleId == "ALL" || it.entry.vehicleId == selectedVehicleId)
+    val hasUsage = DashboardPresentation.hasAnyUsage(eval.evaluatedUsage, targetIds)
+
+    val periodStart = eval.periodBounds.start
+    val periodEnd = eval.periodBounds.end
+    val periodLogs = eval.evaluatedUsage.filter {
+        it.entry.vehicleId in targetIds &&
+            it.status != "ERROR" &&
+            it.entry.date >= periodStart &&
+            it.entry.date <= periodEnd
     }
+    val hasUsageInPeriod = periodLogs.isNotEmpty()
+    val hasEnergySpendInPeriod = (totals.electricitySpend + totals.petrolSpend) > 0
+    val maintenanceInPeriod = eval.evaluatedMaintenance.filter {
+        it.entry.vehicleId in targetIds &&
+            it.entry.date >= periodStart &&
+            it.entry.date <= periodEnd
+    }
+
+    val attentionItems = DashboardPresentation.attentionItems(
+        vehicles = targetVehicles,
+        evaluation = eval,
+    )
 
     var showCustomDialog by remember { mutableStateOf(false) }
     var showRemoveSamples by remember { mutableStateOf(false) }
     var showIssues by remember { mutableStateOf(false) }
     var reserveVehicleId by remember { mutableStateOf<String?>(null) }
+    var showAllVehicles by remember(selectedVehicleId) { mutableStateOf(false) }
+    val visibleVehicles = if (showAllVehicles) targetVehicles else targetVehicles.take(3)
+
+    fun logVehicle(vehicle: Vehicle) {
+        onAddEntry(if (vehicle.energySource == SOURCE_ELECTRICITY) "ev_charge" else "petrol_fill", vehicle.id)
+    }
 
     Column(Modifier.fillMaxWidth()) {
-        // The app header and filters stay pinned while the figures scroll, so the
-        // active vehicle and period are always visible.
-        Column(
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        ) {
-            DashboardHeader(
-                issueCount = eval.errorCount + eval.checkCount,
-                onShowIssues = { showIssues = true },
-            )
+        // The compact header and filters stay pinned while the figures scroll.
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+            DashboardHeader(onOpenVehicles = onOpenVehicles)
             DashboardFilterBar(
                 vehicles = activeVehicles,
                 selectedVehicleId = selectedVehicleId,
@@ -163,404 +195,121 @@ fun DashboardScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp,
-            ),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-        if (sampleMode) {
+            if (sampleMode) {
+                item {
+                    SampleModeNotice(
+                        sampleUsage = sampleUsage,
+                        sampleMaintenance = sampleMaint,
+                        sampleCalibration = sampleCal,
+                        onRemove = { showRemoveSamples = true },
+                    )
+                }
+            }
+
             item {
-                SectionCard(
-                    title = "Sample mode",
-                    subtitle = "$sampleUsage sample usage · $sampleMaint sample service · $sampleCal sample calibration points",
+                SectionHeading(
+                    title = "Your vehicles",
+                    subtitle = if (selectedVehicleId != "ALL") {
+                        "Selected vehicle · tap to open the Garage"
+                    } else if (targetVehicles.size > 3 && !showAllVehicles) {
+                        "${targetVehicles.size} active vehicles · first 3 shown"
+                    } else {
+                        "${targetVehicles.size} active ${if (targetVehicles.size == 1) "vehicle" else "vehicles"}"
+                    },
                     trailing = {
-                        TextButton(onClick = { showRemoveSamples = true }) { Text("Remove") }
-                    },
-                ) {
-                    Text(
-                        "Demo records are clearly marked [SAMPLE] and are never treated as your own data. " +
-                            "Removing them preserves genuine records and configured vehicles.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        // KPI grid: two columns normally, one on very narrow screens so figures
-        // and badges stay complete at 320dp with large font scales.
-        item {
-            BoxWithConstraints {
-                val columns = if (maxWidth < 360.dp) 1 else 2
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val kpis = dashboardKpis(totals, targetVehicles.size)
-                    kpis.chunked(columns).forEach { row ->
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            row.forEach { kpi ->
-                                KpiCard(
-                                    label = kpi.label,
-                                    value = kpi.value,
-                                    caption = kpi.caption,
-                                    badge = kpi.badge,
-                                    valueColor = kpi.color ?: MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Spotlight
-        item {
-            val spotlight = targetVehicles.firstOrNull()
-            if (spotlight != null) {
-                SpotlightCard(
-                    vehicle = spotlight,
-                    stats = eval.periodStatsByVehicle[spotlight.id],
-                    allTime = eval.vehicleAllTimeStats[spotlight.id],
-                    reminder = eval.nearestReminderByVehicle[spotlight.id],
-                    onAdd = { onAddEntry("charge_fuel", spotlight.id) },
-                )
-            }
-        }
-
-        // Low-efficiency hints. Shown only when the verified average and the
-        // latest stretch are both below the configured threshold, so a single
-        // bad tank or a noisy odometer cannot raise one.
-        targetVehicles.forEach { v ->
-            val alert = eval.efficiencyAlertsByVehicle[v.id]
-            if (alert?.triggered == true) {
-                item { EfficiencyAlertCard(v, alert, onOpenMaintenance) }
-            }
-        }
-
-        item { SectionHeader("Mileage scoreboard", "Latest verified full-to-full results") }
-        items(targetVehicles) { v ->
-            val st = eval.vehicleAllTimeStats[v.id]
-            val isEv = v.energySource == SOURCE_ELECTRICITY
-            SectionCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    VehicleDot(v.color, 12.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(v.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    Text(
-                        if (isEv) "km/charge" else "km/L",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    MetricCell("Latest", st?.latestValidMileage?.let { formatNum(it, 1) } ?: "—", Modifier.weight(1f))
-                    MetricCell("All-time avg", st?.allTimeAvgKmPerCharge?.let { formatNum(it, 1) } ?: "—", Modifier.weight(1f))
-                    MetricCell("Results", st?.validStretchesCount?.toString() ?: "0", Modifier.weight(1f))
-                }
-                // Prospective break-even plan: shown only when every input,
-                // tariff and efficiency figure is present. The wizard's
-                // preview explains missing inputs; the dashboard stays quiet.
-                if (isEv) {
-                    val bep = CalcEngine.breakEvenPlan(v, st, snapshot.state.priceHistory, LocalDate.now())
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (bep is BreakEvenResult.Plan) {
-                            val p = bep.plan
-                            Text(
-                                "Break-even ≈ " + formatNum(p.suggestedDailyKm, 1) + " km/day · " +
-                                    formatNum(p.bepDistanceKm, 0) + " km over " +
-                                    formatNum(p.horizonMonths, 0) + " months (" +
-                                    formatINR(p.evCostPerKm, 2) + "/km vs " +
-                                    formatINR(p.petrolCostPerKm, 2) + "/km petrol)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = FleetGreen,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 8.dp),
-                            )
-                        } else {
-                            Text(
-                                "Break-even not available yet — tap the info action to see what is missing",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 8.dp),
-                            )
-                        }
-                        BreakEvenExplainerButton(result = bep, vehicle = v)
-                    }
-                } else {
-                    eval.reserveByVehicle[v.id]?.let { summary ->
-                        ReserveMileageRow(summary = summary, onRecord = { reserveVehicleId = v.id })
-                    }
-                }
-            }
-        }
-
-        // Battery health for EVs. Each card states its confidence and the last
-        // calibration time; insufficient data shows an honest unavailable state.
-        targetVehicles.filter { it.energySource == SOURCE_ELECTRICITY }.forEach { v ->
-            val health = eval.batteryHealthByVehicle[v.id]
-            if (health != null) {
-                item { BatteryHealthCard(v, health) }
-            }
-        }
-
-        item { NextEventCard(targetVehicles, eval.nextEventByVehicle) }
-
-        // Charts
-        item {
-            SectionCard(
-                title = "Total distance by vehicle",
-                subtitle = "Filtered period",
-            ) {
-                GroupedBarChart(
-                    labels = targetVehicles.map { it.name },
-                    series = listOf(
-                        ChartSeries(
-                            "Distance",
-                            Color(0xFF2563EB),
-                            targetStats.map { it.distance },
-                        ),
-                    ),
-                    showLegend = false,
-                )
-            }
-        }
-
-        item {
-            SectionCard(
-                title = "Monthly distance travelled",
-                subtitle = "12-month window",
-                trailing = {
-                    TextButton(onClick = onOpenAnalysis) {
-                        Text(stringResource(R.string.dashboard_view_analysis))
-                    }
-                },
-            ) {
-                GroupedBarChart(
-                    labels = months.map { it.label },
-                    series = targetVehicles.map { v ->
-                        ChartSeries(
-                            v.name,
-                            parseColor(v.color),
-                            months.map { m ->
-                                chartLogs.filter { it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) }
-                                    .sumOf { it.distance }
-                            },
-                        )
+                        TextButton(onClick = onOpenVehicles) { Text("Garage") }
                     },
                 )
             }
-        }
 
-        item {
-            SectionCard(title = "Running cost per km", subtitle = "Energy + estimated battery wear") {
-                GroupedBarChart(
-                    labels = targetVehicles.map { it.name },
-                    series = listOf(
-                        ChartSeries(
-                            "Energy ₹/km",
-                            Color(0xFF2563EB),
-                            targetStats.map { it.energyCostPerKmUsed ?: 0.0 },
-                        ),
-                        ChartSeries(
-                            "Battery wear ₹/km",
-                            FleetViolet,
-                            targetStats.map { it.batteryWearCostPerKm },
-                        ),
-                    ),
-                    stacked = true,
+            items(visibleVehicles, key = { it.id }) { vehicle ->
+                VehicleHomeCard(
+                    vehicle = vehicle,
+                    stats = eval.periodStatsByVehicle[vehicle.id],
+                    allTime = eval.vehicleAllTimeStats[vehicle.id],
+                    reminder = eval.nearestReminderByVehicle[vehicle.id],
+                    hasUsage = state.usageEntries.any { it.vehicleId == vehicle.id },
+                    onOpen = { onOpenVehicle(vehicle.id) },
+                    onLog = { logVehicle(vehicle) },
+                    onService = onOpenMaintenance,
                 )
             }
-        }
 
-        item {
-            SectionCard(title = "Monthly running cost", subtitle = "Energy spend + battery wear") {
-                GroupedBarChart(
-                    labels = months.map { it.label },
-                    series = targetVehicles.map { v ->
-                        val wear = eval.periodStatsByVehicle[v.id]?.batteryWearCostPerKm ?: 0.0
-                        ChartSeries(
-                            v.name,
-                            parseColor(v.color),
-                            months.map { m ->
-                                val logs = chartLogs.filter { it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) }
-                                logs.sumOf { it.totalCost } + logs.sumOf { it.mileageDistance } * wear
-                            },
-                        )
-                    },
-                    valuePrefix = "₹",
-                )
-            }
-        }
-
-        val evVehicles = targetVehicles.filter { it.energySource == SOURCE_ELECTRICITY }
-        if (evVehicles.isNotEmpty()) {
-            item {
-                SectionCard(title = "EV km per full charge", subtitle = "Monthly average of verified charges") {
-                    LineChart(
-                        labels = months.map { it.label },
-                        series = evVehicles.map { v ->
-                            ChartSeries(
-                                v.name,
-                                parseColor(v.color),
-                                months.map { m ->
-                                    val stretches = chartLogs.filter {
-                                        it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) && it.isValidForAverage
-                                    }.mapNotNull { it.kmPerCharge }
-                                    if (stretches.isEmpty()) null else stretches.average()
-                                },
-                            )
-                        },
-                    )
-                }
-            }
-            item {
-                SectionCard(title = "EV efficiency", subtitle = "Verified full-to-full stretches: distance ÷ energy") {
-                    LineChart(
-                        labels = months.map { it.label },
-                        series = evVehicles.map { v ->
-                            ChartSeries(
-                                v.name,
-                                parseColor(v.color),
-                                months.map { m ->
-                                    val stretches = chartLogs.filter {
-                                        it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) && it.isValidForAverage
-                                    }
-                                    val d = stretches.sumOf { it.stretchDistance ?: 0.0 }
-                                    val e = stretches.sumOf { it.stretchEnergy ?: 0.0 }
-                                    if (d > 0 && e > 0) d / e else null
-                                },
-                            )
-                        },
-                    )
-                }
-            }
-        }
-
-        item {
-            SectionCard(title = "Running cost split", subtitle = "Filtered period · excludes maintenance") {
-                DonutChart(
-                    slices = listOf(
-                        DonutSlice("Electricity", totals.electricitySpend, ElectricColor),
-                        DonutSlice("Fuel", totals.petrolSpend, PetrolColor),
-                        DonutSlice("Battery wear (est.)", totals.batteryWear, FleetViolet),
-                    ),
-                    centerLabel = "Total",
-                    centerValue = formatINR(totals.runningCost, 0),
-                )
-            }
-        }
-
-        val petrolVehicles = targetVehicles.filter { it.energySource != SOURCE_ELECTRICITY }
-        if (petrolVehicles.isNotEmpty()) {
-            item {
-                SectionCard(title = "Fuel mileage", subtitle = "Verified km/L per month") {
-                    LineChart(
-                        labels = months.map { it.label },
-                        series = petrolVehicles.map { v ->
-                            ChartSeries(
-                                v.name,
-                                parseColor(v.color),
-                                months.map { m ->
-                                    val stretches = chartLogs.filter {
-                                        it.entry.vehicleId == v.id && it.entry.date.startsWith(m.ym) && it.isValidForAverage
-                                    }
-                                    val d = stretches.sumOf { it.stretchDistance ?: 0.0 }
-                                    val e = stretches.sumOf { it.stretchEnergy ?: 0.0 }
-                                    if (d > 0 && e > 0) d / e else null
-                                },
-                            )
-                        },
-                    )
-                }
-            }
-        }
-
-        item {
-            val selected = targetVehicles.singleOrNull()
-            SectionCard(
-                title = if (selected != null) "Vehicle monthly trend" else "Fleet monthly trend",
-                subtitle = if (selected != null) {
-                    "${selected.name} · distance (bars) and running cost (line)"
-                } else {
-                    "All vehicles in filter · distance (bars) and running cost (line)"
-                },
-            ) {
-                val distanceValues = months.map { m ->
-                    chartLogs.filter { it.entry.date.startsWith(m.ym) }.sumOf { it.distance }
-                }
-                val costValues = months.map { m ->
-                    val logs = chartLogs.filter { it.entry.date.startsWith(m.ym) }
-                    logs.sumOf { it.totalCost } + logs.sumOf { log ->
-                        val wear = eval.periodStatsByVehicle[log.entry.vehicleId]?.batteryWearCostPerKm ?: 0.0
-                        log.mileageDistance * wear
-                    }
-                }
-                TrendChart(
-                    labels = months.map { it.label },
-                    distance = ChartSeries(
-                        "Distance km",
-                        selected?.let { parseColor(it.color) } ?: Color(0xFF2563EB),
-                        distanceValues,
-                    ),
-                    cost = ChartSeries(
-                        "Cost ₹",
-                        FleetViolet,
-                        costValues,
-                    ),
-                )
-            }
-        }
-
-        item {
-            SectionCard(
-                title = "Service reminders",
-                subtitle = "Nearest pending reminder per vehicle",
-                trailing = {
-                    TextButton(onClick = onOpenMaintenance) { Text("Open") }
-                },
-            ) {
-                targetVehicles.forEach { v ->
-                    val rem = eval.nearestReminderByVehicle[v.id]
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+            if (targetVehicles.size > 3) {
+                item {
+                    OutlinedButton(
+                        onClick = { showAllVehicles = !showAllVehicles },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                     ) {
-                        VehicleDot(v.color)
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(v.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                if (rem == null) {
-                                    "No pending service due"
-                                } else {
-                                    buildString {
-                                        append(rem.entry.category)
-                                        rem.entry.nextDueDate?.let { append(" · due ${formatDate(it)}") }
-                                        rem.entry.nextDueKm?.let { append(" · ${formatNum(it, 0)} km") }
-                                        rem.daysLeft?.let { append(" (${it}d)") }
-                                    }
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        StatusBadge(rem?.status ?: "OK")
+                        Text(
+                            if (showAllVehicles) {
+                                "Show fewer vehicles"
+                            } else {
+                                "Show all ${targetVehicles.size} vehicles"
+                            },
+                        )
                     }
                 }
-                if (totals.maintenanceSpend > 0) {
-                    LabelValueRow("Maintenance in period (separate)", formatINR(totals.maintenanceSpend, 0))
+            }
+
+            if (!hasUsage) {
+                item {
+                    FirstStepCard(
+                        vehicle = targetVehicles.first(),
+                        onLog = { logVehicle(targetVehicles.first()) },
+                    )
                 }
             }
-        }
+
+            if (hasUsage && attentionItems.isNotEmpty()) {
+                item {
+                    AttentionSection(
+                        items = attentionItems,
+                        vehicles = targetVehicles,
+                        onReviewData = { showIssues = true },
+                        onOpenMaintenance = onOpenMaintenance,
+                        onLogVehicle = ::logVehicle,
+                        onOpenVehicle = onOpenVehicle,
+                    )
+                }
+            }
+
+            if (hasUsage) {
+                item {
+                    RunningSummaryCard(
+                        totals = totals,
+                        vehicleCount = targetVehicles.size,
+                        hasUsageInPeriod = hasUsageInPeriod,
+                        hasEnergySpendInPeriod = hasEnergySpendInPeriod,
+                        hasElectricVehicle = targetVehicles.any { it.energySource == SOURCE_ELECTRICITY },
+                        maintenanceCount = maintenanceInPeriod.size,
+                        periodLabel = periodChipLabel(filter.periodKey, eval.periodBounds),
+                        periodKey = filter.periodKey,
+                        onShowAllTime = { onPeriodFilter("all") },
+                        onOpenAnalysis = { onOpenAnalysis("costs") },
+                    )
+                }
+
+                item {
+                    MileageSection(
+                        vehicles = targetVehicles,
+                        evaluation = eval,
+                        priceHistory = state.priceHistory,
+                        onRecordReserve = { reserveVehicleId = it },
+                    )
+                }
+
+                item {
+                    DetailedAnalyticsCard(
+                        onOpenAnalysis = onOpenAnalysis,
+                        onOpenUsage = onOpenUsage,
+                    )
+                }
+            }
         }
     }
 
@@ -587,33 +336,32 @@ fun DashboardScreen(
         )
     }
     if (showIssues) {
+        val flagged = eval.evaluatedUsage.filter {
+            it.status != "OK" && (selectedVehicleId == "ALL" || it.entry.vehicleId == selectedVehicleId)
+        }
         AlertDialog(
             onDismissRequest = { showIssues = false },
             title = { Text("Data quality") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${eval.errorCount} ERROR · ${eval.checkCount} CHECK · ${eval.evaluatedUsage.count { it.status == "OK" }} OK")
+                    Text("${flagged.count { it.status == "ERROR" }} ERROR · ${flagged.count { it.status == "CHECK" }} CHECK")
                     Text(
                         "Tap a flagged entry to open and correct it. Records are never silently discarded.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    val flagged = eval.evaluatedUsage.filter { it.status != "OK" }.take(6)
-                    flagged.forEach { e ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            StatusBadge(e.status)
+                    flagged.take(6).forEach { evaluated ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            StatusBadge(evaluated.status)
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "${e.entry.date} · ${e.vehicleName}",
+                                    "${evaluated.entry.date} · ${evaluated.vehicleName}",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    e.checkMessage,
+                                    evaluated.checkMessage,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -621,7 +369,7 @@ fun DashboardScreen(
                             }
                             TextButton(onClick = {
                                 showIssues = false
-                                onEditEntry(e.entry.id)
+                                onEditEntry(evaluated.entry.id)
                             }) { Text("Fix") }
                         }
                     }
@@ -643,61 +391,37 @@ fun DashboardScreen(
     }
 }
 
+// ---------------------------------------------------------------------------
+// Header and filters
+// ---------------------------------------------------------------------------
+
 @Composable
-private fun DashboardHeader(issueCount: Int?, onShowIssues: () -> Unit) {
+private fun DashboardHeader(onOpenVehicles: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
+                "FleetPulse",
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                stringResource(R.string.dashboard_subtitle),
+                "Your vehicles at a glance",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        when {
-            issueCount == null -> Unit
-            issueCount > 0 -> AssistChip(
-                onClick = onShowIssues,
-                label = {
-                    Text(
-                        stringResource(R.string.dashboard_attention, issueCount),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = FleetRed,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
-            else -> AssistChip(
-                onClick = onShowIssues,
-                label = {
-                    Text(
-                        stringResource(R.string.dashboard_all_ok),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = FleetGreen,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
+        if (onOpenVehicles != null) {
+            TextButton(onClick = onOpenVehicles, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(Icons.AutoMirrored.Filled.DirectionsBike, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Garage")
+            }
         }
     }
 }
@@ -706,15 +430,13 @@ private fun DashboardHeader(issueCount: Int?, onShowIssues: () -> Unit) {
 private fun DashboardEmpty(onAddVehicle: () -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp,
-        ),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { DashboardHeader(issueCount = null, onShowIssues = {}) }
+        item { DashboardHeader(onOpenVehicles = null) }
         item {
             EmptyState(
-                icon = Icons.Default.DirectionsBike,
+                icon = Icons.AutoMirrored.Filled.DirectionsBike,
                 title = stringResource(R.string.dashboard_empty_title),
                 message = stringResource(R.string.dashboard_empty_message),
                 actionLabel = stringResource(R.string.dashboard_empty_action),
@@ -749,10 +471,7 @@ private fun DashboardFilterBar(
         "custom" to stringResource(R.string.filter_custom_range),
     )
 
-    Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -770,7 +489,7 @@ private fun DashboardFilterBar(
                     )
                 },
                 leadingIcon = {
-                    Icon(Icons.Default.DirectionsBike, null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.DirectionsBike, null, modifier = Modifier.size(18.dp))
                 },
                 trailingIcon = {
                     Icon(Icons.Default.ExpandMore, null, modifier = Modifier.size(18.dp))
@@ -902,48 +621,700 @@ private fun periodChipLabel(key: String, bounds: PeriodFilter): String = when (k
     else -> bounds.label
 }
 
-private data class Kpi(
-    val label: String,
-    val value: String,
-    val caption: String?,
-    val badge: String?,
-    val color: Color?,
-)
-
-private fun dashboardKpis(totals: CalcEngine.FleetTotals, vehicleCount: Int): List<Kpi> = listOf(
-    Kpi("Total distance", "${formatNum(totals.distance, 0)} km", "$vehicleCount vehicles in filter", null, null),
-    Kpi(
-        "Total running cost", formatINR(totals.runningCost, 0),
-        "Energy + battery wear (est.)", "Cash + Wear", Color(0xFF2563EB),
-    ),
-    Kpi("Electricity expense", formatINR(totals.electricitySpend, 0), "Actual cash spent", null, Color(0xFF059669)),
-    Kpi("Fuel expense", formatINR(totals.petrolSpend, 0), "Actual cash spent", null, PetrolColor),
-    Kpi("Avg running cost", totals.runningCostPerKm?.let { formatINR(it, 2) + " /km" } ?: "—", "Distance-weighted", null, null),
-    Kpi(
-        "Most economical",
-        totals.mostEconomical?.vehicle?.name ?: "—",
-        totals.mostEconomical?.let { formatINR(it.runningCostPerKm, 2) + " per km incl. battery" } ?: "Log usage to compare",
-        null,
-        totals.mostEconomical?.let { parseColor(it.vehicle.color) },
-    ),
-    Kpi(
-        "EV vs petrol savings", totals.evSavings?.let { formatINR(it, 0) } ?: "—",
-        if (totals.evSavings != null) "Across ${formatNum(totals.evDistance, 0)} electric km" else "Needs electric and petrol data",
-        null,
-        if ((totals.evSavings ?: 0.0) >= 0) Color(0xFF059669) else FleetRed,
-    ),
-    Kpi(
-        "Maintenance", formatINR(totals.maintenanceSpend, 0),
-        totals.maintenancePerKm?.let { formatINR(it, 2) + " per km · not in running cost" } ?: "Not mixed into running cost",
-        "Excluded", null,
-    ),
-)
+// ---------------------------------------------------------------------------
+// Sample notice
+// ---------------------------------------------------------------------------
 
 @Composable
-private fun SectionHeader(title: String, subtitle: String) {
-    Column {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SampleModeNotice(
+    sampleUsage: Int,
+    sampleMaintenance: Int,
+    sampleCalibration: Int,
+    onRemove: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Default.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Sample data is showing",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "$sampleUsage demo usage · $sampleMaintenance demo service · " +
+                        "$sampleCalibration demo calibration. Marked [SAMPLE] and kept separate from your records.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TextButton(onClick = onRemove) { Text("Remove") }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Vehicles
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun VehicleHomeCard(
+    vehicle: Vehicle,
+    stats: PeriodStats?,
+    allTime: VehicleAllTimeStats?,
+    reminder: EvaluatedMaintenance?,
+    hasUsage: Boolean,
+    onOpen: () -> Unit,
+    onLog: () -> Unit,
+    onService: () -> Unit,
+) {
+    val isEv = vehicle.energySource == SOURCE_ELECTRICITY
+    val unit = DashboardPresentation.efficiencyUnit(vehicle)
+    val serviceWarning = reminder?.takeIf {
+        it.pending && (it.status == "Overdue" || it.status == "Due Soon")
+    }
+    val entriesInPeriod = (stats?.entriesCount ?: 0) > 0
+    val runningCost = stats?.takeIf { entriesInPeriod }?.totalRunningCost
+    val runningCostPerKm = stats?.runningCostPerKm
+    val latestEfficiency = allTime?.latestValidMileage
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpen, onClickLabel = "Open ${vehicle.name} in the Garage")
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(38.dp)
+                        .background(parseColor(vehicle.color).copy(alpha = 0.14f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    VehicleDot(vehicle.color, 15.dp)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        vehicle.name + if (vehicle.isSample) "  ·  SAMPLE" else "",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "${vehicle.type} · ${vehicle.energySource}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(
+                    Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            if (hasUsage) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MiniMetric(
+                        label = "Distance",
+                        value = if (entriesInPeriod) "${formatNum(stats?.distance ?: 0.0, 0)} km" else "—",
+                        caption = if (entriesInPeriod) "This period" else "Not in this period",
+                        modifier = Modifier.weight(1f),
+                    )
+                    MiniMetric(
+                        label = "Running cost",
+                        value = runningCost?.let { formatINR(it, 0) } ?: "—",
+                        caption = when {
+                            !entriesInPeriod -> "Not in this period"
+                            runningCostPerKm != null -> formatINR(runningCostPerKm, 2) + "/km"
+                            else -> "No cost basis yet"
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            Text(
+                when {
+                    !hasUsage -> "No usage logged yet — your first fill or charge unlocks distance, cost and mileage."
+                    latestEfficiency != null -> "Verified efficiency: ${formatNum(latestEfficiency, 1)} $unit"
+                    else -> "Verified efficiency: not available yet"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (!hasUsage || latestEfficiency == null) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    FleetGreen
+                },
+                fontWeight = if (latestEfficiency != null) FontWeight.SemiBold else FontWeight.Normal,
+            )
+
+            if (serviceWarning != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = if (serviceWarning.status == "Overdue") FleetRed else FleetAmber,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "${serviceWarning.status} · ${serviceWarning.entry.category}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (serviceWarning.status == "Overdue") FleetRed else FleetAmber,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = onLog, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (isEv) "Log charge" else "Log fuel")
+                }
+                if (serviceWarning != null) {
+                    OutlinedButton(onClick = onService, shape = RoundedCornerShape(12.dp)) {
+                        Text("Service")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirstStepCard(vehicle: Vehicle, onLog: () -> Unit) {
+    SectionCard(title = "Your first step", subtitle = "One entry is all you need to begin") {
+        Text(
+            "Log a fuel fill or full charge with the odometer reading. " +
+                "A second full fill gives your first verified mileage — FleetPulse only calls a result " +
+                "verified when it comes from a full-to-full stretch.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onLog, shape = RoundedCornerShape(12.dp)) {
+            Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (vehicle.energySource == SOURCE_ELECTRICITY) {
+                    "Log first charge for ${vehicle.name}"
+                } else {
+                    "Log first refill for ${vehicle.name}"
+                },
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// What needs attention
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun AttentionSection(
+    items: List<DashboardPresentation.AttentionItem>,
+    vehicles: List<Vehicle>,
+    onReviewData: () -> Unit,
+    onOpenMaintenance: () -> Unit,
+    onLogVehicle: (Vehicle) -> Unit,
+    onOpenVehicle: (String) -> Unit,
+) {
+    SectionHeading(
+        title = "What needs attention",
+        subtitle = "Only the items that need a decision",
+    )
+    SectionCard {
+        items.forEachIndexed { index, item ->
+            if (index > 0) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            AttentionRow(
+                item = item,
+                vehicle = item.vehicleId?.let { id -> vehicles.firstOrNull { it.id == id } },
+                onReviewData = onReviewData,
+                onOpenMaintenance = onOpenMaintenance,
+                onLogVehicle = onLogVehicle,
+                onOpenVehicle = onOpenVehicle,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AttentionRow(
+    item: DashboardPresentation.AttentionItem,
+    vehicle: Vehicle?,
+    onReviewData: () -> Unit,
+    onOpenMaintenance: () -> Unit,
+    onLogVehicle: (Vehicle) -> Unit,
+    onOpenVehicle: (String) -> Unit,
+) {
+    val tint = when (item.severity) {
+        DashboardPresentation.Severity.CRITICAL -> FleetRed
+        DashboardPresentation.Severity.WARNING -> FleetAmber
+        DashboardPresentation.Severity.INFO -> FleetBlue
+    }
+    val icon = when (item.action) {
+        DashboardPresentation.Action.OPEN_MAINTENANCE -> Icons.Default.Build
+        DashboardPresentation.Action.LOG_ENTRY -> Icons.AutoMirrored.Filled.DirectionsBike
+        else -> Icons.Default.Info
+    }
+    val onAction: (() -> Unit)? = when (item.action) {
+        DashboardPresentation.Action.REVIEW_DATA -> onReviewData
+        DashboardPresentation.Action.OPEN_MAINTENANCE -> onOpenMaintenance
+        DashboardPresentation.Action.LOG_ENTRY -> vehicle?.let { { onLogVehicle(it) } }
+        DashboardPresentation.Action.OPEN_VEHICLE -> item.vehicleId?.let { id -> { onOpenVehicle(id) } }
+        null -> null
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .background(tint.copy(alpha = 0.13f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                item.detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (onAction != null && item.actionLabel != null) {
+            TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(item.actionLabel)
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Running summary
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun RunningSummaryCard(
+    totals: CalcEngine.FleetTotals,
+    vehicleCount: Int,
+    hasUsageInPeriod: Boolean,
+    hasEnergySpendInPeriod: Boolean,
+    hasElectricVehicle: Boolean,
+    maintenanceCount: Int,
+    periodLabel: String,
+    periodKey: String,
+    onShowAllTime: () -> Unit,
+    onOpenAnalysis: () -> Unit,
+) {
+    SectionCard(
+        title = "Running summary",
+        subtitle = "$periodLabel · $vehicleCount ${if (vehicleCount == 1) "vehicle" else "vehicles"}",
+        trailing = {
+            TextButton(onClick = onOpenAnalysis) {
+                Text(stringResource(R.string.dashboard_view_analysis))
+            }
+        },
+    ) {
+        if (!hasUsageInPeriod) {
+            Text(
+                "No usage in this period. Choose All time or log an entry to see a summary.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (periodKey != "all") {
+                TextButton(onClick = onShowAllTime) { Text("Show all time") }
+            }
+            return@SectionCard
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SummaryMetric(
+                label = "Distance",
+                value = "${formatNum(totals.distance, 0)} km",
+                caption = "Selected period",
+                modifier = Modifier.weight(1f),
+            )
+            SummaryMetric(
+                label = "Running cost",
+                value = totals.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
+                caption = totals.runningCostPerKm?.let {
+                    "Total ${formatINR(totals.runningCost, 0)}"
+                } ?: "No cost basis yet",
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+        if (hasEnergySpendInPeriod) {
+            SummaryLine(
+                label = "Energy paid",
+                value = formatINR(totals.electricitySpend + totals.petrolSpend, 0),
+                caption = buildList {
+                    if (hasElectricVehicle) add("Electricity ${formatINR(totals.electricitySpend, 0)}")
+                    if (!hasElectricVehicle || totals.petrolSpend > 0) {
+                        add("Fuel ${formatINR(totals.petrolSpend, 0)}")
+                    }
+                }.joinToString(" · "),
+            )
+        } else {
+            Text(
+                "No fuel or charging spend in this period.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (hasElectricVehicle && (totals.batteryWear > 0 || totals.distance > 0)) {
+            SummaryLine(
+                label = "Battery wear",
+                value = formatINR(totals.batteryWear, 0),
+                caption = "Estimated allowance for replacement cost — not money paid this period",
+                valueColor = FleetViolet,
+            )
+        }
+
+        if (vehicleCount > 1 && totals.mostEconomical != null) {
+            SummaryLine(
+                label = "Most economical",
+                value = totals.mostEconomical.vehicle.name,
+                caption = formatINR(totals.mostEconomical.runningCostPerKm, 2) +
+                    "/km including estimated battery wear",
+                valueColor = FleetGreen,
+            )
+        }
+
+        totals.evSavings?.let { savings ->
+            SummaryLine(
+                label = "EV vs petrol savings",
+                value = formatINR(savings, 0),
+                caption = "Across ${formatNum(totals.evDistance, 0)} electric km at actual mixed prices",
+                valueColor = if (savings >= 0) FleetGreen else FleetRed,
+            )
+        }
+
+        if (maintenanceCount > 0) {
+            SummaryLine(
+                label = "Maintenance",
+                value = formatINR(totals.maintenanceSpend, 0),
+                caption = "Service spend is separate and not included in running cost",
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Mileage and efficiency
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun MileageSection(
+    vehicles: List<Vehicle>,
+    evaluation: com.fleetpulse.app.domain.EvalResult,
+    priceHistory: List<com.fleetpulse.app.data.db.PriceEntry>,
+    onRecordReserve: (String) -> Unit,
+) {
+    SectionCard(
+        title = "Mileage & efficiency",
+        subtitle = "Verified full-to-full results; alternative estimates are labelled",
+    ) {
+        vehicles.forEachIndexed { index, vehicle ->
+            if (index > 0) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            MileageVehicleBlock(
+                vehicle = vehicle,
+                stats = evaluation.periodStatsByVehicle[vehicle.id],
+                allTime = evaluation.vehicleAllTimeStats[vehicle.id],
+                bep = if (vehicle.energySource == SOURCE_ELECTRICITY) {
+                    CalcEngine.breakEvenPlan(
+                        vehicle,
+                        evaluation.vehicleAllTimeStats[vehicle.id],
+                        priceHistory,
+                        LocalDate.now(),
+                    )
+                } else {
+                    null
+                },
+                reserve = evaluation.reserveByVehicle[vehicle.id],
+                onRecordReserve = { onRecordReserve(vehicle.id) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MileageVehicleBlock(
+    vehicle: Vehicle,
+    stats: PeriodStats?,
+    allTime: VehicleAllTimeStats?,
+    bep: BreakEvenResult?,
+    reserve: com.fleetpulse.app.domain.ReserveMileage.Summary?,
+    onRecordReserve: () -> Unit,
+) {
+    val isEv = vehicle.energySource == SOURCE_ELECTRICITY
+    val unit = DashboardPresentation.efficiencyUnit(vehicle)
+    val latest = allTime?.latestValidMileage
+    val results = allTime?.validStretchesCount ?: 0
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        VehicleDot(vehicle.color, 12.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            vehicle.name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            unit,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (latest != null) {
+        Row(Modifier.fillMaxWidth()) {
+            MetricCell("Latest verified", formatNum(latest, 1), Modifier.weight(1f))
+            MetricCell(
+                "All-time average",
+                allTime?.allTimeAvgKmPerCharge?.let { formatNum(it, 1) } ?: "—",
+                Modifier.weight(1f),
+            )
+            MetricCell("Results", results.toString(), Modifier.weight(1f))
+        }
+        stats?.verifiedEfficiency?.let { verified ->
+            Text(
+                "Verified this period: ${formatNum(verified, 2)} ${if (isEv) "km/kWh" else "km/L"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    } else {
+        Text(
+            "No verified full-to-full result yet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DashboardPresentation.mileageGuidance(vehicle, allTime)?.let { guidance ->
+            Text(
+                guidance,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (stats?.efficiencyBasis == "Provisional" && stats.efficiencyUsed != null) {
+            Text(
+                "Provisional ${formatNum(stats.efficiencyUsed, 2)} ${if (isEv) "km/kWh" else "km/L"} " +
+                    "— distance ÷ energy, not a full-to-full result.",
+                style = MaterialTheme.typography.labelSmall,
+                color = FleetAmber,
+            )
+        }
+    }
+
+    if (isEv && bep != null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "EV vs petrol break-even",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    when (bep) {
+                        is BreakEvenResult.Plan ->
+                            "${formatNum(bep.plan.suggestedDailyKm, 1)} km/day · " +
+                                "${formatNum(bep.plan.bepDistanceKm, 0)} km to recover the premium"
+                        is BreakEvenResult.Insufficient -> "Not available yet — the info action lists what is missing"
+                        is BreakEvenResult.NotViable -> "Not recovered at the current prices and efficiency"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (bep is BreakEvenResult.Plan) FleetGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            BreakEvenExplainerButton(result = bep, vehicle = vehicle)
+        }
+    }
+
+    if (!isEv && reserve != null) {
+        ReserveMileageRow(summary = reserve, onRecord = onRecordReserve)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Detailed analytics links
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun DetailedAnalyticsCard(
+    onOpenAnalysis: (String) -> Unit,
+    onOpenUsage: () -> Unit,
+) {
+    SectionCard(
+        title = "Detailed analytics",
+        subtitle = "Full charts and history are kept in Analysis, not repeated here",
+    ) {
+        AnalyticsLinkRow(
+            icon = Icons.Default.Insights,
+            title = "Distance & usage",
+            subtitle = "Distance by vehicle, monthly trends, upcoming refuel or charge",
+            onClick = { onOpenAnalysis("usage") },
+        )
+        AnalyticsLinkRow(
+            icon = Icons.Default.AccountBalanceWallet,
+            title = "Running costs",
+            subtitle = "Cost per km, monthly spend, running-cost split, EV vs petrol",
+            onClick = { onOpenAnalysis("costs") },
+        )
+        AnalyticsLinkRow(
+            icon = Icons.Default.Speed,
+            title = "Mileage & efficiency",
+            subtitle = "Fuel mileage, EV efficiency and historical trends",
+            onClick = { onOpenAnalysis("mileage") },
+        )
+        AnalyticsLinkRow(
+            icon = Icons.Default.BatteryChargingFull,
+            title = "Battery & energy",
+            subtitle = "Battery wear, estimated SoH, measured vs estimated energy, tariffs",
+            onClick = { onOpenAnalysis("energy") },
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        TextButton(onClick = onOpenUsage) { Text("Open the full usage log") }
+    }
+}
+
+@Composable
+private fun AnalyticsLinkRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick, onClickLabel = title)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Small shared pieces
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun SectionHeading(
+    title: String,
+    subtitle: String,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun MiniMetric(
+    label: String,
+    value: String,
+    caption: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            caption,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -961,142 +1332,50 @@ private fun MetricCell(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun SpotlightCard(
-    vehicle: com.fleetpulse.app.data.db.Vehicle,
-    stats: PeriodStats?,
-    allTime: com.fleetpulse.app.domain.VehicleAllTimeStats?,
-    reminder: com.fleetpulse.app.domain.EvaluatedMaintenance?,
-    onAdd: () -> Unit,
+private fun SummaryMetric(
+    label: String,
+    value: String,
+    caption: String,
+    modifier: Modifier = Modifier,
 ) {
-    val isEv = vehicle.energySource == SOURCE_ELECTRICITY
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        border = androidx.compose.foundation.BorderStroke(1.dp, parseColor(vehicle.color).copy(alpha = 0.45f)),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.foundation.layout.Box(
-                    Modifier
-                        .width(5.dp)
-                        .height(38.dp)
-                        .background(parseColor(vehicle.color), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            vehicle.id,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(vehicle.name, style = MaterialTheme.typography.titleMedium)
-                    }
-                    Text(
-                        "${vehicle.type} · ${vehicle.regNo.ifBlank { "No Reg #" }}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                OutlinedButton(onClick = onAdd) {
-                    Icon(Icons.Default.Add, null, modifier = Modifier.width(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Log", style = MaterialTheme.typography.labelMedium)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
-                    if (vehicle.isOperatingHoursBasis) {
-                        Text("Operating hours in period", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            "${formatNum(stats?.trackingHours ?: 0.0, 1)} h",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = FontFamily.Monospace,
-                        )
-                        Text(
-                            stats?.energySpend?.let { spend -> "Cost per hour: ${formatINR(spend / maxOf(1.0, stats?.trackingHours ?: 0.0), 2)}" } ?: "No cost basis yet",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        Text("Distance in period", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            "${formatNum(stats?.distance ?: 0.0, 0)} km",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = FontFamily.Monospace,
-                        )
-                        Text(
-                            "Odo ${formatNum(allTime?.currentOdometer, 0)} km",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("Running cost", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        formatINR(stats?.totalRunningCost ?: 0.0, 0),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                    Text(
-                        stats?.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "No cost basis yet",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (isEv) "Latest valid km/charge" else "Latest verified km/L",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        allTime?.latestValidMileage?.let { formatNum(it, 1) } ?: "—",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                    Text(
-                        "All-time avg: ${allTime?.allTimeAvgKmPerCharge?.let { formatNum(it, 1) } ?: "—"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("Next service", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        reminder?.status ?: "OK",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = when (reminder?.status) {
-                            "Overdue" -> FleetRed
-                            "Due Soon" -> FleetAmber
-                            else -> FleetGreen
-                        },
-                    )
-                    Text(
-                        reminder?.let {
-                            buildString {
-                                it.entry.nextDueDate?.let { d -> append("Date: ${formatDate(d)}") }
-                                it.entry.nextDueKm?.let { km ->
-                                    if (isNotEmpty()) append(" · ")
-                                    append("Km: ${formatNum(km, 0)}")
-                                }
-                            }
-                        } ?: "No pending reminder",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+    Column(modifier) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineSmall,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            caption,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SummaryLine(
+    label: String,
+    value: String,
+    caption: String,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Column {
+        LabelValueRow(label = label, value = value, valueColor = valueColor)
+        Text(
+            caption,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

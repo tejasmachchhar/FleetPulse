@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +94,7 @@ import java.time.LocalDate
 fun VehiclesScreen(
     vm: MainViewModel,
     vehicles: List<Vehicle>,
+    focusVehicleId: String? = null,
     evaluation: EvalResult,
     nextId: () -> String,
     onSave: (Vehicle, Boolean) -> Boolean,
@@ -107,8 +110,18 @@ fun VehiclesScreen(
 
     val active = vehicles.filter { !it.archived }
     val archived = vehicles.filter { it.archived }
+    val listState = rememberLazyListState()
+
+    // Home can open a specific vehicle: scroll to its card so the tap has an
+    // obvious result instead of landing at the top of the list.
+    LaunchedEffect(focusVehicleId, active) {
+        val target = focusVehicleId ?: return@LaunchedEffect
+        val index = active.indexOfFirst { it.id == target }
+        if (index >= 0) listState.animateScrollToItem(index + 1)
+    }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp,

@@ -8,6 +8,33 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Home dashboard redesign (2026-12-12)
+
+- **Guided Home hierarchy.** Home now reads filters → sample notice → compact
+  vehicle cards → **What needs attention** → running summary → mileage and
+  efficiency → detailed-analytics links. The large multi-line title, eight KPI
+  tiles and all Home charts are gone from the default view.
+- **Action-only attention list.** Overdue/due-soon service, verified low
+  mileage, flagged entries, missing tank/battery capacity and reliable
+  next-charge/refuel estimates appear with one action each. Predictions without
+  enough history no longer repeat a "not enough data" row for every vehicle;
+  they are explained in Analysis. The policy lives in
+  `DashboardPresentation` and is unit-tested.
+- **Honest empty and partial states.** A vehicle with no entries shows one
+  sentence and a Log action instead of two misleading `—` metrics. A period
+  without usage says so and offers **Show all time**. No empty chart is drawn.
+- **Moved detail to Analysis.** A new **Distance & usage** tab holds
+  distance-by-vehicle (ranked bars), monthly distance, the fleet/vehicle trend
+  and the expected next refuel/charge. **Costs** gains a monthly running-cost
+  chart; **Energy & battery** now hosts battery health (SoH). Home links open
+  the matching tab through `analysis?tab=…`.
+- **Garage hand-off.** Tapping a vehicle card opens the Garage scrolled to that
+  vehicle (`vehicles?focus=<id>`). The vehicle card Log action opens the correct
+  EV-charge or petrol-fill form directly.
+- **Chart label clipping.** Bar-chart category labels are measured and
+  ellipsized to their slot, so long vehicle names no longer overprint each
+  other.
+
 ### Dashboard & analytics enhancements (2026-12-11)
 
 - **Estimated EV battery health (SoH).** The dashboard now shows a battery-health card with a percentage only when metered wall kWh and dashboard Battery % describe wide charges (≥40 points). It reports data confidence, the number of charges used, estimate spread, range retention as a separate calculated figure, and the last calibration time. Narrow top-ups and voltage/OCV-only charges cannot measure capacity, so an honest **Not available** state replaces a fabricated number.

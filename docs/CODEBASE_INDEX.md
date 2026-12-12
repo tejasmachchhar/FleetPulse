@@ -37,9 +37,9 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | Route | Screen |
 |---|---|
 | `dashboard` | `DashboardScreen` |
-| `vehicles` | `VehiclesScreen` |
+| `vehicles`, `vehicles?focus={id}` | `VehiclesScreen` (scrolls to the focused card) |
 | `usage` | `UsageLogScreen` (+ `UsageImportDialog`: prompt → paste/file → preview → confirm) |
-| `analysis` | `AnalysisScreen` |
+| `analysis`, `analysis?tab={usage|mileage|costs|energy}` | `AnalysisScreen` |
 | `maintenance` | `MaintenanceScreen` |
 | `more` | `MoreScreen` |
 | `calibration` | `CalibrationScreen` |
@@ -142,11 +142,12 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | Test | @Test count | Covers |
 |---|---:|---|
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
-| `data/backup/BackupManagerTest.kt` | 19 | v6 round-trip, legacy import, null semantics, rejection |
+| `data/backup/BackupManagerTest.kt` | 20 | v6 round-trip, legacy import, null semantics, rejection |
 | `domain/Chunk2InsightsTest.kt` | 17 | SoH confidence/unavailable, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula reconciliation |
 | `data/repo/VehicleCatalogSearchTest.kt` | 24 | Normalisation, matching, ranking, manufacturer filter |
 | `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |
 | `ui/screens/CalibrationTemplatesTest.kt` | 11 | Template curves (16S/13S NMC) |
+| `ui/screens/DashboardPresentationTest.kt` | 5 | Home attention policy, honest low-data rows, mileage guidance |
 | `data/repo/VehicleReferenceRepositoryTest.kt` | 10 | Reference parsing/caching |
 | `data/update/AppVersionTest.kt` | 7 | Semantic-version parsing, ordering, prereleases |
 | `data/update/UpdateMetadataParserTest.kt` | 11 | Stable-only metadata, malformed JSON, URL allow-list, truncation |
@@ -167,7 +168,7 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **200** | (5.5.0 release; 141 at the v5.4.0 release) |
+| **Total** | **254** | (2026-12-12; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 

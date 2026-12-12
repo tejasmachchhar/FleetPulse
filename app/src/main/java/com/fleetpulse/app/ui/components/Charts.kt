@@ -34,6 +34,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -205,10 +207,19 @@ private fun DrawScope.drawBarChart(
             }
         }
         if (i % labelStep == 0) {
-            val layout = textMeasurer.measure(AnnotatedString(label), labelStyle)
+            val layout = textMeasurer.measure(
+                text = AnnotatedString(label),
+                style = labelStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                constraints = Constraints(maxWidth = (groupW - 4.dp.toPx()).toInt().coerceAtLeast(1)),
+            )
+            val labelLeft = (center - layout.size.width / 2f)
+                .coerceAtLeast(0f)
+                .coerceAtMost(size.width - layout.size.width)
             drawText(
                 layout,
-                topLeft = Offset(center - layout.size.width / 2f, top + plotH + 4.dp.toPx()),
+                topLeft = Offset(labelLeft, top + plotH + 4.dp.toPx()),
             )
         }
     }
