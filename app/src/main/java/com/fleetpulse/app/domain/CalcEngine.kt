@@ -9,6 +9,7 @@ import com.fleetpulse.app.data.db.FILL_PARTIAL_CHARGE
 import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
+import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -50,6 +51,8 @@ data class EngineState(
     val settings: SettingsEntity,
     /** Reserve odometer readings for liquid-fuel vehicles (v7). */
     val reserveEvents: List<ReserveEvent> = emptyList(),
+    /** User service schedules; a vehicle with no row uses its reference interval (v8). */
+    val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
 )
 
 data class EvalOptions(
@@ -192,6 +195,8 @@ data class EvalResult(
     val reserveByVehicle: Map<String, ReserveMileage.Summary> = emptyMap(),
     val efficiencyAlertsByVehicle: Map<String, EfficiencyAlert.Result> = emptyMap(),
     val nextEventByVehicle: Map<String, NextEventPrediction.Prediction> = emptyMap(),
+    /** Derived service schedule per vehicle (v8); independent of manual reminders. */
+    val servicePlanByVehicle: Map<String, ServiceSchedule.Plan> = emptyMap(),
 ) {
     val errorCount: Int get() = evaluatedUsage.count { it.status == STATUS_ERROR }
     val checkCount: Int get() = evaluatedUsage.count { it.status == STATUS_CHECK }
@@ -991,6 +996,30 @@ object CalcEngine {
             }
         }
 
+        // Derived service schedules (v8). A saved user schedule wins over the
+        // reference interval; a vehicle without either reports why it cannot
+        // have a reminder yet instead of inventing a due point.
+        val currentHoursByVehicle = HashMap<String, Double>()
+        state.usageEntries.forEach { entry ->
+            entry.hoursUsed?.let { hours ->
+                val current = currentHoursByVehicle[entry.vehicleId]
+                if (current == null || hours > current) currentHoursByVehicle[entry.vehicleId] = hours
+            }
+        }
+        val schedulesByVehicle = state.maintenanceSchedules.associateBy { it.vehicleId }
+        val servicePlanByVehicle = LinkedHashMap<String, ServiceSchedule.Plan>()
+        for (v in vehicles) {
+            servicePlanByVehicle[v.id] = ServiceSchedule.plan(
+                vehicle = v,
+                schedule = schedulesByVehicle[v.id],
+                entries = state.maintenanceEntries,
+                currentOdometer = currentOdoByVehicle[v.id] ?: v.initialOdometer,
+                currentHours = currentHoursByVehicle[v.id],
+                settings = settings,
+                today = options.referenceDate,
+            )
+        }
+
         // Period-filtered metrics
         val reserveByVehicle = vehicles.associate { v ->
             v.id to ReserveMileage.evaluate(v, state.reserveEvents, evaluatedUsage)
@@ -1210,6 +1239,7 @@ object CalcEngine {
             reserveByVehicle = reserveByVehicle,
             efficiencyAlertsByVehicle = efficiencyAlertsByVehicle,
             nextEventByVehicle = nextEventByVehicle,
+            servicePlanByVehicle = servicePlanByVehicle,
         )
     }
 

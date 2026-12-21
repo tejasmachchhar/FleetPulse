@@ -67,6 +67,7 @@ import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
+import com.fleetpulse.app.domain.ReferenceSpecs
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
@@ -107,6 +108,8 @@ fun VehiclesScreen(
     var deleteTarget by remember { mutableStateOf<Vehicle?>(null) }
     var showArchived by remember { mutableStateOf(false) }
     var showArchiveInfo by remember { mutableStateOf(false) }
+    var specsTarget by remember { mutableStateOf<Vehicle?>(null) }
+    var relinkTarget by remember { mutableStateOf<Vehicle?>(null) }
 
     val active = vehicles.filter { !it.archived }
     val archived = vehicles.filter { it.archived }
@@ -169,6 +172,8 @@ fun VehiclesScreen(
                 onEdit = { editing = v },
                 onAddEntry = { onAddEntry(v.id) },
                 onArchive = { archiveTarget = v },
+                onSpecs = { specsTarget = v },
+                onRelink = { relinkTarget = v },
             )
         }
 
@@ -222,6 +227,25 @@ fun VehiclesScreen(
         )
     }
 
+    specsTarget?.let { vehicle ->
+        VehicleSpecsDialog(vehicle = vehicle, onDismiss = { specsTarget = null })
+    }
+
+    relinkTarget?.let { vehicle ->
+        ReferenceRelinkDialog(
+            vehicle = vehicle,
+            databaseVersion = vm.referenceDatabaseVersion.value
+                ?: vehicle.referenceDatabaseVersion
+                ?: "bundled",
+            onSearch = { query -> vm.vehicleReference.loadAllCatalogEntries() },
+            onLoadRecord = { vm.vehicleReference.loadVehicleRecord(it) },
+            onDismiss = { relinkTarget = null },
+            onApply = { updated ->
+                if (onSave(updated, false)) relinkTarget = null
+            },
+        )
+    }
+
     archiveTarget?.let { v ->
         ConfirmDialog(
             title = "Archive ${v.name}?",
@@ -268,6 +292,8 @@ private fun VehicleCard(
     onEdit: () -> Unit,
     onAddEntry: () -> Unit,
     onArchive: () -> Unit,
+    onSpecs: () -> Unit,
+    onRelink: () -> Unit,
 ) {
     val allTime = evaluation.vehicleAllTimeStats[vehicle.id]
     val period = evaluation.periodStatsByVehicle[vehicle.id]
@@ -373,6 +399,9 @@ private fun VehicleCard(
                 "Last entry",
                 lastEntry?.let { "${formatDate(it.date)} · ${it.fillType}" } ?: "No usage logged yet",
             )
+            ReferenceSpecs.compactLine(vehicle)?.let { specs ->
+                LabelValueRow("Reference", specs)
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onAddEntry, shape = RoundedCornerShape(12.dp)) {
@@ -382,6 +411,12 @@ private fun VehicleCard(
                 }
                 OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(12.dp)) {
                     Text("Edit setup")
+                }
+                OutlinedButton(onClick = onSpecs, shape = RoundedCornerShape(12.dp)) {
+                    Text("Specs")
+                }
+                OutlinedButton(onClick = onRelink, shape = RoundedCornerShape(12.dp)) {
+                    Text("Reference")
                 }
             }
         }

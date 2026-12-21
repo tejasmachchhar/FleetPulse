@@ -11,6 +11,7 @@ import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.MaintenanceEntry
+import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -560,6 +561,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         toast("Maintenance record deleted.")
     }
 
+    fun saveMaintenanceSchedule(schedule: MaintenanceSchedule) = viewModelScope.launch {
+        repo.saveMaintenanceSchedule(schedule)
+        toast("Service schedule saved for this vehicle.")
+    }
+
+    fun deleteMaintenanceSchedule(vehicleId: String) = viewModelScope.launch {
+        repo.deleteMaintenanceSchedule(vehicleId)
+        toast("Using the reference service interval again.")
+    }
+
     // Prices ------------------------------------------------------------
     fun savePrice(entry: PriceEntry) = viewModelScope.launch {
         repo.savePrice(entry.copy(isSample = false))
@@ -645,6 +656,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 calibration = s.calibration,
                 settings = s.settings,
                 reserveEvents = s.reserveEvents,
+                maintenanceSchedules = s.maintenanceSchedules,
             ),
         )
     }
@@ -665,6 +677,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 prices = payload.prices,
                 calibration = payload.calibration,
                 reserveEvents = payload.reserveEvents,
+                maintenanceSchedules = payload.maintenanceSchedules,
                 settings = payload.settings,
             )
         }.onSuccess {

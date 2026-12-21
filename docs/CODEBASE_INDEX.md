@@ -24,13 +24,17 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/ReserveMileage.kt` | Reserve-to-reserve alternative mileage for fuel vehicles; disjoint refill windows | `ReserveMileage.evaluate`, `Summary`, `Interval` |
 | `…/domain/EfficiencyAlert.kt` | Rated-vs-verified low-efficiency inspection hint (last 3 stretches) | `EfficiencyAlert.evaluate`, `Result` |
 | `…/domain/NextEventPrediction.kt` | Expected next refuel/charge with reliability gates and separate EV/ICE paths | `NextEventPrediction.predict`, `Prediction`, `Status` |
-| `…/data/backup/` | JSON backup v6 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 6`) |
+| `…/domain/ServiceSchedule.kt` | Reference/user service interval → next due km/date/hours with honest missing-baseline reasons | `ServiceInterval`, `ServiceSchedule.plan` |
+| `…/domain/MaintenanceReminderPlanner.kt` | Unified manual + derived reminder list, suppression, signature dedupe and cancel dispatch | `MaintenanceReminderPlanner.plan`, `dispatch` |
+| `…/domain/ReferenceSpecs.kt` | Read-only reference specs from the vehicle's own stored record; completion parts prefill | `ReferenceSpecs.sheet`, `interval`, `completionParts` |
+| `…/domain/ReferenceRelink.kt` | Relink comparison: conflict detection, per-field apply/keep, stable identity | `ReferenceRelink.draft`, `apply` |
+| `…/data/backup/` | JSON backup v7 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 7`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
-| `…/notifications/` | Daily reminder worker | `ReminderWorker` |
+| `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
 | `…/ui/` | View model, components, theme, screens | `MainViewModel`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v7 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `app/schemas/` | Exported Room schemas v1–v8 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -128,8 +132,8 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 
 ## 6. Backup & support entry points
 
-- `data/backup/BackupManager.kt`: `VERSION = 6`, build/parse (accepts versions
-  1–6 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
+- `data/backup/BackupManager.kt`: `VERSION = 7`, build/parse (accepts versions
+  1–7 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
   contract — see decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
 - `support/SupportConfig.kt`: every external URL/UPI ID/email. Screens must not
   hardcode destinations.
@@ -142,7 +146,13 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | Test | @Test count | Covers |
 |---|---:|---|
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
-| `data/backup/BackupManagerTest.kt` | 20 | v6 round-trip, legacy import, null semantics, rejection |
+| `data/backup/BackupManagerTest.kt` | 20 | round-trip, legacy import, null semantics, rejection |
+| `data/backup/BackupV7Test.kt` | 6 | v7 parts + schedules round-trip, legacy array fallback, validation |
+| `data/db/MaintenanceCategoryTest.kt` | 4 | Oil Change default, legacy backfill, custom order, dedupe |
+| `domain/ServiceScheduleTest.kt` | 10 | km/months/days/hours plans, overrides, missing interval/baseline, unknown unit |
+| `domain/ReminderPlannerTest.kt` | 8 | manual/derived suppression, archived/OK filters, signature dedupe, cancel, encoding |
+| `domain/ReferenceSpecsTest.kt` | 8 | grouped specs, missing sections, user values, parts prefill, miles/hours |
+| `domain/ReferenceRelinkTest.kt` | 7 | auto-apply, conflict keep/use, identity preserved, removed fields, manual vehicles |
 | `domain/Chunk2InsightsTest.kt` | 17 | SoH confidence/unavailable, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula reconciliation |
 | `data/repo/VehicleCatalogSearchTest.kt` | 24 | Normalisation, matching, ranking, manufacturer filter |
 | `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |

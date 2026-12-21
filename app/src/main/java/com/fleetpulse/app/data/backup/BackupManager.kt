@@ -3,6 +3,7 @@ package com.fleetpulse.app.data.backup
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.DEFAULT_CATEGORY_TEXT
 import com.fleetpulse.app.data.db.MaintenanceEntry
+import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
@@ -23,6 +24,7 @@ data class BackupPayload(
     val calibration: List<CalibrationPoint>,
     val settings: SettingsEntity,
     val reserveEvents: List<ReserveEvent> = emptyList(),
+    val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
 )
 
 data class BackupBuildInput(
@@ -33,6 +35,7 @@ data class BackupBuildInput(
     val calibration: List<CalibrationPoint>,
     val settings: SettingsEntity,
     val reserveEvents: List<ReserveEvent> = emptyList(),
+    val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
 )
 
 /**
@@ -53,7 +56,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 6
+    const val VERSION = 7
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -66,6 +69,7 @@ object BackupManager {
         data.put("vehicles", JSONArray().apply { input.vehicles.forEach { put(vehicleJson(it)) } })
         data.put("usageEntries", JSONArray().apply { input.usage.forEach { put(usageJson(it)) } })
         data.put("maintenanceEntries", JSONArray().apply { input.maintenance.forEach { put(maintJson(it)) } })
+        data.put("maintenanceSchedules", JSONArray().apply { input.maintenanceSchedules.forEach { put(scheduleJson(it)) } })
         data.put("priceHistory", JSONArray().apply { input.prices.forEach { put(priceJson(it)) } })
         data.put("calibration", JSONArray().apply { input.calibration.forEach { put(calibrationJson(it)) } })
         data.put("reserveEvents", JSONArray().apply { input.reserveEvents.forEach { put(reserveEventJson(it)) } })
@@ -197,10 +201,37 @@ object BackupManager {
                 remarks = o.optString("remarks", ""),
                 isSample = o.optBoolean("isSample", false),
                 createdAt = o.optLong("createdAt", i.toLong()),
+                parts = o.optString("parts").takeIf { it.isNotBlank() && it != "null" },
             )
         }
         require(maintenance.map { it.id }.toSet().size == maintenance.size) {
             "Duplicate maintenance entry IDs in backup"
+        }
+
+        // v7 service schedules. Older backups simply have no array, so an
+        // untouched install still restores with reference-driven schedules.
+        val scheduleJsonArray = data.optJSONArray("maintenanceSchedules") ?: JSONArray()
+        val schedules = (0 until scheduleJsonArray.length()).mapNotNull { i ->
+            val o = scheduleJsonArray.optJSONObject(i)
+                ?: throw IllegalArgumentException("Service schedule #${i + 1} is not an object")
+            val vehicleId = o.optString("vehicleId")
+            require(vehicleId in vehicleIds) {
+                "Service schedule #${i + 1} references a vehicle that is not in the backup: $vehicleId"
+            }
+            MaintenanceSchedule(
+                vehicleId = vehicleId,
+                category = o.optString("category", "Oil Change").takeIf { it.isNotBlank() } ?: "Oil Change",
+                everyKm = o.nullableDouble("everyKm")?.takeIf { it > 0 },
+                everyDays = o.nullableInt("everyDays")?.takeIf { it > 0 },
+                everyMonths = o.nullableInt("everyMonths")?.takeIf { it > 0 },
+                baselineDate = o.optString("baselineDate").takeIf { it.isNotBlank() && it != "null" },
+                baselineOdometer = o.nullableDouble("baselineOdometer"),
+                source = o.optString("source", "user").takeIf { it.isNotBlank() } ?: "user",
+                updatedAt = o.optLong("updatedAt", i.toLong()),
+            )
+        }
+        require(schedules.map { it.vehicleId }.toSet().size == schedules.size) {
+            "Duplicate service schedules in backup"
         }
 
         val priceJson = data.optJSONArray("priceHistory") ?: JSONArray()
@@ -301,11 +332,14 @@ object BackupManager {
         }
         require(prices.all { validDate(it.effectiveFrom) }) { "Some tariffs have invalid effective dates" }
         require(reserveEvents.all { validDate(it.date) }) { "Some reserve readings have invalid dates" }
+        require(schedules.all { it.baselineDate == null || validDate(it.baselineDate!!) }) {
+            "Some service schedules have invalid baseline dates"
+        }
         require(vehicles.all { it.purchaseDate.isBlank() || validDate(it.purchaseDate) }) {
             "Some vehicles have invalid purchase dates"
         }
 
-        BackupPayload(vehicles, usage, maintenance, prices, calibration, settings, reserveEvents)
+        BackupPayload(vehicles, usage, maintenance, prices, calibration, settings, reserveEvents, schedules)
     }
 
     // CSV exports ------------------------------------------------------
@@ -431,6 +465,17 @@ object BackupManager {
         put("nextDueDate", m.nextDueDate ?: JSONObject.NULL)
         put("nextDueKm", m.nextDueKm ?: JSONObject.NULL)
         put("remarks", m.remarks); put("isSample", m.isSample); put("createdAt", m.createdAt)
+        put("parts", m.parts ?: JSONObject.NULL)
+    }
+
+    private fun scheduleJson(s: MaintenanceSchedule) = JSONObject().apply {
+        put("vehicleId", s.vehicleId); put("category", s.category)
+        put("everyKm", s.everyKm ?: JSONObject.NULL)
+        put("everyDays", s.everyDays ?: JSONObject.NULL)
+        put("everyMonths", s.everyMonths ?: JSONObject.NULL)
+        put("baselineDate", s.baselineDate ?: JSONObject.NULL)
+        put("baselineOdometer", s.baselineOdometer ?: JSONObject.NULL)
+        put("source", s.source); put("updatedAt", s.updatedAt)
     }
 
     private fun priceJson(p: PriceEntry) = JSONObject().apply {

@@ -606,6 +606,29 @@ For the latest pending record:
 
 The nearest reminder per vehicle sorts pending records by status rank (Overdue, Due Soon, OK) and then by `daysLeft`, with date-less reminders after date-based ones. The worker only notifies for Overdue and Due Soon, and skips archived vehicles.
 
+### Derived service schedules (Chunk 3)
+
+A vehicle without a manual next-due value can still have a reminder derived from its own reference record:
+
+```text
+reference/maintenance/service_interval_value + service_interval_unit
+    km        -> everyKm (as published)
+    miles     -> everyKm = value x 1.609344 (conversion stated in the UI)
+    hours     -> everyHours
+    anything else -> ignored; never treated as km
+service_interval_months -> everyMonths (calendar months, not fixed days)
+```
+
+- A saved `maintenance_schedules` row replaces the reference interval for that vehicle. It may set `everyKm`, `everyDays`, `everyMonths`, or any combination; an empty field drops that threshold. Removing the row returns the vehicle to its reference interval.
+- The category defaults from the reference record: an interval summary or oil grade that mentions oil binds to **Oil Change**, otherwise **Routine service**. The binding is shown and editable.
+- Baseline = the latest maintenance record for that vehicle in the bound category, unless the user saved an explicit start date/odometer in the schedule row.
+- `nextDueKm = baselineOdometer + everyKm`; `nextDueDate = baselineDate + months/days`; `nextDueHours = baselineOdometer + everyHours`.
+- Status uses the existing Overdue/Due Soon/OK rule with `settings.warnKm` and `settings.warnDays`. For hour-based service the same numeric `warnKm` threshold is used as an hours allowance.
+- Without an interval, or without the baseline that interval needs, the plan reports `started = false` with a specific reason. It never invents a due date or odometer.
+- Derived reminders feed the Maintenance schedule card, the Home attention list and vehicle card warning, and the notification worker. A derived reminder is suppressed when a manual pending reminder already covers the same vehicle and category.
+
+The notification worker builds both reminder sources through `MaintenanceReminderPlanner`, keys each reminder (`manual:<entryId>` or `schedule:<vehicleId>`) and stores a signature (`status | dueDate | dueKm`) in DataStore. A notification is posted only when the signature is new, and cancelled when the key disappears or resolves. Day counters are excluded from the signature so an overdue job is not re-notified every morning. Tapping the notification body opens Maintenance; the Done action opens a prefilled, fully editable completion form and writes nothing until Save. Prefill uses the schedule interval and the reference record's published oil/filter fields only; amount stays empty.
+
 Km-based reminders use the latest odometer in a non-error usage entry. The app does not estimate today's odometer from the calendar or a daily plan.
 
 ## Calibration curve

@@ -164,6 +164,45 @@ data class MaintenanceEntry(
     val remarks: String = "",
     val isSample: Boolean = false,
     val createdAt: Long = 0L,
+    /**
+     * Free-text parts / checklist recorded with the service (v8). Pre-filled
+     * from the reference record only when that record publishes oil or filter
+     * specifications; never invented and fully editable.
+     */
+    val parts: String? = null,
+)
+
+/**
+ * User-configured service schedule for one vehicle (v8).
+ *
+ * Rows are only written when the user edits or overrides the reference
+ * interval. With no row the reference record drives the schedule, so an
+ * untouched app never stores duplicated reference data.
+ */
+@Entity(
+    tableName = "maintenance_schedules",
+    foreignKeys = [
+        ForeignKey(
+            entity = Vehicle::class,
+            parentColumns = ["id"],
+            childColumns = ["vehicleId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("vehicleId")],
+)
+data class MaintenanceSchedule(
+    @PrimaryKey val vehicleId: String,
+    /** Maintenance category the schedule applies to (Oil Change by default). */
+    val category: String,
+    val everyKm: Double? = null,
+    val everyDays: Int? = null,
+    val everyMonths: Int? = null,
+    /** Optional start point for used vehicles with no service history in the app. */
+    val baselineDate: String? = null,
+    val baselineOdometer: Double? = null,
+    val source: String = "user",
+    val updatedAt: Long = 0L,
 )
 
 @Entity(tableName = "price_history", indices = [Index("energySource"), Index("effectiveFrom")])
@@ -264,6 +303,7 @@ data class SettingsEntity(
 )
 
 val DEFAULT_CATEGORY_TEXT = listOf(
+    "Oil Change",
     "Routine service",
     "Repair",
     "Tyres",
@@ -275,8 +315,24 @@ val DEFAULT_CATEGORY_TEXT = listOf(
     "Other",
 ).joinToString("\n")
 
-fun SettingsEntity.categoryList(): List<String> =
-    maintenanceCategories.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+/**
+ * Categories shown in every picker. "Oil Change" is guaranteed even for
+ * settings saved before it existed, so existing users get the category without
+ * losing their custom list. Custom entries keep their order and duplicates are
+ * collapsed case-insensitively.
+ */
+fun SettingsEntity.categoryList(): List<String> {
+    val parsed = maintenanceCategories
+        .split("\n")
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinctBy { it.lowercase() }
+        .toMutableList()
+    if (parsed.none { it.equals("Oil Change", ignoreCase = true) }) {
+        parsed.add(0, "Oil Change")
+    }
+    return parsed
+}
 
 /**
  * Small key/value table used for app-managed flags that must survive a

@@ -31,6 +31,11 @@ data class AppPreferencesState(
     val lastVehicleId: String = "",
     /** False until DataStore has emitted its first value. */
     val loaded: Boolean = false,
+    /**
+     * Reminder keys (manual entry or schedule) and the signature last
+     * notified. Empty until the worker posts its first alert.
+     */
+    val notifiedReminders: String = "",
 )
 
 class AppPreferences(private val context: Context) {
@@ -45,6 +50,7 @@ class AppPreferences(private val context: Context) {
         val filterTo = stringPreferencesKey("filter_custom_to")
         val lastEntryMode = stringPreferencesKey("last_entry_mode")
         val lastVehicle = stringPreferencesKey("last_vehicle_id")
+        val notifiedReminders = stringPreferencesKey("notified_reminders")
     }
 
     val state: Flow<AppPreferencesState> = context.fleetDataStore.data.map { p ->
@@ -58,6 +64,7 @@ class AppPreferences(private val context: Context) {
             filterCustomTo = p[Keys.filterTo] ?: "2027-12-31",
             lastEntryMode = p[Keys.lastEntryMode] ?: "quick",
             lastVehicleId = p[Keys.lastVehicle] ?: "",
+            notifiedReminders = p[Keys.notifiedReminders] ?: "",
             loaded = true,
         )
     }
@@ -96,5 +103,9 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setLastVehicleId(id: String) {
         context.fleetDataStore.edit { it[Keys.lastVehicle] = id }
+    }
+
+    suspend fun setNotifiedReminders(encoded: String) {
+        context.fleetDataStore.edit { it[Keys.notifiedReminders] = encoded }
     }
 }

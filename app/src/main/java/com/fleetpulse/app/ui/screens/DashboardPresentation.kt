@@ -6,6 +6,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.domain.NextEventPrediction
+import com.fleetpulse.app.domain.ServiceSchedule
 import com.fleetpulse.app.domain.VehicleAllTimeStats
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -81,6 +82,37 @@ object DashboardPresentation {
                         "Service due soon · ${vehicle.name}"
                     },
                     detail = listOfNotNull(reminder.entry.category, due.takeIf { it.isNotBlank() })
+                        .joinToString(" · "),
+                    action = Action.OPEN_MAINTENANCE,
+                    actionLabel = "Service",
+                )
+            }
+
+            val plan = evaluation.servicePlanByVehicle[vehicle.id]
+            val coveredByManual = evaluation.evaluatedMaintenance.any {
+                it.pending && it.entry.vehicleId == vehicle.id &&
+                    it.entry.category.equals(plan?.category ?: "", ignoreCase = true) &&
+                    (it.status == "Overdue" || it.status == "Due Soon")
+            }
+            if (plan != null && plan.started && !coveredByManual &&
+                (plan.status == "Overdue" || plan.status == "Due Soon")
+            ) {
+                val due = buildList {
+                    plan.nextDueKm?.let { add("${fmt0(it)} km") }
+                    plan.nextDueDate?.let { add(prettyDate(it.toString())) }
+                    plan.daysLeft?.let { days ->
+                        add(if (days < 0) "${-days} days overdue" else "in $days days")
+                    }
+                }.joinToString(" · ")
+                items += AttentionItem(
+                    severity = if (plan.status == "Overdue") Severity.CRITICAL else Severity.WARNING,
+                    vehicleId = vehicle.id,
+                    title = if (plan.status == "Overdue") {
+                        "Service overdue · ${vehicle.name}"
+                    } else {
+                        "Service due soon · ${vehicle.name}"
+                    },
+                    detail = listOfNotNull(plan.category, due.takeIf { it.isNotBlank() })
                         .joinToString(" · "),
                     action = Action.OPEN_MAINTENANCE,
                     actionLabel = "Service",

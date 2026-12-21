@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **7**
+- Current version: **8**
 - Schema export: enabled (`exportSchema = true`)
 - Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `7.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -31,7 +31,8 @@ vehicles (1) ──< usage_entries
     │
     ├──< calibration_points
     │
-    └──< reserve_events
+    ├──< reserve_events
+    └──< maintenance_schedules (1 per vehicle)
 
 price_history       (independent, matched by energySource + date)
 app_settings        (single row, id = 1)
@@ -143,6 +144,8 @@ The `includeInMileage` column is the v1→v2 addition. It controls energy/fuel p
 | `remarks` | `TEXT` | no | Free text |
 | `isSample` | `INTEGER` | no | Boolean 0/1 |
 | `createdAt` | `INTEGER` | no | Epoch millis; tie-breaker |
+
+| `parts` | `TEXT` | yes | Free-text parts/checklist (v8); null until recorded |
 
 Indices:
 
@@ -362,7 +365,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
     .build()
 ```
 
-There is currently no automated Room migration test. Adding one is on the roadmap. A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` and run on the connected device. A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -382,9 +385,29 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 
 `AppPreferencesState.loaded` is not persisted. It is false until DataStore emits its first value and is used to avoid flashing the onboarding screen during startup.
 
+## `maintenance_schedules` (v8)
+
+One optional row per vehicle; no row means the reference record drives the schedule.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `vehicleId` | `TEXT` | no | Primary key; FK to `vehicles.id` (`ON DELETE CASCADE`) |
+| `category` | `TEXT` | no | Maintenance category this interval applies to |
+| `everyKm` | `REAL` | yes | User distance interval |
+| `everyDays` | `INTEGER` | yes | User day interval |
+| `everyMonths` | `INTEGER` | yes | User month interval |
+| `baselineDate` | `TEXT` | yes | Optional start date for used vehicles |
+| `baselineOdometer` | `REAL` | yes | Optional start odometer |
+| `source` | `TEXT` | no | `user` for saved overrides |
+| `updatedAt` | `INTEGER` | no | Epoch millis |
+
+Index: `index_maintenance_schedules_vehicleId`.
+
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration and the v6→v8 chain against SQLite and validate against `8.json`.
+
 ## Backup mapping
 
-JSON v6 (`format: "fleetpulse-backup"`, `version: 6`) maps to the tables as follows:
+JSON v7 (`format: "fleetpulse-backup"`, `version: 7`) maps to the tables as follows:
 
 | JSON section | Table |
 |---|---|
@@ -394,6 +417,8 @@ JSON v6 (`format: "fleetpulse-backup"`, `version: 6`) maps to the tables as foll
 | `data.priceHistory` | `price_history` |
 | `data.calibration` | `calibration_points` |
 | `data.reserveEvents` | `reserve_events` |
+| `data.maintenanceSchedules` | `maintenance_schedules` |
+| `maintenanceEntries[].parts` | `maintenance_entries.parts` |
 | `data.settings` | `app_settings` |
 
 `app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.

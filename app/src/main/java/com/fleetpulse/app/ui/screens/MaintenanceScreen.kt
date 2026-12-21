@@ -54,12 +54,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.fleetpulse.app.PendingCompletion
 import com.fleetpulse.app.data.db.MaintenanceEntry
+import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.db.categoryList
 import com.fleetpulse.app.domain.EvaluatedMaintenance
 import com.fleetpulse.app.domain.NumberText
+import com.fleetpulse.app.domain.ReferenceSpecs
+import com.fleetpulse.app.domain.ServiceSchedule
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
@@ -90,6 +94,12 @@ fun MaintenanceScreen(
     currentOdometer: (String) -> Double,
     autoOpenAdd: Boolean,
     onConsumeAutoOpen: () -> Unit,
+    servicePlans: Map<String, ServiceSchedule.Plan> = emptyMap(),
+    schedules: List<MaintenanceSchedule> = emptyList(),
+    onSaveSchedule: (MaintenanceSchedule) -> Unit = {},
+    onDeleteSchedule: (String) -> Unit = {},
+    autoOpenDone: PendingCompletion? = null,
+    onConsumeAutoDone: () -> Unit = {},
     onSave: (MaintenanceEntry, Boolean) -> Unit,
     onDelete: (String) -> Unit,
     onReportProblem: () -> Unit,
@@ -98,12 +108,34 @@ fun MaintenanceScreen(
     var creating by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<EvaluatedMaintenance?>(null) }
     var statusFilter by remember { mutableStateOf("PENDING") }
+    var prefill by remember { mutableStateOf<CompletionPrefill?>(null) }
+    var scheduleTarget by remember { mutableStateOf<ServiceSchedule.Plan?>(null) }
 
     LaunchedEffect(autoOpenAdd, vehicles.isNotEmpty()) {
         if (autoOpenAdd && vehicles.isNotEmpty()) {
+            prefill = null
             creating = true
             onConsumeAutoOpen()
         }
+    }
+
+    LaunchedEffect(autoOpenDone, vehicles.isNotEmpty()) {
+        val request = autoOpenDone ?: return@LaunchedEffect
+        if (vehicles.isEmpty()) return@LaunchedEffect
+        val vehicle = vehicles.firstOrNull { it.id == request.vehicleId } ?: vehicles.first()
+        val plan = servicePlans[vehicle.id]
+        val today = LocalDate.now()
+        val next = plan?.nextAfter(today, currentOdometer(vehicle.id), null)
+        prefill = CompletionPrefill(
+            vehicleId = vehicle.id,
+            category = request.category.ifBlank { plan?.category ?: ServiceSchedule.CATEGORY_OIL },
+            description = plan?.interval?.summary ?: "",
+            parts = ReferenceSpecs.completionParts(vehicle),
+            nextDueDate = next?.date?.toString(),
+            nextDueKm = next?.odometerKm,
+        )
+        creating = true
+        onConsumeAutoDone()
     }
 
     val activeIds = vehicles.map { it.id }.toSet()
@@ -173,13 +205,13 @@ fun MaintenanceScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(
                     listOf(
+                        "ALL" to "All",
                         "PENDING" to "Pending",
                         "Overdue" to "Overdue",
                         "Due Soon" to "Due Soon",
                         "OK" to "Scheduled OK",
                         "Completed" to "Completed",
                         "Logged" to "Logged",
-                        "ALL" to "All",
                     ),
                 ) { (key, label) ->
                     FilterChip(
@@ -189,6 +221,15 @@ fun MaintenanceScreen(
                     )
                 }
             }
+        }
+
+        item {
+            ServiceScheduleCard(
+                vehicles = vehicles.filter { effectiveSelectedVehicle == "ALL" || it.id == effectiveSelectedVehicle },
+                plans = servicePlans,
+                schedules = schedules,
+                onConfigure = { scheduleTarget = it },
+            )
         }
 
         if (shown.isEmpty()) {
@@ -230,14 +271,34 @@ fun MaintenanceScreen(
             categories = settings.categoryList(),
             initialVehicleId = if (effectiveSelectedVehicle != "ALL") effectiveSelectedVehicle else vehicles.firstOrNull()?.id,
             currentOdometer = currentOdometer,
+            prefill = prefill,
             onDismiss = {
                 creating = false
                 editing = null
+                prefill = null
             },
             onSave = { entry, isNew ->
                 onSave(entry, isNew)
                 creating = false
                 editing = null
+                prefill = null
+            },
+        )
+    }
+
+    scheduleTarget?.let { plan ->
+        ServiceScheduleDialog(
+            plan = plan,
+            categories = settings.categoryList(),
+            existing = schedules.firstOrNull { it.vehicleId == plan.vehicleId },
+            onDismiss = { scheduleTarget = null },
+            onSave = { schedule ->
+                onSaveSchedule(schedule)
+                scheduleTarget = null
+            },
+            onReset = {
+                onDeleteSchedule(plan.vehicleId)
+                scheduleTarget = null
             },
         )
     }
@@ -380,11 +441,17 @@ private fun MaintenanceEditorDialog(
     categories: List<String>,
     initialVehicleId: String?,
     currentOdometer: (String) -> Double,
+    prefill: CompletionPrefill? = null,
     onDismiss: () -> Unit,
     onSave: (MaintenanceEntry, Boolean) -> Unit,
 ) {
     val isNew = existing == null
-    var vehicleId by remember { mutableStateOf(existing?.vehicleId ?: initialVehicleId ?: vehicles.firstOrNull()?.id ?: "") }
+    var vehicleId by remember {
+        mutableStateOf(
+            existing?.vehicleId ?: prefill?.vehicleId ?: initialVehicleId
+                ?: vehicles.firstOrNull()?.id ?: "",
+        )
+    }
     var date by remember { mutableStateOf(existing?.date ?: LocalDate.now().toString()) }
     var odometer by remember {
         mutableStateOf(
@@ -392,12 +459,24 @@ private fun MaintenanceEditorDialog(
                 ?: currentOdometer(vehicleId).let { NumberText.plain(it) },
         )
     }
-    var category by remember { mutableStateOf(existing?.category ?: categories.firstOrNull() ?: "Other") }
-    var description by remember { mutableStateOf(existing?.description ?: "") }
+    var category by remember {
+        mutableStateOf(existing?.category ?: prefill?.category ?: categories.firstOrNull() ?: "Other")
+    }
+    var description by remember { mutableStateOf(existing?.description ?: prefill?.description ?: "") }
     var amount by remember { mutableStateOf(existing?.amount?.let { NumberText.plain(it) } ?: "") }
-    var nextDate by remember { mutableStateOf(existing?.nextDueDate ?: "") }
-    var hasNextDate by remember { mutableStateOf(existing?.nextDueDate != null) }
-    var nextKm by remember { mutableStateOf(existing?.nextDueKm?.let { NumberText.plain(it) } ?: "") }
+    var parts by remember { mutableStateOf(existing?.parts ?: prefill?.parts ?: "") }
+    var nextDate by remember {
+        mutableStateOf(existing?.nextDueDate ?: prefill?.nextDueDate ?: "")
+    }
+    var hasNextDate by remember {
+        mutableStateOf(existing?.nextDueDate != null || prefill?.nextDueDate != null)
+    }
+    var nextKm by remember {
+        mutableStateOf(
+            existing?.nextDueKm?.let { NumberText.plain(it) }
+                ?: prefill?.nextDueKm?.let { NumberText.plain(it) } ?: "",
+        )
+    }
     var remarks by remember { mutableStateOf(existing?.remarks ?: "") }
     var categoryMenu by remember { mutableStateOf(false) }
     var vehicleMenu by remember { mutableStateOf(false) }
@@ -434,6 +513,7 @@ private fun MaintenanceEditorDialog(
                                         amount = NumberText.parse(amount) ?: 0.0,
                                         nextDueDate = nextDate.takeIf { it.isNotBlank() },
                                         nextDueKm = NumberText.parse(nextKm),
+                                        parts = parts.trim().takeIf { it.isNotEmpty() },
                                         remarks = remarks.trim(),
                                         isSample = false,
                                         createdAt = existing?.createdAt ?: System.currentTimeMillis(),
@@ -540,6 +620,20 @@ private fun MaintenanceEditorDialog(
                         )
                         DecimalField("Amount paid", amount, { amount = it }, suffix = "₹")
                         OutlinedTextField(
+                            value = parts,
+                            onValueChange = { parts = it },
+                            label = { Text("Parts / checklist (optional)") },
+                            supportingText = {
+                                if (prefill?.parts != null && existing == null) {
+                                    Text("Prefilled from the vehicle reference record. Edit or clear it freely.")
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .bringIntoViewOnIme(),
+                            shape = RoundedCornerShape(14.dp),
+                        )
+                        OutlinedTextField(
                             value = remarks,
                             onValueChange = { remarks = it },
                             label = { Text("Remarks (optional)") },
@@ -586,5 +680,288 @@ private fun MaintenanceEditorDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * Prefill for a one-tap Done action. Every value here is a suggestion: the
+ * dialog keeps all fields editable and nothing is saved until the user taps
+ * Save.
+ */
+private data class CompletionPrefill(
+    val vehicleId: String,
+    val category: String,
+    val description: String,
+    val parts: String?,
+    val nextDueDate: String?,
+    val nextDueKm: Double?,
+)
+
+@Composable
+private fun ServiceScheduleCard(
+    vehicles: List<Vehicle>,
+    plans: Map<String, ServiceSchedule.Plan>,
+    schedules: List<MaintenanceSchedule>,
+    onConfigure: (ServiceSchedule.Plan) -> Unit,
+) {
+    if (vehicles.isEmpty()) return
+    SectionCard(title = "Automatic service schedule") {
+        Text(
+            "Each vehicle follows the service interval published for its own reference record. " +
+                "The next due point is calculated from the latest record in the bound category. " +
+                "Override the interval per vehicle whenever the handbook or your usage differs.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        vehicles.forEach { vehicle ->
+            val plan = plans[vehicle.id] ?: return@forEach
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "${vehicle.name} · ${plan.category}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        if (plan.interval != null) {
+                            "${plan.interval.label} · ${plan.intervalSource}"
+                        } else {
+                            "No interval available"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (plan.started) {
+                        Text(
+                            buildString {
+                                append("Next: ")
+                                val due = buildList {
+                                    plan.nextDueKm?.let { add("${formatNum(it, 0)} km") }
+                                    plan.nextDueHours?.let { add("${formatNum(it, 0)} h") }
+                                    plan.nextDueDate?.let { add(formatDate(it.toString())) }
+                                }
+                                append(due.joinToString(" · ").ifBlank { "—" })
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    } else if (plan.unavailableReason != null) {
+                        Text(
+                            plan.unavailableReason,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FleetAmber,
+                        )
+                    }
+                }
+                if (plan.started) StatusBadge(plan.status)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (plan.isUserSchedule) {
+                    Text(
+                        "Your interval",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { onConfigure(plan) }) { Text("Configure") }
+            }
+        }
+        if (schedules.isEmpty()) {
+            Text(
+                "No vehicle has an override yet, so every schedule follows its reference record.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ServiceScheduleDialog(
+    plan: ServiceSchedule.Plan,
+    categories: List<String>,
+    existing: MaintenanceSchedule?,
+    onDismiss: () -> Unit,
+    onSave: (MaintenanceSchedule) -> Unit,
+    onReset: () -> Unit,
+) {
+    var category by remember { mutableStateOf(existing?.category ?: plan.category) }
+    var km by remember {
+        mutableStateOf(
+            (existing?.everyKm ?: plan.interval?.everyKm)?.let { NumberText.plain(it) } ?: "",
+        )
+    }
+    var months by remember {
+        mutableStateOf(
+            (existing?.everyMonths ?: plan.interval?.everyMonths)?.toString() ?: "",
+        )
+    }
+    var days by remember {
+        mutableStateOf(existing?.everyDays?.toString() ?: "")
+    }
+    var baselineDate by remember {
+        mutableStateOf(existing?.baselineDate ?: plan.baselineDate?.toString() ?: "")
+    }
+    var baselineOdo by remember {
+        mutableStateOf(
+            (existing?.baselineOdometer ?: plan.baselineOdometer)?.let { NumberText.plain(it) } ?: "",
+        )
+    }
+    var categoryMenu by remember { mutableStateOf(false) }
+    var showReset by remember { mutableStateOf(false) }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                ScreenHeader(
+                    title = "Service schedule",
+                    subtitle = plan.vehicleName,
+                    onBack = onDismiss,
+                    actions = {
+                        TextButton(
+                            onClick = {
+                                onSave(
+                                    MaintenanceSchedule(
+                                        vehicleId = plan.vehicleId,
+                                        category = category,
+                                        everyKm = NumberText.parse(km)?.takeIf { it > 0 },
+                                        everyDays = days.toIntOrNull()?.takeIf { it > 0 },
+                                        everyMonths = months.toIntOrNull()?.takeIf { it > 0 },
+                                        baselineDate = baselineDate.takeIf { it.isNotBlank() },
+                                        baselineOdometer = NumberText.parse(baselineOdo)?.takeIf { it > 0 },
+                                        source = "user",
+                                        updatedAt = System.currentTimeMillis(),
+                                    ),
+                                )
+                            },
+                            enabled = NumberText.parse(km)?.let { it > 0 } == true ||
+                                days.toIntOrNull()?.let { it > 0 } == true ||
+                                months.toIntOrNull()?.let { it > 0 } == true,
+                        ) { Text("Save") }
+                    },
+                )
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    FormSection("Interval") {
+                        ExposedDropdownMenuBox(expanded = categoryMenu, onExpandedChange = { categoryMenu = it }) {
+                            OutlinedTextField(
+                                value = category,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Applies to category") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(categoryMenu) },
+                                modifier = Modifier
+                                    .menuAnchor()
+                                    .fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                            ExposedDropdownMenu(
+                                expanded = categoryMenu,
+                                onDismissRequest = { categoryMenu = false },
+                            ) {
+                                categories.forEach { c ->
+                                    DropdownMenuItem(
+                                        text = { Text(c) },
+                                        onClick = {
+                                            category = c
+                                            categoryMenu = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        DecimalField("Every distance", km, { km = it }, suffix = "km")
+                        OutlinedTextField(
+                            value = months,
+                            onValueChange = { months = it.filter(Char::isDigit).take(3) },
+                            label = { Text("Every months (optional)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                        )
+                        OutlinedTextField(
+                            value = days,
+                            onValueChange = { days = it.filter(Char::isDigit).take(3) },
+                            label = { Text("Every days (optional)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                        )
+                        Text(
+                            "Leave a field empty to drop that threshold. A distance or time interval is required.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    FormSection("Starting point") {
+                        Text(
+                            "Used vehicles without a saved service in the app can start from the last known service. " +
+                                "When a record exists in the bound category, its date and odometer are used instead.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        AppDateField(
+                            "Last service date (optional)",
+                            baselineDate,
+                            { baselineDate = it },
+                        )
+                        DecimalField(
+                            "Last service odometer (optional)",
+                            baselineOdo,
+                            { baselineOdo = it },
+                            suffix = "km",
+                        )
+                    }
+
+                    if (existing != null) {
+                        OutlinedButton(
+                            onClick = { showReset = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Use the reference interval instead") }
+                        Text(
+                            "Removing your override keeps every logged record and lets the reference record drive the schedule again.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showReset) {
+        ConfirmDialog(
+            title = "Remove your interval?",
+            message = "The schedule for ${plan.vehicleName} will follow the reference record again. " +
+                "Logged maintenance records are not touched.",
+            confirmLabel = "Remove",
+            destructive = true,
+            onConfirm = {
+                showReset = false
+                onReset()
+            },
+            onDismiss = { showReset = false },
+        )
     }
 }

@@ -121,19 +121,25 @@ import com.fleetpulse.app.ui.theme.FleetRadius
 import com.fleetpulse.app.ui.theme.FleetViolet
 import java.net.URLEncoder
 
+/** A notification Done action asking Maintenance to open a prefilled form. */
+data class PendingCompletion(val vehicleId: String, val category: String)
+
 class MainActivity : ComponentActivity() {
 
     private val pendingRoute = mutableStateOf<String?>(null)
+    private val pendingCompletion = mutableStateOf<PendingCompletion?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        pendingRoute.value = intent?.getStringExtra("navigate")
+        readIntent(intent)
         enableEdgeToEdge()
         setContent {
             AppRoot(
                 pendingRoute = pendingRoute.value,
+                pendingCompletion = pendingCompletion.value,
                 onPendingRouteConsumed = { pendingRoute.value = null },
+                onPendingCompletionConsumed = { pendingCompletion.value = null },
             )
         }
     }
@@ -141,7 +147,18 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingRoute.value = intent.getStringExtra("navigate")
+        readIntent(intent)
+    }
+
+    private fun readIntent(intent: Intent?) {
+        pendingRoute.value = intent?.getStringExtra("navigate")
+        val vehicleId = intent?.getStringExtra("doneVehicle")
+        val category = intent?.getStringExtra("doneCategory")
+        pendingCompletion.value = if (!vehicleId.isNullOrBlank() && !category.isNullOrBlank()) {
+            PendingCompletion(vehicleId, category)
+        } else {
+            null
+        }
     }
 }
 
@@ -168,7 +185,9 @@ private val bottomDestinations = listOf(
 @Composable
 private fun AppRoot(
     pendingRoute: String?,
+    pendingCompletion: PendingCompletion?,
     onPendingRouteConsumed: () -> Unit,
+    onPendingCompletionConsumed: () -> Unit,
     vm: MainViewModel = viewModel(),
 ) {
     val prefs by vm.preferences.collectAsStateWithLifecycle()
@@ -225,10 +244,12 @@ private fun AppRoot(
                                 snapshot = snap,
                                 prefs = prefs,
                                 pendingRoute = pendingRoute ?: onboardingPendingRoute,
+                                pendingCompletion = pendingCompletion,
                                 onPendingRouteConsumed = {
                                     onPendingRouteConsumed()
                                     onboardingPendingRoute = null
                                 },
+                                onPendingCompletionConsumed = onPendingCompletionConsumed,
                                 onVehicleAdded = {
                                     onboardingState = onboardingState.copy(vehicleAdded = true)
                                 },
@@ -274,10 +295,12 @@ private fun AppRoot(
                             snapshot = snap,
                             prefs = prefs,
                             pendingRoute = pendingRoute ?: onboardingPendingRoute,
+                            pendingCompletion = pendingCompletion,
                             onPendingRouteConsumed = {
                                 onPendingRouteConsumed()
                                 onboardingPendingRoute = null
                             },
+                            onPendingCompletionConsumed = onPendingCompletionConsumed,
                             onVehicleAdded = {
                                 onboardingState = onboardingState.copy(vehicleAdded = true)
                             },
@@ -325,7 +348,9 @@ private fun MainScaffold(
     snapshot: UiSnapshot,
     prefs: AppPreferencesState,
     pendingRoute: String?,
+    pendingCompletion: PendingCompletion?,
     onPendingRouteConsumed: () -> Unit,
+    onPendingCompletionConsumed: () -> Unit,
     onVehicleAdded: () -> Unit = {},
     isCreating: Boolean = false,
 ) {
@@ -334,6 +359,7 @@ private fun MainScaffold(
     val isTopLevel = bottomDestinations.any { it.route == currentRoute }
     var showQuickSheet by remember { mutableStateOf(false) }
     var autoOpenMaintenance by remember { mutableStateOf(false) }
+    var autoOpenDone by remember { mutableStateOf<PendingCompletion?>(null) }
     val sheetState = rememberModalBottomSheetState()
 
     /**
@@ -356,6 +382,12 @@ private fun MainScaffold(
             navigateTopLevel(route)
         }
         onPendingRouteConsumed()
+    }
+
+    LaunchedEffect(pendingCompletion) {
+        val request = pendingCompletion ?: return@LaunchedEffect
+        autoOpenDone = request
+        onPendingCompletionConsumed()
     }
 
     fun entryRoute(mode: String, vehicleId: String? = null, entryId: String? = null): String {
@@ -556,6 +588,12 @@ private fun MainScaffold(
                     currentOdometer = vm::currentOdometer,
                     autoOpenAdd = autoOpenMaintenance,
                     onConsumeAutoOpen = { autoOpenMaintenance = false },
+                    autoOpenDone = autoOpenDone,
+                    onConsumeAutoDone = { autoOpenDone = null },
+                    servicePlans = snapshot.evaluation.servicePlanByVehicle,
+                    schedules = state.maintenanceSchedules,
+                    onSaveSchedule = vm::saveMaintenanceSchedule,
+                    onDeleteSchedule = vm::deleteMaintenanceSchedule,
                     onSave = vm::saveMaintenance,
                     onDelete = vm::deleteMaintenance,
                     onReportProblem = { openFeedbackDetail("bug", "Maintenance") },

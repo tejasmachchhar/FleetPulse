@@ -23,15 +23,22 @@ import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EvalOptions
+import com.fleetpulse.app.domain.MaintenanceReminderPlanner
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /**
- * Daily service-reminder check. The odometer used for km-based reminders is
- * the latest odometer the user has logged in a usage entry — the app never
- * pretends to know the real odometer by itself.
+ * Daily service-reminder check.
+ *
+ * Reminders come from [MaintenanceReminderPlanner]: manual next-due values and
+ * derived service schedules, with the derived one suppressed when a manual
+ * reminder already covers the same job. A reminder is notified once per
+ * signature (status + due thresholds) and its notification is cancelled as
+ * soon as it is resolved, so a daily worker run cannot stack duplicates.
+ * Notifications carry a Done action that opens a fully editable, empty
+ * completion form — nothing is saved until the user confirms.
  */
 class ReminderWorker(
     context: Context,
@@ -41,6 +48,9 @@ class ReminderWorker(
     override suspend fun doWork(): Result {
         val app = applicationContext as? FleetPulseApp ?: return Result.success()
         if (!app.preferences.state.first().notificationsEnabled) return Result.success()
+        // Without permission nothing can be posted; do not record signatures
+        // or we would silently skip the first alert after permission is granted.
+        if (!canNotify()) return Result.success()
 
         val db = app.database
         val state = EngineState(
@@ -50,55 +60,81 @@ class ReminderWorker(
             priceHistory = db.priceDao().getAll(),
             calibration = db.calibrationDao().getAll(),
             settings = db.settingsDao().get() ?: SettingsEntity(),
+            reserveEvents = db.reserveEventDao().getAll(),
+            maintenanceSchedules = db.maintenanceScheduleDao().getAll(),
         )
         val today = LocalDate.now()
         val result = CalcEngine.evaluate(state, EvalOptions(referenceDate = today))
+        val reminders = MaintenanceReminderPlanner.plan(
+            vehicles = state.vehicles,
+            evaluatedMaintenance = result.evaluatedMaintenance,
+            plans = result.servicePlanByVehicle,
+        )
 
-        for (item in result.evaluatedMaintenance) {
-            if (!item.pending) continue
-            if (item.status != "Overdue" && item.status != "Due Soon") continue
-            val vehicle = state.vehicles.firstOrNull { it.id == item.entry.vehicleId } ?: continue
-            if (vehicle.archived) continue
+        val previous = MaintenanceReminderPlanner.decodeSignatures(
+            app.preferences.state.first().notifiedReminders,
+        )
+        val dispatch = MaintenanceReminderPlanner.dispatch(reminders, previous)
 
-            val dueParts = buildList {
-                item.entry.nextDueDate?.let { add("date $it") }
-                item.entry.nextDueKm?.let { add("${it.toInt()} km") }
-            }
-            val detail = when {
-                item.status == "Overdue" -> "is overdue"
-                else -> "is due soon"
-            }
-            val title = "${vehicle.name}: ${item.entry.category} $detail"
-            val body = buildString {
-                append(if (item.status == "Overdue") "Overdue since " else "Due ")
-                append(dueParts.joinToString(" · "))
-                if (item.daysLeft != null) {
-                    append(" (${abs(item.daysLeft!!)} days ${if (item.daysLeft!! < 0) "ago" else "left"})")
-                }
-                if (item.kmLeft != null) {
-                    append(" · ${item.kmLeft!!.toInt()} km ${if (item.kmLeft!! < 0) "past" else "left"}")
-                }
-            }
-            notify(vehicle.id, item.entry.id, title, body)
+        for (reminder in dispatch.toNotify) {
+            notify(reminder)
         }
+        for (key in dispatch.toCancel) {
+            cancel(key)
+        }
+        app.preferences.setNotifiedReminders(
+            MaintenanceReminderPlanner.encodeSignatures(dispatch.signatures),
+        )
         return Result.success()
     }
 
-    private fun notify(vehicleId: String, entryId: String, title: String, body: String) {
+    private fun notify(reminder: MaintenanceReminderPlanner.Reminder) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
-        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+        val detail = when (reminder.status) {
+            "Overdue" -> "is overdue"
+            else -> "is due soon"
+        }
+        val title = "${reminder.vehicleName}: ${reminder.category} $detail"
+        val body = buildString {
+            append(if (reminder.status == "Overdue") "Overdue" else "Due")
+            val dueParts = buildList {
+                reminder.dueDate?.let { add("date $it") }
+                reminder.dueKm?.let { add("${it.toInt()} km") }
+            }
+            if (dueParts.isNotEmpty()) append(" · ${dueParts.joinToString(" · ")}")
+            reminder.daysLeft?.let {
+                append(" (${abs(it)} days ${if (it < 0) "ago" else "left"})")
+            }
+            reminder.kmLeft?.let {
+                append(" · ${it.toInt()} km ${if (it < 0) "past" else "left"}")
+            }
+        }
+
+        val openIntent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("navigate", "maintenance")
         }
-        val pi = PendingIntent.getActivity(
+        val openPi = PendingIntent.getActivity(
             applicationContext,
-            (vehicleId + entryId).hashCode(),
-            intent,
+            reminder.key.hashCode(),
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val doneIntent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("navigate", "maintenance")
+            putExtra("doneVehicle", reminder.vehicleId)
+            putExtra("doneCategory", reminder.category)
+        }
+        val donePi = PendingIntent.getActivity(
+            applicationContext,
+            reminder.key.hashCode() xor 0x5f5f,
+            doneIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
@@ -108,13 +144,30 @@ class ReminderWorker(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
-            .setContentIntent(pi)
+            .setContentIntent(openPi)
+            .addAction(0, "Done", donePi)
             .build()
         runCatching {
             NotificationManagerCompat.from(applicationContext)
-                .notify(("$vehicleId-$entryId").hashCode(), notification)
+                .notify(notificationId(reminder.key), notification)
         }
     }
+
+    private fun cancel(key: String) {
+        runCatching {
+            NotificationManagerCompat.from(applicationContext)
+                .cancel(notificationId(key))
+        }
+    }
+
+    private fun notificationId(key: String): Int = key.hashCode()
+
+    private fun canNotify(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
 
     companion object {
         const val CHANNEL_ID = "service_reminders"

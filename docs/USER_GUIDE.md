@@ -75,6 +75,21 @@ Use the manual card on **Find**, or **Enter this vehicle manually** from an empt
 
 **Vehicles → Edit** opens the editor with the fields below.
 
+### Reference specifications
+
+The vehicle card shows a compact line with the published tyre and oil grade when available. **Specs** opens the full read-only sheet grouped into Tyres, Engine oil, Cooling & filters, Service schedule, and Warranty & handbook. Each value comes from that vehicle's own linked record and shows the record's verification status and publisher. A section the record does not publish says "not published for this variant" instead of borrowing another variant's data. Values you changed away from the reference are listed under **Your values**.
+
+### Relinking an updated reference record
+
+**Vehicles → Reference** opens the relink workflow:
+
+1. Search manufacturer, model or variant and tap **Compare** on a result.
+2. Review what the new record changes. Matching or empty fields update automatically.
+3. Fields you had changed away from the old reference are listed individually as **Your value** with **Keep mine** / **Use reference** choices. Keeping yours is the default. Fields the new record no longer publishes stay as you entered them.
+4. **Apply relink** saves only after confirmation. **Cancel** keeps the current link.
+
+Relinking never changes the vehicle ID, name, registration, odometer or any usage, maintenance, calibration or reserve history. Manual vehicles treat their existing populated fields as your values, so nothing is overwritten without a choice.
+
 ### Common fields
 
 - **Name** — a short display name.
@@ -117,6 +132,8 @@ These are planning figures: the **Analysis** screen's EV-vs-petrol savings use y
 
 - **Edit** — change fields. A new usage entry is not required.
 - **Archive** — preserve all history but hide the vehicle from active selection. Restore it later.
+- **Specs** — open the reference specifications sheet.
+- **Reference** — re-link the vehicle to an updated reference record with per-field conflict choices.
 - **Delete** — permanently removes the vehicle and its usage, maintenance, and calibration records. The app refuses to delete the last vehicle. Confirm carefully.
 
 An archived vehicle still appears in historical analysis if selected, but reminder notifications skip archived vehicles.
@@ -354,12 +371,26 @@ Fields:
 - date
 - vehicle
 - odometer
-- category
+- category (includes a standalone **Oil Change** category; existing custom categories are kept)
 - description
 - amount
+- parts / checklist (optional free text, prefilled from the reference record on a Done action)
 - next due date (optional)
 - next due km (optional)
 - remarks
+
+The filter chips are ordered **All · Pending · Overdue · Due Soon · Scheduled OK · Completed · Logged**; **All** is the leftmost chip.
+
+### Automatic service schedule
+
+The **Automatic service schedule** card lists each vehicle's derived next service:
+
+- The interval comes from the vehicle's own reference record (km, miles converted to km, operating hours, or months), or from your saved override.
+- The category defaults to **Oil Change** when the record interval mentions oil, otherwise **Routine service**; **Configure** lets you change the category, set km/days/months, or give a last-service date/odometer for a used vehicle.
+- The next due point is calculated from the latest record in that category. If the reference publishes no interval, or there is no baseline record yet, the card says exactly what is missing instead of guessing.
+- **Use the reference interval instead** removes your override without deleting any record.
+
+An automatic reminder is suppressed when a manual pending reminder already covers the same vehicle and category.
 
 ### Reminder states
 
@@ -375,7 +406,9 @@ Km-based reminders compare the next-due km with the latest odometer you actually
 
 ### Notifications
 
-The app schedules a daily local check through WorkManager. It notifies for Overdue and Due Soon reminders on active (non-archived) vehicles. Notifications open the Maintenance screen.
+The app schedules a daily local check through WorkManager. It notifies for Overdue and Due Soon reminders on active (non-archived) vehicles, including derived service schedules. A reminder is notified once per status/due-threshold signature and its notification is cancelled when it is resolved, so daily checks do not stack duplicates. Tapping a notification opens the Maintenance screen.
+
+Each notification also has a **Done** action. It opens a prefilled, fully editable completion form: vehicle, category, today's date, current odometer, next due date/km from the interval, and parts text from published oil/filter data (amount stays empty). Opening the notification or Done never saves anything; the record is written only when you tap **Save**.
 
 Notifications are local only. No data leaves the device. Android 13+ requires notification permission.
 

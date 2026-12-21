@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Maintenance & vehicle configuration (Chunk 3)
+
+- **Reference-driven service schedules.** Vehicles with a published service
+  interval now get an automatic next-due date/odometer/operating-hours reminder
+  derived from the latest record in the bound category. Missing intervals or
+  baselines are reported explicitly, never guessed. Owners can override the
+  category and interval per vehicle, or set a starting date/odometer for used
+  vehicles.
+- **One-tap Done flow.** Service notifications carry a Done action that opens a
+  prefilled but fully editable completion form; nothing is saved until Save.
+  Reminders are deduplicated by status/due signature and cancelled when resolved.
+  Derived reminders feed the Home attention list and vehicle card.
+- **Reference specifications in the vehicle profile.** A Specs sheet groups
+  tyres, engine oil, cooling/filters, service schedule and warranty/handbook
+  from the vehicle's own stored record, with verification and publisher, and
+  explicit "not published" states. User-changed values are labelled separately.
+- **Vehicle relinking.** Search and compare a new reference record, see the
+  changed fields, choose Keep mine / Use reference per conflicting field, and
+  apply on confirmation. Vehicle ID and all usage, maintenance and calibration
+  history stay intact.
+- **Oil Change category** added to defaults and backfilled at read time for
+  existing settings without dropping custom categories. The **All** maintenance
+  filter chip moved to the leftmost position.
+- **Schema v8 / backup v7** (additive): `maintenance_schedules` table,
+  `maintenance_entries.parts`, and instrumented Room migration tests.
+
 ## [5.6.0] - 2026-12-12
 
 ### Home dashboard redesign (2026-12-12)

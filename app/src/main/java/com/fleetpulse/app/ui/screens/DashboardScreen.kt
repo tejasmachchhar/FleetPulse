@@ -231,6 +231,7 @@ fun DashboardScreen(
                     stats = eval.periodStatsByVehicle[vehicle.id],
                     allTime = eval.vehicleAllTimeStats[vehicle.id],
                     reminder = eval.nearestReminderByVehicle[vehicle.id],
+                    servicePlan = eval.servicePlanByVehicle[vehicle.id],
                     hasUsage = state.usageEntries.any { it.vehicleId == vehicle.id },
                     onOpen = { onOpenVehicle(vehicle.id) },
                     onLog = { logVehicle(vehicle) },
@@ -678,6 +679,7 @@ private fun VehicleHomeCard(
     stats: PeriodStats?,
     allTime: VehicleAllTimeStats?,
     reminder: EvaluatedMaintenance?,
+    servicePlan: com.fleetpulse.app.domain.ServiceSchedule.Plan?,
     hasUsage: Boolean,
     onOpen: () -> Unit,
     onLog: () -> Unit,
@@ -687,6 +689,13 @@ private fun VehicleHomeCard(
     val unit = DashboardPresentation.efficiencyUnit(vehicle)
     val serviceWarning = reminder?.takeIf {
         it.pending && (it.status == "Overdue" || it.status == "Due Soon")
+    }
+    // Derived schedules feed the same card when no manual reminder already
+    // covers the job, so Home never hides an automatic due point.
+    val coveredByManual = reminder?.pending == true &&
+        reminder.entry.category.equals(servicePlan?.category ?: "", ignoreCase = true)
+    val scheduleWarning = servicePlan?.takeIf {
+        it.started && !coveredByManual && (it.status == "Overdue" || it.status == "Due Soon")
     }
     val entriesInPeriod = (stats?.entriesCount ?: 0) > 0
     val runningCost = stats?.takeIf { entriesInPeriod }?.totalRunningCost
@@ -777,19 +786,21 @@ private fun VehicleHomeCard(
                 fontWeight = if (latestEfficiency != null) FontWeight.SemiBold else FontWeight.Normal,
             )
 
-            if (serviceWarning != null) {
+            if (serviceWarning != null || scheduleWarning != null) {
+                val warningStatus = serviceWarning?.status ?: scheduleWarning?.status.orEmpty()
+                val warningCategory = serviceWarning?.entry?.category ?: scheduleWarning?.category.orEmpty()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Default.Warning,
                         contentDescription = null,
-                        tint = if (serviceWarning.status == "Overdue") FleetRed else FleetAmber,
+                        tint = if (warningStatus == "Overdue") FleetRed else FleetAmber,
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "${serviceWarning.status} · ${serviceWarning.entry.category}",
+                        "$warningStatus · $warningCategory",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (serviceWarning.status == "Overdue") FleetRed else FleetAmber,
+                        color = if (warningStatus == "Overdue") FleetRed else FleetAmber,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -801,7 +812,7 @@ private fun VehicleHomeCard(
                     Spacer(Modifier.width(4.dp))
                     Text(if (isEv) "Log charge" else "Log fuel")
                 }
-                if (serviceWarning != null) {
+                if (serviceWarning != null || scheduleWarning != null) {
                     OutlinedButton(onClick = onService, shape = RoundedCornerShape(12.dp)) {
                         Text("Service")
                     }

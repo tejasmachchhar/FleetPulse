@@ -104,6 +104,27 @@ interface MaintenanceDao {
 }
 
 @Dao
+interface MaintenanceScheduleDao {
+    @Query("SELECT * FROM maintenance_schedules ORDER BY vehicleId")
+    fun observeAll(): Flow<List<MaintenanceSchedule>>
+
+    @Query("SELECT * FROM maintenance_schedules ORDER BY vehicleId")
+    suspend fun getAll(): List<MaintenanceSchedule>
+
+    @Upsert
+    suspend fun upsert(schedule: MaintenanceSchedule)
+
+    @Upsert
+    suspend fun upsertAll(schedules: List<MaintenanceSchedule>)
+
+    @Query("DELETE FROM maintenance_schedules WHERE vehicleId = :vehicleId")
+    suspend fun deleteForVehicle(vehicleId: String)
+
+    @Query("DELETE FROM maintenance_schedules")
+    suspend fun deleteAll()
+}
+
+@Dao
 interface PriceDao {
     @Query("SELECT * FROM price_history ORDER BY effectiveFrom ASC")
     fun observeAll(): Flow<List<PriceEntry>>
@@ -210,10 +231,11 @@ interface MetaDao {
         PriceEntry::class,
         CalibrationPoint::class,
         ReserveEvent::class,
+        MaintenanceSchedule::class,
         SettingsEntity::class,
         MetaEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -223,6 +245,7 @@ abstract class FleetDatabase : RoomDatabase() {
     abstract fun priceDao(): PriceDao
     abstract fun calibrationDao(): CalibrationDao
     abstract fun reserveEventDao(): ReserveEventDao
+    abstract fun maintenanceScheduleDao(): MaintenanceScheduleDao
     abstract fun settingsDao(): SettingsDao
     abstract fun metaDao(): MetaDao
 
@@ -343,6 +366,41 @@ abstract class FleetDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_reserve_events_date` ON `reserve_events` (`date`)")
                 db.execSQL("ALTER TABLE calibration_points ADD COLUMN recordedAt INTEGER")
                 db.execSQL("ALTER TABLE app_settings ADD COLUMN lowEfficiencyWarningPct REAL NOT NULL DEFAULT 20.0")
+            }
+        }
+
+        /**
+         * v8 adds user service schedules and the free-text parts/checklist
+         * column on maintenance entries. Both are additive: existing rows keep
+         * every value and `parts` stays null until the user records one.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                if (!columnExists(db, "maintenance_entries", "parts")) {
+                    db.execSQL("ALTER TABLE maintenance_entries ADD COLUMN parts TEXT")
+                }
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `maintenance_schedules` (
+                        `vehicleId` TEXT NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `everyKm` REAL,
+                        `everyDays` INTEGER,
+                        `everyMonths` INTEGER,
+                        `baselineDate` TEXT,
+                        `baselineOdometer` REAL,
+                        `source` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`vehicleId`),
+                        FOREIGN KEY(`vehicleId`) REFERENCES `vehicles`(`id`)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_maintenance_schedules_vehicleId` " +
+                        "ON `maintenance_schedules` (`vehicleId`)",
+                )
             }
         }
 
