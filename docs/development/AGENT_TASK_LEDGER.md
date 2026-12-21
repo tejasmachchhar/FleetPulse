@@ -376,6 +376,30 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261212-CHUNK3 — Maintenance & vehicle configuration (Chunk 3)
+- **Agent/session:** OpenCode Mobile session (Chunk 3 implementation)
+- **Status:** Completed
+- **Started:** 2026-12-12 (UTC)
+- **Completed:** 2026-12-21 (UTC)
+- **Branch:** `main`
+- **Base commit:** `e341e74b05949e8b5c8c8c4bc2c9b0b63800c2cc`
+- **Files in scope:**
+  - `app/src/main/java/com/fleetpulse/app/domain/` — new `ServiceSchedule.kt`, `MaintenanceReminderPlanner.kt`, `ReferenceSpecs.kt`, `ReferenceRelink.kt`; `CalcEngine.kt`
+  - `app/src/main/java/com/fleetpulse/app/data/db/Entities.kt`, `FleetDatabase.kt`, `app/schemas/.../8.json` (v8: schedules + parts)
+  - `app/src/main/java/com/fleetpulse/app/data/repo/FleetRepository.kt`, `data/prefs/AppPreferences.kt`
+  - `app/src/main/java/com/fleetpulse/app/data/backup/BackupManager.kt` (v7)
+  - `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt`, `MainActivity.kt`, `ui/MainViewModel.kt`
+  - `app/src/main/java/com/fleetpulse/app/ui/screens/` — `MaintenanceScreen.kt`, `VehiclesScreen.kt`, `DashboardScreen.kt`, `DashboardPresentation.kt`, new `VehicleReferenceDialogs.kt`
+  - `app/src/main/java/com/fleetpulse/app/notifications/ReminderWorker.kt`
+  - tests under `app/src/test/` (new `ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `BackupV7Test`, `MaintenanceCategoryTest`) and new `app/src/androidTest/.../MigrationTest.kt`
+  - `app/build.gradle.kts`, docs and this ledger
+- **Objective:** Chunk 3 only — reference-driven automated maintenance reminders with an editable one-tap Done flow, reference specifications in the vehicle profile, a standalone Oil Change category, "All" first in maintenance filters, and relinking an existing vehicle to an updated reference record without touching history. No Chunk 4 work.
+- **Depends on:** `AGENT-20261211-CHUNK2`
+- **Latest commit:** `ca3538e` — `feat(maintenance): add Chunk 3 schedules, specs, Oil Change and relink`; this ledger update is a separate docs commit
+- **Tests/verification:** `./gradlew :app:testDebugUnitTest` — 32 files / 297 tests, 0 failures; `./gradlew :app:assembleDebug` — success; `./gradlew :app:lintDebug` — success; `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest` — 2 tests, 0 failures (v7→v8 and v6→v8). Device (`127.0.0.1:5555`) after `install -r`: clean launch, no FATAL/ANR, Maintenance "All" chip leftmost and selected; screenshot `.opencode/screenshots/latest.png`. Device had no vehicles/data after install, so schedule/reference flows were exercised by JVM tests rather than interactive UI on this pass.
+- **Docs updated:** `CHANGELOG.md`, `docs/CALCULATION_LOGIC.md`, `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/FEATURE_REGISTRY.md`, `docs/USER_GUIDE.md`, this ledger.
+- **Outstanding risks / notes:** DB v8 + backup v7 are additive and backward-compatible; derived reminders are suppressed by a manual pending reminder for the same vehicle+category and deduped by `status|dueDate|dueKm` signature in DataStore; missing reference intervals produce no invented schedule; schedule category is an editable heuristic; background-work limits may defer reminder checks; device UI smoke could not cover populated vehicle/schedule dialogs because this install had no stored vehicles.
+
 ### AGENT-20261212-HOME-UX — Home dashboard guided, action-oriented redesign
 - **Agent/session:** OpenCode Mobile session (Home dashboard UX redesign)
 - **Status:** Completed
