@@ -376,6 +376,74 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261222-CHUNK5 — Navigation, onboarding chip & Quick Entry discoverability (Chunk 5)
+- **Agent/session:** OpenCode Mobile session (Chunk 5 implementation)
+- **Status:** Completed
+- **Started:** 2026-12-22 (UTC)
+- **Completed:** 2026-12-22 (UTC)
+- **Branch:** `main`
+- **Base commit:** `e7e8d48c380918afbc9787a02ce01e2c1db824a3`
+- **Files in scope:**
+  - update: `app/src/main/java/com/fleetpulse/app/MainActivity.kt`
+    (sticky sub-page host, setup-chip dismissal, Quick Entry speed dial)
+  - update: `app/src/main/java/com/fleetpulse/app/ui/components/Common.kt`
+    (shared `SubpageScaffold` pinned app-bar scaffold)
+  - new: `app/src/main/java/com/fleetpulse/app/ui/screens/QuickEntryDial.kt`
+    (single-tap four-option speed dial)
+  - new: `app/src/main/java/com/fleetpulse/app/ui/screens/QuickEntryDialModel.kt`
+    (pure ordering/availability model for the speed dial)
+  - update (sticky top app bar on 14 More sub-pages):
+    `ui/screens/AnalysisScreen.kt`, `CalibrationScreen.kt`,
+    `SettingsScreen.kt`, `DataManagementScreen.kt`, `UserGuideScreen.kt`,
+    `VerificationScreen.kt`, `FeedbackHubScreen.kt`,
+    `EmailFeedbackScreen.kt`, `AboutScreen.kt`, `TripPlanScreen.kt`,
+    `SupportFleetPulseScreen.kt`, `BugReportScreen.kt`,
+    `FeatureRequestScreen.kt`, `GeneralFeedbackScreen.kt`
+  - update: `data/prefs/AppPreferences.kt`, `ui/MainViewModel.kt`,
+    `ui/screens/OnboardingScreen.kt`, `res/values/strings.xml`
+    (chip close + persisted dismissal, replay reset, speed-dial strings)
+  - tests: new `app/src/test/java/com/fleetpulse/app/ui/screens/QuickEntryDialTest.kt`
+  - docs: `CHANGELOG.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`,
+    `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, this ledger
+- **Objective:** Chunk 5 only — pin visible Back/title app bars on every More
+  sub-page while only content scrolls; add a persisted dismiss control to the
+  setup chip above the bottom bar and reset it only on replay onboarding; replace
+  Quick Entry long-press discovery with a single-tap compact four-option speed
+  dial with the primary action nearest the thumb. No Chunk 6, no calculation or
+  data-logic changes, no DB/backup migration.
+- **Depends on:** `AGENT-20261221-CHUNK4` (completed).
+- **Latest commit:** `fee6cc4` — `feat(ui): sticky More app bars, dismissible setup chip, Quick Entry speed dial`; this ledger update is a separate docs commit.
+- **Tests/verification:**
+  - `./gradlew :app:testDebugUnitTest` — 34 files / 326 tests, 0 failures
+    (new `QuickEntryDialTest` 5 tests: primary last/nearest thumb, last-used
+    highlight, unavailable disabled fallback, maintenance primary, empty-fleet
+    add-vehicle fallback).
+  - `./gradlew :app:assembleDebug` — success.
+  - `./gradlew :app:lintDebug` — success (0 errors, 26 warnings).
+  - Device (`127.0.0.1:5555`, POCO F5): `install -r`, clean launch, no FATAL/ANR.
+    Checked all 14 More sub-pages by opening, scrolling content and confirming
+    Back/title bounds stayed pinned before Back returned to More; top-level More
+    and bottom navigation unchanged. Small-screen test at 720x1280 / density 320
+    (restored to 1080x2400 / 440 afterwards) confirmed pinned Analysis top bar,
+    Back return and Quick Entry popup fit. Setup chip: close (`Dismiss setup
+    shortcut`, 48dp) hides the minimized chip and persists
+    `onboarding_chip_dismissed=true` in DataStore across force-stop/relaunch;
+    replay onboarding resets both `onboarding_complete` and
+    `onboarding_chip_dismissed`, restoring the chip, and tapping the chip resumes
+    its saved step. Quick Entry: one tap on the 56dp FAB opens four 56dp rows
+    above it; last-used action sits last/highlighted, outside tap and Back close
+    the modal popup, selecting EV charge opens the EV form and makes it last-used
+    next time; TalkBack content descriptions present on FAB, close control and
+    rows. Screenshot: `.opencode/screenshots/latest.png`.
+- **Docs updated:** `CHANGELOG.md`, `docs/FEATURE_REGISTRY.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`,
+  this ledger.
+- **Outstanding risks / notes:** No DB schema, backup-format, calculation or
+  data-logic changes. Device fleet contained both EV and fuel vehicles, so the
+  disabled EV/fuel row UI was covered by `QuickEntryDialTest` and code review
+  rather than a live disabled-row screen. `SubpageScaffold` deliberately consumes
+  zero extra window insets because the root shell already applies safe drawing.
+
 ### AGENT-20261221-CHUNK4 — AI-first vehicle addition & configuration import (Chunk 4)
 - **Agent/session:** OpenCode Mobile session (Chunk 4 implementation)
 - **Status:** Completed
