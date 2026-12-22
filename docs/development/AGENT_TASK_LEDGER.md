@@ -376,6 +376,51 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261222-CHUNK6 — README, screenshots & documentation restructuring (Chunk 6)
+- **Agent/session:** OpenCode Mobile session (Chunk 6 documentation)
+- **Status:** Completed
+- **Started:** 2026-12-22 (UTC)
+- **Completed:** 2026-12-22 (UTC)
+- **Branch:** `main`
+- **Base commit:** `ba79d738b34542fdea3b1c7ad128976075f0c934`
+- **Files in scope:**
+  - `README.md` (concise landing page, stable download/quick start, hero
+    screenshots, collapsible remaining gallery, links only for technical detail)
+  - `docs/DEVELOPMENT.md` (architecture/module structure, tech stack/setup,
+    workflow/conventions, tests/builds, moved technical/development content)
+  - new `docs/VERIFICATION.md` (verification strategy, test/CI matrix,
+    feature checklist, device/manual requirements, limitations)
+  - `docs/CALCULATION_LOGIC.md` (accuracy review and moved calculation details)
+  - `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`,
+    `docs/DATABASE_SCHEMA.md`, `docs/CODEBASE_INDEX.md`, `SUPPORT.md`
+    (targeted stale-claim alignment found during accuracy review)
+  - `docs/development/DOCUMENTATION_MAP.md` (add VERIFICATION authority/triggers)
+  - `docs/development/AGENT_TASK_LEDGER.md` (this entry)
+- **Objective:** Make `README.md` a concise, accurate landing page for the
+  published stable release with a verified v5.6.0 APK link, honest three-step
+  first-run quick start and all 16 genuine screenshots (four hero + 12 inside a
+  GitHub-compatible `<details>` gallery), while relocating technical,
+  verification and calculation detail into linked docs without duplication or
+  contradictions. Documentation-only; no app source, schema, release artifact
+  or screenshot file changes.
+- **Depends on:** —
+- **Latest commit:** `1ccadfbd46668e68c809a242b48361baa2ff17e4` — `docs: restructure README and verification documentation (Chunk 6)` (this ledger entry recorded in a follow-up docs commit).
+- **Tests/verification:**
+  - `./gradlew --no-daemon :app:testDebugUnitTest` — BUILD SUCCESSFUL, 326 tests across 34 files, 0 failures/errors (current-main XML results; docs-only change, no source touched).
+  - Documentation validation: README/doc relative links and anchors resolve; 16/16 screenshots embedded and present (4 hero in a 4-column table + 12 in grouped `<details>`); HTML tags/tables balanced; all formulas/counts/version claims checked against source and release metadata.
+  - `v5.6.0` stable release verified via GitHub API/HTTP: non-draft/non-prerelease, published 2026-12-12, `FleetPulse-5.6.0-release.apk` URL returns HTTP 200 (2,690,261 bytes).
+- **Docs updated:** `README.md`, `SUPPORT.md`, `docs/DEVELOPMENT.md`,
+  `docs/VERIFICATION.md` (new), `docs/CALCULATION_LOGIC.md`,
+  `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/USER_GUIDE.md`,
+  `docs/DATABASE_SCHEMA.md`, `docs/CODEBASE_INDEX.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** `v5.6.0` (254 JVM tests / 26 files, schema v7,
+  backup v6) does not include current-`main` Chunks 3–5 work (326 tests / 34
+  files, schema v8, backup v7); README and docs now label that scope. Full
+  device acceptance and the signed-install update-check check remain pending;
+  `BackupManager.kt` doc-comment `"version": 2` drift is documented in
+  `FEATURE_REGISTRY.md` and intentionally not code-edited in this docs task.
+
 ### AGENT-20261222-CHUNK5 — Navigation, onboarding chip & Quick Entry discoverability (Chunk 5)
 - **Agent/session:** OpenCode Mobile session (Chunk 5 implementation)
 - **Status:** Completed
