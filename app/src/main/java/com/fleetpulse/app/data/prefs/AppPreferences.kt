@@ -15,6 +15,8 @@ val Context.fleetDataStore: DataStore<Preferences> by preferencesDataStore(name 
 data class AppPreferencesState(
     val themeMode: String = "system",
     val onboardingComplete: Boolean = false,
+    /** Remembered manual dismissal of the minimized onboarding setup chip. */
+    val onboardingChipDismissed: Boolean = false,
     val notificationsEnabled: Boolean = true,
     /** Last dashboard filters, restored on the next launch. */
     val filterVehicleId: String = "ALL",
@@ -43,6 +45,7 @@ class AppPreferences(private val context: Context) {
     private object Keys {
         val theme = stringPreferencesKey("theme_mode")
         val onboarding = booleanPreferencesKey("onboarding_complete")
+        val onboardingChipDismissed = booleanPreferencesKey("onboarding_chip_dismissed")
         val notifications = booleanPreferencesKey("notifications_enabled")
         val filterVehicle = stringPreferencesKey("filter_vehicle_id")
         val filterPeriod = stringPreferencesKey("filter_period_key")
@@ -57,6 +60,7 @@ class AppPreferences(private val context: Context) {
         AppPreferencesState(
             themeMode = p[Keys.theme] ?: "system",
             onboardingComplete = p[Keys.onboarding] ?: false,
+            onboardingChipDismissed = p[Keys.onboardingChipDismissed] ?: false,
             notificationsEnabled = p[Keys.notifications] ?: true,
             filterVehicleId = p[Keys.filterVehicle] ?: "ALL",
             filterPeriodKey = p[Keys.filterPeriod] ?: "all",
@@ -75,6 +79,10 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setOnboardingComplete(value: Boolean) {
         context.fleetDataStore.edit { it[Keys.onboarding] = value }
+    }
+
+    suspend fun setOnboardingChipDismissed(value: Boolean) {
+        context.fleetDataStore.edit { it[Keys.onboardingChipDismissed] = value }
     }
 
     suspend fun setNotificationsEnabled(value: Boolean) {

@@ -55,7 +55,7 @@ import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.DiagnosticToggleRow
 import com.fleetpulse.app.ui.components.FeedbackCategoryChips
 import com.fleetpulse.app.ui.components.ReportPreviewDialog
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.theme.FleetBlue
@@ -161,19 +161,16 @@ fun EmailFeedbackScreen(
         }
     }
 
+    SubpageScaffold(
+        title = "Email Feedback & Support",
+        subtitle = "No GitHub account needed. Review the draft before it leaves FleetPulse.",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Email Feedback & Support",
-                subtitle = "No GitHub account needed. Review the draft before it leaves FleetPulse.",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(
                 title = "What would you like to send?",
@@ -504,5 +501,6 @@ fun EmailFeedbackScreen(
             },
             dismissButton = { TextButton(onClick = { showEmailFallback = false }) { Text("Close") } },
         )
+    }
     }
 }

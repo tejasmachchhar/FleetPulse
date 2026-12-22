@@ -39,7 +39,7 @@ import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.DiagnosticToggleRow
 import com.fleetpulse.app.ui.components.FeedbackCategoryChips
 import com.fleetpulse.app.ui.components.ReportPreviewDialog
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.theme.FleetAmber
@@ -88,19 +88,16 @@ fun FeatureRequestScreen(
 
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 
+    SubpageScaffold(
+        title = "Suggest an Improvement",
+        subtitle = "One short suggestion is enough",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Suggest an Improvement",
-                subtitle = "One short suggestion is enough",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(title = "Where did this come from?", subtitle = "Screen context only") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -263,5 +260,6 @@ fun FeatureRequestScreen(
                 }
             },
         )
+    }
     }
 }

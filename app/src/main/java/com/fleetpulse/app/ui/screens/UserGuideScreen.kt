@@ -12,11 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 
 @Composable
 fun UserGuideScreen(onBack: () -> Unit) {
+    SubpageScaffold(
+        title = "User guide",
+        subtitle = "What every number means and how it is calculated",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -24,14 +29,6 @@ fun UserGuideScreen(onBack: () -> Unit) {
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "User guide",
-                subtitle = "What every number means and how it is calculated",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(title = "Quick start") {
                 GuideText(
@@ -171,6 +168,7 @@ fun UserGuideScreen(onBack: () -> Unit) {
                 )
             }
         }
+    }
     }
 }
 

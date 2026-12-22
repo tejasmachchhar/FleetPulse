@@ -298,7 +298,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun replayOnboarding() = viewModelScope.launch {
+        // Replaying the tutorial also restores the minimized setup chip if the
+        // person previously dismissed it.
         app.preferences.setOnboardingComplete(false)
+        app.preferences.setOnboardingChipDismissed(false)
+    }
+
+    fun dismissOnboardingChip() = viewModelScope.launch {
+        app.preferences.setOnboardingChipDismissed(true)
     }
 
     // Theme / notifications --------------------------------------------

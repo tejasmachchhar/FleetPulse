@@ -1,7 +1,7 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-11-30 at v5.4.0. If code moves, update this file (see
+2026-12-22 against `main` (after Chunk 5). If code moves, update this file (see
 [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -10,7 +10,10 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 
 | Path | Responsibility | Key symbols |
 |---|---|---|
-| `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, FAB sheet, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
+| `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, Quick Entry speed-dial FAB, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
+| `…/ui/screens/QuickEntryDial.kt` | Single-tap four-option Quick Entry speed dial: focusable popup, primary-row styling, accessibility labels | `QuickEntrySpeedDial` |
+| `…/ui/screens/QuickEntryDialModel.kt` | Pure ordering/availability for the Quick Entry speed dial | `QuickEntryKind`, `QuickEntryDialItem`, `quickEntryDialItems` |
+| `…/ui/components/Common.kt` | Shared cards, fields, empty states and the pinned sub-page frame | `SubpageScaffold`, `ScreenHeader`, `SectionCard` |
 | `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker | `FleetPulseApp` |
 | `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
@@ -62,6 +65,11 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `trip` | `TripPlanScreen` |
 | `support` | `SupportFleetPulseScreen` |
 | `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
+
+All More sub-page routes in the table above render inside `SubpageScaffold`
+(`ui/components/Common.kt`): the top app bar with Back, title/subtitle and
+optional actions stays pinned while only the content scrolls. The top-level
+`more` destination keeps its existing header.
 
 Wizard is **not** a route: `VehicleSetupWizard` is hosted once at `AppRoot`
 while `MainViewModel.creating` is true (decision D-012 in
@@ -180,11 +188,12 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
 | `ui/screens/WizardStepNavigationTest.kt` | 7 | Wizard step-tab reachability and manual-entry navigation |
+| `ui/screens/QuickEntryDialTest.kt` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **321** | (2026-12-21; 254 at the 5.6.0 release; 141 at the v5.4.0 release) |
+| **Total** | **326** | (2026-12-22; 254 at the 5.6.0 release; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 

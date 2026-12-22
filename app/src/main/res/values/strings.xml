@@ -36,13 +36,17 @@
     <string name="vehicles_archive_help_body">Archiving keeps every historical record and removes the vehicle from dashboards and pickers. Permanent deletion also deletes that vehicle\'s usage, service and calibration records — it is only offered with an explicit warning.</string>
 
     <!-- Quick entry -->
-    <string name="quick_entry_title">Quick entry</string>
-    <string name="quick_entry_subtitle">Tap to reuse your last entry type, or long-press for all four.</string>
     <string name="quick_entry_add_vehicle">Add a vehicle first</string>
     <string name="quick_entry_add_vehicle_subtitle">Set up a vehicle, then log fuel, charging or distance.</string>
     <string name="quick_entry_no_ev">No electric vehicle yet</string>
     <string name="quick_entry_no_fuel">No fuel vehicle yet</string>
-    <string name="quick_entry_action_description">Quick entry. Long-press for all entry types.</string>
+    <string name="quick_entry_action_description">Quick entry. Opens all four entry options.</string>
+    <string name="quick_entry_action_close">Close quick entry options</string>
+    <string name="quick_entry_last_used">Last used</string>
+    <string name="quick_entry_ev_subtitle">Battery voltage or metered kWh</string>
+    <string name="quick_entry_fuel_subtitle">Litres, price and full-tank flag</string>
+    <string name="quick_entry_ride_subtitle">Distance without a fill</string>
+    <string name="quick_entry_maintenance_subtitle">Service, repair or part replacement</string>
 
     <!-- Onboarding -->
     <string name="onboarding_step">Step %1$d of %2$d</string>
@@ -81,4 +85,5 @@
     <string name="onboarding_tip_3">Export a JSON backup from More → Data Management.</string>
     <string name="onboarding_tip_4">Replay this tutorial from More → Getting Started.</string>
     <string name="onboarding_companion">Setup · %1$d/%2$d · %3$s</string>
+    <string name="onboarding_dismiss_chip">Dismiss setup shortcut</string>
 </resources>

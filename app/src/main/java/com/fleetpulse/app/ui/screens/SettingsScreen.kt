@@ -64,6 +64,7 @@ import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
@@ -150,6 +151,11 @@ fun SettingsScreen(
         )
     }
 
+    SubpageScaffold(
+        title = "Settings",
+        subtitle = "Calculation and validation parameters",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -157,14 +163,6 @@ fun SettingsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Settings",
-                subtitle = "Calculation and validation parameters",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(title = "Charging & validation", subtitle = "Affect every calculated efficiency") {
                 DecimalField("Charger efficiency", efficiency, { efficiency = it }, suffix = "%")
@@ -433,6 +431,7 @@ fun SettingsScreen(
                 shape = RoundedCornerShape(14.dp),
             ) { Text("Save settings") }
         }
+    }
     }
 
     if (addingPrice || priceEditor != null) {

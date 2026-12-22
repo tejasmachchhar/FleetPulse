@@ -45,6 +45,7 @@ import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetGreen
@@ -157,6 +158,11 @@ fun DataManagementScreen(
         }
     }
 
+    SubpageScaffold(
+        title = "Data management",
+        subtitle = "Local database, backups and sample data",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -164,14 +170,6 @@ fun DataManagementScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Data management",
-                subtitle = "Local database, backups and sample data",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(
                 title = "Current database",
@@ -324,6 +322,7 @@ fun DataManagementScreen(
                 )
             }
         }
+    }
     }
 
     if (showLoadDemo) {

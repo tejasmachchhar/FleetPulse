@@ -47,8 +47,9 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 ### UI layer
 
 - `MainActivity` is the only activity. It enables edge-to-edge drawing, collects preferences and the UI snapshot, and shows either onboarding, a loading state, or the main scaffold.
-- `MainScaffold` owns the `NavHost`, bottom navigation, FAB, and quick-entry bottom sheet.
+- `MainScaffold` owns the `NavHost`, bottom navigation, and the Quick Entry speed-dial FAB.
 - Bottom destinations are Dashboard, Vehicles, Usage Log, Maintenance, and More. Analysis is a detail destination reached from Home or More (`analysis?tab=usage|mileage|costs|energy`); `vehicles?focus=<id>` opens the Garage scrolled to one vehicle. Other detail destinations are Feedback & Support, bug/feature/general report forms, Support FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and the entry form.
+- More sub-pages use the shared `SubpageScaffold`, which pins a Material 3 top app bar (Back, title/subtitle, optional actions) above a scrolling content area. Its nested Scaffold consumes zero extra window insets so the root `safeDrawing` padding is not doubled; only content scrolls.
 - `Scaffold` uses `WindowInsets.safeDrawing`; full-screen editors use the same inset policy. Editable fields request bring-into-view when the IME inset changes.
 - Screens receive immutable data and callbacks. They do not open the database directly.
 - `ui/components/` contains shared cards, fields, empty states, and Canvas charts. No chart library is used.
@@ -85,6 +86,7 @@ The domain layer has no Android dependencies.
 - `TripEstimator` turns a planned distance into energy, cost and remaining-charge estimates. It consumes the same `VehicleAllTimeStats`, calibration interpolation and date-scoped tariffs as `CalcEngine`, returns an explicit basis ("verified last charge", "all-time average", "rated range"), and names missing inputs instead of zero-filling. It is a planning estimate, not a second efficiency engine.
 - `VehicleConfigImport` owns the versioned `fleetpulse.vehicle_config.v1` contract: one `SpecField` metadata table drives prompt generation, strict local JSON validation, editable review drafts, duplicate detection and conversion into `Vehicle` + canonical `referenceRawJson`. It has no Android or network dependencies and adds no AI API or credential flow; see [VEHICLE_CONFIG_IMPORT.md](VEHICLE_CONFIG_IMPORT.md).
 - `EntryDefaults` holds the pure Quick Entry decisions: the vehicle fallback order (preset → last saved → dashboard filter → first) and whether a typed price should insert, update or leave the date-scoped tariff.
+- `QuickEntryDialModel` (`ui/screens/QuickEntryDialModel.kt`, pure Kotlin with no Android imports) holds the pure Quick Entry speed-dial ordering: the last-used available action is primary and ordered last (nearest the thumb), unavailable EV/fuel options remain listed disabled, and an empty fleet yields only the add-vehicle fallback.
 - `NumberText` parses and formats editable decimal text without locale-dependent commas or silent coercion.
 - `VerificationSuite` runs the same reference cases shown in the in-app verification screen.
 - `SampleData` builds the synthetic demo dataset. Its numeric records are reference values; names and registration numbers are demo labels.
@@ -98,7 +100,7 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - Foreign keys cascade from vehicles to usage, maintenance, and calibration. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
 - `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
 - `BackupManager` builds and parses the JSON v4 backup, normalises legacy v4 state, preserves nullable fields (`distanceKm`, `hoursUsed`, …) exactly as absent, and generates evaluated CSV text.
-- `AppPreferences` stores theme mode, onboarding completion, and notification enablement in DataStore Preferences.
+- `AppPreferences` stores theme mode, onboarding completion, setup-chip dismissal, and notification enablement in DataStore Preferences.
 
 ### Platform layer
 
@@ -122,14 +124,14 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 
    The user can skip, go back, or finish. Existing installations with vehicle/usage data are marked onboarded automatically so upgrades do not force the tutorial.
 
-   If the user taps **Add My First Vehicle**, the onboarding screen minimizes into a draggable floating companion while the real Vehicles screen opens. Tapping the companion restores the saved onboarding step. A successful new-vehicle save marks the vehicle-setup step as completed.
+   If the user taps **Add My First Vehicle**, the onboarding screen minimizes into a draggable floating companion while the real Vehicles screen opens. Tapping the companion restores the saved onboarding step. Its 48dp close button persists `onboarding_chip_dismissed` and hides the companion for the rest of onboarding and across launches until onboarding is replayed, which resets both onboarding completion and chip dismissal. A successful new-vehicle save marks the vehicle-setup step as completed.
 4. After onboarding, the main scaffold observes the snapshot. Until the first Room emission arrives, a loading screen remains visible.
 5. On Android 13+, notification permission is requested once after onboarding. Denial switches the notification preference off.
 
 ## Navigation and entry flow
 
 - Bottom destinations use a single back-stack pattern (`popUpTo` start destination, `launchSingleTop`, `restoreState`) so quick actions cannot stack duplicate screens.
-- The FAB opens a modal bottom sheet with four shortcuts: EV charge, petrol refill, ride/odometer only, and maintenance.
+- The FAB toggles a focusable `Popup` quick-entry speed dial with four shortcuts: EV charge, petrol refill, ride/odometer only, and maintenance. The last-used available action is highlighted and placed last (nearest the thumb); unavailable EV/fuel options stay visible disabled with a reason, and an empty fleet offers Add a vehicle first. Choosing an option, tapping outside, pressing Back, or toggling the FAB closes the dial.
 - Entry navigation uses a route with encoded `mode`, `vehicleId`, and `entryId` arguments. `QuickEntryScreen` adapts its fields to the selected vehicle's energy source and to edit/new mode.
 - Vehicle and maintenance editors are full-screen dialogs with scrollable bodies. Settings, calibration, tariffs, and other forms use the shared keyboard-aware components.
 - Notifications can deep-link to the maintenance screen through the `navigate` intent extra.

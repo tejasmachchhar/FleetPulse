@@ -62,6 +62,7 @@ import com.fleetpulse.app.ui.components.LineChart
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatNum
@@ -131,6 +132,20 @@ fun CalibrationScreen(
         if (promptVoltage.isBlank() && nominalVoltage != null) promptVoltage = formatNum(nominalVoltage, 1)
     }
 
+    SubpageScaffold(
+        title = "Calibration",
+        subtitle = "Voltage → battery % curve per electric vehicle",
+        onBack = onBack,
+        actions = {
+            if (evVehicles.isNotEmpty()) {
+                Button(onClick = { adding = true }, shape = RoundedCornerShape(12.dp)) {
+                    Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Point")
+                }
+            }
+        },
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -138,23 +153,6 @@ fun CalibrationScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Calibration",
-                subtitle = "Voltage → battery % curve per electric vehicle",
-                onBack = onBack,
-                actions = {
-                    if (evVehicles.isNotEmpty()) {
-                        Button(onClick = { adding = true }, shape = RoundedCornerShape(12.dp)) {
-                            Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Point")
-                        }
-                    }
-                },
-            )
-        }
-
         if (evVehicles.isEmpty()) {
             item {
                 EmptyState(
@@ -482,6 +480,7 @@ fun CalibrationScreen(
                 )
             }
         }
+    }
     }
 
     if (adding || editingPoint != null) {

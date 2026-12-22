@@ -13,10 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,30 +30,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ListAlt
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -104,6 +93,7 @@ import com.fleetpulse.app.ui.screens.OnboardingFloatingCompanion
 import com.fleetpulse.app.ui.screens.OnboardingScreen
 import com.fleetpulse.app.ui.screens.OnboardingState
 import com.fleetpulse.app.ui.screens.QuickEntryScreen
+import com.fleetpulse.app.ui.screens.QuickEntrySpeedDial
 import com.fleetpulse.app.ui.screens.SettingsScreen
 import com.fleetpulse.app.ui.screens.SupportFleetPulseScreen
 import com.fleetpulse.app.ui.screens.TripPlanScreen
@@ -255,16 +245,19 @@ private fun AppRoot(
                                 },
                             )
                         }
-                        OnboardingFloatingCompanion(
-                            state = onboardingState,
-                            onRestore = { onboardingState = onboardingState.copy(minimized = false) },
-                            hint = when {
-                                onboardingState.vehicleAdded -> "Vehicle added — tap to resume onboarding"
-                                onboardingPendingRoute == "vehicles" -> "Tap to resume: add a vehicle"
-                                onboardingPendingRoute == "maintenance" -> "Tap to resume: track maintenance"
-                                else -> "Tap to resume onboarding"
-                            },
-                        )
+                        if (!prefs.onboardingChipDismissed) {
+                            OnboardingFloatingCompanion(
+                                state = onboardingState,
+                                onRestore = { onboardingState = onboardingState.copy(minimized = false) },
+                                onDismiss = vm::dismissOnboardingChip,
+                                hint = when {
+                                    onboardingState.vehicleAdded -> "Vehicle added — tap to resume onboarding"
+                                    onboardingPendingRoute == "vehicles" -> "Tap to resume: add a vehicle"
+                                    onboardingPendingRoute == "maintenance" -> "Tap to resume: track maintenance"
+                                    else -> "Tap to resume onboarding"
+                                },
+                            )
+                        }
                     } else {
                         OnboardingScreen(
                             state = onboardingState,
@@ -357,10 +350,8 @@ private fun MainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route?.substringBefore("?")
     val isTopLevel = bottomDestinations.any { it.route == currentRoute }
-    var showQuickSheet by remember { mutableStateOf(false) }
     var autoOpenMaintenance by remember { mutableStateOf(false) }
     var autoOpenDone by remember { mutableStateOf<PendingCompletion?>(null) }
-    val sheetState = rememberModalBottomSheetState()
 
     /**
      * Every top-level destination is reached with the same back-stack flags.
@@ -420,22 +411,6 @@ private fun MainScaffold(
     val hasElectricVehicle = activeVehicles.any { it.energySource == SOURCE_ELECTRICITY }
     val hasFuelVehicle = activeVehicles.any { it.energySource != SOURCE_ELECTRICITY }
 
-    fun openLastEntry() {
-        when (prefs.lastEntryMode) {
-            "ev_charge" -> if (hasElectricVehicle) openEntry("ev_charge") else showQuickSheet = true
-            "petrol_fill" -> if (hasFuelVehicle) openEntry("petrol_fill") else showQuickSheet = true
-            "ride_only" -> if (activeVehicles.isNotEmpty()) openEntry("ride_only") else showQuickSheet = true
-            "maintenance" -> if (activeVehicles.isNotEmpty()) {
-                vm.setLastEntryMode("maintenance")
-                autoOpenMaintenance = true
-                navigateTopLevel("maintenance")
-            } else {
-                showQuickSheet = true
-            }
-            else -> showQuickSheet = true
-        }
-    }
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         // The app draws edge-to-edge. safeDrawing includes the IME, so forms are
@@ -484,9 +459,18 @@ private fun MainScaffold(
             if (!isCreating && hasActiveVehicles &&
                 (currentRoute == "dashboard" || currentRoute == "usage")
             ) {
-                QuickEntryAction(
-                    onClick = { openLastEntry() },
-                    onLongClick = { showQuickSheet = true },
+                QuickEntrySpeedDial(
+                    lastEntryMode = prefs.lastEntryMode,
+                    hasActiveVehicle = activeVehicles.isNotEmpty(),
+                    hasElectricVehicle = hasElectricVehicle,
+                    hasFuelVehicle = hasFuelVehicle,
+                    onEntry = { mode -> openEntry(mode) },
+                    onMaintenance = {
+                        vm.setLastEntryMode("maintenance")
+                        autoOpenMaintenance = true
+                        navigateTopLevel("maintenance")
+                    },
+                    onAddVehicle = { vm.setCreating(true) },
                 )
             }
         },
@@ -765,193 +749,6 @@ private fun MainScaffold(
                     },
                     onOpenCalibration = { openDetail("calibration") },
                     onOpenSettings = { openDetail("settings") },
-                )
-            }
-        }
-    }
-
-    if (showQuickSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showQuickSheet = false },
-            sheetState = sheetState,
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    stringResource(R.string.quick_entry_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    stringResource(R.string.quick_entry_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
-
-                if (activeVehicles.isEmpty()) {
-                    QuickActionRow(
-                        icon = Icons.Default.DirectionsBike,
-                        tint = FleetBlue,
-                        title = stringResource(R.string.quick_entry_add_vehicle),
-                        subtitle = stringResource(R.string.quick_entry_add_vehicle_subtitle),
-                        onClick = {
-                            showQuickSheet = false
-                            vm.setCreating(true)
-                        },
-                    )
-                } else {
-                    QuickActionRow(
-                        icon = Icons.Default.Bolt,
-                        tint = FleetBlue,
-                        title = "EV charge",
-                        subtitle = if (hasElectricVehicle) {
-                            "Battery voltage or metered kWh"
-                        } else {
-                            stringResource(R.string.quick_entry_no_ev)
-                        },
-                        enabled = hasElectricVehicle,
-                        onClick = {
-                            showQuickSheet = false
-                            openEntry("ev_charge")
-                        },
-                    )
-                    QuickActionRow(
-                        icon = Icons.Default.LocalGasStation,
-                        tint = FleetOrange,
-                        title = "Fuel refill",
-                        subtitle = if (hasFuelVehicle) {
-                            "Litres, price and full-tank flag"
-                        } else {
-                            stringResource(R.string.quick_entry_no_fuel)
-                        },
-                        enabled = hasFuelVehicle,
-                        onClick = {
-                            showQuickSheet = false
-                            openEntry("petrol_fill")
-                        },
-                    )
-                    QuickActionRow(
-                        icon = Icons.Default.Speed,
-                        tint = FleetGreen,
-                        title = "Odometer / ride only",
-                        subtitle = "Distance without a fill",
-                        onClick = {
-                            showQuickSheet = false
-                            openEntry("ride_only")
-                        },
-                    )
-                    QuickActionRow(
-                        icon = Icons.Default.Build,
-                        tint = FleetViolet,
-                        title = "Maintenance record",
-                        subtitle = "Service, repair or part replacement",
-                        onClick = {
-                            showQuickSheet = false
-                            vm.setLastEntryMode("maintenance")
-                            autoOpenMaintenance = true
-                            navigateTopLevel("maintenance")
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionRow(
-    icon: ImageVector,
-    tint: Color,
-    title: String,
-    subtitle: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .size(42.dp)
-                .background(tint.copy(alpha = if (enabled) 0.13f else 0.06f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                icon,
-                null,
-                tint = tint.copy(alpha = if (enabled) 1f else 0.4f),
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (enabled) {
-            Icon(
-                Icons.Default.ChevronRight,
-                null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
-/**
- * The quick-entry action opens the last-used form on tap. A long-press (and
- * the chevron affordance) opens the four-entry sheet.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun QuickEntryAction(
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .size(56.dp)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = "Show all entry types",
-            ),
-        shape = RoundedCornerShape(FleetRadius.action),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shadowElevation = 6.dp,
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Add,
-                    contentDescription = stringResource(R.string.quick_entry_action_description),
-                    modifier = Modifier.size(24.dp),
-                )
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
                 )
             }
         }

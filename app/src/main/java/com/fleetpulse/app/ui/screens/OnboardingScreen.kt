@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,12 +29,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -323,6 +326,7 @@ private fun Bullet(text: String) {
 fun OnboardingFloatingCompanion(
     state: OnboardingState,
     onRestore: () -> Unit,
+    onDismiss: () -> Unit,
     hint: String,
 ) {
     val configuration = LocalConfiguration.current
@@ -342,12 +346,14 @@ fun OnboardingFloatingCompanion(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 18.dp, start = 20.dp, end = 20.dp, top = 16.dp),
+                // Keep the floating setup chip above the 80dp bottom
+                // navigation bar while still respecting the system bar inset.
+                .padding(bottom = 98.dp, start = 20.dp, end = 20.dp, top = 16.dp)
+                .windowInsetsPadding(WindowInsets.navigationBars),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Card(
                 modifier = Modifier
-                    .clickable(onClick = onRestore)
                     .pointerInput(Unit) {
                         detectDragGestures { _, dragAmount ->
                             val current = dragOffset
@@ -361,35 +367,50 @@ fun OnboardingFloatingCompanion(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(FleetRadius.card),
             ) {
-                Box(
-                    Modifier
-                        .background(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            RoundedCornerShape(FleetRadius.input),
-                        )
-                        .clickable(onClick = onRestore)
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
-                    contentAlignment = Alignment.Center,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(end = 4.dp),
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Box(
+                        Modifier
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                RoundedCornerShape(FleetRadius.input),
+                            )
+                            .clickable(onClick = onRestore)
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.DirectionsBike,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Text(
+                                stringResource(
+                                    R.string.onboarding_companion,
+                                    state.page.coerceIn(0, ONBOARDING_PAGES - 1) + 1,
+                                    ONBOARDING_PAGES,
+                                    hint,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Filled.DirectionsBike,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp),
-                        )
-                        Text(
-                            stringResource(
-                                R.string.onboarding_companion,
-                                state.page.coerceIn(0, ONBOARDING_PAGES - 1) + 1,
-                                ONBOARDING_PAGES,
-                                hint,
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Icons.Default.Close,
+                            contentDescription = stringResource(R.string.onboarding_dismiss_chip),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

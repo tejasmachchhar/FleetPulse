@@ -49,6 +49,7 @@ import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.LineChart
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.TrendChart
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
@@ -95,6 +96,21 @@ fun AnalysisScreen(
     val chartHasDistance = chartLogs.any { it.distance > 0 && months.any { m -> it.entry.date.startsWith(m.ym) } }
     val chartHasCost = chartLogs.any { it.totalCost > 0 && months.any { m -> it.entry.date.startsWith(m.ym) } }
 
+    SubpageScaffold(
+        title = "Analysis",
+        subtitle = "Verified figures first, provisional clearly labelled",
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { onReportProblem("Analysis · $tab") }) {
+                Icon(
+                    Icons.Default.BugReport,
+                    contentDescription = "Report a problem with Analysis",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -102,23 +118,6 @@ fun AnalysisScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Analysis",
-                subtitle = "Verified figures first, provisional clearly labelled",
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = { onReportProblem("Analysis · $tab") }) {
-                        Icon(
-                            Icons.Default.BugReport,
-                            contentDescription = "Report a problem with Analysis",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-            )
-        }
         item {
             VehicleFilterDropdown(
                 vehicles = activeVehicles,
@@ -800,5 +799,6 @@ fun AnalysisScreen(
         }
 
         item { Spacer(Modifier.width(1.dp)) }
+    }
     }
 }

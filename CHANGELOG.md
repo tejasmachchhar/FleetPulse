@@ -8,6 +8,33 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Navigation, onboarding chip & Quick Entry discoverability (Chunk 5)
+
+- **Pinned top app bars on every More sub-page.** Analysis, Trip estimate, Data
+  management, Settings, Calibration, User Guide, Calculation verification,
+  Feedback & Support, Email Feedback & Support, Report a Bug, Suggest an
+  Improvement, Send General Feedback, About FleetPulse and Support FleetPulse
+  share a `SubpageScaffold` whose Back button, title and subtitle stay fixed at
+  the top while only the page content scrolls. Status-bar/edge-to-edge insets
+  are preserved without double padding, and unrelated top-level screens keep
+  their existing header behaviour.
+- **Dismissible setup chip.** The minimized floating onboarding/setup chip above
+  the bottom navigation bar has a 48dp close control (`Dismiss setup shortcut`). Dismissing it persists `onboarding_chip_dismissed` in DataStore so
+  the chip stays hidden across restarts; tapping the chip still resumes the
+  tutorial at its saved step. Replaying onboarding (Getting Started / Settings
+  → Replay getting started) resets both onboarding completion and chip
+  dismissal.
+- **Single-tap Quick Entry speed dial.** Replaces the hidden long-press and
+  modal bottom sheet with one tap on the FAB opening a compact four-option
+  menu anchored above it. The last-used available action is highlighted as
+  primary and placed at the bottom, nearest the thumb; unavailable EV/fuel
+  actions remain visible but disabled with a reason, and an empty fleet offers
+  **Add a vehicle first**. Selection performs the existing action; selecting,
+  tapping outside, pressing Back or toggling the FAB closes the focusable
+  popup. Rows expose clear labels, icons and accessibility descriptions.
+- **No calculation or data changes.** No database schema, backup format or
+  calculation logic changed.
+
 ### AI-first vehicle addition & configuration import (Chunk 4)
 
 - **AI-assisted setup is the primary Add Vehicle entry.** The Find step now opens a

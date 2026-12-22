@@ -28,7 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.ui.components.FeedbackActionCard
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetBlue
@@ -44,19 +44,16 @@ fun FeedbackHubScreen(
     onEmailFeedback: () -> Unit,
     onSupport: () -> Unit,
 ) {
+    SubpageScaffold(
+        title = "Feedback & Support",
+        subtitle = "Minimal typing. You control what is shared.",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Feedback & Support",
-                subtitle = "Minimal typing. You control what is shared.",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(
                 title = "No account needed to prepare a report",
@@ -155,5 +152,6 @@ fun FeedbackHubScreen(
                 modifier = Modifier.padding(vertical = 4.dp),
             )
         }
+    }
     }
 }

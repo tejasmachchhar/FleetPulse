@@ -40,7 +40,7 @@ import com.fleetpulse.app.support.BuildInfo
 import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.ProjectLinkRow
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetBlue
@@ -61,19 +61,16 @@ fun AboutScreen(
         }
     }
 
+    SubpageScaffold(
+        title = "About FleetPulse",
+        subtitle = "Project links, release information and build details",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "About FleetPulse",
-                subtitle = "Project links, release information and build details",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(title = "FleetPulse") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,5 +317,6 @@ fun AboutScreen(
                 )
             }
         }
+    }
     }
 }

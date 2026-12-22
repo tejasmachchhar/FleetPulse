@@ -39,7 +39,7 @@ import com.fleetpulse.app.domain.TripStatus
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.LabelValueRow
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
@@ -60,12 +60,11 @@ fun TripPlanScreen(
 ) {
     val vehicles = state.vehicles.filter { !it.archived }
     if (vehicles.isEmpty()) {
-        Column(Modifier.fillMaxSize()) {
-            ScreenHeader(
-                title = "Trip estimate",
-                subtitle = "Distance, energy and cost before you ride",
-                onBack = onBack,
-            )
+        SubpageScaffold(
+            title = "Trip estimate",
+            subtitle = "Distance, energy and cost before you ride",
+            onBack = onBack,
+        ) {
             EmptyState(
                 icon = Icons.Default.Route,
                 title = "No active vehicle",
@@ -120,19 +119,16 @@ fun TripPlanScreen(
         )
     }
 
+    SubpageScaffold(
+        title = "Trip estimate",
+        subtitle = "Distance, energy and cost before you ride",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Trip estimate",
-                subtitle = "Distance, energy and cost before you ride",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(title = "Vehicle & distance") {
                 if (vehicles.size > 1) {
@@ -272,5 +268,6 @@ fun TripPlanScreen(
                 }
             }
         }
+    }
     }
 }

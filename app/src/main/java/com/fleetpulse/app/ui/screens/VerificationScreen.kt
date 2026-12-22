@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.domain.VerificationResult
-import com.fleetpulse.app.ui.components.ScreenHeader
+import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetRed
@@ -59,6 +59,11 @@ fun VerificationScreen(
     val failed = results.size - passed
     val shown = if (showFailuresOnly) results.filter { !it.pass } else results
 
+    SubpageScaffold(
+        title = "Calculation verification",
+        subtitle = "Reference workbook parity and edge cases",
+        onBack = onBack,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -66,14 +71,6 @@ fun VerificationScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item {
-            ScreenHeader(
-                title = "Calculation verification",
-                subtitle = "Reference workbook parity and edge cases",
-                onBack = onBack,
-            )
-        }
-
         item {
             SectionCard(
                 title = if (results.isEmpty()) "Running…" else if (failed == 0) "All checks passed" else "$failed checks failed",
@@ -190,5 +187,6 @@ fun VerificationScreen(
                 ) { Text("Re-run verification") }
             }
         }
+    }
     }
 }

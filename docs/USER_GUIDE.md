@@ -24,6 +24,10 @@ The first launch offers two choices:
 
 Choose clean for real use. The sample mode is useful for exploring the screens and running the calculation verification suite. Sample data can be removed later without deleting genuine records.
 
+### Setup shortcut
+
+If you tap **Add my first vehicle** (or record usage) during onboarding, the tutorial minimizes into a floating **Setup** chip above the bottom navigation bar while you use the app. Tap the chip to resume the tutorial at its saved step, or tap its **×** button (**Dismiss setup shortcut**) to hide it; dismissal is remembered across restarts. Replaying onboarding from **More → Getting Started** or **Settings → Replay getting started** resets this preference and starts the tutorial again.
+
 ### Notification permission
 
 On Android 13 and newer, the app asks for notification permission after onboarding. If you deny it, the notification preference is switched off. You can enable notifications later in Settings and grant the permission in Android's app settings.
@@ -39,9 +43,9 @@ The bottom bar contains:
 - **Maintenance** — service records and reminders.
 - **More** — Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
 
-The floating **+** button opens the quick-entry sheet: EV charge, petrol refill, ride/odometer only, or maintenance.
+The floating **+** button opens a compact quick-entry speed dial with four options: **EV charge**, **Fuel refill**, **Odometer / ride only**, and **Maintenance record**. The last-used available action is highlighted as **Last used** and placed at the bottom, nearest your thumb; unavailable EV or fuel options stay visible but disabled with the reason. With no active vehicle, the dial offers **Add a vehicle first** instead. Choose an option to open its form, or tap **+** again, tap outside, or press Back to close the dial without recording anything.
 
-Detail screens hide the bottom bar. Use the back arrow to return.
+Detail screens hide the bottom bar. On the More sub-pages (Analysis, Trip estimate, Data management, Settings, Calibration, User Guide, Calculation verification, Feedback & Support forms, About FleetPulse and Support FleetPulse), the Back arrow and page title stay pinned at the top while only the content scrolls. Use the back arrow to return.
 
 ## Vehicles
 
@@ -152,7 +156,7 @@ An archived vehicle still appears in historical analysis if selected, but remind
 
 ## Quick entry
 
-The form changes based on the vehicle's energy source and the selected shortcut.
+Open the quick-entry speed dial with **+** on Dashboard or Usage Log, then choose EV charge, Fuel refill, Odometer / ride only, or Maintenance record. The form changes based on the vehicle's energy source and the selected shortcut.
 
 The vehicle field opens with the vehicle you last saved an entry for. If there is none, it uses the vehicle selected in the Dashboard filter, and finally the first active vehicle. An explicit deep link or vehicle-card action always wins. A deleted or archived vehicle is never preselected.
 
