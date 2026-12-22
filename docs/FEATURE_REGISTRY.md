@@ -8,9 +8,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-12 (5.6.0 release: Home redesign, usage/calculation integrity).** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (249
-> tests after the 2026-12-11 work; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> **Last reviewed: 2026-12-21 (Chunk 4: AI-first vehicle addition & configuration import; 321 JVM tests).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (321
+> tests after the 2026-12-21 work; 254 in 5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0 changes — see "Known issues & gaps". Update this file whenever a
 > feature's behaviour or status changes.
@@ -29,7 +29,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (254 tests in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (321 tests as of 2026-12-21; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -85,7 +85,8 @@ limitations. This is the authoritative answer to "what is implemented?".
 |---|---|---|---|---|
 | Single-activity Compose shell, 5 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
 | Onboarding (7-page tutorial, floating companion, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt` | none | Auto-completed for upgraded installs with data |
-| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details |
+| Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details; existing catalogue and manual paths preserved |
+| AI-first vehicle addition & strict configuration import (optional clues → schema-derived prompt → copy to external AI → paste/.json picker → local validation → editable provenance review → duplicate confirm → save; manual fallback preserves AI state) | ☑️ | `domain/VehicleConfigImport.kt`, `ui/screens/AiVehicleSetupScreen.kt`, `ui/screens/VehicleSetupWizard.kt` | `VehicleConfigImportTest` (24) | Contract `fleetpulse.vehicle_config.v1` / version 1 in [VEHICLE_CONFIG_IMPORT.md](VEHICLE_CONFIG_IMPORT.md); no in-app AI API, network call or keys; no DB/backup migration |
 | Dashboard (guided Home: filters, compact vehicle cards, attention list, running summary, mileage/BEP/reserve, analytics links) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/screens/DashboardPresentation.kt`, `ui/screens/DashboardInsights.kt` | `DashboardPresentationTest`; engine aggregates via `Chunk2InsightsTest`; Compose UI untested | No charts on Home; attention shows only actionable items, never repeated "not enough data" rows |
 | Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking, optional battery %, tariff prefill) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt`, `domain/BatterySoc.kt` | `EntryDefaultsTest` (13), `BatterySocTest`, `TariffPrefillTest` | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
 | Trip estimate screen (distance, voltage, energy/cost/charge-left, assumptions) | ☑️ | `ui/screens/TripPlanScreen.kt`, `ui/screens/MoreScreen.kt`, `domain/TripEstimator.kt` | `TripEstimatorTest` (12) | Device pass pending; no charging-time claim |

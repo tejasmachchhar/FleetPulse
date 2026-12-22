@@ -47,6 +47,18 @@ Detail screens hide the bottom bar. Use the back arrow to return.
 
 Open **Vehicles → Add vehicle**.
 
+### Add a vehicle with AI research (recommended)
+
+The **Recommended · Add with AI research** card on **Find** is the primary path. It works with any external web-enabled AI chat (for example ChatGPT, Google Gemini, Microsoft Copilot or Claude); a free tier is enough and FleetPulse never needs an API key, account or subscription. FleetPulse does not call an AI service or send anything automatically.
+
+1. **Enter clues (all optional).** Type only what you know: a name, manufacturer, model, variant, generation, year, category, fuel/energy type, battery capacity, tank capacity, rated range or power. A name, manufacturer or model alone is enough to start.
+2. **Copy the prompt.** Tap **Copy prompt** and paste it into the AI chat. The prompt is generated from FleetPulse's own import schema and asks the AI to research the exact vehicle, separate manufacturer-verified specs from estimates, cite sources and return strict JSON only.
+3. **Bring back the JSON.** Paste the AI reply into the JSON field, or save the reply as a `.json` file and tap **Open .json file**. Tap **Validate JSON** if you pasted it. Validation happens locally on this phone; malformed JSON, wrong schema versions, unknown fields, placeholder strings such as `"unknown"`, wrong types, out-of-range values and unsupported fuel combinations are rejected with clear messages.
+4. **Review and edit.** Every imported value is shown with a label: **Imported · Verified**, **Imported · Estimated**, **Edited by you**, or **Unknown**. Correct anything that needs changing; verification status, confidence, sources and ownership/EV planning fields are editable too.
+5. **Save.** Tap **Save vehicle**. If a similar existing vehicle is found, FleetPulse names it and asks before adding; **Add anyway** creates a separate new vehicle. Existing vehicles and usage logs are never changed. Saving adds the vehicle with no usage history; log its first reading from the + button.
+
+If you prefer to type everything yourself, tap **Enter manually instead** (or **Manual setup**). The full manual wizard opens at Details with your entered name, category, energy source, battery capacity and rated range prefilled; your AI clues and pasted JSON remain saved in the wizard so you can return to **Find → Add with AI research** without losing them. **Back to search** returns to Find without saving.
+
 ### Add from the catalogue
 
 1. **Find** — search the whole reference database by brand, model, or variant, or browse by category. Categories with no records offer **Enter this vehicle manually** and **Choose another category**. Tapping a search result opens Details directly.

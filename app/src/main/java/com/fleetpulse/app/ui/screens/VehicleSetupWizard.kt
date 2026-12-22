@@ -80,6 +80,7 @@ import com.fleetpulse.app.data.repo.VehicleReferenceManufacturer
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
+import com.fleetpulse.app.domain.VehicleConfigImport
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
@@ -187,6 +188,8 @@ fun VehicleSetupWizard(
     var operatingHours by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var isSaving by remember { mutableStateOf(false) }
+    var aiOpen by rememberSaveable { mutableStateOf(false) }
+    val aiState = remember { AiVehicleSetupState() }
 
     var allEntries by remember { mutableStateOf(emptyList<VehicleReferenceCatalogEntry>()) }
     var allManufacturers by remember { mutableStateOf(emptyList<VehicleReferenceManufacturer>()) }
@@ -461,6 +464,27 @@ fun VehicleSetupWizard(
         moveTo(SetupStep.Details.index)
     }
 
+    fun applyManualFallback(inputs: VehicleConfigImport.SetupInputs) {
+        if (isSaving) return
+        aiOpen = false
+        error = null
+        isManual = true
+        cameFromSearch = false
+        resetDependents()
+        val prefill = VehicleConfigImport.manualFallbackPrefill(inputs)
+        if (categories.any { it.id == prefill.category }) categoryId = prefill.category
+        if (prefill.nickname.isNotBlank()) nickname = prefill.nickname
+        if (prefill.energySource.isNotBlank()) energySource = prefill.energySource
+        if (prefill.batteryCapacityKwh.isNotBlank()) {
+            manualBatteryCapacity = prefill.batteryCapacityKwh
+        }
+        if (prefill.ratedKmPerCharge.isNotBlank()) {
+            ratedKmPerCharge = prefill.ratedKmPerCharge
+        }
+        ratedPrefillModelId = ""
+        moveTo(SetupStep.Details.index)
+    }
+
     fun goBack() {
         if (isSaving) return
         when {
@@ -640,7 +664,20 @@ fun VehicleSetupWizard(
             // pinned headers never show a differently coloured block.
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
-            Column(
+            if (aiOpen) {
+                AiVehicleSetupScreen(
+                    state = aiState,
+                    existingVehicles = snapshot?.state?.vehicles.orEmpty(),
+                    nextVehicleId = vm.nextVehicleId(),
+                    isSaving = isSaving,
+                    saveError = error,
+                    onSave = { validated ->
+                        saveVehicle(validated.toVehicle(vm.nextVehicleId()))
+                    },
+                    onManualFallback = ::applyManualFallback,
+                    onBack = { if (!isSaving) aiOpen = false },
+                )
+            } else Column(
                 Modifier
                     .fillMaxSize()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 64.dp),
@@ -649,7 +686,7 @@ fun VehicleSetupWizard(
                 ScreenHeader(
                     title = "Add your vehicle",
                     subtitle = when (trackedStep) {
-                        SetupStep.Find.index -> "Search the database or browse by category"
+                        SetupStep.Find.index -> "Use AI research, search the database, or enter manually"
                         SetupStep.Manufacturer.index -> category?.name ?: "Choose a manufacturer"
                         SetupStep.Model.index -> manufacturer?.name ?: "Choose a model"
                         else -> if (isManual) "Enter the details manually" else "Review the details and save"
@@ -693,6 +730,14 @@ fun VehicleSetupWizard(
                 ) {
                     when (trackedStep) {
                         SetupStep.Find.index -> {
+                            item(key = "find-ai-card") {
+                                AiSetupEntryCard(
+                                    onClick = {
+                                        error = null
+                                        aiOpen = true
+                                    },
+                                )
+                            }
                             stickyHeader(key = "find-search") {
                                 WizardStickySearch(
                                     value = globalQuery,
@@ -1533,6 +1578,53 @@ private fun CategoryCard(title: String, icon: ImageVector, onClick: () -> Unit) 
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun AiSetupEntryCard(onClick: () -> Unit) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                "Recommended · Add with AI research",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                "Tell us only what you know, copy a prompt into any web-enabled AI chat, " +
+                    "then paste or open its JSON reply. FleetPulse checks everything locally before saving.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "No API key · Free AI tiers work · Nothing sent automatically",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }

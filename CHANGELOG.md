@@ -8,6 +8,36 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### AI-first vehicle addition & configuration import (Chunk 4)
+
+- **AI-assisted setup is the primary Add Vehicle entry.** The Find step now opens a
+  guided flow above the existing catalogue and manual options: enter only the clues
+  you know, copy a research prompt, then paste or open the AI reply as `.json`.
+- **Prompt generated from the real import metadata.** The prompt describes
+  `fleetpulse.vehicle_config.v1`, all supported spec keys with types/units/ranges,
+  allowed category/propulsion/fuel/verification values, and exact JSON/null rules. It
+  recommends a general web-enabled assistant with a free tier; no API key, login or
+  subscription is needed.
+- **Strict local validation.** Pasted and picked files (200 KB cap) are parsed
+  offline; unknown fields, unsupported schema versions, wrong JSON types, out-of-range
+  values, placeholder strings like `"unknown"`, contradictory verification/source
+  rules, model-year mismatches and unsupported propulsion/fuel combinations are
+  rejected with path-qualified messages. The same checks run again on edited drafts
+  before saving.
+- **Editable review with provenance.** Imported verified specs, AI estimates, edited
+  values and unknown fields are labelled separately; every value can be edited,
+  verification and sources are shown, and saving requires explicit confirmation.
+- **Duplicate confirmation.** Possible duplicates (normalized registration, same
+  reference identity, or same name/category/energy) are reported before adding and
+  require **Add anyway**. Existing vehicles and usage logs are never modified.
+- **Manual fallback preserves work.** The full manual/catalogue wizard remains
+  available; switching to manual pre-fills matching clues while the AI prompt inputs
+  and pasted JSON stay in wizard state.
+- **No storage migration and no network calls.** Imported values map onto existing
+  `Vehicle` columns plus a canonical `referenceRawJson`, so `ReferenceSpecs`,
+  `ServiceSchedule` and `VehicleSpecs` work unchanged. No schema v8 or backup v7
+  changes are needed.
+
 ### Maintenance & vehicle configuration (Chunk 3)
 
 - **Reference-driven service schedules.** Vehicles with a published service

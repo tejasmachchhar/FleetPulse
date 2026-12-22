@@ -28,6 +28,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/MaintenanceReminderPlanner.kt` | Unified manual + derived reminder list, suppression, signature dedupe and cancel dispatch | `MaintenanceReminderPlanner.plan`, `dispatch` |
 | `…/domain/ReferenceSpecs.kt` | Read-only reference specs from the vehicle's own stored record; completion parts prefill | `ReferenceSpecs.sheet`, `interval`, `completionParts` |
 | `…/domain/ReferenceRelink.kt` | Relink comparison: conflict detection, per-field apply/keep, stable identity | `ReferenceRelink.draft`, `apply` |
+| `…/domain/VehicleConfigImport.kt` | Versioned AI vehicle-configuration import contract, schema-derived prompt, strict JSON parser/validator, duplicate detector and local file reader | `VehicleConfigImport`, `SpecField`, `SetupInputs`, `aiPrompt`, `parse`, `validateDraft`, `findLikelyDuplicates`, `readJsonFile` |
+| `…/ui/screens/AiVehicleSetupScreen.kt` | AI-first Add Vehicle guided UI: clues, copyable prompt, paste/file JSON, editable provenance review, duplicate confirm, manual fallback | `AiVehicleSetupScreen`, `AiVehicleSetupState` |
 | `…/data/backup/` | JSON backup v7 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 7`) |
 | `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
@@ -63,7 +65,10 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 
 Wizard is **not** a route: `VehicleSetupWizard` is hosted once at `AppRoot`
 while `MainViewModel.creating` is true (decision D-012 in
-[development/DECISION_LOG.md](development/DECISION_LOG.md)).
+[development/DECISION_LOG.md](development/DECISION_LOG.md)). Its Find step hosts
+the AI-first `AiVehicleSetupScreen` flow alongside the existing catalogue and
+manual wizard; schema/validation details are in
+[VEHICLE_CONFIG_IMPORT.md](VEHICLE_CONFIG_IMPORT.md).
 
 ## 3. Screen → ViewModel → Repository → DAO → Entity map
 
@@ -167,6 +172,7 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `domain/BatterySocTest.kt` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and engine energy derivation |
 | `domain/VehicleSpecsTest.kt` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |
 | `domain/UsageImportTest.kt` | 9 | Valid/invalid/duplicate imports, malformed envelopes, no mutation of history |
+| `domain/VehicleConfigImportTest.kt` | 24 | Prompt/schema parity, valid/partial/invalid JSON, file reading, provenance edits, duplicate detection, manual fallback and preservation |
 | `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
 
@@ -178,7 +184,7 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **254** | (2026-12-12; 141 at the v5.4.0 release) |
+| **Total** | **321** | (2026-12-21; 254 at the 5.6.0 release; 141 at the v5.4.0 release) |
 
 There is no `androidTest/` source set; CI is JVM-only.
 
@@ -210,6 +216,7 @@ tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](.
 | `data/backup/BackupManager.kt` | Null semantics (D-004) and legacy import compatibility; every new field needs build+parse+tests |
 | `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
 | `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation lives here |
+| `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
 | `data/repo/VehicleReferenceRepository.kt` | One of two network paths; privacy-relevant (D-002) |
 | `data/update/AppUpdateRepository.kt` | Second network path; never auto-install, validate tag + release URL, keep offline-first |

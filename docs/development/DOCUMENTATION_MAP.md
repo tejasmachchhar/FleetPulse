@@ -27,6 +27,7 @@ against v5.4.0.
 | Established technical decisions | [development/DECISION_LOG.md](DECISION_LOG.md) | Architectural/data-semantics choices only |
 | User-facing how-to | [../USER_GUIDE.md](../USER_GUIDE.md) | Shipped behaviour only |
 | Vehicle reference dataset | [../VEHICLE_REFERENCE_DEVELOPMENT.md](../VEHICLE_REFERENCE_DEVELOPMENT.md) + [../../vehicle-reference/README.md](../../vehicle-reference/README.md) | Dataset rules and batch process |
+| AI-first vehicle config import schema/validation | [../VEHICLE_CONFIG_IMPORT.md](../VEHICLE_CONFIG_IMPORT.md) | Prompt contract, `fleetpulse.vehicle_config.v1`, offline validation, duplicate/manual-fallback rules |
 | Multi-agent workflow | [development/AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) | Coordination protocol, git safety, reusable workflows |
 | Who is doing what right now | [development/AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md) | Live ledger; register before editing |
 | File scope claims | [development/FILE_OWNERSHIP.md](FILE_OWNERSHIP.md) | Advisory ownership areas |
