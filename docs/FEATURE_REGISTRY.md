@@ -8,12 +8,22 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-21 (Chunk 4: AI-first vehicle addition & configuration import; 321 JVM tests).** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (321
-> tests after the 2026-12-21 work; 254 in 5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> **Last reviewed: 2026-12-22 (Chunk 5: pinned More bars, setup-chip dismissal & Quick Entry speed dial; 326 JVM tests).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (326
+> tests after the 2026-12-22 work; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
-> the 5.5.0 changes — see "Known issues & gaps". Update this file whenever a
+> the 5.5.0, 5.6.0, and current-`main` changes — see "Known issues & gaps".
+> Verification levels, per-suite inventory and the device checklist live in
+> [VERIFICATION.md](VERIFICATION.md). Update this file whenever a
 > feature's behaviour or status changes.
+>
+> **Release scope:** the latest stable release **v5.6.0** shipped the features
+> through Chunk 1–2 and the guided Home redesign (schema v7, backup v6). Rows
+> marked **post-5.6.0** (Chunks 3–5: derived service schedules, specs/relink,
+> Oil Change, reminder planner/Done, AI-first vehicle config import, pinned
+> More bars, setup-chip dismissal, Quick Entry speed dial, schema v8, backup v7)
+> exist on current `main` but are **not** in the v5.6.0 APK; they need a newer
+> tagged release before public release claims include them.
 
 ## Status vocabulary
 
@@ -29,7 +39,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (321 tests as of 2026-12-21; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (326 tests as of 2026-12-22; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -52,12 +62,12 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Next refuel/charge estimate (separate EV and ICE paths) | ✅ | `domain/NextEventPrediction.kt` | `Chunk2InsightsTest` | Reliability gates on recency/span/volume; rough range instead of a date on weak data; >60 days shows no date |
 | Trip estimate (pre-trip distance → energy, cost, charge left) | ✅ | `domain/TripEstimator.kt`, `ui/screens/TripPlanScreen.kt` | `TripEstimatorTest` (12) | Verified → all-time → rated basis; names missing inputs; no zero-fill; planning estimate only |
 | Maintenance reminders (Overdue/Due Soon/OK/Logged, latest-per-category retirement) | ✅ | `CalcEngine.kt`, `notifications/ReminderWorker.kt` | `CalcEngineTest` | Km reminders use latest logged odometer only |
-| Reference-driven service schedules + overrides (km/months/days/hours, honest missing baseline) | ☑️ | `domain/ServiceSchedule.kt`, `ui/screens/MaintenanceScreen.kt` | `ServiceScheduleTest` | Saved schedule overrides reference per vehicle; no invented due point |
-| Reminder dedupe, cancellation and Done action → editable prefilled completion form | ☑️ | `domain/MaintenanceReminderPlanner.kt`, `notifications/ReminderWorker.kt`, `MainActivity.kt` | `ReminderPlannerTest` | Signature `status|dueDate|dueKm` in DataStore; derived suppressed by matching manual reminder; Save required |
-| Vehicle reference specs dialog + compact garage line | ☑️ | `ui/screens/VehicleReferenceDialogs.kt`, `domain/ReferenceSpecs.kt` | `ReferenceSpecsTest` | Read from the vehicle's own `referenceRawJson`; missing sections explained |
-| Relink existing vehicle to updated reference record | ☑️ | `domain/ReferenceRelink.kt`, `ui/screens/VehicleReferenceDialogs.kt` | `ReferenceRelinkTest` | Per-field keep/use conflict choice; ID and all history preserved |
-| Oil Change category (create/edit/filter/backup) | ☑️ | `Entities.kt` (`DEFAULT_CATEGORY_TEXT`, `categoryList`) | `MaintenanceCategoryTest`, `BackupV7Test` | Read-time backfill for legacy settings; custom categories preserved |
-| Additive DB v8 migration (schedules + parts) with instrumented Room tests | ☑️ | `FleetDatabase.kt` (`MIGRATION_7_8`), `app/src/androidTest/.../MigrationTest.kt` | `MigrationTest` | Existing rows preserved; parts null |
+| Reference-driven service schedules + overrides (km/months/days/hours, honest missing baseline) — post-5.6.0 | ☑️ | `domain/ServiceSchedule.kt`, `ui/screens/MaintenanceScreen.kt` | `ServiceScheduleTest` | Saved schedule overrides reference per vehicle; no invented due point |
+| Reminder dedupe, cancellation and Done action → editable prefilled completion form — post-5.6.0 | ☑️ | `domain/MaintenanceReminderPlanner.kt`, `notifications/ReminderWorker.kt`, `MainActivity.kt` | `ReminderPlannerTest` | Signature `status\|dueDate\|dueKm` in DataStore; derived suppressed by matching manual reminder; Save required |
+| Vehicle reference specs dialog + compact garage line — post-5.6.0 | ☑️ | `ui/screens/VehicleReferenceDialogs.kt`, `domain/ReferenceSpecs.kt` | `ReferenceSpecsTest` | Read from the vehicle's own `referenceRawJson`; missing sections explained |
+| Relink existing vehicle to updated reference record — post-5.6.0 | ☑️ | `domain/ReferenceRelink.kt`, `ui/screens/VehicleReferenceDialogs.kt` | `ReferenceRelinkTest` | Per-field keep/use conflict choice; ID and all history preserved |
+| Oil Change category (create/edit/filter/backup) — post-5.6.0 | ☑️ | `Entities.kt` (`DEFAULT_CATEGORY_TEXT`, `categoryList`) | `MaintenanceCategoryTest`, `BackupV7Test` | Read-time backfill for legacy settings; custom categories preserved |
+| Additive DB v8 migration (schedules + parts) with instrumented Room tests — post-5.6.0 | ☑️ | `FleetDatabase.kt` (`MIGRATION_7_8`), `app/src/androidTest/.../MigrationTest.kt` | `MigrationTest` (2 tests) | Existing rows preserved; parts null; requires device/emulator, not run in CI |
 | Calibration curve checks (duplicates, flat/falling, out-of-range) | ✅ | `CalcEngine.kt` (`CalibrationCheck`) | `CalcEngineTest` | Duplicate voltage = ERROR on check |
 | Data-quality model (OK / CHECK / ERROR) | ✅ | `CalcEngine.kt` | `CalcEngineTest` | ERROR entries blocked for new saves; existing retained |
 | Demo dataset (reference workbook parity) | ✅ | `domain/SampleData.kt` | via `CalcEngineTest`, `VerificationSuiteTest` | Numeric records are reference values; labels are demo-only |
@@ -67,10 +77,10 @@ limitations. This is the authoritative answer to "what is implemented?".
 
 | Feature | Status | Source | Tests | Notes / limits |
 |---|---|---|---|---|
-| Room database schema v7 (8 entities, cascading FKs) | ✅ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | manual migration SQL runs (5.3.0); no automated migration test ⚠️ | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
-| Non-destructive migrations 1→7 | ✅ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_6_7`) | none automated ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
+| Room database schema v8 (9 entities, cascading FKs) — v8 post-5.6.0 (v7 shipped in 5.6.0) | ☑️ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | `MigrationTest` (2 tests, device/emulator; v7→v8 and v6→v8) | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Non-destructive migrations 1→8 | ☑️ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_7_8`) | `MigrationTest` covers 7→8 and 6→8 only; earlier steps manual/JVM-checks ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
 | Repository flows & transactional restore | ✅ | `data/repo/FleetRepository.kt` (`state`, `restoreAll`, `replaceCalibration`, `clearCalibration`) | indirect via backup tests | Restore replaces all tables in one transaction |
-| JSON backup v6 export/import (preview → confirm) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 6`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (19) | Imports versions 1–6; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md); reserve readings and calibration timestamps round-trip |
+| JSON backup v7 export/import (preview → confirm) — v7 post-5.6.0 (v6 shipped in 5.6.0) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 7`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (20), `BackupV7Test` (6) | Imports versions 1–7 plus legacy v4 web-state; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md); reserve readings, schedules, parts and calibration timestamps round-trip |
 | Legacy FleetPulse v4 web-state import | ✅ | `BackupManager.kt` | `BackupManagerTest` | Normalised into `BackupPayload` |
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
@@ -84,13 +94,13 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Feature | Status | Source | Tests | Notes / limits |
 |---|---|---|---|---|
 | Single-activity Compose shell, 5 bottom destinations | ☑️ | `MainActivity.kt` | none (UI) | Route list in [CODEBASE_INDEX.md](CODEBASE_INDEX.md) |
-| Pinned sub-page top app bars (More destinations) | ☑️ | `ui/components/Common.kt` (`SubpageScaffold`) + 14 More sub-page screens | none (UI; device pass 2026-12-22) | Back/title/subtitle stay fixed while content scrolls; status-bar insets preserved; top-level More kept its existing header |
-| Onboarding (7-page tutorial, floating companion, dismissible setup chip, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt`, `data/prefs/AppPreferences.kt` | none | Auto-completed for upgraded installs with data; chip dismissal persists across restarts (`onboarding_chip_dismissed`) and replay onboarding resets it |
+| Pinned sub-page top app bars (More destinations) — post-5.6.0 | ☑️ | `ui/components/Common.kt` (`SubpageScaffold`) + 14 More sub-page screens | none (UI; device pass 2026-12-22) | Back/title/subtitle stay fixed while content scrolls; status-bar insets preserved; top-level More kept its existing header |
+| Onboarding (4-page tutorial, floating companion, dismissible setup chip, demo-data choice) | ☑️ | `ui/screens/OnboardingScreen.kt`, `MainActivity.kt`, `data/prefs/AppPreferences.kt` | none | Welcome (Get started / Explore with sample data / Skip) → Add first vehicle → Log first entry → Done; auto-completed for upgraded installs with data; chip dismissal persists across restarts (`onboarding_chip_dismissed`, post-5.6.0) and replay onboarding resets it |
 | Four-step add-vehicle wizard (Find → Manufacturer → Model → Details; step tabs, pinned summary, sticky headers, save summary, confirmed category reset) | ☑️ | `ui/screens/VehicleSetupWizard.kt`, `ui/screens/VehicleTaxonomy.kt`, hosted at `AppRoot` | search logic via `VehicleCatalogSearchTest`; tab reachability via `WizardStepNavigationTest` | Single host per decision D-012; break-even live preview and Summary in Details; existing catalogue and manual paths preserved |
-| AI-first vehicle addition & strict configuration import (optional clues → schema-derived prompt → copy to external AI → paste/.json picker → local validation → editable provenance review → duplicate confirm → save; manual fallback preserves AI state) | ☑️ | `domain/VehicleConfigImport.kt`, `ui/screens/AiVehicleSetupScreen.kt`, `ui/screens/VehicleSetupWizard.kt` | `VehicleConfigImportTest` (24) | Contract `fleetpulse.vehicle_config.v1` / version 1 in [VEHICLE_CONFIG_IMPORT.md](VEHICLE_CONFIG_IMPORT.md); no in-app AI API, network call or keys; no DB/backup migration |
+| AI-first vehicle addition & strict configuration import (optional clues → schema-derived prompt → copy to external AI → paste/.json picker → local validation → editable provenance review → duplicate confirm → save; manual fallback preserves AI state) — post-5.6.0 | ☑️ | `domain/VehicleConfigImport.kt`, `ui/screens/AiVehicleSetupScreen.kt`, `ui/screens/VehicleSetupWizard.kt` | `VehicleConfigImportTest` (24) | Contract `fleetpulse.vehicle_config.v1` / version 1 in [VEHICLE_CONFIG_IMPORT.md](VEHICLE_CONFIG_IMPORT.md); no in-app AI API, network call or keys; no DB/backup migration |
 | Dashboard (guided Home: filters, compact vehicle cards, attention list, running summary, mileage/BEP/reserve, analytics links) | ☑️ | `ui/screens/DashboardScreen.kt`, `ui/screens/DashboardPresentation.kt`, `ui/screens/DashboardInsights.kt` | `DashboardPresentationTest`; engine aggregates via `Chunk2InsightsTest`; Compose UI untested | No charts on Home; attention shows only actionable items, never repeated "not enough data" rows |
 | Quick entry (EV/petrol/ride-only/maintenance, live preview, ERROR blocking, optional battery %, tariff prefill) | ☑️ | `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt`, `domain/EntryDefaults.kt`, `domain/BatterySoc.kt` | `EntryDefaultsTest` (13), `BatterySocTest`, `TariffPrefillTest` | Remembers the last vehicle (preset → last → filter → first); optional default-tariff write-back is date-scoped |
-| Quick Entry speed dial (single-tap four-option FAB popup, primary action nearest thumb, last-used highlight, unavailable options disabled) | ☑️ | `ui/screens/QuickEntryDial.kt`, `ui/screens/QuickEntryDialModel.kt`, `MainActivity.kt` | `QuickEntryDialTest` (5) | Focusable popup closes on selection, outside tap, Back or FAB toggle; empty fleet offers Add a vehicle first; no long-press or modal sheet |
+| Quick Entry speed dial (single-tap four-option FAB popup, primary action nearest thumb, last-used highlight, unavailable options disabled) — post-5.6.0 | ☑️ | `ui/screens/QuickEntryDial.kt`, `ui/screens/QuickEntryDialModel.kt`, `MainActivity.kt` | `QuickEntryDialTest` (5) | Focusable popup closes on selection, outside tap, Back or FAB toggle; empty fleet offers Add a vehicle first; no long-press or modal sheet |
 | Trip estimate screen (distance, voltage, energy/cost/charge-left, assumptions) | ☑️ | `ui/screens/TripPlanScreen.kt`, `ui/screens/MoreScreen.kt`, `domain/TripEstimator.kt` | `TripEstimatorTest` (12) | Device pass pending; no charging-time claim |
 | Usage log (filters, quality explanations, edit/delete, Ride-only exclusion) | ☑️ | `ui/screens/UsageLogScreen.kt`, `domain/CalcEngine.kt` | `RideOnlyExclusionTest`, engine-level coverage | Ride-only rows stay visible but are excluded from efficiency, cost-per-km, BEP and EV-vs-ICE savings |
 | Usage-log JSON import (copyable prompt, paste/file, preview, duplicate + invalid reporting, transactional append) | ☑️ | `domain/UsageImport.kt`, `ui/screens/UsageImportDialog.kt`, `ui/MainViewModel.kt`, `data/repo/FleetRepository.kt` | `UsageImportTest` | Versioned `fleetpulse.usage.v1`; existing rows never edited; invalid rows reported, never silently merged |
@@ -117,9 +127,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 
 | Item | Status | Where it would land |
 |---|---|---|
-| Full device acceptance pass (notifications, SAF pickers, keyboard, TalkBack) | 🔜 | manual device checklist in `docs/DEVELOPMENT.md` |
-| Instrumented Compose tests (wizard, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (directory does not exist yet) |
-| Automated Room migration tests (`MigrationTestHelper`) | 🔜 | `app/src/androidTest/` |
+| Full device acceptance pass (notifications, SAF pickers, keyboard, TalkBack, themes) | 🔜 | manual device checklist in `docs/VERIFICATION.md` |
+| Instrumented Compose tests (wizard, Home, consent gate, UPI chooser) | 🔜 | `app/src/androidTest/` (currently only `MigrationTest.kt` exists) |
+| Instrumented migration coverage for older chains (v1→…→v8) | 🔜 | `app/src/androidTest/.../MigrationTest.kt` |
 | Backup import-validation fuzz tests | 🔜 | `app/src/test/` |
 | Accessibility & localization review (TalkBack, RTL) | 🔜 | UI-wide |
 | AGP 9 / compileSdk 37 evaluation | 🔜 | `app/build.gradle.kts`, CI |
@@ -129,7 +139,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Item | Status | Note |
 |---|---|---|
 | `reference/FleetPulse-v4.html` prototype | ⛔ historical | Kept for parity/history; **not** part of the Android build |
-| Backup format versions 1–2 writers | ⛔ superseded | v4 reader imports versions 1–4 (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
+| Backup format versions 1–6 writers | ⛔ superseded | v7 reader accepts versions 1–7 and legacy v4 web-state (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
 | Multi-instance vehicle wizard | ⛔ superseded | Replaced by single `AppRoot` host (5.1.0) |
 
 ## Business rules that must be preserved (quick list)
@@ -152,8 +162,10 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-02, v5.5.0)
+## Known issues & gaps (2026-12-22, current `main` after Chunk 5)
 
-- ⚠️ No automated Room migration tests; migration SQL was executed manually against exported v1–v4 schemas for 5.3.0.
-- ⚠️ No automated instrumented (device) tests; CI is JVM-only. Runtime behaviour is checked by ad-hoc device smoke tests on the target phone, with results recorded in the task ledger.
-- ⚠️ `BackupManager` source comment mentions `"version": 2` while `VERSION = 4` — comment-only drift; do not "fix" it by changing code semantics without a backup-format decision.
+- ⚠️ No full device acceptance pass: notification delivery/Done actions, SAF pickers, keyboard-open forms, TalkBack/accessibility, RTL/localization, themes, and visual review of every state remain manual (checklist in [VERIFICATION.md](VERIFICATION.md)).
+- ⚠️ Instrumented coverage is limited to `MigrationTest` (2 tests: v7→v8 and v6→v8), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks.
+- ⚠️ The v5.6.0 signed release could not be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior remains an outstanding manual check.
+- ⚠️ `BackupManager.kt` line 46 has a doc-comment example that still says `"version": 2` while `VERSION = 7` (and the reader accepts 1–7 + legacy v4 state) — comment-only drift; do not change code semantics for it.
+- ⚠️ Post-5.6.0 features (Chunks 3–5) are on `main` only; the stable v5.6.0 APK does not include them until a newer release is tagged and published.

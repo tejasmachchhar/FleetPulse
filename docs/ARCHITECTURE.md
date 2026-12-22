@@ -95,12 +95,12 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 
 ### Data layer
 
-- `FleetDatabase` is a Room database with seven entities: vehicles, usage entries, maintenance entries, price history, calibration points, app settings, and app metadata.
+- `FleetDatabase` is a Room database (schema v8) with nine entities: vehicles, usage entries, maintenance entries, maintenance schedules, price history, calibration points, reserve events, app settings, and app metadata.
 - DAOs expose `Flow` queries for observation and `suspend` queries for writes/reads. Writes use `@Upsert` where appropriate.
-- Foreign keys cascade from vehicles to usage, maintenance, and calibration. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
+- Foreign keys cascade from vehicles to usage, maintenance, maintenance schedules, calibration, and reserve events. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
 - `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
-- `BackupManager` builds and parses the JSON v4 backup, normalises legacy v4 state, preserves nullable fields (`distanceKm`, `hoursUsed`, …) exactly as absent, and generates evaluated CSV text.
-- `AppPreferences` stores theme mode, onboarding completion, setup-chip dismissal, and notification enablement in DataStore Preferences.
+- `BackupManager` builds and parses the JSON v7 backup, reads backups v1–v7 plus legacy v4 web-state files, preserves nullable fields (`distanceKm`, `hoursUsed`, `parts`, …) exactly as absent, and generates evaluated CSV text.
+- `AppPreferences` stores theme mode, onboarding completion and setup-chip dismissal, notification enablement, last dashboard filters, last entry mode/vehicle, and notified reminder signatures in DataStore Preferences.
 
 ### Platform layer
 
@@ -113,18 +113,15 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 
 1. `Application.onCreate()` builds the database, repository, and preferences; creates the notification channel; schedules the daily worker.
 2. `MainActivity` collects `AppPreferencesState`. Until DataStore has loaded, a loading screen is shown.
-3. If onboarding is incomplete, the onboarding screen shows the seven-page tutorial:
-   - **Welcome** — what FleetPulse does and what to expect.
-   - **Add your first vehicle** — required/optional vehicle fields.
-   - **Record usage** — odometer, fuel/charging, and expense entry guidance.
-   - **Understand mileage and costs** — efficiency, cost, and analysis basics.
-   - **Track maintenance** — maintenance records and reminders.
-   - **Keep your data safe** — local storage, backups, and restore behaviour.
-   - **You're ready** — shortcuts to add vehicle, record usage, explore dashboard, and view maintenance.
+3. If onboarding is incomplete, the onboarding screen shows the four-page tutorial:
+   - **Welcome** — **Get started** for a clean start, **Explore with sample data** to load the synthetic `[SAMPLE]` demo fleet, or **Skip**.
+   - **Add your first vehicle** — **Add my first vehicle** (or Skip for now).
+   - **Log your first entry** — **Log my first entry** opens the entry form.
+   - **You're ready** — **Done**.
 
    The user can skip, go back, or finish. Existing installations with vehicle/usage data are marked onboarded automatically so upgrades do not force the tutorial.
 
-   If the user taps **Add My First Vehicle**, the onboarding screen minimizes into a draggable floating companion while the real Vehicles screen opens. Tapping the companion restores the saved onboarding step. Its 48dp close button persists `onboarding_chip_dismissed` and hides the companion for the rest of onboarding and across launches until onboarding is replayed, which resets both onboarding completion and chip dismissal. A successful new-vehicle save marks the vehicle-setup step as completed.
+   If the user taps **Add my first vehicle**, the onboarding screen minimizes into a draggable floating companion while the real Vehicles screen opens. Tapping the companion restores the saved onboarding step. Its 48dp close button persists `onboarding_chip_dismissed` and hides the companion for the rest of onboarding and across launches until onboarding is replayed, which resets both onboarding completion and chip dismissal. A successful new-vehicle save marks the vehicle-setup step as completed.
 4. After onboarding, the main scaffold observes the snapshot. Until the first Room emission arrives, a loading screen remains visible.
 5. On Android 13+, notification permission is requested once after onboarding. Denial switches the notification preference off.
 
@@ -196,11 +193,12 @@ A save is asynchronous. The screen calls a view-model method, which launches in 
 
 ## Backup and restore
 
-- Export builds a `BackupBuildInput` from `rawState` and serialises JSON v4 with a format marker, version, timestamp, and data sections. The default file name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, so two exports the same day do not collide.
-- Import parses and validates the file first. The view model stores the parsed `BackupPayload` as a preview; no database write occurs until the user confirms.
-- Restore replaces all seven tables inside one Room transaction. If an unexpected exception occurs, the transaction rolls back and the existing dataset remains.
+- Export builds a `BackupBuildInput` from `rawState` and serialises JSON v7 with a format marker, version, timestamp, and data sections. The default file name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, so two exports the same day do not collide.
+- Import parses and validates the file first (versions 1–7 are accepted). The view model stores the parsed `BackupPayload` as a preview; no database write occurs until the user confirms.
+- Restore replaces all nine tables inside one Room transaction. If an unexpected exception occurs, the transaction rolls back and the existing dataset remains.
 - Legacy v4 raw state JSON is accepted and normalised into the same `BackupPayload`.
 - Missing `includeInMileage` values import as `true`, preserving pre-upgrade behaviour.
+- Missing `reserveEvents` or `maintenanceSchedules` sections in older backups import as empty lists; missing `maintenanceEntries[].parts`, `socBefore`/`socAfter`, and calibration `recordedAt` stay `null` rather than being invented; absent `settings.lowEfficiencyWarningPct` defaults to `20.0`.
 - Absent or `null` `distanceKm`/`hoursUsed` values import as `null`, never `0.0`. `CalcEngine` then keeps deriving distance from odometer deltas and the Usage Log keeps showing the odometer; coercing to `0.0` would report every restored trip as 0 km. Re-importing an already-affected backup file after this fix repairs those records, because restore replaces the dataset.
 - Nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`) behave the same: absent or JSON `null` imports as `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns (org.json's `optString` turns JSON `null` into that text) is read back as absent, so re-importing an affected backup also clears it.
 
@@ -213,14 +211,14 @@ WorkManager (daily, unique work)
 ReminderWorker.doWork()
         │
         ├── notifications disabled? → success, no notification
-        ├── load vehicles, entries, prices, calibration, settings
+        ├── load vehicles, entries, maintenance, schedules, prices, calibration, settings
         ├── CalcEngine.evaluate(referenceDate = today)
-        ├── keep pending Overdue / Due Soon reminders
-        ├── skip archived vehicles
-        └── post local notification with maintenance deep link
+        ├── MaintenanceReminderPlanner.plan() merges manual + derived reminders
+        ├── skip archived/OK items, drop reminders whose signature was already notified
+        └── post local notifications with maintenance deep link / Done completion action
 ```
 
-Km-based reminders compare `nextDueKm` with the latest odometer in a non-error usage entry. The app never estimates the current odometer from the calendar.
+Km-based reminders compare `nextDueKm` with the latest odometer in a non-error usage entry. The app never estimates the current odometer from the calendar. A derived reminder matching a manual reminder is suppressed; the Done action opens an editable, prefilled completion form (saving remains explicit).
 
 ## Error handling and data quality
 
@@ -245,8 +243,8 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. The current working tree (5.6.0) has **254 tests** across 26 files; the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release.
-- No instrumented tests are required for the CI build. Device/UI tests (including preview consent, GitHub hand-off, UPI chooser, email chooser, share sheet, and the About screen) would need an emulator or physical device and are listed as a future improvement.
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. Current `main` has **326 tests** across 34 files (verified 2026-12-22); the v5.6.0 release had 254 across 26 files, the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
+- Two instrumented Room tests in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` cover `MIGRATION_7_8` and the v6→v8 chain against SQLite and exported `8.json`. They require a connected device/emulator and are **not** run by `scripts/verify.sh` or CI. Compose UI, notification hand-off, SAF picker, and external-intent coverage remain manual/device-only (see the checklist in [VERIFICATION.md](VERIFICATION.md)).
 
 ## Deliberate non-goals
 

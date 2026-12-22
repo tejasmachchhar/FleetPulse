@@ -8,7 +8,7 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 - Database name: `fleetpulse.db`
 - Current version: **8**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `7.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `8.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
@@ -349,6 +349,15 @@ Everything is additive. `recordedAt` is nullable, so existing calibration rows
 show **Not recorded** instead of a fabricated time. The threshold defaults to
 the documented 20% so an existing settings row behaves exactly as before.
 
+### Version 7 → 8
+
+Adds per-vehicle service-schedule overrides and service-record completion parts:
+
+- `ALTER TABLE maintenance_entries ADD COLUMN parts TEXT;` (nullable; existing rows stay `NULL`, and the migration checks `PRAGMA table_info(maintenance_entries)` first).
+- Creates the `maintenance_schedules` table and its `vehicleId` index; full columns and semantics are under [`maintenance_schedules` (v8)](#maintenance_schedules-v8).
+
+Everything is additive; existing rows keep their values and parts stay `null` until recorded. `MigrationTest` covers this v7→v8 step and the v6→v8 chain against SQLite and exported `8.json`.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -360,12 +369,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_4_5,
         FleetDatabase.MIGRATION_5_6,
         FleetDatabase.MIGRATION_6_7,
+        FleetDatabase.MIGRATION_7_8,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` and run on the connected device. A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 2 tests covering v7→v8 and v6→v8, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -380,8 +390,16 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `theme_mode` | String | `system` | `system`, `light`, or `dark` |
-| `onboarding_complete` | Boolean | `false` | Whether the first-run choice has been made |
+| `onboarding_complete` | Boolean | `false` | Whether first-run onboarding/choice has been completed |
+| `onboarding_chip_dismissed` | Boolean | `false` | User dismissed the minimized setup chip; replaying onboarding resets it |
 | `notifications_enabled` | Boolean | `true` | User preference for local service reminders |
+| `filter_vehicle_id` | String | `ALL` | Last Dashboard vehicle filter |
+| `filter_period_key` | String | `all` | Last Dashboard period filter key |
+| `filter_custom_from` | String | `2026-01-01` | Custom period start (`yyyy-MM-dd`) |
+| `filter_custom_to` | String | `2027-12-31` | Custom period end (`yyyy-MM-dd`) |
+| `last_entry_mode` | String | `quick` | Last entry form mode opened from the Quick Entry action |
+| `last_vehicle_id` | String | empty | Vehicle of the last saved usage entry; Quick Entry fallback |
+| `notified_reminders` | String | empty | Encoded reminder keys/signatures last notified by the worker |
 
 `AppPreferencesState.loaded` is not persisted. It is false until DataStore emits its first value and is used to avoid flashing the onboarding screen during startup.
 
@@ -421,17 +439,17 @@ JSON v7 (`format: "fleetpulse-backup"`, `version: 7`) maps to the tables as foll
 | `maintenanceEntries[].parts` | `maintenance_entries.parts` |
 | `data.settings` | `app_settings` |
 
-`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
+`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 4.3.0"
+"app": "FleetPulse Android 5.6.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample above shows the 4.3.0 build. Backups remain traceable to the version that wrote them.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.6.0 build; backups remain traceable to the version that wrote them.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 

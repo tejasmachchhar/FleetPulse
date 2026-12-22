@@ -105,19 +105,22 @@ touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
 
 Entities (`data/db/Entities.kt`) → tables: `Vehicle` → `vehicles`;
 `UsageEntry` → `usage_entries`; `MaintenanceEntry` → `maintenance_entries`;
-`PriceEntry` → `price_history`; `CalibrationPoint` → `calibration_points`;
-`SettingsEntity` → `app_settings` (single row `id = 1`); `MetaEntity` →
-`app_meta` (`restoredAt`).
+`MaintenanceSchedule` → `maintenance_schedules`; `PriceEntry` →
+`price_history`; `CalibrationPoint` → `calibration_points`; `ReserveEvent` →
+`reserve_events`; `SettingsEntity` → `app_settings` (single row `id = 1`);
+`MetaEntity` → `app_meta` (`restoredAt`).
 
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
-`MaintenanceDao`, `PriceDao`, `CalibrationDao`, `SettingsDao`, `MetaDao`.
-`FleetDatabase` version = **5**; migrations `MIGRATION_1_2`…`MIGRATION_4_5`
+`MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
+`ReserveEventDao`, `SettingsDao`, `MetaDao`.
+`FleetDatabase` version = **8**; migrations `MIGRATION_1_2`…`MIGRATION_7_8`
 registered in `FleetPulseApp`. Column-level detail:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
-`calibration_points` (`ON DELETE CASCADE`). `price_history` is independent
-(matched by `energySource` + date).
+`maintenance_schedules`, `calibration_points`, `reserve_events`
+(`ON DELETE CASCADE`). `price_history` is independent (matched by
+`energySource` + date).
 
 ## 5. Business-logic entry points (`domain/CalcEngine.kt`)
 
@@ -154,7 +157,9 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
   redaction rules.
 - `support/SupportActions.kt`: browser/share/clipboard/email/UPI intents.
 
-## 7. Test file index (`app/src/test/java/com/fleetpulse/app/`)
+## 7. Test file index
+
+Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 
 | Test | @Test count | Covers |
 |---|---:|---|
@@ -183,7 +188,6 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `domain/VehicleConfigImportTest.kt` | 24 | Prompt/schema parity, valid/partial/invalid JSON, file reading, provenance edits, duplicate detection, manual fallback and preservation |
 | `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
-
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
@@ -195,7 +199,10 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
 | **Total** | **326** | (2026-12-22; 254 at the 5.6.0 release; 141 at the v5.4.0 release) |
 
-There is no `androidTest/` source set; CI is JVM-only.
+There is an `androidTest/` source set containing only
+`app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
+(2 tests: v7→v8 and v6→v8). It requires a connected device/emulator and is
+**not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 
 ## 8. Build & verification command reference
 

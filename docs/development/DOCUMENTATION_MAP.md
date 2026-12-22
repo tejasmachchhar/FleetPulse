@@ -4,9 +4,9 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-11-30** (documentation task
-`AGENT-20261130-DOCS-01` in [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)),
-against v5.4.0.
+Last structural review: **2026-12-22** (Chunk 6 documentation restructuring
+`AGENT-20261222-CHUNK6` in [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)),
+against current `main` after Chunk 5 / stable v5.6.0.
 
 ## 1. Authoritative sources
 
@@ -15,10 +15,11 @@ against v5.4.0.
 | What the app is, features overview, install | [README.md](../../README.md) | First impression; links down, never duplicates detail |
 | Agent behaviour rules (device + coordination) | [../../AGENTS.md](../../AGENTS.md) | Concise; points into `docs/` for detail |
 | Architecture, layers, data flow, navigation | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Update when structure or flow changes |
-| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values |
+| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values; release scope note distinguishes v5.6.0 vs current `main` |
 | Database schema, migrations, backup format | [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) | The contract for entities/migrations/backups |
-| Build, test, style, device testing | [../DEVELOPMENT.md](../DEVELOPMENT.md) | Commands verified against the toolchain |
-| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer |
+| Build, test, style, device testing | [../DEVELOPMENT.md](../DEVELOPMENT.md) | Toolchain, commands, architecture/module layout, conventions, schema/backup workflow |
+| Verification status, test inventory, device checklist, CI/release evidence | [../VERIFICATION.md](../VERIFICATION.md) | What is checked, how, what remains manual/deferred; screenshots provenance and capture |
+| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer, with v5.6.0 vs current-`main` scope |
 | Code navigation (routes, layers, symbols) | [../CODEBASE_INDEX.md](../CODEBASE_INDEX.md) | Fast path from question → file |
 | How to release | [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md) | Rules and checklists |
 | Which releases exist | [development/RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Index only; notes live in CHANGELOG |
@@ -33,13 +34,33 @@ against v5.4.0.
 | File scope claims | [development/FILE_OWNERSHIP.md](FILE_OWNERSHIP.md) | Advisory ownership areas |
 | Where a project link/URL lives | `app/src/main/java/com/fleetpulse/app/support/SupportConfig.kt` | Code is the source; docs only describe it |
 
-## 2. Documents that were audited (2026-11-30)
+## 2. Documents audited / restructured (2026-12-22)
 
+- **Restructured:** README is now a concise landing page (features, verified
+  stable download/quick start, 4 hero screenshots + `<details>` gallery for the
+  other 12, short calculation summaries) and links to DEVELOPMENT,
+  VERIFICATION, CALCULATION_LOGIC and FEATURE_REGISTRY for detail.
+  DEVELOPMENT consolidated architecture/module layout, toolchain/dependencies,
+  setup, workflow, conventions, testing/builds. VERIFICATION was created for
+  verification levels, JVM/instrumented inventories, CI/release validation,
+  feature acceptance checklist, device/manual requirements, limitations, and
+  screenshot provenance/capture.
 - **Retained as authoritative:** README, ARCHITECTURE, CALCULATION_LOGIC,
-  DATABASE_SCHEMA, DEVELOPMENT, RELEASE_PROCESS, USER_GUIDE,
-  VEHICLE_REFERENCE_DEVELOPMENT, CHANGELOG, PRIVACY, SECURITY, SUPPORT,
-  CONTRIBUTING, CODE_OF_CONDUCT, THIRD_PARTY_NOTICES, root AGENTS.md,
+  DATABASE_SCHEMA, DEVELOPMENT, VERIFICATION, RELEASE_PROCESS, USER_GUIDE,
+  FEATURE_REGISTRY, CODEBASE_INDEX, VEHICLE_REFERENCE_DEVELOPMENT,
+  VEHICLE_CONFIG_IMPORT, CHANGELOG, PRIVACY, SECURITY, SUPPORT, CONTRIBUTING,
+  CODE_OF_CONDUCT, THIRD_PARTY_NOTICES, root AGENTS.md,
   `vehicle-reference/README.md` (+ its two batch reports).
+- **Corrected for factual drift (2026-12-22, Chunk 6):** ARCHITECTURE (9
+  entities, schema v8/backup v7, 4-page onboarding, reminder planner,
+  326/34 tests + MigrationTest), FEATURE_REGISTRY (review date/scope note,
+  schema v8/backup v7, test counts, planned/known issues), DATABASE_SCHEMA
+  (`8.json`, `MIGRATION_7_8`, full DataStore keys, v7 mappings), CODEBASE_INDEX
+  (schema v8, entities/DAOs/cascades, androidTest presence), USER_GUIDE
+  (4-page onboarding, backup v7, INTERNET FAQ, replay path), SUPPORT
+  (`INTERNET` permission wording), CALCULATION_LOGIC (release scope and
+  companion links), README (stable v5.6.0 vs current `main`, verified download,
+  screenshot gallery, docs links).
 - **Corrected for factual drift (2026-11-30):** ARCHITECTURE (INTERNET
   permission / HTTP client claim, JVM test count), DEVELOPMENT (backup format
   version, test-suite list, "no network calls" claim), RELEASE_PROCESS (stale
@@ -58,13 +79,15 @@ against v5.4.0.
 | If you change… | You must update… |
 |---|---|
 | User-visible behaviour | CHANGELOG (`Unreleased`), USER_GUIDE (if how-to changed), FEATURE_REGISTRY status |
-| Any feature's readiness/limitations | FEATURE_REGISTRY (+ KNOWN ISSUES there) |
+| Any feature's readiness/limitations | FEATURE_REGISTRY (+ KNOWN ISSUES there), VERIFICATION checklist |
+| Test/CI/device/release verification status or screenshots | VERIFICATION (inventory, checklist, provenance), FEATURE_REGISTRY statuses if changed |
+| Documentation landing page or links | README (keep concise; detail belongs in the linked docs) |
 | Package/file structure or a layer's responsibilities | ARCHITECTURE, CODEBASE_INDEX |
 | Navigation routes | CODEBASE_INDEX (route index), ARCHITECTURE (navigation section) |
 | Entities, DAOs, migrations, backup format | DATABASE_SCHEMA, DEVELOPMENT (schema/backup sections), FEATURE_REGISTRY (backup rows) |
 | Any formula or data-quality rule | CALCULATION_LOGIC (+ reference values if they shift), FEATURE_REGISTRY "Business rules" links |
-| Permissions, network behaviour, data leaves device | PRIVACY, README (privacy section), ARCHITECTURE (if layer-level) |
-| Build commands, toolchain, scripts | DEVELOPMENT (verify against the actual Gradle config first), README build section |
+| Permissions, network behaviour, data leaves device | PRIVACY, README (privacy section), VERIFICATION (network checks manual status), ARCHITECTURE (if layer-level) |
+| Build commands, toolchain, scripts | DEVELOPMENT (verify against the actual Gradle config first), VERIFICATION (CI/release validation) |
 | versionName/versionCode + tag | CHANGELOG, RELEASE_HISTORY, FEATURE_REGISTRY footer |
 | An architectural/data-semantics choice | DECISION_LOG (new or amended entry) |
 | Agent-facing rules or coordination state | AGENT_WORKFLOW / AGENT_TASK_LEDGER / FILE_OWNERSHIP as appropriate |

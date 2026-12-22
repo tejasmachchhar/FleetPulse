@@ -4,25 +4,29 @@ FleetPulse is an offline Android app for tracking daily vehicle use, full-to-ful
 
 All data stays on the phone unless you export a backup or CSV file. The app has no account, server, ads, or analytics. Network access is limited to optional checks for vehicle-reference data and new app releases; every feature works offline.
 
+> **Version note (2026-12-22):** this guide tracks current `main`, including post-v5.6.0 additions (AI-first vehicle setup/configuration import, reference-driven service schedules/specs/relinking, pinned More bars, persistent setup-chip dismissal and the single-tap Quick Entry speed dial). The latest stable **v5.6.0** APK includes the features through Chunk 1–2 and the guided Home redesign; anything described here as a post-5.6.0 addition needs a newer build. See [VERIFICATION.md](VERIFICATION.md) for release and verification status.
+
 ## Install and first launch
 
 ### Install
 
-1. Download the APK from the repository's Releases page.
+1. Download the APK from the [latest stable release](https://github.com/tejasmachchhar/FleetPulse/releases/latest) ([v5.6.0 release page](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.6.0)).
 2. Open the APK on the phone.
 3. Allow installation from the browser or file manager if Android asks.
-4. Release assets are labelled **release** or **debug**. A debug/development APK is for testing and is not a production-signed build.
+4. Release assets are labelled **release** or **debug**. A debug/development APK is for testing and is not a production-signed build; compare the APK's SHA-256 with `SHA256SUMS` on the release page.
 
 FleetPulse requires Android 8.0 (API 26) or newer.
 
-### First-run choice
+### First-run onboarding
 
-The first launch offers two choices:
+The first launch presents a four-page tutorial:
 
-- **Start clean** — creates empty settings with no vehicles or records.
-- **Load sample data** — adds three synthetic demo vehicles (`Demo EV 1`, `Demo EV 2`, `Demo Petrol`) and the reference records. Everything is marked `[SAMPLE]`.
+1. **Welcome** — tap **Get started** to begin with your own clean dataset, **Explore with sample data** to load synthetic records marked `[SAMPLE]`, or **Skip** to go straight in.
+2. **Add your first vehicle** — tap **Add my first vehicle** (or **Continue** if already added); **Skip for now** advances without adding one.
+3. **Log your first entry** — tap **Log my first entry** to open the entry form.
+4. **You're ready** — tap **Done** to finish.
 
-Choose clean for real use. The sample mode is useful for exploring the screens and running the calculation verification suite. Sample data can be removed later without deleting genuine records.
+**Explore with sample data** loads seven synthetic demo vehicles (including `Demo EV 1`, `Demo EV 2`, and `Demo Petrol`) with usage, maintenance, calibration and tariff examples. Everything is marked `[SAMPLE]`; remove sample records later from **More → Data Management** without deleting genuine records. Upgraded installs that already contain vehicle/usage data are marked onboarded automatically.
 
 ### Setup shortcut
 
@@ -477,7 +481,7 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
-Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The backup contains vehicles, usage, maintenance, prices, calibration, reserve readings, and settings in format v6. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings and the low-efficiency threshold are included. Older backups (v1–v5) still import; missing reserve readings become an empty list and absent timestamps stay absent.
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The current `main` app writes format v7; the latest stable v5.6.0 writes v6. The backup contains vehicles, usage, maintenance (including `parts`), maintenance schedules, prices, calibration, reserve readings, and settings. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings, maintenance schedules/completion parts, and the low-efficiency threshold are included. Older backups (v1–v6) and legacy v4 web-state files still import; absent newer fields use safe defaults (empty reserve/schedule lists, null parts/timestamps, 20% threshold) while existing values are preserved.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 
@@ -658,7 +662,7 @@ Uninstalling removes the local database. Android auto-backup is disabled, so res
 
 1. Export a JSON backup on the old phone.
 2. Install FleetPulse on the new phone.
-3. Complete, skip, or replay the onboarding from Settings → Help & Onboarding.
+3. Complete, skip, or replay the onboarding from **More → Getting Started** (under Help & learning) or **Settings → Replay getting started** (under Help & onboarding).
 4. Import the backup and confirm.
 
 ### A screenshot contains my registration number
@@ -667,7 +671,7 @@ Do not publish it. Use the synthetic demo dataset or redact the image before sha
 
 ## FAQ
 
-**Does the app need internet?** No. It has no `INTERNET` permission.
+**Does the app need internet?** No. Every feature works offline without a connection. The manifest declares the `INTERNET` permission only for two optional, anonymous checks against this project's public GitHub repository: vehicle-reference data updates and latest-stable-release metadata. No vehicle, usage, account, or personal data is sent, and no request is made when offline.
 
 **Does it sync between phones?** No. Export/import is the transfer mechanism.
 

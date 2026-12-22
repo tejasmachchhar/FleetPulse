@@ -11,146 +11,164 @@
   </p>
   <p>
     <a href="https://github.com/tejasmachchhar/FleetPulse/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/tejasmachchhar/FleetPulse/actions/workflows/android-ci.yml/badge.svg?branch=main"></a>
-    <a href="https://github.com/tejasmachchhar/FleetPulse/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tejasmachchhar/FleetPulse?include_prereleases&label=release"></a>
+    <a href="https://github.com/tejasmachchhar/FleetPulse/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/tejasmachchhar/FleetPulse?label=stable"></a>
   </p>
 </div>
 
 ## Overview
 
-FleetPulse is a native Kotlin/Jetpack Compose Android application for personal Electric Vehicle (EV) and Petrol/Fossil-Fuel (ICE) fleets across vehicle types — cars, two-wheelers, and multi-vehicle households. It records full-to-full mileage, wall energy or fuel consumption, historical tariffs, battery-wear cost, service reminders, and per-vehicle running costs, and lets you compare real-world EV and fuel running costs side by side.
+FleetPulse is a native Kotlin/Jetpack Compose Android app for tracking a small personal fleet of **Electric Vehicles (EVs)** and **Petrol / Internal Combustion Engine (ICE)** vehicles — cars, two-wheelers, three-wheelers, and other categories. It records full-to-full mileage, wall energy or fuel use, historical tariffs, battery wear as a per-kilometre allowance, service reminders, and running costs, so real-world efficiency and EV-versus-petrol costs stay traceable to the entries you log.
 
-Whether you drive a car, ride a two-wheeler, manage multiple vehicles, or compare EV and fuel costs side by side, FleetPulse helps track real-world vehicle efficiency and running costs.
+It is deliberately local-first: no account, cloud sync, analytics, ads, or tracking SDK. Data stays in the app's private Room database and DataStore preferences. Network access is limited to two optional, anonymous HTTPS checks against this project's public GitHub repository — vehicle-reference data updates and the latest stable release metadata — and every feature keeps working offline.
 
-The app is deliberately local-first:
+**Release status:** the latest stable release is **v5.6.0**, verified with 254 JVM tests across 26 files, lint, and the signed release build published with `SHA256SUMS`; runtime device checks are targeted smoke tests, not a full device acceptance pass. Current `main` adds post-5.6.0 work (326 JVM tests in 34 files; Room schema v8 and backup format v7) that is **not** in the v5.6.0 APK. See [docs/VERIFICATION.md](docs/VERIFICATION.md) for verification levels, current limitations, and the checklist.
 
-- **No analytics, ads, tracking, or cloud account**
-- **No WebView or embedded web app**
-- **Android auto-backup disabled**
-- Data stays in a local Room database and DataStore preferences
-- Backups and CSV files leave the app only when the user chooses a destination through Android's system file picker
-- Network access is limited to two optional, anonymous HTTPS checks: vehicle-reference database updates (`More → Refresh reference data`) and the latest stable app release (`About → App updates`); every feature keeps working offline from bundled/local data
+Jump to: [Download](#download--quick-start) · [Screenshots](#screenshots) · [Key Features](#key-features) · [More Screenshots](#more-screenshots) · [How FleetPulse Works](#how-fleetpulse-works) · [Technology Stack](#technology-stack) · [Privacy](#privacy--offline-use) · [Developer Documentation](#developer-documentation)
 
-> **Verification status:** version 5.6.0 is source-, unit-test- (254 JVM tests), lint-, and build-verified, as recorded in the [changelog's Verification sections](CHANGELOG.md). There is no Android emulator in the build environment; runtime behaviour is smoke-tested on the target phone. See [Screenshots](#screenshots) and [Verification](#verification) for the honest status.
+## Download & Quick Start
 
-## Contents
+**Latest stable release:** [v5.6.0](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.6.0) — [Download `FleetPulse-5.6.0-release.apk`](https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.6.0/FleetPulse-5.6.0-release.apk) · [release page and `SHA256SUMS`](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.6.0)
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Screenshots](#screenshots)
-- [How FleetPulse Works](#how-fleetpulse-works)
-- [Installation / Download](#installation-download)
-- [Technology Stack](#technology-stack)
-- [Privacy and Offline Use](#privacy-and-offline-use)
-- [Contributing](#contributing)
-- [License](#license)
-- [Build and test](#build-and-test)
-- [Project structure](#project-structure)
-- [Vehicle reference database](#vehicle-reference-database)
-- [Feedback and diagnostics](#feedback-and-diagnostics)
-- [About and project links](#about-and-project-links)
-- [Support FleetPulse](#support-fleetpulse)
-- [Verification](#verification)
-- [Roadmap](#roadmap)
-- [Disclaimer](#disclaimer)
+- **Requires Android 8.0 (API 26) or newer.**
+- The v5.6.0 APK is release-signed; compare its SHA-256 with `SHA256SUMS` on the release page before installing.
+- The `main` branch contains unpublished work after v5.6.0. Building from source produces a newer development build than the stable APK; see [Build and setup](docs/DEVELOPMENT.md#build-and-verify).
+
+### Three-step setup
+
+1. **Install and open.** Download the release APK above and open it on the phone. If Android asks, allow installation from the browser or file manager you used. No account, subscription, or server is needed.
+2. **Choose how to start.** On the Welcome screen, tap **Get started** for your own clean dataset (or **Skip**), or tap **Explore with sample data** to load synthetic records marked `[SAMPLE]`. Sample records are clearly labelled and can be removed later from **More → Data Management** without touching genuine records. The short tutorial walks through Add vehicle → Log first entry → Ready.
+3. **Add a vehicle and log the first entry.** Enter a vehicle (or use the sample fleet), then open the **+** button to record an odometer reading plus a charge or refill. On Android 13 and newer, notification permission is requested once after onboarding for optional local service reminders. Export a backup from **More → Data Management** whenever you want one.
 
 ## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="200" alt="Home with filters, sample-data notice and compact vehicle cards"></a>
-  <a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="200" alt="Usage log with full-to-full verification results"></a>
-  <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="200" alt="Analysis Costs tab with the monthly running-cost chart"></a>
-  <a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="200" alt="Trip estimate for a 25 km EV trip"></a>
-</p>
-
-**These are genuine captures from the running Android app.** The Dashboard and Analysis images were refreshed on 12 December 2026 from the 5.6.0 development build; the remaining screens are from the release-signed 5.5.0 build on 2 December 2026. All use the synthetic `[SAMPLE]` demo dataset that ships with the app. No mockups, re-creations, or web-prototype images are used. The PNGs were downscaled to 540 px wide and recompressed; nothing in the UI was edited or retouched.
-
-<table>
+<table width="100%">
   <tr>
-    <td align="center"><a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="210" alt="Home"></a><br><sub>Home</sub></td>
-    <td align="center"><a href="docs/screenshots/02-vehicles.png"><img src="docs/screenshots/02-vehicles.png" width="210" alt="Garage"></a><br><sub>Garage</sub></td>
-    <td align="center"><a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="210" alt="Usage log"></a><br><sub>Usage log</sub></td>
-    <td align="center"><a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="210" alt="Usage entry details"></a><br><sub>Entry details</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/05-add-usage.png"><img src="docs/screenshots/05-add-usage.png" width="210" alt="Quick usage entry"></a><br><sub>Quick entry</sub></td>
-    <td align="center"><a href="docs/screenshots/06-maintenance.png"><img src="docs/screenshots/06-maintenance.png" width="210" alt="Maintenance reminders"></a><br><sub>Maintenance</sub></td>
-    <td align="center"><a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="210" alt="Analysis"></a><br><sub>Analysis</sub></td>
-    <td align="center"><a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="210" alt="Trip estimate"></a><br><sub>Trip estimate</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="210" alt="Vehicle setup"></a><br><sub>Vehicle setup</sub></td>
-    <td align="center"><a href="docs/screenshots/10-calibration.png"><img src="docs/screenshots/10-calibration.png" width="210" alt="Voltage calibration"></a><br><sub>Calibration</sub></td>
-    <td align="center"><a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="210" alt="Settings"></a><br><sub>Settings</sub></td>
-    <td align="center"><a href="docs/screenshots/12-data-management.png"><img src="docs/screenshots/12-data-management.png" width="210" alt="Data management"></a><br><sub>Data management</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/13-feedback-hub.png"><img src="docs/screenshots/13-feedback-hub.png" width="210" alt="Feedback and support"></a><br><sub>Feedback &amp; support</sub></td>
-    <td align="center"><a href="docs/screenshots/14-bug-report.png"><img src="docs/screenshots/14-bug-report.png" width="210" alt="Bug report"></a><br><sub>Bug report</sub></td>
-    <td align="center"><a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="210" alt="About FleetPulse"></a><br><sub>About</sub></td>
-    <td align="center"><a href="docs/screenshots/16-verification.png"><img src="docs/screenshots/16-verification.png" width="210" alt="Calculation verification"></a><br><sub>Verification</sub></td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="100%" alt="FleetPulse Dashboard with filters, sample-data notice, compact vehicle cards and the What needs attention list"></a><br>
+      <sub><strong>Dashboard</strong> — guided Home with attention list and fleet summary</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="100%" alt="Usage Log showing entries with full-to-full status, basis and mileage eligibility"></a><br>
+      <sub><strong>Usage Log</strong> — entries with full-to-full status and basis</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="100%" alt="Analysis Costs tab with monthly running-cost chart and cost breakdown"></a><br>
+      <sub><strong>Analysis</strong> — Costs tab with monthly running-cost chart</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="100%" alt="Trip estimate for a 25 km EV trip showing energy needed, cost and charge status"></a><br>
+      <sub><strong>Trip estimate</strong> — planning estimate with named basis and charge status</sub>
+    </td>
   </tr>
 </table>
 
-The demo dataset behind these screens is synthetic and clearly marked `[SAMPLE]`: seven vehicles (electric bikes, a petrol bike, sedan, auto-rickshaw, an hours-tracked generator, and an archived scooter), 16 usage entries, 12 service records, and 42 calibration points. It is loaded from **More → Data Management → Load reference sample data** and can be removed there without touching genuine records.
-
-To capture screens after installing the app:
-
-```bash
-# Interactive: open each named screen, then press Enter
-./scripts/capture-screenshots.sh docs/screenshots
-
-# Non-interactive: capture whatever is on screen now
-./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png
-```
-
-The helper uses `adb exec-out screencap -p`. It writes 16 named PNGs; the non-interactive `--shot` mode is useful when another script or an agent drives the UI. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#device-testing-and-screenshots) for the capture checklist and the downscale step.
+All screenshots are genuine captures from the running Android app on a POCO F5 using the synthetic `[SAMPLE]` demo dataset, downscaled to 540 px wide and recompressed with no mockups or retouched UI. The Dashboard and Analysis images were refreshed from the 5.6.0 build on 12 December 2026; the remaining images are from the release-signed 5.5.0 build captured on 2 December 2026. Capture details are in [docs/VERIFICATION.md](docs/VERIFICATION.md#screenshots-and-capture-procedure).
 
 ## Key Features
 
-### ⚡ Electric vehicles (EV)
+### Electric vehicles (EV)
 
-- Log metered wall/charger energy in **kWh** (labelled *Measured*).
-- Alternatively, estimate charge intake using the vehicle's custom battery-pack voltage-to-SoC calibration curve with linear interpolation (labelled *Estimated*).
-- Model battery wear as a per-kilometre allowance, shown separately from cash energy cost.
-- Track home and public charging tariff changes over time; tariffs are date-effective and never rewrite an older entry's cost.
-- Efficiency reported as **km/kWh**, kept separate from fuel units.
+- Log metered wall/charger energy in **kWh** (labelled *Measured*), or derive charge intake from the vehicle's battery voltage-to-state-of-charge calibration curve with linear interpolation (labelled *Estimated*).
+- Model battery wear as a per-kilometre allowance, shown separately from cash energy cost, with an explicit Actual-vs-Rated basis.
+- Track home and public charging tariffs with effective dates; a later tariff never rewrites an older entry's cost.
+- Report efficiency as **km/kWh**, never mixed with fuel units.
 
-### ⛽ Petrol & ICE vehicles
+### Petrol / ICE vehicles
 
-- **Two-of-three refill calculation:** enter any two of litres, unit price (₹/L), or total amount (₹), and the third value is derived.
-- Track partial refills and accumulate them into verified full-to-full mileage stretches.
-- Maintain historical fuel-price information where supported.
-- Efficiency reported as **km/L**, kept separate from EV energy units.
+- Use the **two-of-three refill calculator**: enter any two of litres, unit price (₹/L), or total amount (₹), and the third is derived.
+- Partial refills accumulate into the next full-to-full stretch instead of producing separate, misleading efficiency results.
+- Track historical petrol prices and report efficiency as **km/L**, kept separate from EV energy units.
 
-### ⚖️ Multi-vehicle comparison & break-even
+### Fleet comparison, maintenance and insights
 
-- Compare actual running cost per kilometre across vehicles.
-- Compare break-even distance and net EV-versus-fuel savings where the required data is available.
-- Keep EV energy units (kWh, km/kWh) and fuel units (L, km/L) separate — never combined into a misleading single series.
-- Never conceal missing or insufficient data behind misleading zero values; missing inputs are named.
+- Compare actual running cost per kilometre across active vehicles, measured EV-versus-petrol savings, and a separate prospective break-even estimate when its inputs exist.
+- Never hide missing or insufficient data behind zeroes: unavailable metrics are shown as unavailable, with their missing inputs named.
+- Keep per-entry quality visible with **OK**, **CHECK**, and **ERROR** states; new entries that would be ERROR are blocked, while existing records stay visible to fix or delete.
+- Record service history with date and odometer reminders. The latest service in each category retires older same-category reminders as **Completed**; states are **Overdue**, **Due Soon**, **OK**, and **Logged**. A daily local WorkManager check posts optional notifications, and km reminders use the latest logged odometer.
+- Plan a trip with energy, cost, and charge-headroom estimates; also inspect reserve-to-reserve mileage (fuel vehicles, labelled alternative estimate), a low-efficiency inspection hint based on the last three verified stretches, an estimated EV battery state of health (SoH) from metered wide charge cycles with confidence and an honest unavailable state, and an expected next refuel or charge only when recent data is reliable.
+- Search the bundled vehicle reference catalogue during setup and optionally refresh it from GitHub; supported energy sources for the cost/efficiency models are **Electricity (EV)** and **Petrol (ICE)**. Other fuel labels can be stored as vehicle metadata but do not have separate efficiency or cost formulas.
 
-### 🔧 Maintenance & service reminders
+## More Screenshots
 
-- Service records with date, odometer, category, description, amount, next-due date, next-due km, and remarks.
-- Automatic retirement of older same-category reminders as **Completed**.
-- Overdue, Due Soon, OK, and Logged states.
-- Daily local WorkManager reminder check with an Android notification; no network call is involved.
-- Km reminders use the latest odometer actually logged by the user.
+<details>
+<summary><strong>Open the remaining 12 screenshots</strong> — vehicles, logging, setup, settings, support and verification</summary>
 
-### 📊 Analytics & efficiency
+<br>
 
-- **Full-to-full mileage engine:** a verified stretch runs from an eligible full charge/full tank to the next eligible full charge/full tank; partial fills accumulate into the next stretch and never produce an independent mileage result.
-- Efficiency = verified distance ÷ verified energy (km/kWh for EV, km/L for petrol).
-- Verified-vs-provisional labelling shows the basis instead of silently mixing measured and estimated data.
-- Mileage, cost, and energy analysis tabs, plus battery-wear breakdown, running-cost split, EV-vs-petrol savings, and historical tariff history.
-- **Battery-health insight:** estimated EV SoH from metered wide charges, with confidence, last calibration time, and an honest "not available" state when voltage-only data cannot measure capacity.
-- **Reserve-to-reserve mileage:** record the odometer at reserve and see a clearly labelled alternative km/L estimate that never mixes with full-to-full totals.
-- **Low-efficiency inspection hint and next refuel/charge estimate:** compare the last verified stretches with the rated figure, and project the next refuel or charge from recent daily distance and remaining range without inventing a date on weak data.
-- **Trip estimate:** turn a planned distance into energy needed, estimated cost, and charge left at the current pack voltage; EV uses last verified stretch → all-time charge average → rated range; petrol uses verified refill efficiency; missing inputs are named, not zero-filled.
+**Fleet, logging and maintenance**
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/02-vehicles.png"><img src="docs/screenshots/02-vehicles.png" width="100%" alt="Vehicles garage showing active sample vehicles and their summary cards"></a><br>
+      <sub><strong>Garage</strong> — active vehicles and summary cards</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="100%" alt="Expanded usage entry detail showing calculated distance, energy, cost and status"></a><br>
+      <sub><strong>Entry details</strong> — calculated values for one usage record</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/05-add-usage.png"><img src="docs/screenshots/05-add-usage.png" width="100%" alt="Add usage entry form for recording an odometer reading and charge or refill"></a><br>
+      <sub><strong>Quick entry</strong> — odometer, charge or refill form</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/06-maintenance.png"><img src="docs/screenshots/06-maintenance.png" width="100%" alt="Maintenance screen showing service records and reminder states"></a><br>
+      <sub><strong>Maintenance</strong> — service records and reminder states</sub>
+    </td>
+  </tr>
+</table>
+
+**Vehicle setup and configuration**
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="100%" alt="Vehicle edit and setup form showing category, energy source and battery or tank fields"></a><br>
+      <sub><strong>Vehicle setup</strong> — editable vehicle details</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/10-calibration.png"><img src="docs/screenshots/10-calibration.png" width="100%" alt="Voltage calibration screen mapping battery voltage to state of charge"></a><br>
+      <sub><strong>Calibration</strong> — voltage to battery percentage curve</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="100%" alt="Settings screen showing calculation thresholds, categories and dated tariffs"></a><br>
+      <sub><strong>Settings</strong> — thresholds, categories and tariffs</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/12-data-management.png"><img src="docs/screenshots/12-data-management.png" width="100%" alt="Data Management screen with JSON backup, CSV export and sample-data controls"></a><br>
+      <sub><strong>Data management</strong> — backups, CSV exports and sample data</sub>
+    </td>
+  </tr>
+</table>
+
+**Support, updates and verification**
+
+<table width="100%">
+  <tr>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/13-feedback-hub.png"><img src="docs/screenshots/13-feedback-hub.png" width="100%" alt="Feedback and Support hub with reporting and support actions"></a><br>
+      <sub><strong>Feedback &amp; support</strong> — reporting and assistance actions</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/14-bug-report.png"><img src="docs/screenshots/14-bug-report.png" width="100%" alt="Bug report form with optional diagnostics and report preview controls"></a><br>
+      <sub><strong>Bug report</strong> — previewed, consent-gated diagnostics</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="100%" alt="About FleetPulse screen with build details and project links"></a><br>
+      <sub><strong>About</strong> — build details, links and update check</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/screenshots/16-verification.png"><img src="docs/screenshots/16-verification.png" width="100%" alt="Calculation Verification screen showing built-in reference suite results"></a><br>
+      <sub><strong>Verification</strong> — built-in calculation reference suite</sub>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ## How FleetPulse Works
 
-The full rules are in [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md). The short version:
+The full rule contract, release scope, and insufficient-data conditions are in [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md); the short summary below covers the core stable behaviour.
 
 ### Full-to-full mileage
 
@@ -162,7 +180,7 @@ verified energy   = eligible energy/fuel added during the stretch
 efficiency        = verified distance / verified energy
 ```
 
-Partial charges and refills accumulate into the next full-to-full stretch. They never produce an independent mileage result. An entry with **Include this entry for mileage estimation** off contributes no energy/fuel to the denominator and cannot be a boundary. Its distance, cost, and history are still retained.
+Partial charges and refills accumulate into the next full-to-full stretch and never produce an independent mileage result. Turning off **Include this entry for mileage estimation** keeps the entry's distance, cost, and history but excludes its energy/fuel from the denominator and prevents it from acting as a boundary.
 
 ### EV energy
 
@@ -170,23 +188,23 @@ Partial charges and refills accumulate into the next full-to-full stretch. They 
 - **Voltage mode:** battery percentages come from the calibration curve, then:
 
 ```text
-wall energy = (percent_after - percent_before) / 100
-              * usable battery capacity / charger efficiency
+wall energy = (percentAfter - percentBefore) / 100
+              * batteryCapacity / (chargerEfficiency / 100)
 ```
 
-The result is labelled `Estimated`; a full charge uses 100% as the after value.
+The result is labelled `Estimated`; a full charge uses 100% as the after value. If the charger efficiency setting is missing or non-positive, 89% is used.
 
 ### Battery wear
 
 ```text
-battery price       = usable capacity * replacement rate per kWh
-cycles capacity     = expected cycles * km per charge
-age capacity        = expected life years * 365 * planned km per day
+battery price       = batteryCapacity * replacementRatePerKWh
+cycles capacity     = expectedCycles * kmPerCharge
+age capacity        = expectedLifeYears * 365 * plannedKmPerDay
 distance considered = min(cycles capacity, age capacity)
 wear cost per km    = battery price / distance considered
 ```
 
-Km per charge is the all-time average of verified EV stretches, falling back to the rated km/charge when no verified stretch exists. Wear is an allowance, not cash spent, and is shown separately from energy cost. The dashboard states whether actual or rated km/charge was used.
+`kmPerCharge` is the all-time average of verified EV stretches, falling back to the vehicle's rated km/charge when no verified stretch exists. Wear is an allowance, not cash spent, and is reported separately from energy cost; the dashboard states whether the actual or rated basis was used.
 
 ### Running cost
 
@@ -195,7 +213,7 @@ running cost per km = verified energy cost per km + battery wear per km
 total running cost  = all energy/fuel spend in the period + wear for distance in the period
 ```
 
-The two figures answer different questions: the per-km rate uses verified stretch costs, while the period total includes every saved entry's energy or fuel cost (including a baseline or partial fill). That is why the reference total is ₹477.75 while the per-km rate is ₹1.79.
+The two figures answer different questions: the per-km rate uses verified stretch costs, while the period total includes every saved entry's energy/fuel cost (including a baseline or partial fill). That is why the reference total is ₹477.75 while the per-km rate is ₹1.79.
 
 Maintenance is reported separately, with an optional all-in per-km view when both a running-cost basis and a maintenance cost basis exist.
 
@@ -204,38 +222,21 @@ Maintenance is reported separately, with an optional all-in per-km view when bot
 Enter any two of quantity (L), unit price (₹/L), or amount (₹):
 
 ```text
-amount     = quantity * unit price
-unit price = amount / quantity
-quantity   = amount / unit price
+amount     = quantity * unitPrice
+unitPrice  = amount / quantity
+quantity   = amount / unitPrice
 ```
 
-Zero, blank, non-finite, and division-by-zero inputs are rejected. Quantity is shown to three decimals; unit price and amount use two.
+Zero, blank, non-finite, and division-by-zero inputs are rejected.
 
-### Data quality
+### Data quality and missing data
 
 - **ERROR** — unusable in calculations: missing mandatory fields, missing calibration, impossible values, or an odometer rollback. Retained and listed; new entries with an ERROR preview are blocked.
 - **CHECK** — calculated but unusual: implausible efficiency, duplicate reading, out-of-range voltage, or a first reading far above the initial odometer. Included and flagged.
 - **OK** — complete and within configured plausibility bounds.
+- Missing or insufficient data yields a labelled unavailable state, never a fabricated zero.
 
-### Reference parity
-
-The demo dataset and verification suite reproduce the reference workbook values:
-
-| Check | Value |
-|---|---:|
-| Demo EV 1 verified distance | 254.0 km |
-| Demo EV 1 verified wall energy | 5.43 kWh |
-| Demo EV 1 verified efficiency | 46.7 km/kWh |
-| Demo EV 1 average km per full charge | 163.5 km |
-| Demo EV 1 cycle capacity | 408,742 km |
-| Demo EV 1 age capacity (limiting distance) | 38,325 km |
-| Demo EV 1 battery wear | ₹1.63/km |
-| Demo EV 1 verified energy cost | ₹0.16/km |
-| Demo EV 1 running cost | ₹1.79/km |
-| Demo EV 1 total running cost | ₹477.75 |
-| Demo EV 2 fallback wear | ₹0.70/km |
-| Petrol partial-refill stretch | 62.0 km/L |
-| Calibration at 60.0 V | 55.0% |
+Reference parity values (for example 254.0 km verified distance, 5.43 kWh wall energy, 46.7 km/kWh efficiency, and ₹477.75 period running cost on Demo EV 1) are listed and explained in [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md#verification-reference-values).
 
 ## Technology Stack
 
@@ -244,281 +245,40 @@ The demo dataset and verification suite reproduce the reference workbook values:
 | Language | Kotlin 2.0.21 |
 | UI | Jetpack Compose, Material 3, Navigation Compose |
 | Architecture | Single-activity Compose shell, `AndroidViewModel`, `StateFlow` |
-| Persistence | Room 2.6.1 with KSP; DataStore Preferences |
-| Background work | WorkManager 2.10.0 |
+| Persistence | Room 2.6.1 with KSP; DataStore Preferences 1.1.1 |
+| Background work | WorkManager 2.10.0 (daily local reminder check) |
 | QR codes | ZXing core 3.5.3 (local generation only) |
 | Build | Gradle 8.9, Android Gradle Plugin 8.7.3, JDK 17 |
 | SDK | `minSdk 26`, `compileSdk 35`, `targetSdk 35` |
-| Tests | JUnit 4, `kotlinx-coroutines-test`, `org.json` |
+| Tests | JUnit 4, `kotlinx-coroutines-test`, `org.json`; AndroidX JUnit/Espresso and Room testing for instrumented migrations |
 
-## Installation / Download
+Full dependency versions, module layout, and build setup are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-### Requirements
+## Privacy & Offline Use
 
-- Android 8.0 (API 26) or newer
-- No account, subscription, or server is used
-- Core tracking works fully offline. The app holds an `INTERNET` permission for two optional, anonymous HTTPS checks only — vehicle-reference database updates and the latest stable app release check, both from this project's public GitHub repository. No user data is transmitted, no request is made when offline or not triggered, and every feature keeps working from bundled/local data.
+- The database is `fleetpulse.db` in the app's private storage; UI preferences are in DataStore. Android auto-backup is disabled (`android:allowBackup="false"`).
+- No account, sync, analytics, advertising, crash-reporting SDK, or cloud backend. Data leaves the app only when you export a JSON backup or CSV through Android's system file picker, or when you choose an explicit external hand-off (GitHub, email, share sheet, clipboard, UPI app, or Buy Me a Coffee page).
+- The manifest declares the `INTERNET` permission for two optional, anonymous HTTPS checks only: vehicle-reference data updates from `raw.githubusercontent.com`, and latest-stable-release metadata from `api.github.com`. Requests carry no account, identifier, token, or user data, are skipped offline, and never download or install an APK. Every feature keeps working from bundled/local data when offline.
+- Feedback reports are prepared locally, previewed exactly, consent-gated, and limited to app/device/environment details and redacted diagnostics you leave enabled. Diagnostics are capped at two rotated 64 KiB files locally, redacted, and never uploaded automatically.
+- Payment/support actions are optional and handled by external apps; FleetPulse never verifies a payment or stores payment credentials.
 
-### From a release
+See [PRIVACY.md](PRIVACY.md), [SUPPORT.md](SUPPORT.md), and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full policy, support details, and storage/backup format.
 
-Download the APK from [Releases](https://github.com/tejasmachchhar/FleetPulse/releases) and open it on the phone. Android may ask you to allow installation from the browser or file manager you used.
+## Developer Documentation
 
-Release assets are labelled by build type. A **debug/development** APK is debug-signed and is not a production-signed Play Store build. Never install an APK from an untrusted mirror; compare its SHA-256 with the `SHA256SUMS` asset.
-
-### From source
-
-```bash
-git clone https://github.com/tejasmachchhar/FleetPulse.git
-cd FleetPulse
-export JAVA_HOME=/path/to/jdk-17
-export ANDROID_HOME=/path/to/android-sdk   # platform 35 + build-tools 35.0.0
-./scripts/verify.sh
-./gradlew :app:assembleDebug
-```
-
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Build and test
-
-Tested toolchain:
-
-| Component | Version |
+| Document | What it covers |
 |---|---|
-| JDK | 17 |
-| Gradle | 8.9 |
-| Android Gradle Plugin | 8.7.3 |
-| Kotlin | 2.0.21 |
-| Compose BOM | 2024.12.01 |
-| Room | 2.6.1 (KSP) |
-| compileSdk / targetSdk | 35 |
-| minSdk | 26 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Architecture and module layout, toolchain/dependencies, setup, build and verification commands, coding conventions, backup/schema development workflow |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Verification strategy and levels, JVM/instrumented test inventory, CI/release validation, feature checklist, device/manual requirements, limitations and deferred checks, screenshot and device procedures |
+| [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md) | Implemented formulas, assumptions, estimates, reference values, and insufficient-data rules |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Layer/data-flow design and Room schema/backup mapping |
+| [docs/FEATURE_REGISTRY.md](docs/FEATURE_REGISTRY.md) · [docs/CODEBASE_INDEX.md](docs/CODEBASE_INDEX.md) | Feature status with tests/limits and code-navigation index |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) · [CHANGELOG.md](CHANGELOG.md) | User-facing how-to and release notes |
 
-Useful commands:
+## Contributing & License
 
-```bash
-# Full local verification: unit tests, lint, and debug APK
-./scripts/verify.sh
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Run `./scripts/verify.sh` before submitting, use synthetic data in reports and tests, and report security issues privately as described in [SECURITY.md](SECURITY.md). AI coding agents must follow [AGENTS.md](AGENTS.md) and [docs/development/AGENT_WORKFLOW.md](docs/development/AGENT_WORKFLOW.md), including inspecting Git state and registering work in the ledger before editing.
 
-# Individual tasks
-./gradlew :app:testDebugUnitTest
-./gradlew :app:lintDebug
-./gradlew :app:assembleDebug
+FleetPulse is released under the [MIT License](LICENSE). Third-party dependencies keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The legacy single-file prototype under `reference/` is historical source and is not part of the Android build.
 
-# Install on a connected device (requires adb)
-./gradlew :app:installDebug
-```
-
-`app/schemas/` contains the Room schema exports and is tracked source. Do not add it to `.gitignore`.
-
-### Build notes for arm64 Linux hosts
-
-The x86_64 AAPT2 binary shipped with AGP cannot run natively on arm64. On an arm64 host (including a phone-hosted Linux environment), use a local Gradle property outside the repository:
-
-```properties
-# ~/.gradle/gradle.properties
-android.aapt2FromMavenOverride=/path/to/aapt2-wrapper
-```
-
-The wrapper must execute an amd64 AAPT2 through an amd64 sysroot. This is machine-specific and deliberately not committed. On a normal x86_64 desktop no override is needed.
-
-The project's `gradle.properties` limits Gradle to `-Xmx1536m`, one worker, and two worker threads so it can run on a memory-constrained host. Raise these values if your machine has more memory.
-
-## Project structure
-
-```text
-.
-├── app/
-│   ├── schemas/                         Room schema exports (versioned source)
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml
-│       │   ├── java/com/fleetpulse/app/
-│       │   │   ├── MainActivity.kt      Compose shell, navigation, FAB sheet
-│       │   │   ├── FleetPulseApp.kt     Room, DataStore, WorkManager bootstrap
-│       │   │   ├── data/
-│       │   │   │   ├── db/              Entities, DAOs, database, migration
-│       │   │   │   ├── repo/            Flows, demo data, transactional restore
-│       │   │   │   ├── backup/          JSON v2, legacy import, CSV
-│       │   │   │   └── prefs/           DataStore preferences
-│       │   │   ├── domain/
-│       │   │   │   ├── CalcEngine.kt    Pure Kotlin calculation engine
-│       │   │   │   ├── NumberText.kt    Editable-number parsing/formatting
-│       │   │   │   ├── PetrolPricing.kt Two-of-three petrol formulas
-│       │   │   │   ├── VerificationSuite.kt
-│       │   │   │   └── SampleData.kt    Synthetic demo dataset
-│       │   │   ├── notifications/       Daily reminder worker
-│       │   │   ├── support/             Central links, UPI, report builders, diagnostics
-│       │   │   └── ui/                  ViewModel, components, theme, screens
-│       │   └── res/
-│       └── test/                        JVM unit tests
-├── docs/                                Architecture, calculations, schema, guides
-├── vehicle-reference/                   Source of truth for the bundled vehicle catalogue (manifest, indexes, records, sources)
-├── reference/FleetPulse-v4.html         Legacy single-file prototype (not built)
-├── scripts/                             Verification and screenshot helpers
-├── .github/                             CI, release workflow, issue/PR templates
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── PRIVACY.md
-├── SUPPORT.md
-├── THIRD_PARTY_NOTICES.md
-└── LICENSE
-```
-
-`reference/FleetPulse-v4.html` is the original single-file prototype kept for parity and historical context. It is **not** part of the Android build. Its demo labels have been sanitized, and it loads its old CDN dependencies only if someone opens it in a browser. The Android app never loads it.
-
-## Vehicle reference database
-
-The vehicle catalogue that powers the setup wizard and calibration screens ships inside the APK. It is generated from the `vehicle-reference/` directory at the repository root and mirrored into `app/src/main/assets/vehicle-reference/` by a Gradle `Sync` task that runs before every asset merge, so a fresh build always bundles the root dataset without manual copying.
-
-- Bundled dataset: **v1.1.0-batch2** — 60 vehicle records, 226 sources, 38 manufacturers across 8 categories.
-- CI validates both copies with `vehicle-reference/scripts/validate_database.py` and fails when the root dataset and the bundled assets drift apart.
-- Existing installs stay current without a new APK: on start (and on demand from **More → Refresh reference data**) the app compares the published `database_version` on GitHub with the version it uses. When they differ, it clears its cached index/record entries and re-caches the new manifest, indexes, and vehicle records. Vehicle records missing from the bundled assets are fetched on demand. Only schema version 1.0.0 is accepted; any other remote schema is refused.
-- The refresh is optional and fully offline-safe: with no connection the app silently keeps using the bundled data.
-
-## Privacy and Offline Use
-
-- The database is `fleetpulse.db` in the app's private storage.
-- Preferences are in DataStore; Android auto-backup is disabled with `allowBackup="false"`.
-- Network traffic is optional and anonymous: vehicle-reference update checks (HTTPS GETs to `raw.githubusercontent.com/tejasmachchhar/FleetPulse`) and app-release metadata checks (an HTTPS GET to `api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest`). No user data is sent, and no request is made when a check fails or is not triggered. The release check only displays a validated link; it never downloads or installs an APK.
-- WorkManager adds local scheduling permissions only (`WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`). They do not transmit data.
-- Backups and CSV exports go only where the user points Android's system file picker.
-- Removing sample data deletes only rows flagged `isSample`; genuine records are preserved. Demo vehicles are removed only when no genuine record references them.
-- Feedback diagnostics are written only to the app's private `files/diagnostics` directory. The logger rotates two 64 KiB files, redacts common secrets and identifiers, and never uploads anything.
-- Opening GitHub, the share sheet, an email app, Buy Me a Coffee, or a UPI app hands an explicit intent to another Android app. FleetPulse itself does not receive transaction confirmation.
-
-Backup format:
-
-```json
-{
-  "format": "fleetpulse-backup",
-  "version": 5,
-  "exportedAt": "2026-11-30T10:00:00Z",
-  "data": {
-    "vehicles": [],
-    "usageEntries": [],
-    "maintenanceEntries": [],
-    "priceHistory": [],
-    "calibration": [],
-    "settings": {}
-  }
-}
-```
-
-Each usage entry may carry `"includeInMileage": true|false` (optional). Older files without the field import as `true`. EV entries may also carry optional `socBefore` / `socAfter` dashboard percentages; older files restore them as `null`, not zero. Absent or `null` nullable fields are restored as `null`, never coerced to `0.0` — `distanceKm = null` means "derive from odometer deltas" and coercing it would falsify restored history. The Room schema is at version 6 with non-destructive migrations 1→2 … 5→6, and the backup format is version 5 while still reading v1–v5.
-
-See [PRIVACY.md](PRIVACY.md) and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full field mapping, migration history, and restore rules.
-
-## Feedback and diagnostics
-
-The in-app feedback flow is intentionally privacy-first:
-
-1. Pick a category and optionally add a short description.
-2. Review the exact generated report.
-3. Uncheck app, device, or recent-diagnostics details you do not want to share.
-4. Tick the consent box, then choose GitHub, email, Android share, or copy.
-
-Reports never include vehicle names or registration numbers, odometer readings, fuel/charging records, maintenance expenses, user notes, database contents, files, location, or credentials. The local diagnostics log records only component names, timestamps, exception types, and stack frames; it does not record exception messages, which can contain parser input. It is capped and rotated, and it is read into a report only when the user leaves **Recent diagnostics** enabled.
-
-Structured GitHub issue forms are available for bugs, feature requests, UI/UX improvements, and general feedback. The app opens the direct GitHub issue composer instead of the YAML form because GitHub issue forms do not accept a prefilled body. The app cannot create an issue for the user, and opening a browser is not treated as a successful submission. Users without a GitHub account can use the email flow instead.
-
-See [PRIVACY.md](PRIVACY.md), [SUPPORT.md](SUPPORT.md), and [docs/USER_GUIDE.md](docs/USER_GUIDE.md#feedback-and-support) for the user-facing policy and workflow.
-
-## About and project links
-
-Project destinations live in **More → About FleetPulse** so Feedback & Support stays focused on reporting and user assistance. The screen links only verified public URLs:
-
-- GitHub repository and source code
-- Documentation / User Guide
-- Changelog / release notes
-- Latest release and APK downloads
-- Privacy policy
-- Support and privacy-safe reporting guide
-
-## Support FleetPulse
-
-FleetPulse remains fully usable without donating. Optional support methods are centralised in `SupportConfig.kt` and only verified destinations are displayed:
-
-- **UPI:** `tejasmachchhar1@axl` — copy the ID, scan the generated QR code, or open an installed UPI app. No amount is fixed and no payment is verified by FleetPulse.
-- **Buy Me a Coffee:** [buymeacoffee.com/tejasmachchhar](https://buymeacoffee.com/tejasmachchhar) — verified public page.
-- **GitHub Sponsors:** not enabled. `https://github.com/sponsors/tejasmachchhar` currently redirects to the normal profile and GitHub reports `hasSponsorsListing: false`. Create and publish a GitHub Sponsors profile, then set `SupportConfig.GITHUB_SPONSORS_URL` to the public sponsorship URL.
-- **Email:** `tejasmachchhar2019@gmail.com` — used for feedback, bug reports, feature requests, and general questions. The app opens the user's email app with a reviewed draft; it cannot send or confirm delivery.
-- **Other providers:** Razorpay and similar services are not configured. Any future provider should be added only after its account, payment URL, fees, and payout requirements are verified; do not add a payment SDK or backend just for donations.
-
-## Verification
-
-The repository's JVM suite contains **254 tests** (26 files; 200 at the v5.5.0 release — the [changelog](CHANGELOG.md)'s Verification sections record the total for each release):
-
-| Test suite | Tests | Focus |
-|---|---:|---|
-| `CalcEngineTest` | 29 | Workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods |
-| `VehicleCatalogSearchTest` | 24 | Catalogue normalisation, token matching, ranking, manufacturer filtering |
-| `BackupManagerTest` | 20 | JSON v6 round-trip, legacy import (v1–v6 + web-state), SoC null semantics, reserve readings, calibration timestamps, rejection |
-| `Chunk2InsightsTest` | 17 | SoH confidence and unavailable states, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula |
-| `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
-| `UsageImportTest` | 9 | Versioned usage-log JSON, invalid/duplicate reporting, no mutation of existing history |
-| `BatterySocTest` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and energy derivation |
-| `VehicleSpecsTest` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |
-| `RideOnlyExclusionTest` | 4 | Ride-only rows excluded from ratios, savings and break-even |
-| `TariffPrefillTest` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
-| `AppUpdateRepositoryTest` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttling and cache replay |
-| `FeedbackSupportTest` | 12 | Central links and email, UPI URI, report opt-outs, email drafts, GitHub URL encoding and length guard, safe stack traces, redaction |
-| `TripEstimatorTest` | 12 | Verified → all-time → rated basis selection, charge status, missing inputs, missing tariff |
-| `UpdateMetadataParserTest` | 11 | Stable-only release metadata, malformed JSON, URL allow-list, notes truncation |
-| `CalibrationTemplatesTest` | 11 | Standard 16S/13S NMC template curves |
-| `DashboardPresentationTest` | 5 | Home attention policy, honest low-data rows, mileage guidance |
-| `VehicleReferenceRepositoryTest` | 10 | Reference-data parsing and cache behaviour |
-| `BreakEvenTest` | 9 | Break-even planning arithmetic, missing-input naming, not-viable guards |
-| `TariffCoverageTest` | 7 | Tariff coverage warnings mirroring the per-entry lookup |
-| `WizardStepNavigationTest` | 7 | Wizard step-tab reachability, manual-entry navigation, step order |
-| `CalibrationImportTest` | 7 | Pasted-curve import cleaning rules |
-| `AppVersionTest` | 7 | Semantic-version parsing, ordering and prerelease handling |
-| `AiCalibrationPromptTest` | 4 | Voltage-scaled prompt range and the exact JSON import contract |
-| `PetrolPricingTest` | 4 | Two-of-three petrol formulas and zero-input handling |
-| `NumberTextTest` | 3 | Editable-number parsing and formatting |
-| `VerificationSuiteTest` | 1 | All in-app verification cases pass |
-
-Current working tree (5.6.0 release preparation, 2026-12-12):
-
-- `:app:testDebugUnitTest` — 254 tests, 0 failures
-- `:app:lintDebug :app:assembleDebug` — green
-
-Latest recorded release verification (v5.5.0, from the [changelog](CHANGELOG.md)):
-
-- `:app:testDebugUnitTest` — 200 tests, 0 failures
-- `:app:lintRelease :app:assembleRelease :app:bundleRelease` — green (the same task set the release workflow runs)
-- Per-release artifact checksums and signing state are published with each [GitHub Release](https://github.com/tejasmachchhar/FleetPulse/releases) and indexed in [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md)
-
-The 5.5.0 release APK was smoke-tested on the target POCO F5 (trip estimate, update check, star/share hand-off, wizard summary and category confirmation, Quick Entry defaults) with no crash or ANR. For 5.6.0 the development build was smoke-tested the same way: the redesigned Home with all vehicles, one vehicle and an empty period, the Attention list, the Garage hand-off and the new Analysis tabs, with no FATAL exception or ANR in logcat. CI signs the published APK and AAB and verifies the APK signature, checksums and version against the tag. The signed 5.6.0 APK is not installed over the debug build on this phone (the signatures differ, so installing it would require uninstalling and losing app data). Full device acceptance — notification delivery, SAF pickers, keyboard behaviour, and a visual review of every screen — still needs one manual pass. The feedback screens have no instrumented UI test in this environment.
-
-## Roadmap
-
-These are maintenance intentions, not promises or dated commitments:
-
-- Complete the remaining device acceptance pass (notification delivery, SAF pickers, keyboard behaviour); the genuine screenshot set is now committed.
-- Add instrumented Compose tests for the feedback preview, consent gate, and UPI chooser once a device/emulator is available.
-- Add Room migration tests for future schema versions.
-- Add a signed release pipeline when the maintainer's signing keys and secrets are available.
-- Add accessibility and localization review, starting with TalkBack labels and RTL layout.
-- Add import-validation fuzz tests for hostile or malformed backup files.
-- Keep dependency and GitHub Actions updates reviewed through Dependabot.
-- Evaluate an Android Gradle Plugin 9 / `compileSdk 37` migration before adopting AndroidX releases that require it; the current baseline remains AGP 8.7.3 / `compileSdk 35`.
-
-## Contributing
-
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. AI coding agents: read [AGENTS.md](AGENTS.md) first, then follow [docs/development/AGENT_WORKFLOW.md](docs/development/AGENT_WORKFLOW.md) — inspect Git state and register your task in the ledger before editing. Please:
-
-- Use a synthetic dataset when reporting a calculation issue.
-- Never post a real registration number, address, backup file, keystore, or token.
-- Run `./scripts/verify.sh` before submitting.
-- Report security issues privately as described in [SECURITY.md](SECURITY.md).
-
-## License
-
-FleetPulse is released under the [MIT License](LICENSE).
-
-The Android app depends on third-party libraries under their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The legacy single-file prototype under `reference/` is included as historical source and is not part of the built application.
-
-## Disclaimer
-
-FleetPulse is a personal record-keeping and estimation tool. Battery wear, efficiency, savings, and service reminders are estimates derived from the data you enter. They are not a substitute for the vehicle manufacturer's service schedule, a qualified mechanic's inspection, or professional financial advice. Always verify safety-critical maintenance and battery condition independently.
+FleetPulse is a personal record-keeping and estimation tool. Battery wear, efficiency, savings, and service reminders are estimates derived from the data you enter — not a substitute for the manufacturer's service schedule, a qualified mechanic's inspection, or professional financial advice.

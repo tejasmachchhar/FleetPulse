@@ -95,7 +95,7 @@ If you accidentally post a secret, rotate it immediately and ask for the content
 
 ## Common answers
 
-- **No internet is required.** The app has no `INTERNET` permission.
+- **No internet is required.** Every feature works offline. The manifest's `INTERNET` permission is used only for two optional, anonymous GitHub checks: vehicle-reference updates and latest-stable-release metadata. No vehicle, account, or usage data is sent.
 - **No sync.** Export/import JSON is the transfer mechanism.
 - **No OBD-II or GPS.** Entries are manual.
 - **Battery wear is an allowance**, not a cash transaction.

@@ -1,8 +1,8 @@
 # Development Guide
 
-This guide is for contributors building, testing, and changing FleetPulse. Read [ARCHITECTURE.md](ARCHITECTURE.md), [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md), and [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) before changing data or formulas.
+This guide is for contributors building, testing, and changing FleetPulse. Read [ARCHITECTURE.md](ARCHITECTURE.md), [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [VERIFICATION.md](VERIFICATION.md) before changing data, formulas, storage, or build configuration. The project landing page is [README.md](../README.md).
 
-AI coding agents: before editing anything, follow [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md) — inspect Git state, register in [development/AGENT_TASK_LEDGER.md](development/AGENT_TASK_LEDGER.md), and declare your file scope. For fast code navigation use [CODEBASE_INDEX.md](CODEBASE_INDEX.md).
+AI coding agents: before editing anything, follow [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md) — inspect Git state, register in [development/AGENT_TASK_LEDGER.md](development/AGENT_TASK_LEDGER.md), and declare your file scope. For fast code navigation use [CODEBASE_INDEX.md](CODEBASE_INDEX.md); for document ownership and update triggers see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md).
 
 ## Toolchain
 
@@ -15,16 +15,31 @@ AI coding agents: before editing anything, follow [development/AGENT_WORKFLOW.md
 | Compose BOM | 2024.12.01 |
 | Android SDK platform | 35 |
 | Android build-tools | 35.0.0 |
-| `minSdk` | 26 |
+| `minSdk` | 26 (Android 8.0) |
 | `compileSdk` / `targetSdk` | 35 |
 
 Use a JDK 17 installation. Newer JDKs may work with Gradle 8.9, but they are not the tested configuration.
+
+## Key dependencies
+
+All versions are declared directly in `app/build.gradle.kts`; there is no Gradle version catalog (`gradle/libs.versions.toml` does not exist).
+
+- **Core/AndroidX:** `core-ktx` 1.15.0, `core-splashscreen` 1.0.1, `activity-compose` 1.9.3, `lifecycle-runtime-ktx` / `lifecycle-runtime-compose` / `lifecycle-viewmodel-compose` 2.8.7, `navigation-compose` 2.8.5.
+- **Compose (BOM 2024.12.01):** Compose UI, Material 3, `material-icons-extended`, `ui-tooling-preview`, plus debug `ui-tooling`. Compose UI testing uses `ui-test-junit4` and `ui-test-manifest` (debug).
+- **Persistence/background:** Room 2.6.1 (`room-runtime`, `room-ktx`, KSP `room-compiler`), DataStore Preferences 1.1.1, WorkManager `work-runtime-ktx` 2.10.0, `kotlinx-coroutines-android` 1.9.0.
+- **Other:** ZXing `core` 3.5.3 for locally generated QR codes.
+- **Tests:** JUnit 4.13.2, `org.json` 20260814, `kotlinx-coroutines-test` 1.9.0, `androidx.room:room-testing` 2.6.1, `androidx.test.ext:junit` 1.2.1, `androidx.test.espresso:espresso-core` 3.6.1.
+- **Plugins:** Android Gradle Plugin 8.7.3, Kotlin Android/Compose plugin 2.0.21, KSP 2.0.21-1.0.28.
+
+Optional release signing is environment-driven via `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEYSTORE_PASSWORD`, `FLEETPULSE_KEY_ALIAS`, and `FLEETPULSE_KEY_PASSWORD`. If any is missing, the release variant is unsigned and the Release workflow publishes a clearly labelled debug development build instead of a production release; see [RELEASE_PROCESS.md](RELEASE_PROCESS.md). Never commit a keystore, password, token, or real backup.
 
 ## First checkout
 
 ```bash
 git clone https://github.com/tejasmachchhar/FleetPulse.git
 cd FleetPulse
+export JAVA_HOME=/path/to/jdk-17
+export ANDROID_HOME=/path/to/android-sdk     # platform 35 + build-tools 35.0.0
 ```
 
 Create `local.properties` with your SDK path if Gradle cannot find it:
@@ -38,27 +53,38 @@ sdk.dir=/path/to/android-sdk
 ## Build and verify
 
 ```bash
-# Everything used by CI
+# Local equivalent of Android CI: unit tests + lint + debug APK
 ./scripts/verify.sh
 
-# Or individually
+# Or run the individual Gradle tasks
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleDebug
 
-# Device/emulator install (requires adb and a connected target)
+# Install the debug APK on a connected device/emulator (requires adb)
 ./gradlew :app:installDebug
+
+# Instrumented Room migration tests (requires a device or emulator)
+./gradlew :app:connectedDebugAndroidTest
+
+# Validate the vehicle reference dataset and its bundled mirror
+python3 vehicle-reference/scripts/validate_database.py
+python3 app/src/main/assets/vehicle-reference/scripts/validate_database.py
+diff -r vehicle-reference app/src/main/assets/vehicle-reference
 ```
 
-Reports:
+`./scripts/verify.sh` runs `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. Android CI additionally validates both vehicle-reference copies and their byte-for-byte parity before running those tasks; see [VERIFICATION.md](VERIFICATION.md#build-ci-and-release-validation) for the CI/release workflow details and test evidence.
 
-- Tests: `app/build/reports/tests/testDebugUnitTest/index.html`
+Reports and artifacts:
+
+- Tests: `app/build/reports/tests/testDebugUnitTest/index.html` and XML under `app/build/test-results/testDebugUnitTest/`
 - Lint: `app/build/reports/lint-results-debug.html`
 - Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
+- Instrumented test results: `app/build/reports/androidTests/connected/`
 
-Do not commit `build/`, `dist/`, APKs, AABs, databases, exported backups, CSVs, or keystores. They are ignored by `.gitignore`.
+Do not commit `build/`, `dist/`, APKs, AABs, databases, exported backups, CSVs, or keystores. They are ignored by `.gitignore`. `app/schemas/` **is** tracked source.
 
-## arm64 Linux hosts
+### arm64 Linux hosts
 
 The x86_64 AAPT2 binary bundled with AGP cannot run natively on arm64. On an arm64 host, point Gradle at a local wrapper from a machine-specific Gradle property outside the repository:
 
@@ -69,7 +95,7 @@ android.aapt2FromMavenOverride=/path/to/aapt2-wrapper
 
 The wrapper must execute an amd64 AAPT2 with an amd64 sysroot through `qemu-x86_64-static` or an equivalent setup. Never add this override to the project `gradle.properties`; it is not portable.
 
-## Memory-constrained hosts
+### Memory-constrained hosts
 
 `gradle.properties` is deliberately conservative:
 
@@ -83,38 +109,76 @@ org.gradle.caching=true
 
 On a normal desktop, you can raise `-Xmx` and `org.gradle.workers.max` in your user-level `~/.gradle/gradle.properties`. Do not commit machine-specific memory tuning unless it is a deliberate project-wide change.
 
-## Source layout
+## Architecture and module structure
 
-| Path | Responsibility |
+FleetPulse is a single-activity Android app using Jetpack Compose, a single `AndroidViewModel`, and pure Kotlin calculation modules. The full design and data flow are in [ARCHITECTURE.md](ARCHITECTURE.md); the source map below is the practical entry point.
+
+```text
+.
+├── app/
+│   ├── build.gradle.kts                 Versions, signing config, dependencies, schema export
+│   ├── schemas/                         Exported Room schemas 1.json … 8.json (tracked)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml      Launcher activity, INTERNET + POST_NOTIFICATIONS, allowBackup=false
+│       │   ├── assets/vehicle-reference/ Mirrored copy of root vehicle-reference/ (synced at build)
+│       │   └── java/com/fleetpulse/app/
+│       │       ├── MainActivity.kt      Compose shell, navigation, FAB / speed-dial, onboarding gate
+│       │       ├── FleetPulseApp.kt     Room + DataStore + WorkManager bootstrap
+│       │       ├── data/
+│       │       │   ├── db/              Entities, DAOs, FleetDatabase, non-destructive migrations
+│       │       │   ├── repo/            FleetRepository flows/restore, catalogue search, reference refresh
+│       │       │   ├── backup/          BackupManager JSON build/parse + CSV exports
+│       │       │   ├── prefs/           AppPreferences (DataStore)
+│       │       │   └── update/          Latest-stable-release metadata check and throttling
+│       │       ├── domain/              Pure Kotlin calculation/import/validation logic
+│       │       ├── notifications/       ReminderWorker, channel setup, Done action
+│       │       ├── support/             SupportConfig links, diagnostics, redaction, intents
+│       │       └── ui/                  MainViewModel, components, theme, screens
+│       ├── test/                        34 JVM test files (326 tests on current main)
+│       └── androidTest/                 MigrationTest (2 instrumented Room tests)
+├── docs/                                Architecture, formulas, schema, verification, guides
+├── vehicle-reference/                   Source of truth for the bundled catalogue
+├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh
+├── .github/workflows/                   Android CI and tagged Release workflows
+└── reference/FleetPulse-v4.html         Legacy single-file prototype; not built or shipped
+```
+
+### Layer responsibilities
+
+| Layer / module | Responsibility |
 |---|---|
-| `app/src/main/java/com/fleetpulse/app/MainActivity.kt` | Single-activity Compose shell, nav, FAB, onboarding gate |
-| `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt` | Application bootstrap, Room, DataStore, WorkManager |
-| `app/src/main/java/com/fleetpulse/app/data/db/` | Entities, DAOs, database, migration |
-| `app/src/main/java/com/fleetpulse/app/data/repo/` | Repository flows, demo data, transactional restore |
-| `app/src/main/java/com/fleetpulse/app/data/backup/` | JSON backup v4, legacy import (v1–v4 + web-state), CSV |
-| `app/src/main/java/com/fleetpulse/app/data/prefs/` | DataStore preferences |
-| `app/src/main/java/com/fleetpulse/app/domain/` | Pure calculation, parsing, verification, sample data |
-| `app/src/main/java/com/fleetpulse/app/notifications/` | Daily reminder worker |
-| `app/src/main/java/com/fleetpulse/app/support/` | Central links, UPI URI, report builders, diagnostics, redaction, external intents |
-| `app/src/main/java/com/fleetpulse/app/ui/` | ViewModel, components, theme, screens |
-| `app/src/test/java/` | JVM tests |
-| `app/schemas/` | Exported Room schemas; tracked |
-| `docs/` | Architecture, calculation, schema, release, user documentation |
-| `reference/FleetPulse-v4.html` | Legacy prototype; not built or shipped |
+| `ui/MainActivity.kt` | Single activity, edge-to-edge Compose shell, bottom navigation, Quick Entry speed dial, onboarding gate, single wizard host where applicable |
+| `ui/MainViewModel.kt` | Combines repository flows into `UiSnapshot` (`EngineState` + `EvalResult` + filter); owns full-dataset validation, import previews and one-shot messages |
+| `ui/screens/`, `ui/components/`, `ui/theme/` | Immutable-state screens, shared cards/fields/charts, Material 3 theme; screens never open the database directly |
+| `domain/` | Pure Kotlin (no Android imports): `CalcEngine`, `PetrolPricing`, `NumberText`, `TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, `ReferenceSpecs`, `ReferenceRelink`, `VehicleConfigImport`, `UsageImport`, `BatterySoc`, `VehicleSpecs`, `EntryDefaults`, `SampleData`, `VerificationSuite` |
+| `data/db/` | Room entities/DAOs and `FleetDatabase`; migrations `MIGRATION_1_2` … `MIGRATION_7_8` |
+| `data/repo/` | `FleetRepository` reactive state, transactional restore, sample-data load/remove; `VehicleCatalogSearch`; `VehicleReferenceRepository` |
+| `data/backup/` | `BackupManager` JSON backup build/parse, legacy import, null-semantics preservation, CSV export text |
+| `data/prefs/` | `AppPreferences` DataStore keys (theme, onboarding/chip state, filters, notifications, last entry/vehicle, notified reminders) |
+| `data/update/` | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository`: throttled, validated latest-stable-release check |
+| `notifications/` | `ReminderWorker`: daily local WorkManager maintenance check, signature dedupe, notification actions |
+| `support/` | `SupportConfig` central verified links/UPI/email, report/email builders, diagnostics logger/redactor, permission-free intents |
 
-## Code style
+### Data flow and storage facts
+
+- Room is the source of truth; DAO `Flow`s combine into `FleetRepository.state`, `MainViewModel` evaluates it with `CalcEngine.evaluate`, and screens render the resulting snapshot. Writes return to Room and re-render only from the next emission.
+- Backups are previewed before any write; confirmed restore replaces all tables in one `withTransaction`. Missing/null nullable fields restore as `null` (never `0.0`); see the null-semantics contract in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
+- **Current `main` storage:** Room schema **v8** with 9 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`); backup JSON **v7** reading versions 1–7 plus legacy v4 web-state. The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial) are not in the v5.6.0 APK.
+- Network use is deliberately narrow: optional vehicle-reference HTTPS GETs from `raw.githubusercontent.com` and an optional latest-stable-release metadata GET from `api.github.com`; both are offline-safe, anonymous, and never carry user data. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
+- WorkManager runs the daily local reminder worker and contributes local scheduling permissions only. There is no backend, analytics, or automatic crash upload.
+
+## Code style and conventions
 
 - Kotlin official style, 4-space indentation, trailing commas where the surrounding code uses them.
 - Keep Compose functions small and stateless where practical. Pass data and callbacks down; do not open the database in a screen.
 - Use Material 3 theme colours and existing components. Avoid hard-coded colours except the defined vehicle palette.
-- Keep user-facing strings explicit and honest. If a value is unavailable, show `—` or a labelled unavailable state, not `0`.
-- Do not introduce `INTERNET`, analytics, ads, or a network SDK.
-- Keep external destinations in `support/SupportConfig.kt`; never scatter unverified URLs, UPI IDs, email addresses, or payment links through screens. Optional values stay null and the UI hides them. `SUPPORT_EMAIL` is the verified public support mailbox.
+- Keep user-facing strings explicit and honest. If a value is unavailable, show `—` or a labelled unavailable state, not `0`. State the basis (Verified, Provisional, Measured, Estimated, Actual, Rated) whenever it affects a number.
+- Preserve the pure-Kotlin boundary of `domain/`: it must not import Android classes. New formulas/rules belong there with tests.
+- Do not add network calls beyond the two documented optional checks, and never add analytics, ads, crash-reporting SDKs, or payment verification SDKs/backends. Do not add automatic diagnostic upload; reports stay previewed and consent-gated.
+- Keep external destinations and verified values in `support/SupportConfig.kt`; never scatter unverified URLs, UPI IDs, email addresses, or payment links through screens. Optional values stay `null` and the UI hides them. `SUPPORT_EMAIL` is the verified public support mailbox.
 - Do not add a dependency for something the standard library or existing Compose/Room APIs can do.
-- Never add automatic diagnostic upload, a crash-reporting SDK, or payment verification logic. Reports must remain previewed and consent-gated.
-- Preserve the calculation engine's pure-Kotlin boundary. It must not import Android classes.
-- Add KDoc for non-obvious formulas and state-machine transitions.
-- Update the relevant docs when behaviour changes.
+- Add KDoc for non-obvious formulas and state-machine transitions. Update the affected docs listed in [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md) when behaviour changes.
 
 ## Testing
 
@@ -124,21 +188,22 @@ The JVM suite is the main safety net:
 ./gradlew :app:testDebugUnitTest
 ```
 
-Test suites:
+Current `main` has **326 tests in 34 files** (verified 2026-12-22); the v5.6.0 release had 254 tests in 26 files, the 5.5.0 release had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 
-- `CalcEngineTest` — workbook parity, full-to-full boundaries, eligibility, battery wear, maintenance, tariffs, calibration, periods.
-- `BackupManagerTest` — JSON v4 round-trip, legacy import (v1–v4 + web-state), null-semantics, eligibility defaults, rejection of malformed input.
-- `BreakEvenTest` — break-even planning arithmetic, missing-input naming, not-viable guards, tariff resolution.
-- `TariffCoverageTest` — tariff coverage warnings mirroring the per-entry lookup.
-- `CalibrationImportTest`, `CalibrationTemplatesTest` — import cleaning rules and standard template curves.
-- `NumberTextTest` — editable-number parsing/formatting.
-- `PetrolPricingTest` — two-of-three formulas and zero/non-finite input.
-- `VerificationSuiteTest` — all in-app verification cases pass.
-- `FeedbackSupportTest` — central link/UPI/email config, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, categories, and redaction.
-- `VehicleCatalogSearchTest` — normalisation, token matching, ranking, and manufacturer filtering against the bundled reference indexes.
-- `VehicleReferenceRepositoryTest` — parser and cache behaviour for bundled reference assets.
+Test areas:
 
-Counts per suite are listed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md); the CHANGELOG's Verification sections record the total as of each release (200 in the 5.5.0 release; 141 at v5.4.0).
+- **Calculation and domain:** `CalcEngineTest` (workbook parity, full-to-full state machine, eligibility, battery wear, maintenance, tariffs, calibration, periods), `BreakEvenTest`, `TripEstimatorTest`, `BatterySocTest`, `RideOnlyExclusionTest`, `Chunk2InsightsTest` (SoH, reserve mileage, low-efficiency hint, next-event reliability, break-even), `VehicleSpecsTest`, `TariffCoverageTest`, `TariffPrefillTest`, `EntryDefaultsTest`, `ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `VehicleConfigImportTest`, `UsageImportTest`, `PetrolPricingTest`, `NumberTextTest`, `VerificationSuiteTest`.
+- **Backup/storage:** `BackupManagerTest`, `BackupV7Test`, `MaintenanceCategoryTest`.
+- **Reference/update/support/UI logic:** `VehicleCatalogSearchTest`, `VehicleReferenceRepositoryTest`, `AppVersionTest`, `UpdateMetadataParserTest`, `AppUpdateRepositoryTest`, `FeedbackSupportTest`, `CalibrationImportTest`, `CalibrationTemplatesTest`, `AiCalibrationPromptTest`, `DashboardPresentationTest`, `WizardStepNavigationTest`, `QuickEntryDialTest`.
+
+Instrumented tests live in `app/src/androidTest/` and currently contain `data/db/MigrationTest.kt` (2 tests: the v7→v8 migration and the v6→v8 chain, validated against exported `8.json`). Run them with:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest
+```
+
+They require a connected device or emulator and are not part of `scripts/verify.sh` or the current JVM-only Android CI workflow. See [VERIFICATION.md](VERIFICATION.md) for what has actually been run and what remains device-only.
 
 When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests; the bundled reference indexes are seed data and are fine for search tests.
 
@@ -146,36 +211,33 @@ When changing a feedback report or email draft, update `FeedbackSupportTest` and
 
 When changing backup JSON, test both:
 
-1. a v2 round-trip; and
+1. a round-trip of the current format version; and
 2. a legacy payload without the new field.
-
-When changing the database schema, see [Schema changes](#schema-changes).
 
 ## Schema changes
 
+The database is at schema version 8 on current `main`; exported schemas under `app/schemas/` cover versions 1–8 and are tracked source. Never use destructive migration on upgrade; destructive fallback is configured only for downgrade.
+
 1. Change the entity/DAO.
-2. Increment `@Database(version = ...)`.
-3. Add a `Migration(old, new)` with explicit SQL.
-4. Register it in `FleetPulseApp`.
-5. Run `./gradlew :app:kspDebugKotlin` or a normal build to export the new schema.
-6. Commit the new `app/schemas/.../<version>.json`.
-7. Add a migration test with `MigrationTestHelper` (recommended; not yet present).
-8. Update [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and the backup notes.
-9. Never use destructive migration on upgrade. Destructive fallback is only configured for downgrade.
+2. Increment `@Database(version = ...)` in `FleetDatabase`.
+3. Add a `Migration(old, new)` with explicit additive SQL.
+4. Register it in `FleetPulseApp` (`addMigrations(...)`).
+5. Run `./gradlew :app:kspDebugKotlin` or a normal build to export the new schema JSON.
+6. Commit the new `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/<version>.json`.
+7. Add/extend a migration test in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` using `MigrationTestHelper` (currently covers v7→v8 and v6→v8).
+8. Update [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md), [ARCHITECTURE.md](ARCHITECTURE.md), and backup notes if fields change.
+9. Verify exported schema identity and run `./gradlew :app:connectedDebugAndroidTest` on a device/emulator when available.
 
 ## Backup format changes
 
-The current format is `"format": "fleetpulse-backup"`, `"version": 4`
-(`BackupManager.VERSION = 4`); the reader accepts versions 1–4 plus the legacy
-FleetPulse v4 web-state. Format details and the null-semantics contract:
-[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+Current `main` writes `"format": "fleetpulse-backup"`, `"version": 7` (`BackupManager.VERSION = 7`). The reader accepts native versions 1–7 plus the legacy FleetPulse v4 web-state JSON. The published v5.6.0 tag wrote version 6 and read versions 1–6. Format sections and null-semantics contract: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 - Keep old files importable. If a field is optional, default it on import.
-- Preserve the null semantics: absent/`null` restores as `null`, never `0.0` or `""` — new nullable fields need the same treatment and tests.
+- Preserve null semantics: absent/`null` restores as `null`, never `0.0` or `""`; new nullable fields need the same treatment and tests.
 - Bump `BackupManager.VERSION` only when the change is incompatible or needs explicit versioning.
-- Update `BackupManagerTest` with both new and legacy payloads.
-- Update `README.md`, [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [USER_GUIDE.md](USER_GUIDE.md).
-- `BackupManager` writes an `"app"` label with the current Android version. Keep it in sync with `versionName`.
+- Update `BackupManagerTest` / `BackupV7Test` with both current-format and legacy payloads.
+- Update [README.md](../README.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [USER_GUIDE.md](USER_GUIDE.md) if the user-visible format documentation changes.
+- `BackupManager` writes an `"app"` label from `BuildInfo.VERSION_NAME`. Keep it in sync automatically; do not hardcode a version string.
 
 ## UI and IME changes
 
@@ -188,84 +250,30 @@ The app is edge-to-edge. Keep these rules:
 - Do not use `Modifier.imePadding()` in multiple nested containers; it causes double padding.
 - Test the form with the keyboard open on a small screen.
 
-The current environment has no Android runtime, so IME changes are compile- and lint-verified only. A device pass is required before claiming visual success.
+No emulator is available in this phone-hosted environment; use targeted smoke tests on the connected POCO F5 over ADB (see [AGENTS.md](../AGENTS.md) and [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing)). Compile/lint or smoke testing alone does not replace the full IME/manual checklist.
 
 ## Manual device testing
 
-When a device or emulator is available:
-
-1. Install the debug APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-2. Complete onboarding once clean; replay it from Settings and complete it again with sample data if needed.
-3. Check Dashboard filters and period changes.
-4. Add an EV charge in meter mode and voltage mode.
-5. Add a petrol refill with each pair of the two-of-three inputs.
-6. Add a partial charge/refill and verify it does not produce independent mileage.
-7. Toggle `Include this entry for mileage estimation` and verify the denominator and boundary behaviour.
-8. Edit and delete usage records.
-9. Add a vehicle through all three paths: global search, category browse, and manual entry. Confirm empty categories offer the manual and change-category escapes, changing manufacturer clears the model and disables Next, EV wear defaults are prefilled, validation messages scroll into view, and the footer stays above the keyboard. Then edit/archive/restore a vehicle and try deleting the last vehicle.
-10. Add maintenance with date and km reminders; verify Overdue/Due Soon/Completed.
-11. Enable notifications; wait for or trigger the worker; verify the notification opens Maintenance.
-12. Export a JSON backup, modify the dataset, import, and confirm the preview and transactional restore.
-13. Export both CSV files.
-14. Remove sample data and verify genuine records survive.
-15. Run the in-app Calculation Verification screen.
-16. Open every long form with the keyboard and check the focused field remains visible.
-17. Check light/dark/system themes and a small screen.
-18. Open **More → Feedback & Support** and check every action; project links are in **More → About FleetPulse**.
-19. Create a bug report with only a category; verify diagnostics are filled in automatically and no vehicle/odometer/expense values appear.
-20. Disable each diagnostic toggle and verify the preview omits that section.
-21. Verify the consent checkbox is required before GitHub/email/share/copy; cancel and confirm no external app opens.
-22. Open the GitHub URL and confirm it is prefilled; do not treat the browser opening as a submitted issue.
-23. Use Share and Copy; confirm the clipboard text matches the preview.
-24. Open contextual bug icons from Dashboard, Usage Log, Analysis, Maintenance, and Quick Entry; confirm only the screen label is prefilled.
-25. On **Support FleetPulse**, copy the UPI ID, scan the QR with another device, open the UPI chooser, and confirm the thank-you dialog does not claim payment success. Test with one, several, and no UPI apps; confirm the copy/share fallback appears when no handler exists.
-26. Verify Buy Me a Coffee opens externally and GitHub Sponsors is hidden while unconfigured.
-27. Open **More → About FleetPulse** and check every project link, the version/build details, and the offline-only description.
-28. Open **More → Feedback & Support → Email Feedback & Support**. Test Bug, Improvement, and General Feedback drafts; confirm the recipient, subject, diagnostics toggles, consent gate, and mailto chooser. With no email app, confirm Copy email, Share draft, and Copy support address work.
-29. Confirm no email is sent automatically and no screen claims delivery after returning from an email app.
-
-## Device testing and screenshots
-
-Screenshots must come from the real app. Do not create mockups or label a web prototype screenshot as the Android UI. The committed set under `docs/screenshots/` was captured on the POCO F5 using the synthetic `[SAMPLE]` dataset: the Dashboard and Analysis images are from the 5.6.0 development build (2026-12-12), the rest from the release-signed 5.5.0 build. A Robolectric/Compose JVM render is not available on this Linux aarch64 host because Robolectric's native runtime does not support that platform; if no device is available, leave a screen out rather than substituting a generated image.
+No emulator is available in this environment; the connected POCO F5 is used for targeted smoke tests, and full runtime acceptance still requires the manual checklist. Install the debug APK and check crash logs:
 
 ```bash
-# Start the app on the connected device first
-./scripts/capture-screenshots.sh docs/screenshots
-
-# Or capture the current screen non-interactively
-./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png
+adb -s 127.0.0.1:5555 logcat -c
+adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s 127.0.0.1:5555 shell monkey -p com.fleetpulse.app \
+  -c android.intent.category.LAUNCHER 1
+sleep 3
+adb -s 127.0.0.1:5555 logcat -d -s AndroidRuntime:E '*:F'
 ```
 
-The helper uses `adb exec-out screencap -p` and writes:
-
-- `01-dashboard.png`
-- `02-vehicles.png`
-- `03-usage-log.png`
-- `04-usage-detail.png`
-- `05-add-usage.png`
-- `06-maintenance.png`
-- `07-analysis.png`
-- `08-trip-estimate.png`
-- `09-vehicle-setup.png`
-- `10-calibration.png`
-- `11-settings.png`
-- `12-data-management.png`
-- `13-feedback-hub.png`
-- `14-bug-report.png`
-- `15-about.png`
-- `16-verification.png`
-
-Navigate to each screen before capturing the corresponding file, or drive the UI with `adb shell input` and use `--shot`. Turn off window, transition, and animator animations and Do Not Disturb for a clean status bar, then restore them afterwards. Review every image for names, registration numbers, notes, and notifications before committing.
-
-Downscale the raw 1080 px captures to **540 px wide** and recompress so each PNG stays under 250 KB (the committed set used Pillow's LANCZOS resize with PNG `optimize=True`). Keep the aspect ratio and do not crop, annotate, or retouch the UI.
+The full device/manual checklist (first run and onboarding, EV/petrol entry paths, calculation quality, maintenance and notifications, backup/CSV, calibration, reference catalogue, feedback/support flows, accessibility and themes) and the genuine-screenshot capture/downscale procedure are in [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing). Results and any unresolved gaps should be recorded in the task ledger and in the changelog Verification section for a release.
 
 ## Debugging
 
-- Use Android Studio's Logcat for runtime issues.
-- There is no analytics and no remote logging. The only network use is the optional vehicle-reference update check (see [PRIVACY.md](../PRIVACY.md)).
-- To inspect the database on a debug build, use Android Studio's Database Inspector or `adb exec-out run-as com.fleetpulse.app cat databases/fleetpulse.db > /tmp/fleetpulse.db`. Treat the extracted database as personal data and delete it afterwards.
-- To inspect DataStore, use the Device File Explorer under `files/datastore/`.
-- To reset the app, clear app storage or uninstall/reinstall. This deletes the local database and preferences.
+- Use `adb logcat` (or Android Studio's Logcat when available) for runtime issues.
+- There is no analytics and no remote logging. The only network use is the optional vehicle-reference update check and latest-stable-release check (see [PRIVACY.md](../PRIVACY.md)).
+- To inspect the database on a debug build, use `adb exec-out run-as com.fleetpulse.app cat databases/fleetpulse.db > /tmp/fleetpulse.db` (or Android Studio's Database Inspector). Treat the extracted database as personal data and delete it afterwards.
+- To inspect DataStore, use the Device File Explorer under `files/datastore/` or `adb exec-out run-as com.fleetpulse.app cat files/datastore/fleetpulse_prefs.preferences_pb`.
+- To reset the app, clear app storage or uninstall/reinstall. This deletes the local database and preferences; export a backup first if the data matters.
 
 ## Common problems
 
@@ -283,7 +291,7 @@ Raise memory in your user-level `~/.gradle/gradle.properties` or stop other buil
 
 ### Tests pass but the UI is untested
 
-The JVM suite does not exercise Compose, Room integration, SAF pickers, notifications, or IME behaviour. Those need an emulator or device.
+The JVM suite does not exercise Compose rendering, Room integration, SAF pickers, notifications, or IME behaviour. Those need an emulator or device; see [VERIFICATION.md](VERIFICATION.md) for the device requirements and deferred checks.
 
 ### The release build is unsigned
 
@@ -298,13 +306,14 @@ This is expected when signing environment variables are absent. See [RELEASE_PRO
 Also:
 
 - Review `git diff` for accidental personal data, generated files, and secrets.
-- Update tests and docs.
-- Keep the change focused.
+- Update tests and the affected docs listed in [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md).
+- Keep the change focused; stage explicit paths only.
 - Follow [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Vehicle Reference Database
 
-- The dataset lives in `vehicle-reference/`.
-- Run `python3 vehicle-reference/scripts/validate_database.py` after adding a batch.
-- The app reads `SupportConfig.VEHICLE_REFERENCE_BASE_URL`; do not hardcode URLs in screens.
-- Add new vehicles by adding JSON records to the appropriate `indexes/` and `vehicles/` files, then updating `manifest.json` and validation if needed.
+- The dataset lives in `vehicle-reference/` (manifest `v1.3.0-batch4`: 131 records, 41 manufacturers, 455 sources, 8 categories at the 2026-12-22 check; verify `manifest.json` before quoting counts).
+- The Gradle `syncVehicleReferenceAssets` task mirrors `vehicle-reference/` into `app/src/main/assets/vehicle-reference/` before asset merging; CI runs `validate_database.py` on both copies and `diff -r vehicle-reference app/src/main/assets/vehicle-reference`.
+- Run `python3 vehicle-reference/scripts/validate_database.py` after adding a batch, then commit the matching asset mirror (or let the build sync it).
+- The app reads `SupportConfig.VEHICLE_REFERENCE_BASE_URL`; do not hardcode URLs in screens. Only schema version `1.0.0` is accepted for remote updates; offline/bundled data remains the fallback.
+- Dataset structure, batch workflow, and validation details: [VEHICLE_REFERENCE_DEVELOPMENT.md](VEHICLE_REFERENCE_DEVELOPMENT.md) and [vehicle-reference/README.md](../vehicle-reference/README.md).
