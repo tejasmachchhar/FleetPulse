@@ -376,6 +376,38 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261221-CHUNK4 — AI-first vehicle addition & configuration import (Chunk 4)
+- **Agent/session:** OpenCode Mobile session (Chunk 4 implementation)
+- **Status:** Completed
+- **Started:** 2026-12-21 (UTC)
+- **Completed:** 2026-12-22 (UTC)
+- **Branch:** `main`
+- **Base commit:** `593d465332ecbcd047e74d3388e67eb0fcf3192d`
+- **Files in scope:**
+  - new: `app/src/main/java/com/fleetpulse/app/domain/VehicleConfigImport.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/AiVehicleSetupScreen.kt`
+  - update: `app/src/main/java/com/fleetpulse/app/ui/screens/VehicleSetupWizard.kt`
+    (AI-first entry card + manual fallback prefill/state preservation)
+  - tests: new `app/src/test/java/com/fleetpulse/app/domain/VehicleConfigImportTest.kt`
+  - docs: `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`,
+    `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/VEHICLE_CONFIG_IMPORT.md`
+    (schema/flow contract), `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** Chunk 4 only — make AI-assisted vehicle setup the primary Add
+  Vehicle path with minimal optional inputs, a schema-derived copyable prompt,
+  paste/.json file input parsed locally, strict validation and editable review,
+  duplicate confirmation, and an always-available manual fallback that preserves
+  entered information. No in-app AI/API calls, no automatic external
+  transmission, no new keys/credentials, no schema migration.
+- **Depends on:** `AGENT-20261212-CHUNK3` (completed) — no Chunk 5 work.
+- **Latest commit:** `ef4aca3` — `feat(vehicle-setup): add AI-first vehicle addition and config import`; this ledger update is a separate docs commit
+- **Tests/verification:**
+  - `./gradlew :app:testDebugUnitTest` — 33 files / 321 tests, 0 failures (new `VehicleConfigImportTest` 24 tests)
+  - `./gradlew :app:assembleDebug` — success
+  - `./gradlew :app:lintDebug` — success
+  - Device (`127.0.0.1:5555`) after `install -r`: clean launch, no FATAL/ANR. Find showed the `Recommended · Add with AI research` card above the preserved catalogue/manual options; entering a clue (`SmokeTestScooter`) updated the generated prompt (schema/version/enums/spec keys + clue shown); Copy prompt showed the copied confirmation; invalid pasted JSON showed the single-object error; a pushed `.json` opened through the system document picker and parsed into the editable review with `Imported · Verified`, `Imported · Estimated` and `Unknown` labels; Save on a matching vehicle opened the `Possible duplicate vehicle` dialog naming Demo EV 1 and Cancel left data unchanged; Manual fallback opened Details prefilled with `SmokeTestScooter`, and returning to Find → AI restored the entered clue. Screenshot: `.opencode/screenshots/latest.png`.
+- **Docs updated:** `CHANGELOG.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/VEHICLE_CONFIG_IMPORT.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** No DB/backup migration was required; imported values use existing `Vehicle` columns plus canonical `referenceRawJson`. There is no in-app AI API, network call, account or key. Device smoke deliberately canceled at duplicate confirmation rather than adding/saving a test vehicle, so final persistence was verified through the JVM mapping/validation tests and the existing `saveVehicle` path; no new instrumented tests were added.
+
 ### AGENT-20261212-CHUNK3 — Maintenance & vehicle configuration (Chunk 3)
 - **Agent/session:** OpenCode Mobile session (Chunk 3 implementation)
 - **Status:** Completed
