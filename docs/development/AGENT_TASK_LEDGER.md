@@ -376,6 +376,32 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261223-AUTH-01 — Release 1: Firebase foundation & optional Google sign-in
+- **Agent/session:** OpenCode Mobile session (Release 1 Firebase/auth implementation)
+- **Status:** Completed
+- **Started:** 2026-12-23 (UTC)
+- **Completed:** 2026-12-23 (UTC)
+- **Branch:** `main`
+- **Base commit:** `7df0d16c8d9dc2692f0e42d1cf93b190c01c801e`
+- **Files in scope:**
+  - build: `build.gradle.kts`, `app/build.gradle.kts`, `.gitignore`
+  - new Firebase/security config: `firestore.rules`, `firestore.indexes.json`, `firebase.json`
+  - new auth package: `app/src/main/java/com/fleetpulse/app/auth/**`
+  - cloud abstraction: `app/src/main/java/com/fleetpulse/app/data/cloud/**`
+  - app shell / DI: `FleetPulseApp.kt`, `MainViewModel.kt`, `MainActivity.kt`, `app/src/main/AndroidManifest.xml` (comments only)
+  - UI: new `ui/screens/AccountScreen.kt`, `MoreScreen.kt`, small copy updates in `AboutScreen.kt`
+  - tests: new `app/src/test/java/com/fleetpulse/app/auth/AuthFoundationTest.kt`, `FirebaseAuthRepositoryTest.kt`
+  - docs: new `docs/FIREBASE_SETUP.md`, `docs/development/RELEASE1_ARCHITECTURE_REPORT.md`; updates to `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/VEHICLE_CONFIG_IMPORT.md`, `docs/DATABASE_SCHEMA.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/DECISION_LOG.md`, `PRIVACY.md`, `README.md`, `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, this ledger
+- **Objective:** Release 1 only — add official Firebase Android foundation (Auth + Firestore dependency/config/rules), optional Credential Manager Google sign-in on a dedicated Account screen with Continue without account, guest-mode preservation, safe local-data link metadata, sign-out, session observation, reauth-aware account deletion with cloud-cleanup ordering, and JVM tests using test doubles. No cloud sync, Firestore writes, or multi-user sharing in this release.
+- **Depends on:** —
+- **Latest commit:** `443c176` — `feat(auth): optional Google sign-in and Firebase foundation (Release 1)` (this ledger completion recorded in a follow-up docs commit).
+- **Tests/verification:**
+  - `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` — BUILD SUCCESSFUL; 346 JVM tests across 36 files (20 new auth tests), 0 failures/errors; lint 0 errors, 29 warnings; debug APK built.
+  - Unconfigured guest-only device smoke on POCO F5 via `127.0.0.1:5555`: installed over existing data with `adb install -r`, launched app, opened **More → Account**, verified “Google sign-in not configured” / “Continue without an account”, returned to More, no `FATAL EXCEPTION`/ANR. Local DB counts unchanged before/after (vehicles 9, usage 16, maintenance 12, schedules 0, price history 5, calibration 42, reserve 0, settings 1) and vehicle IDs `Vh1`–`Vh9` preserved.
+  - Documentation validation: relative links resolve; referenced paths/symbols checked; missing `app/google-services.json` intentional and confirmed gitignored.
+- **Docs updated:** `README.md`, `PRIVACY.md`, `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`, `docs/FEATURE_REGISTRY.md`, `docs/USER_GUIDE.md`, `docs/VEHICLE_CONFIG_IMPORT.md`, `docs/VERIFICATION.md`, `docs/FIREBASE_SETUP.md` (new), `docs/development/DECISION_LOG.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/RELEASE1_ARCHITECTURE_REPORT.md` (new), this ledger.
+- **Outstanding risks / notes:** `app/google-services.json` is absent and must be supplied from the user's Firebase project (not fabricated); `app/build.gradle.kts` stays guest-only via conditional Google Services plugin and unconfigured auth fallback. Real Google sign-in, persisted session restore, reauthentication/account deletion against Firebase, and deployment of `firestore.rules` are **not runtime-verified** until config exists; follow `docs/FIREBASE_SETUP.md` and its section 6 checklist. Release 1 has no cloud sync and no production release was made.
+
 ### AGENT-20261222-CHUNK6 — README, screenshots & documentation restructuring (Chunk 6)
 - **Agent/session:** OpenCode Mobile session (Chunk 6 documentation)
 - **Status:** Completed
