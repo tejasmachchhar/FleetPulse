@@ -6,11 +6,11 @@ FleetPulse is an offline-first Android application. This policy describes what t
 
 ## Summary
 
-- FleetPulse works fully offline in **guest mode** and never requires an account. Optional Google sign-in is available only in builds that include a Firebase project configuration; this release enables sign-in and account management, **not cloud sync**.
-- Vehicle, usage, maintenance, tariff, calibration, settings, and backup data stay in the app's private local storage, whether or not you sign in.
+- FleetPulse works fully offline in **guest mode** and never requires an account. Optional Google sign-in and personal cloud sync are available only in builds that include a Firebase project configuration; guest mode and unconfigured builds perform no Firestore reads or writes.
+- Vehicle, usage, maintenance, tariff, calibration, settings, and backup data stay primarily in the app's private local storage, whether or not you sign in. Room remains the local source of truth.
 - If you choose **Sign in with Google**, Google and Firebase Authentication process your Google account identity. FleetPulse uses only your Firebase UID, display name, and email to show the signed-in account; it never sees or stores your Google password, and its own code does not log authentication tokens.
-- Firestore is included as a foundation for a future release with restrictive owner-only rules. Release 1 performs **no Firestore reads or writes** and uploads no vehicle data.
-- Apart from optional Google sign-in when you tap it, FleetPulse's network uses are an optional, anonymous download of vehicle-reference database files and an optional check for the latest stable app release, both from this project's public GitHub repository.
+- If you are signed in to a configured build, keep cloud sync enabled, and confirm the initial upload/download/merge decision, FleetPulse uploads selected personal records (vehicles, usage/charging/fuel entries, maintenance records/schedules, tariffs, calibration points, reserve readings, and settings) to Cloud Firestore under `/users/{your UID}/...`. Bundled vehicle reference data, sample demo rows, local diagnostics, backups/CSV files, and account tokens are never uploaded. Restrictive owner-only Security Rules protect the data.
+- Apart from optional Google sign-in and personal Firestore sync when you enable them in a configured build, FleetPulse's network uses are an optional, anonymous download of vehicle-reference database files and an optional check for the latest stable app release, both from this project's public GitHub repository.
 - Backups and CSV exports leave the app only when **you** choose a destination through Android's system file picker.
 - Feedback reports are prepared locally. The exact text is previewed, optional diagnostics can be removed, and nothing is sent until you choose GitHub, an email app, the Android share sheet, or copy and confirm consent.
 - Local diagnostics are capped, rotated, and never uploaded automatically.
@@ -40,22 +40,23 @@ If this build includes Firebase configuration and you choose **More → Account 
 - a Google ID token during sign-in, passed directly to Firebase Authentication and not stored by FleetPulse's own code;
 - the Firebase Authentication session that Firebase's Android SDK persists locally so the optional session can be restored after a restart.
 
-In the app's DataStore, FleetPulse also records only an opaque `linked_account_uid` for the signed-in account and a random `local_dataset_id` used for future sync planning. It does not copy your email, Google password, or authentication tokens into its DataStore or diagnostics log. Firebase Authentication's own local SDK storage holds the session credentials according to Firebase's behavior.
+In the app's DataStore, FleetPulse also records an opaque `linked_account_uid` for the signed-in account, a random `local_dataset_id`, and (when sync is used) a sync-enabled preference plus per-UID setup/last-sync timestamps and incremental cursors. It does not copy your email, Google password, or authentication tokens into its DataStore or diagnostics log. Firebase Authentication's own local SDK storage holds the session credentials according to Firebase's behavior.
 
 If Google sign-in is not configured in the build, no account information is collected and the Account screen stays guest-only.
 
 ## Where data is stored
 
-- The main dataset is stored in a Room database named `fleetpulse.db` in the app's private internal storage.
-- UI/onboarding/account-link preferences are stored in AndroidX DataStore under the app's private files.
+- The main dataset is stored in a Room database named `fleetpulse.db` in the app's private internal storage. Release 2 adds a local `sync_records` table holding sync IDs, ownership UIDs, timestamps/authors, sync state, tombstones, revisions, and last-synced payload bases.
+- UI/onboarding/account-link/sync-cursor preferences are stored in AndroidX DataStore under the app's private files.
 - No FleetPulse server receives the vehicle dataset. The app has no FleetPulse backend.
-- No vehicle data is uploaded to Firebase or Firestore in Release 1. Optional Firebase Authentication processing occurs only when you sign in with Google; Firebase's privacy and security terms govern that service.
+- In a configured build where you sign in and enable sync, selected personal records are uploaded to your own Firebase Cloud Firestore project under `/users/{your UID}/<collection>/<docId>`. The same records are downloaded to your other signed-in devices. Guest mode and unconfigured builds never read or write Firestore. Firebase/Google's privacy and security terms govern Firestore and Authentication.
+- Sync uses a stable random record ID (`syncId`) as the document ID; records carry owner UID, timestamps/authors, payload, schema version, revision, content hash, and a per-install random `deviceId` (not a hardware identifier). Deleted records leave a tombstone document with an empty payload and metadata. See [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
 
-The database is not encrypted with a separate app password. It relies on the Android app sandbox and the device's storage encryption. A rooted device or a full device backup could expose app-private data, as with most local Android apps.
+The database is not encrypted with a separate app password. It relies on the Android app sandbox and the device's storage encryption. A rooted device or a full device backup could expose app-private data, as with most local Android apps. Room is one device-level database, not a per-account encrypted vault: after sign-out or account switching, local rows remain in app-private storage. While a different account is signed in, rows owned by another account are hidden from the UI, snapshots, and backups, and guest mode sees the device's local rows; the singleton settings row is shared device-wide. Clearing app storage or uninstalling deletes all local rows and sync metadata.
 
 ## Network access
 
-The Android app declares the `INTERNET` permission for three optional purposes: vehicle-reference database updates, app-release checks, and Google account sign-in when the build includes Firebase configuration and you choose to sign in.
+The Android app declares the `INTERNET` permission for optional purposes: vehicle-reference database updates, app-release checks, Google account sign-in when the build includes Firebase configuration and you choose to sign in, and personal Firestore sync when you are signed in with sync enabled.
 
 **Google sign-in (optional).** When configured and you tap **Sign in with Google**, Android Credential Manager and Google Play services obtain a Google ID token from Google, and Firebase Authentication verifies it with Google's servers. The request carries your selected Google account identity and authentication data to Google/Firebase; it does **not** carry your FleetPulse vehicle, usage, maintenance, calibration, or backup data. If you cancel, stay in guest mode, or use a build without Firebase configuration, no sign-in request is made. Signing out, signing in again, account session restoration/refresh, and the fresh verification required for account deletion also contact Google/Firebase Authentication. FleetPulse uses only the Google provider; it has no email/password sign-in.
 
@@ -70,13 +71,13 @@ The vehicle-reference and release-check requests:
 - never upload any of your data;
 - are skipped entirely when the device is offline, in which case the bundled dataset and every app feature keep working unchanged.
 
-**Firestore foundation (no sync in Release 1).** The app includes the Cloud Firestore SDK and a restrictive security-rules file (`firestore.rules`) that denies all access except an authenticated owner's future `/users/{uid}/...` data. No collection is publicly writable. Release 1 does not initialize sync, read from Firestore, or write any document; vehicles and other records are never uploaded to Firestore in this release. Account deletion includes a cloud-data-cleanup boundary before deleting the Firebase user; because Release 1 uploads nothing, the cleaner currently clears no cloud data.
+**Personal Firestore sync (Release 2).** In configured builds, after you sign in, keep sync enabled, and resolve the first local/cloud decision, the app reads and writes your own documents under `/users/{uid}/...` in your Firebase project's Cloud Firestore. It uploads only the selected personal records listed above and the sync envelope metadata; bundled reference data, sample rows, diagnostics, backups/CSV files, and account credentials are never sent. `firestore.rules` enforces default deny, owner-only authenticated paths, strict payload/envelope validation, revision increments, and tombstone rules; no collection is publicly writable. Sync status/errors appear on the Account screen; temporary failures retry with backoff through WorkManager, and foreground Firestore observers run only while the app UI is started. Guest mode performs no Firestore reads or writes. Account deletion hard-deletes the `/users/{uid}` document tree with the Firestore cleaner before deleting the Firebase user.
 
 The app does not use:
 
 - analytics or crash reporting;
 - advertising or attribution SDKs;
-- cloud vehicle storage or synchronization in Release 1;
+- multi-user/vehicle sharing or shared-fleet access;
 - remote push notifications (notifications are local WorkManager reminders);
 - location services;
 - remote logging.
@@ -135,9 +136,9 @@ The review dialog shows the exact report. A checkbox must be ticked before the G
 | Permission | Why |
 |---|---|
 | `POST_NOTIFICATIONS` (Android 13+) | Optional local service reminders. You can deny it and use the app without notifications. |
-| `INTERNET` | Optional vehicle-reference updates, latest-stable-release metadata check, and optional Google sign-in when configured and chosen. Local features work offline. |
-| WorkManager merged permissions | Schedule and run the local daily reminder check. |
-| Google sign-in library merged permissions/components | Credential Manager / Firebase Authentication / Play services sign-in. See the paragraph above; no vehicle data is sent. |
+| `INTERNET` | Optional vehicle-reference updates, latest-stable-release metadata check, optional Google sign-in, and optional personal Firestore sync when configured and enabled. Local features work offline. |
+| WorkManager merged permissions | Schedule and run the local daily reminder check and optional network-constrained sync/retry work. |
+| Google sign-in/sync library merged permissions/components | Credential Manager / Firebase Authentication / Firestore / Play services sign-in and sync. See above; vehicle data is sent to Firestore only in configured, signed-in builds with sync enabled. |
 
 The app does not request runtime location, camera, microphone, contacts, SMS, call logs, or broad storage permissions. Backup/export uses Android's Storage Access Framework, which lets you choose a file and destination without granting broad storage access. Google sign-in/credential libraries contribute the normal manifest entries `USE_BIOMETRIC`, `USE_FINGERPRINT`, and `READ_GSERVICES`; FleetPulse's own code does not invoke biometric or fingerprint APIs.
 
@@ -163,14 +164,16 @@ Service reminders are generated locally by WorkManager. A notification may show 
 - Data remains until you delete it in the app, clear the app's storage, or uninstall the app.
 - Deleting a vehicle removes its usage, maintenance, and calibration records through database cascade rules, after confirmation.
 - Removing sample data deletes only records flagged `isSample`; genuine records are preserved.
-- **Signing out** of the optional Google account clears the local account link and Firebase session; it does **not** delete or modify any vehicle, usage, maintenance, calibration, settings, backup, or other local data.
-- **Deleting the optional FleetPulse account** requires fresh Google verification, clears any cloud data owned by that account first through the cleanup boundary (none exists in Release 1 because no sync has uploaded data), then deletes the Firebase Authentication user and local account link. It does **not** delete local FleetPulse data on the device, and it does **not** delete your Google Account. Signing out or deleting the account returns the app to guest mode with local data intact.
+- **Signing out** of the optional Google account clears the local account link, Firebase session, and active sync/listener state; it does **not** delete or modify any vehicle, usage, maintenance, calibration, settings, backup, or other local data. Those rows remain usable in guest mode. While another account is signed in, rows owned by a different account are hidden from UI/snapshots/backups but remain in the device-level Room cache.
+- **Deleting the optional FleetPulse account** requires fresh Google verification, hard-deletes all cloud documents under `/users/{uid}` in Firestore first, then deletes the Firebase Authentication user and local account link, and detaches local sync metadata from the deleted UID. It does **not** delete local FleetPulse data on the device, and it does **not** delete your Google Account. Signing out or deleting the account returns the app to guest mode with local data intact.
+- **Cloud tombstones:** deleting a synced record/vehicle leaves a tombstone document (metadata, empty payload) so other devices learn about the deletion and stale offline devices cannot recreate it. Account deletion removes all cloud documents under the UID, including tombstones. There is no in-app cloud-trash restore UI; JSON backup/restore is the recovery mechanism.
+- **Restoring a backup:** replaced rows that belonged to an account are tombstoned so their cloud copies are deleted by that owner's next sync; restored rows keep supplied stable IDs and are pushed when the active owner syncs.
 - Uninstalling the app deletes the local database and preferences. Android auto-backup is disabled, so they are not restored from Google's backup service.
 - Export a backup before uninstalling if you want to keep the data.
 
 ## Children
 
-FleetPulse is a general-purpose record-keeping tool and is not directed at children. Vehicle and usage records stay local unless the user exports them. Optional Google sign-in is not intended for children and is processed under Google's and Firebase's terms; FleetPulse does not knowingly collect children's personal information or operate a server that collects it.
+FleetPulse is a general-purpose record-keeping tool and is not directed at children. Vehicle and usage records stay local unless the user exports them or enables personal sync. Optional Google sign-in/sync is not intended for children and is processed under Google's and Firebase's terms; FleetPulse does not knowingly collect children's personal information or operate a server that collects it.
 
 ## Third-party components
 
@@ -188,7 +191,7 @@ Do not put personal data in a public issue, pull request, screenshot, log, or te
 
 ## Changes to this policy
 
-Material changes will be documented in the repository and, where appropriate, in `CHANGELOG.md`. The effective date above identifies the current version. FleetPulse has no mailing list, so there is no separate email notification; the optional Google sign-in account is not used to send marketing email.
+Material changes will be documented in the repository and, where appropriate, in `CHANGELOG.md`. The effective date above identifies the current version. FleetPulse has no mailing list, so there is no separate email notification; the optional Google sign-in account is not used to send marketing email. Personal sync in Release 2 is documented in [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
 
 ## Contact
 

@@ -82,7 +82,7 @@ class BackupV7Test {
         val roundTrip = BackupManager.parse(rebuilt).getOrThrow()
         assertEquals(payload.maintenance.first().parts, roundTrip.maintenance.first().parts)
         assertEquals(payload.maintenanceSchedules, roundTrip.maintenanceSchedules)
-        assertEquals(7, JSONObject(rebuilt).getInt("version"))
+        assertEquals(BackupManager.VERSION, JSONObject(rebuilt).getInt("version"))
     }
 
     @Test

@@ -52,3 +52,6 @@ Thumbs.db
 
 # Room schema exports are source and must stay tracked.
 # Do not add app/schemas to this file.
+
+# Firestore rules test dependencies (package.json/lock stay tracked)
+firestore-tests/node_modules/

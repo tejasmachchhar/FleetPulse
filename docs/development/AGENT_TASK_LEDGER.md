@@ -370,6 +370,30 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Register new tasks above this line. -->
 
+### AGENT-20261223-SYNC-01 — Release 2: Personal Cloud Data Synchronization
+- **Agent/session:** OpenCode Mobile session (Release 2 Firestore sync implementation)
+- **Status:** In progress
+- **Started:** 2026-12-23 (UTC)
+- **Branch:** `main`
+- **Base commit:** `66769805a4ee47e33e71890e25d368e2a2626631`
+- **Files in scope:**
+  - schema/sync: `data/db/Entities.kt` (add `SyncRecord`), `FleetDatabase.kt` (v9 migration + sync DAO), `app/schemas/` (9.json), `data/sync/**` (new)
+  - Firestore boundary: `data/cloud/**` (real cleaner + Firestore sync gateway)
+  - repository/backup: `data/repo/FleetRepository.kt`, `data/backup/BackupManager.kt` (sync metadata in backup)
+  - app wiring/UI: `FleetPulseApp.kt`, `MainViewModel.kt`, `MainActivity.kt`, `ui/screens/AccountScreen.kt`, `MoreScreen.kt`, `DataManagementScreen.kt`, `notifications/ReminderWorker.kt` read-only if needed
+  - security/tooling: `firestore.rules`, `firestore.indexes.json`, `firebase.json` (rules tests config)
+  - tests: `app/src/test/java/com/fleetpulse/app/data/sync/**`, auth tests if interfaces extend, `app/src/androidTest/**` migration test, rules tests under `firestore-tests/`
+  - docs: `docs/CLOUD_SYNC.md` (new), `docs/FIREBASE_SETUP.md`, `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`, `PRIVACY.md`, `SECURITY.md`, `CHANGELOG.md`, `README.md`, `docs/development/DECISION_LOG.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** Release 2 only — personal cloud synchronization for Release 1's optional Google account: Room remains local source of truth; documented entity mapping; stable sync IDs and metadata with additive Room v9 migration; initial guest-to-account merge decision; offline pending queue; WorkManager background sync with retry; incremental Firestore pull/push with conflict policies, tombstones and idempotent retries; account isolation/sign-out/account switch safeguards; real Firestore account-data cleaner; production Firestore rules + tests; Account sync UI; JVM tests with test doubles/emulator where tooling permits. No multi-user vehicle sharing.
+- **Depends on:** `AGENT-20261223-AUTH-01`
+- **Latest commit:** pending (commit to follow)
+- **Tests/verification:**
+  - `./scripts/verify.sh` (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) — BUILD SUCCESSFUL (2026-12-23): 384 JVM tests across 42 files, 0 failures/errors/skipped; lint 0 errors; debug APK built.
+  - `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest` — BUILD SUCCESSFUL (2026-12-23): 4/4 tests passed (v7→v8, v6→v8, v8→v9, v7→v9).
+  - Firestore emulator rules suite `firestore-tests/rules.test.js` via `NODE_PATH=/tmp/opencode/ftest/node_modules /tmp/opencode/ftest/node_modules/.bin/firebase emulators:exec --only firestore --project demo-fleetpulse --config firebase.json "node --test firestore-tests/rules.test.js"` — 11/11 passed (2026-12-23), `firebase-tools` 13.35.1.
+- **Docs updated:** `docs/CLOUD_SYNC.md` (new), `firestore-tests/README.md`, `docs/FIREBASE_SETUP.md`, `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`, `PRIVACY.md`, `SECURITY.md`, `CHANGELOG.md`, `README.md`, `docs/development/DECISION_LOG.md` (D-016), `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** `app/google-services.json` remains absent/ignored; real Firestore sync, real sign-in/session/deletion, multi-device/conflict runtime behavior, and rules deployment cannot be runtime-verified without the user's Firebase project. Rules/sync tests use test doubles and local tooling where possible. Firestore rules pass local emulator tests only. Room is a documented single device-level cache (not per-account encryption) and tombstones are retained indefinitely. No production release or push.
+
 ---
 
 ## Completed / Archived

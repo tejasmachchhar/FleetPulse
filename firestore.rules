@@ -1,11 +1,306 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Release 1 foundation: no sync writes exist yet. Only the authenticated
-    // owner may access a future per-account document tree under /users/{uid}.
-    // Every other path has no allow rule and is therefore denied by default.
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    // Release 2: FleetPulse cloud sync. Every path is denied unless it matches
+    // the exact per-account, per-collection schema below. There are no
+    // permissive test-mode rules in this file.
+
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isNum(value) {
+      return value is int || value is float;
+    }
+
+    function knownCollection(collection) {
+      return collection in [
+        'vehicles',
+        'usageEntries',
+        'maintenanceEntries',
+        'maintenanceSchedules',
+        'priceHistory',
+        'calibrationPoints',
+        'reserveEvents',
+        'settings'
+      ];
+    }
+
+    function validDocId(collection, docId) {
+      return collection == 'settings'
+        ? docId == 'settings'
+        : docId.matches('^[A-Za-z0-9_-]{1,80}$');
+    }
+
+    function syncIdPattern(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,80}$');
+    }
+
+    function datePattern(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function validVehiclePayload(p) {
+      return p.keys().hasOnly([
+          'name', 'type', 'energySource', 'category', 'subcategory',
+          'trackingBasis', 'referenceRecordId', 'referenceDatabaseVersion',
+          'referenceRawJson', 'referenceOverridesJson', 'regNo', 'purchaseDate',
+          'initialOdometer', 'initialOperatingHours', 'batteryCapacity',
+          'batteryRate', 'batteryLifeYears', 'chargeCycles', 'ratedKmPerCharge',
+          'dailyKmPlan', 'acquisitionPriceInr', 'comparablePetrolKmL',
+          'bepHorizonMonths', 'tankCapacity', 'tankCapacityLiters',
+          'cargoCapacityLiters', 'seatingCapacity', 'wheelCount',
+          'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
+          'engineOilGrade', 'color', 'notes', 'archived'
+        ]) &&
+        p.keys().hasAll([
+          'name', 'type', 'energySource', 'category', 'subcategory',
+          'trackingBasis', 'regNo', 'purchaseDate', 'initialOdometer',
+          'color', 'notes', 'archived'
+        ]) &&
+        p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
+        p.type is string && p.type.size() <= 80 &&
+        p.energySource in ['Petrol', 'Diesel', 'CNG', 'LPG', 'Hybrid', 'Electricity'] &&
+        p.category is string && p.category.size() <= 60 &&
+        p.subcategory is string && p.subcategory.size() <= 80 &&
+        p.trackingBasis in ['distance_km', 'operating_hours', 'both'] &&
+        p.regNo is string && p.regNo.size() <= 40 &&
+        p.purchaseDate is string && (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
+        isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
+        (!('referenceRecordId' in p) || p.referenceRecordId == null || p.referenceRecordId is string) &&
+        (!('referenceDatabaseVersion' in p) || p.referenceDatabaseVersion == null || p.referenceDatabaseVersion is string) &&
+        (!('referenceRawJson' in p) || p.referenceRawJson == null || p.referenceRawJson is string) &&
+        (!('referenceOverridesJson' in p) || p.referenceOverridesJson == null || p.referenceOverridesJson is string) &&
+        (!('initialOperatingHours' in p) || p.initialOperatingHours == null || (isNum(p.initialOperatingHours) && p.initialOperatingHours >= 0)) &&
+        (!('batteryCapacity' in p) || p.batteryCapacity == null || (isNum(p.batteryCapacity) && p.batteryCapacity >= 0)) &&
+        (!('batteryRate' in p) || p.batteryRate == null || (isNum(p.batteryRate) && p.batteryRate >= 0)) &&
+        (!('batteryLifeYears' in p) || p.batteryLifeYears == null || (isNum(p.batteryLifeYears) && p.batteryLifeYears >= 0)) &&
+        (!('chargeCycles' in p) || p.chargeCycles == null || (isNum(p.chargeCycles) && p.chargeCycles >= 0)) &&
+        (!('ratedKmPerCharge' in p) || p.ratedKmPerCharge == null || (isNum(p.ratedKmPerCharge) && p.ratedKmPerCharge >= 0)) &&
+        (!('dailyKmPlan' in p) || p.dailyKmPlan == null || (isNum(p.dailyKmPlan) && p.dailyKmPlan >= 0)) &&
+        (!('acquisitionPriceInr' in p) || p.acquisitionPriceInr == null || (isNum(p.acquisitionPriceInr) && p.acquisitionPriceInr >= 0)) &&
+        (!('comparablePetrolKmL' in p) || p.comparablePetrolKmL == null || (isNum(p.comparablePetrolKmL) && p.comparablePetrolKmL >= 0)) &&
+        (!('bepHorizonMonths' in p) || p.bepHorizonMonths == null || (isNum(p.bepHorizonMonths) && p.bepHorizonMonths >= 0)) &&
+        (!('tankCapacity' in p) || p.tankCapacity == null || (isNum(p.tankCapacity) && p.tankCapacity >= 0)) &&
+        (!('tankCapacityLiters' in p) || p.tankCapacityLiters == null || (isNum(p.tankCapacityLiters) && p.tankCapacityLiters >= 0)) &&
+        (!('cargoCapacityLiters' in p) || p.cargoCapacityLiters == null || (isNum(p.cargoCapacityLiters) && p.cargoCapacityLiters >= 0)) &&
+        (!('seatingCapacity' in p) || p.seatingCapacity == null || (isNum(p.seatingCapacity) && p.seatingCapacity >= 0)) &&
+        (!('wheelCount' in p) || p.wheelCount == null || (isNum(p.wheelCount) && p.wheelCount >= 0)) &&
+        (!('axleConfiguration' in p) || p.axleConfiguration == null || p.axleConfiguration is string) &&
+        (!('powerKw' in p) || p.powerKw == null || (isNum(p.powerKw) && p.powerKw >= 0)) &&
+        (!('engineDisplacementCc' in p) || p.engineDisplacementCc == null || (isNum(p.engineDisplacementCc) && p.engineDisplacementCc >= 0)) &&
+        (!('torqueNm' in p) || p.torqueNm == null || (isNum(p.torqueNm) && p.torqueNm >= 0)) &&
+        (!('engineOilGrade' in p) || p.engineOilGrade == null || p.engineOilGrade is string) &&
+        p.color is string && p.color.size() <= 32 &&
+        p.notes is string && p.notes.size() <= 2000 &&
+        p.archived is bool;
+    }
+
+    function validUsagePayload(p) {
+      return p.keys().hasOnly([
+          'date', 'vehicleSyncId', 'odometer', 'fillType', 'energyAdded',
+          'voltsBefore', 'voltsAfter', 'socBefore', 'socAfter', 'unitPrice',
+          'remarks', 'includeInMileage', 'createdAt', 'distanceKm', 'hoursUsed'
+        ]) &&
+        p.keys().hasAll([
+          'date', 'vehicleSyncId', 'fillType', 'remarks', 'includeInMileage',
+          'createdAt'
+        ]) &&
+        datePattern(p.date) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        p.fillType in [
+          'Full charge', 'Partial charge', 'Full tank', 'Partial refill', 'Ride only'
+        ] &&
+        (!('odometer' in p) || p.odometer == null || (isNum(p.odometer) && p.odometer >= 0)) &&
+        (!('energyAdded' in p) || p.energyAdded == null || (isNum(p.energyAdded) && p.energyAdded >= 0)) &&
+        (!('voltsBefore' in p) || p.voltsBefore == null || (isNum(p.voltsBefore) && p.voltsBefore >= 0)) &&
+        (!('voltsAfter' in p) || p.voltsAfter == null || (isNum(p.voltsAfter) && p.voltsAfter >= 0)) &&
+        (!('socBefore' in p) || p.socBefore == null || (isNum(p.socBefore) && p.socBefore >= 0 && p.socBefore <= 100)) &&
+        (!('socAfter' in p) || p.socAfter == null || (isNum(p.socAfter) && p.socAfter >= 0 && p.socAfter <= 100)) &&
+        (!('unitPrice' in p) || p.unitPrice == null || (isNum(p.unitPrice) && p.unitPrice >= 0)) &&
+        (!('distanceKm' in p) || p.distanceKm == null || (isNum(p.distanceKm) && p.distanceKm >= 0)) &&
+        (!('hoursUsed' in p) || p.hoursUsed == null || (isNum(p.hoursUsed) && p.hoursUsed >= 0)) &&
+        p.remarks is string && p.remarks.size() <= 2000 &&
+        p.includeInMileage is bool &&
+        isNum(p.createdAt) && p.createdAt >= 0;
+    }
+
+    function validMaintenancePayload(p) {
+      return p.keys().hasOnly([
+          'date', 'vehicleSyncId', 'odometer', 'category', 'description',
+          'amount', 'nextDueDate', 'nextDueKm', 'remarks', 'createdAt', 'parts'
+        ]) &&
+        p.keys().hasAll([
+          'date', 'vehicleSyncId', 'odometer', 'category', 'description',
+          'amount', 'remarks', 'createdAt'
+        ]) &&
+        datePattern(p.date) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        isNum(p.odometer) && p.odometer >= 0 &&
+        p.category is string && p.category.size() <= 80 &&
+        p.description is string && p.description.size() <= 2000 &&
+        isNum(p.amount) && p.amount >= 0 &&
+        (!('nextDueDate' in p) || p.nextDueDate == null || p.nextDueDate == '' || datePattern(p.nextDueDate)) &&
+        (!('nextDueKm' in p) || p.nextDueKm == null || (isNum(p.nextDueKm) && p.nextDueKm >= 0)) &&
+        (!('parts' in p) || p.parts == null || (p.parts is string && p.parts.size() <= 10000)) &&
+        p.remarks is string && p.remarks.size() <= 2000 &&
+        isNum(p.createdAt) && p.createdAt >= 0;
+    }
+
+    function validSchedulePayload(p) {
+      return p.keys().hasOnly([
+          'vehicleSyncId', 'category', 'everyKm', 'everyDays', 'everyMonths',
+          'baselineDate', 'baselineOdometer', 'source', 'updatedAt'
+        ]) &&
+        p.keys().hasAll(['vehicleSyncId', 'category', 'source', 'updatedAt']) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        p.category is string && p.category.size() <= 80 &&
+        (!('everyKm' in p) || p.everyKm == null || (isNum(p.everyKm) && p.everyKm >= 0)) &&
+        (!('everyDays' in p) || p.everyDays == null || (isNum(p.everyDays) && p.everyDays >= 0)) &&
+        (!('everyMonths' in p) || p.everyMonths == null || (isNum(p.everyMonths) && p.everyMonths >= 0)) &&
+        (!('baselineDate' in p) || p.baselineDate == null || p.baselineDate == '' || datePattern(p.baselineDate)) &&
+        (!('baselineOdometer' in p) || p.baselineOdometer == null || (isNum(p.baselineOdometer) && p.baselineOdometer >= 0)) &&
+        p.source is string && p.source.size() <= 40 &&
+        isNum(p.updatedAt) && p.updatedAt >= 0;
+    }
+
+    function validPricePayload(p) {
+      return p.keys().hasOnly(['energySource', 'effectiveFrom', 'price', 'note']) &&
+        p.keys().hasAll(['energySource', 'effectiveFrom', 'price', 'note']) &&
+        p.energySource in ['Petrol', 'Diesel', 'CNG', 'LPG', 'Hybrid', 'Electricity'] &&
+        datePattern(p.effectiveFrom) &&
+        isNum(p.price) && p.price >= 0 &&
+        p.note is string && p.note.size() <= 500;
+    }
+
+    function validCalibrationPayload(p) {
+      return p.keys().hasOnly(['vehicleSyncId', 'voltage', 'percent', 'note', 'recordedAt']) &&
+        p.keys().hasAll(['vehicleSyncId', 'voltage', 'percent', 'note']) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        isNum(p.voltage) && p.voltage >= 0 &&
+        isNum(p.percent) && p.percent >= 0 && p.percent <= 100 &&
+        (!('recordedAt' in p) || p.recordedAt == null || (isNum(p.recordedAt) && p.recordedAt >= 0)) &&
+        p.note is string && p.note.size() <= 500;
+    }
+
+    function validReservePayload(p) {
+      return p.keys().hasOnly(['vehicleSyncId', 'date', 'odometer', 'remarks', 'createdAt']) &&
+        p.keys().hasAll(['vehicleSyncId', 'date', 'odometer', 'remarks', 'createdAt']) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        datePattern(p.date) &&
+        isNum(p.odometer) && p.odometer >= 0 &&
+        p.remarks is string && p.remarks.size() <= 2000 &&
+        isNum(p.createdAt) && p.createdAt >= 0;
+    }
+
+    function validSettingsPayload(p) {
+      return p.keys().hasOnly([
+          'chargerEfficiency', 'maxPlausibleDistance', 'excludeImplausible',
+          'warnDays', 'warnKm', 'chartStartMonth', 'evPlausibleMin',
+          'evPlausibleMax', 'petrolPlausibleMin', 'petrolPlausibleMax',
+          'lowEfficiencyWarningPct', 'maintenanceCategories'
+        ]) &&
+        p.keys().hasAll([
+          'chargerEfficiency', 'maxPlausibleDistance', 'excludeImplausible',
+          'warnDays', 'warnKm', 'chartStartMonth', 'maintenanceCategories'
+        ]) &&
+        isNum(p.chargerEfficiency) && p.chargerEfficiency > 0 && p.chargerEfficiency <= 100 &&
+        isNum(p.maxPlausibleDistance) && p.maxPlausibleDistance > 0 &&
+        p.excludeImplausible is bool &&
+        isNum(p.warnDays) && p.warnDays >= 0 &&
+        isNum(p.warnKm) && p.warnKm >= 0 &&
+        p.chartStartMonth is string && p.chartStartMonth.matches('^[0-9]{4}-[0-9]{2}$') &&
+        (!('evPlausibleMin' in p) || p.evPlausibleMin == null || (isNum(p.evPlausibleMin) && p.evPlausibleMin >= 0 && p.evPlausibleMin <= 100)) &&
+        (!('evPlausibleMax' in p) || p.evPlausibleMax == null || (isNum(p.evPlausibleMax) && p.evPlausibleMax >= 0 && p.evPlausibleMax <= 100)) &&
+        (!('petrolPlausibleMin' in p) || p.petrolPlausibleMin == null || (isNum(p.petrolPlausibleMin) && p.petrolPlausibleMin >= 0 && p.petrolPlausibleMin <= 100)) &&
+        (!('petrolPlausibleMax' in p) || p.petrolPlausibleMax == null || (isNum(p.petrolPlausibleMax) && p.petrolPlausibleMax >= 0 && p.petrolPlausibleMax <= 100)) &&
+        (!('lowEfficiencyWarningPct' in p) || p.lowEfficiencyWarningPct == null || (isNum(p.lowEfficiencyWarningPct) && p.lowEfficiencyWarningPct >= 0 && p.lowEfficiencyWarningPct <= 100)) &&
+        p.maintenanceCategories is string && p.maintenanceCategories.size() <= 4000;
+    }
+
+    function validPayload(collection, p) {
+      return p is map && (
+        collection == 'vehicles' ? validVehiclePayload(p)
+        : collection == 'usageEntries' ? validUsagePayload(p)
+        : collection == 'maintenanceEntries' ? validMaintenancePayload(p)
+        : collection == 'maintenanceSchedules' ? validSchedulePayload(p)
+        : collection == 'priceHistory' ? validPricePayload(p)
+        : collection == 'calibrationPoints' ? validCalibrationPayload(p)
+        : collection == 'reserveEvents' ? validReservePayload(p)
+        : collection == 'settings' ? validSettingsPayload(p)
+        : false
+      );
+    }
+
+    function validEnvelope(uid, collection, docId, data) {
+      return data.keys().hasOnly([
+          'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
+          'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
+          'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
+          'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
+          'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
+        ]) &&
+        data.ownerUid == uid &&
+        data.entityType == collection &&
+        data.createdAt is int && data.createdAt >= 0 &&
+        data.updatedAt is int && data.updatedAt >= 0 &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        data.lastModifiedBy == uid &&
+        data.deleted is bool &&
+        data.revision is int && data.revision >= 1 &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
+        data.contentHash is string && data.contentHash.matches('^[0-9a-f]{64}$') &&
+        data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 128 &&
+        data.serverUpdatedAt == request.time &&
+        (
+          data.deleted == true
+            ? (data.payload is map && data.payload.size() == 0 &&
+               data.deletedAt is int && data.deletedAt >= 0)
+            : (data.deletedAt == null &&
+               validPayload(collection, data.payload) &&
+               validDocId(collection, docId))
+        );
+    }
+
+    // Only explicit sync document paths under /users/{ownerUid} are reachable.
+    match /users/{userId}/{collection}/{docId} {
+      allow read: if isOwner(userId) && knownCollection(collection) && validDocId(collection, docId);
+
+      allow create: if isOwner(userId) &&
+        knownCollection(collection) &&
+        validDocId(collection, docId) &&
+        validEnvelope(userId, collection, docId, request.resource.data) &&
+        request.resource.data.revision == 1 &&
+        request.resource.data.deleted == false;
+
+      allow update: if isOwner(userId) &&
+        knownCollection(collection) &&
+        validDocId(collection, docId) &&
+        validEnvelope(userId, collection, docId, request.resource.data) &&
+        request.resource.data.revision == resource.data.revision + 1 &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.entityType == resource.data.entityType &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        // A tombstone is final for every collection except the singleton
+        // settings document, which can be recreated with its fixed ID.
+        (resource.data.deleted == false || collection == 'settings');
+
+      // Used only by the explicit account-deletion cleaner; normal record
+      // deletion uses a tombstone update above.
+      allow delete: if isOwner(userId) && knownCollection(collection) && validDocId(collection, docId);
+    }
+
+    // Everything else (including /users/{uid} itself, deeper subcollections,
+    // unauthenticated requests and unknown collections) has no allow rule and
+    // is denied by default.
   }
 }

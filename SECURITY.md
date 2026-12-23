@@ -9,7 +9,7 @@ The latest published release and the current `main` branch receive security fixe
 | 4.1.x | Yes |
 | Older private iterations | No public support |
 
-FleetPulse is a local-first Android app. It does not provide a FleetPulse server, cloud sync, or network API. Guest mode requires no account; an optional Google sign-in/Firebase authentication foundation exists in configured builds, and no vehicle data is uploaded in Release 1 (see [PRIVACY.md](PRIVACY.md) and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)).
+FleetPulse is a local-first Android app. It does not provide a FleetPulse server or network API. Guest mode requires no account and works fully offline. Configured Firebase builds support optional Google sign-in and Release 2 personal Cloud Firestore sync of selected user records for the signed-in account when sync is enabled; unconfigured/guest builds perform no Firestore I/O (see [PRIVACY.md](PRIVACY.md), [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md), and [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md)).
 
 ## Reporting a vulnerability
 
@@ -45,7 +45,8 @@ Examples of in-scope issues:
 
 Examples of out-of-scope reports:
 
-- the app cannot sync between devices (by design);
+- the app cannot sync between devices when Firebase is not configured or sync is disabled (guest mode is local-only by design);
+- a user can read another local account's cached rows with OS-level access to app-private storage (documented single-device cache model; UI visibility filtering is not encryption);
 - a rooted device can read the app's private database (platform trust model; documented);
 - an estimate is not financially exact;
 - a third-party library issue that does not affect FleetPulse;
@@ -53,10 +54,13 @@ Examples of out-of-scope reports:
 
 ## Security model
 
-- The Android app declares `INTERNET` only for documented optional uses: anonymous vehicle-reference and latest-stable-release checks against this project's public GitHub repository, plus optional Google sign-in when Firebase configuration is present and the user chooses to sign in. It has no FleetPulse backend and no cloud sync; vehicle data is not uploaded (`PRIVACY.md` must match the manifest and merged Firebase/Credential Manager components).
+- The Android app declares `INTERNET` only for documented optional uses: anonymous vehicle-reference and latest-stable-release checks against this project's public GitHub repository, optional Google sign-in when Firebase configuration is present and the user chooses to sign in, and optional personal Firestore sync when configured, signed in, and enabled. It has no FleetPulse backend; guest/unconfigured builds never touch Firestore (`PRIVACY.md` must match the manifest and merged Firebase/Credential Manager components).
+- `firestore.rules` is production default-deny: authenticated owner-only `/users/{uid}/{collection}/{docId}` paths for eight known collections, strict envelope/payload validation, revision increments, immutable ownership/creation fields, and tombstone finality (fixed `settings` singleton exception). It is never weakened to public/test mode; 11 local-emulator rules tests live in `firestore-tests/`.
+- Room is one device-level database (not per-account encryption). Sign-out keeps local rows for guest use; `SyncVisibility` hides another signed-in account's owned rows from UI/snapshots/backups; the singleton `settings` row is shared device-wide. Clearing app data/uninstalling removes local data.
+- Cloud writes use stable random `syncId` document IDs, revision-checked Firestore transactions, content hashes for idempotent retries, and server timestamps (`FieldValue.serverTimestamp()`); Firestore error messages are mapped to user-safe failures. Account deletion uses fresh Google reauthentication and hard-deletes `/users/{uid}` in 400-document batches before deleting the Firebase user; local rows remain.
 - `app/google-services.json` is local build configuration and is ignored by `.gitignore`; never commit it or Firebase/signing credentials.
 - Android auto-backup is disabled (`android:allowBackup="false"`).
-- Data is stored in the app's private Room database and DataStore files.
+- Data is stored in the app's private Room database (including local sync metadata/tombstones) and DataStore files.
 - The database is not application-encrypted; it relies on the Android app sandbox and device storage encryption.
 - Backups and CSV exports leave the app only through user-selected Storage Access Framework destinations.
 - WorkManager adds local scheduling permissions, not network access.

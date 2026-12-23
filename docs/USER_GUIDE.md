@@ -2,9 +2,9 @@
 
 FleetPulse is an offline Android app for tracking daily vehicle use, full-to-full mileage, fuel and charging costs, maintenance, and running costs. It is designed for a small personal fleet of electric and petrol two-wheelers, though the fields are general enough for other vehicles.
 
-All data stays on the phone unless you export a backup or CSV file. No account is required; guest mode is the default and always works offline. The app has no ads, analytics, or FleetPulse server, and Release 1 has no cloud sync. Network access is limited to optional checks for vehicle-reference data and new app releases, plus optional Google sign-in when the build includes Firebase configuration and you choose to sign in. Every feature works offline.
+All data stays on the phone unless you export a backup or CSV file, or choose optional personal cloud sync while signed in to a configured Firebase build. No account is required; guest mode is the default and always works offline. The app has no ads, analytics, or FleetPulse server. Network access is limited to optional checks for vehicle-reference data and new app releases, optional Google sign-in, and personal Firestore sync when configured, signed in, and enabled. Every feature works offline.
 
-> **Version note (2026-12-23):** this guide tracks current `main`, including post-v5.6.0 additions (AI-first vehicle setup/configuration import, reference-driven service schedules/specs/relinking, pinned More bars, persistent setup-chip dismissal, the single-tap Quick Entry speed dial, and the optional-account/Firebase foundation). The latest stable **v5.6.0** APK includes the features through Chunk 1–2 and the guided Home redesign; anything described here as a post-5.6.0 addition needs a newer build. Optional Google sign-in is not active in current builds because `app/google-services.json` is absent; see [FIREBASE_SETUP.md](FIREBASE_SETUP.md). See [VERIFICATION.md](VERIFICATION.md) for release and verification status.
+> **Version note (2026-12-23):** this guide tracks current `main`, including post-v5.6.0 additions (AI-first vehicle setup/configuration import, reference-driven service schedules/specs/relinking, pinned More bars, persistent setup-chip dismissal, the single-tap Quick Entry speed dial, optional-account/Firebase foundation, and Release 2 personal cloud sync). The latest stable **v5.6.0** APK includes the features through Chunk 1–2 and the guided Home redesign; anything described here as a post-5.6.0 addition needs a newer build. Optional Google sign-in and cloud sync are not active in current builds because `app/google-services.json` is absent; see [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and [CLOUD_SYNC.md](CLOUD_SYNC.md). See [VERIFICATION.md](VERIFICATION.md) for release and verification status.
 
 ## Install and first launch
 
@@ -45,22 +45,28 @@ The bottom bar contains:
 - **Usage Log** — all usage records with status filters.
 - **Analysis** — mileage, cost, energy, and savings details.
 - **Maintenance** — service records and reminders.
-- **More** — Account (optional), Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
+- **More** — Account (optional account + sync status), Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
 
 The floating **+** button opens a compact quick-entry speed dial with four options: **EV charge**, **Fuel refill**, **Odometer / ride only**, and **Maintenance record**. The last-used available action is highlighted as **Last used** and placed at the bottom, nearest your thumb; unavailable EV or fuel options stay visible but disabled with the reason. With no active vehicle, the dial offers **Add a vehicle first** instead. Choose an option to open its form, or tap **+** again, tap outside, or press Back to close the dial without recording anything.
 
 Detail screens hide the bottom bar. On the More sub-pages (Account, Analysis, Trip estimate, Data management, Settings, Calibration, User Guide, Calculation verification, Feedback & Support forms, About FleetPulse and Support FleetPulse), the Back arrow and page title stay pinned at the top while only the content scrolls. Use the back arrow to return.
 
-## Optional account (Release 1 foundation)
+## Optional account and cloud sync (Release 2)
 
 FleetPulse works fully in **guest mode** and never requires an account or internet connection. **More → Account** opens the optional account screen, which always keeps **Continue without an account** available.
 
-- **Unconfigured builds:** if the APK was built without `app/google-services.json`, the Account screen says **Google sign-in not configured** and remains guest-only. Every local feature still works. Release 1 has no synchronization even in configured builds; setup steps are in [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- **Unconfigured builds:** if the APK was built without `app/google-services.json`, the Account screen says **Google sign-in not configured** and remains guest-only. Every local feature still works. Without configuration the app performs no Firestore reads or writes; setup steps are in [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 - **Sign in with Google (configured builds):** choose **Sign in with Google** and pick a Google account through Android's account chooser. FleetPulse uses only the Google provider; there is no email/password sign-in. Cancelling the chooser leaves you in guest mode. Missing Google account, offline/network failure, invalid or expired credentials, rate limits, and configuration errors show a clear message and leave local features usable.
 - **Account identity:** when signed in, the screen shows your Google display name or email from Firebase Authentication. The session is restored from Firebase's local SDK storage after a restart; repeated sign-in taps reuse the existing session rather than opening duplicate prompts. FleetPulse's own code does not store tokens or log them.
-- **Local data is never replaced:** signing in records only optional account-link metadata in DataStore (`linked_account_uid` and a generated `local_dataset_id` for future sync planning). It does not change Room rows, vehicle IDs, usage, maintenance, calibration, tariffs, settings, or backups. No vehicle data is uploaded in Release 1.
-- **Sign out:** returns the app to guest mode and clears the optional local account link and Firebase session. It does **not** delete or modify any local vehicle, usage, maintenance, settings, or backup data.
-- **Delete account:** asks for confirmation explaining cloud and local effects, then requires a fresh Google verification/reauthentication before deletion. Any cloud-owned account data is cleared through the cloud-data-cleanup boundary first (a no-op in Release 1 because nothing has been uploaded), then the Firebase Authentication user is deleted. Local FleetPulse data on this device and your Google Account itself are **not** deleted. If you cancel verification, nothing is deleted.
+- **Local-first saving:** every edit is saved to Room immediately, online or offline, and the app continues calculating locally. If you are signed in with sync enabled, the record is marked **Waiting to sync** until the network sync confirms it. A local save is never presented as already synced.
+- **First sign-in decision:** nothing is uploaded automatically. If local records exist and the cloud is empty, you are offered **Upload local data**. If local is empty and the cloud has data, you can **Download from cloud**. If both have data, **Merge local and cloud (recommended)** keeps both sides, adopts exact duplicates, and avoids uploading a second copy. The screen shows the counts and explains the choice; a guest-to-account merge never replaces a non-empty local database with an empty cloud.
+- **What syncs:** personal vehicles, usage and charging/fuel records, maintenance entries, maintenance schedules, price history/tariffs, calibration points, reserve readings, and the shared settings row. Bundled vehicle reference data and sample demo records are never uploaded.
+- **Sync status and controls:** the Account screen shows the signed-in account, whether sync is enabled, the last successful sync time, pending-change count, and a **Retry sync** / **Sync now** action when needed. States include Synced, Waiting to sync, Syncing, and Sync failed. Home stays uncluttered by sync status.
+- **Background behaviour:** sync uses network-constrained WorkManager work and retries temporary failures with backoff; it recovers after app restarts and periodically while online. Foreground updates are observed only while the app is open. There is no polling and no unnecessary full download.
+- **Conflicts and deletions:** edits to the same record on two devices are compared with server revisions and content hashes, not just device clocks. Structural records (vehicles, schedules, settings) merge non-overlapping fields and keep the cloud value on a same-field conflict; fuel/charging/maintenance/tariff/calibration/reserve records preserve the local conflicting version as a new record instead of silently discarding it. Deletions create tombstones so an old offline device cannot recreate a deleted record. Details: [CLOUD_SYNC.md](CLOUD_SYNC.md).
+- **Local cache and account switching:** sign-out clears the Firebase session and local account link but **never deletes local vehicle data**, which remains available in guest mode. The device keeps one Room database; while a different account is signed in, rows owned by the previous account are hidden from screens, backups, and snapshots, and reappear when you switch back or use guest mode. Settings is one shared device-level row. This is visibility isolation, not per-account encryption; clearing app storage or uninstalling removes all local data.
+- **Delete account:** asks for confirmation explaining cloud and local effects, then requires a fresh Google verification/reauthentication before deletion. All cloud documents under your account are deleted first, then the Firebase Authentication user is deleted, and local sync metadata is detached from that UID. Local FleetPulse data on this device and your Google Account itself are **not** deleted. If you cancel verification, nothing is deleted.
+- **Backups:** JSON backup format v8 includes optional sync metadata so restore can preserve stable IDs, tombstone dropped owned records for cloud deletion, and keep account ownership isolated. Older backups still import; see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md#backup-mapping).
 
 ## Vehicles
 
@@ -492,6 +498,8 @@ Open **More → Data Management**.
 
 ### Export JSON backup
 
+Backups contain your vehicles, usage, maintenance, tariffs, calibration, reserves, settings, and optional sync metadata. Export while signed in excludes rows hidden as belonging to another account. Treat backup files as personal data.
+
 Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. The current `main` app writes format v7; the latest stable v5.6.0 writes v6. The backup contains vehicles, usage, maintenance (including `parts`), maintenance schedules, prices, calibration, reserve readings, and settings. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings, maintenance schedules/completion parts, and the low-efficiency threshold are included. Older backups (v1–v6) and legacy v4 web-state files still import; absent newer fields use safe defaults (empty reserve/schedule lists, null parts/timestamps, 20% threshold) while existing values are preserved.
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
@@ -620,8 +628,8 @@ A failure means the engine does not match the expected reference values. Report 
 
 ## Data safety and privacy
 
-- No analytics or ads, and no account required. Optional Google sign-in, when configured and chosen, uses Google/Firebase Authentication for account identity only; Release 1 has no cloud sync. Optional anonymous network checks are limited to vehicle-reference data and app-release metadata.
-- Signing in, signing out, or deleting the optional account never deletes or modifies local vehicles, usage, maintenance, settings, or backups.
+- No analytics or ads, and no account required. Optional Google sign-in and personal Firestore sync work only in configured builds with your consent. Optional anonymous network checks are limited to vehicle-reference data and app-release metadata. Guest mode never touches Firestore.
+- Signing in, signing out, or deleting the optional account never deletes local vehicles, usage, maintenance, settings, or backups. Sync uploads only when you are signed in with sync enabled and have resolved the initial decision; sign-out keeps local data, and deleting the account removes its cloud documents while keeping local data.
 - Android auto-backup is disabled.
 - The database and preferences are in the app's private storage.
 - Backups and CSV files go only where you choose through the system file picker.
@@ -672,10 +680,10 @@ Uninstalling removes the local database. Android auto-backup is disabled, so res
 
 ### I need to move to a new phone
 
-1. Export a JSON backup on the old phone.
-2. Install FleetPulse on the new phone.
-3. Complete, skip, or replay the onboarding from **More → Getting Started** (under Help & learning) or **Settings → Replay getting started** (under Help & onboarding).
-4. Import the backup and confirm.
+Choose one method:
+
+- **Signed-in sync (configured builds):** sign in with the same Google account on both phones, resolve the initial sync decision, and let sync finish. Pending changes sync when online; check the Account screen's last successful sync and pending count.
+- **Backup file:** export a JSON backup on the old phone, install FleetPulse on the new phone, complete/skip/replay onboarding, then import the backup and confirm.
 
 ### A screenshot contains my registration number
 
@@ -683,9 +691,9 @@ Do not publish it. Use the synthetic demo dataset or redact the image before sha
 
 ## FAQ
 
-**Does the app need internet?** No. Every feature works offline without a connection. The manifest declares the `INTERNET` permission for three optional purposes: anonymous vehicle-reference data updates and latest-stable-release metadata checks against this project's public GitHub repository, and optional Google sign-in when the build includes Firebase configuration and you choose to sign in. The GitHub checks carry no vehicle, usage, account, or personal data; no request is made when offline, and signing in never uploads vehicle data in Release 1.
+**Does the app need internet?** No. Every feature works offline without a connection. The manifest declares the `INTERNET` permission for optional uses: anonymous vehicle-reference data updates and latest-stable-release metadata checks against this project's public GitHub repository, optional Google sign-in when the build includes Firebase configuration, and personal Firestore sync when you sign in and keep sync enabled. The GitHub checks carry no vehicle, usage, account, or personal data; guest mode and offline use never touch Firestore.
 
-**Does it sync between phones?** Not in Release 1. Optional Google sign-in identifies an account only; cloud sync is not implemented. Export/import a JSON backup is the transfer mechanism.
+**Does it sync between phones?** In configured builds, Release 2 can sync your personal records through your signed-in Google account when you enable sync and resolve the first-sign-in decision. Without configuration or sign-in, guest mode stays local-only; export/import a JSON backup remains the account-free transfer method. Sync is personal to one account and does not share a fleet with other users.
 
 **Can I track a car?** The fields are general, but the interface and defaults are tuned for two-wheelers. You can enter a car as a vehicle and use the same calculations.
 

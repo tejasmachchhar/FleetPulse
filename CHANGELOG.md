@@ -8,6 +8,79 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Personal cloud sync, schema v9 & backup v8 (Release 2, current `main`)
+
+- **Optional personal Firestore synchronization.** In builds with
+  `app/google-services.json`, a signed-in Google account can sync selected
+  personal records to `/users/{uid}/...`: vehicles, usage/charging/fuel entries,
+  maintenance records, maintenance schedules, price history/tariffs,
+  calibration points, reserve readings, and the singleton settings row. Room
+  remains the local source of truth; calculations and every screen stay local;
+  bundled reference data, `isSample` demo rows, `app_meta`, diagnostics, and
+  backups/CSV files are excluded. Guest and unconfigured builds never touch
+  Firestore.
+- **First guest → account decision.** Signing in compares local eligible record
+  counts with cloud document counts and asks whether to upload local data,
+  download from cloud, or merge local and cloud (recommended). Nothing uploads
+  before that decision; merging keeps both sides, adopts exact duplicates, and
+  never overwrites a non-empty local database with an empty cloud. Errors and
+  interruptions remain retry-safe.
+- **Offline-first pending queue and durable recovery.** Local saves commit Room
+  rows plus `PENDING` sync metadata in one transaction and return immediately;
+  a coalesced network-constrained WorkManager job uploads when connectivity
+  returns, with exponential backoff and 6-hour periodic recovery. Temporary
+  failures retry; content hashes and revision checks make interrupted/lost-
+  response retries idempotent and prevent duplicate documents. Foreground
+  listeners run only while the UI is started, skip initial snapshots, allow one
+  newest-change query per collection, and debounce; there is no polling.
+- **Conflict policies without silent data loss.** Sync uses server revision
+  numbers and content hashes, not device clocks. Structural records (vehicles,
+  schedules, settings) use three-way field merge and keep the cloud value on a
+  same-field conflict; log/expense records
+  (usage/maintenance/tariffs/calibration/reserves) preserve a conflicting local
+  version as a new record and upload it. Local deletes create tombstones and
+  cloud tombstones cannot be resurrected (fixed `settings` exception), so stale
+  offline devices cannot recreate deleted rows; local primary-key reuse gets a
+  fresh stable sync identity.
+- **Account isolation, sign-out, and deletion cleanup.** Per-UID DataStore
+  keys isolate setup state, last-sync time, and incremental cursors. Sign-out
+  keeps all local rows in guest mode and stops sync/listeners. While another
+  account is signed in, `SyncVisibility` hides rows owned by the previous
+  account from screens/snapshots/backups; the device-level Room cache and shared
+  settings row are documented limitations (not per-account encryption). Account
+  deletion uses a real `FirestoreCloudDataCleaner` to delete `/users/{uid}` in
+  400-document batches before deleting the Firebase user, then detaches local
+  sync metadata from that UID without deleting local rows.
+- **Account UI.** The Account screen shows the signed-in account, sync enabled
+  switch, last successful sync, pending-change count, Synced/Waiting to
+  sync/Syncing/Sync failed states, initial local/cloud decision, and retry/sync
+  actions. Home stays free of sync clutter.
+- **Room v9 / backup v8.** Additive `MIGRATION_8_9` adds `sync_records` with
+  stable UUID sync IDs, owner UID, timestamps/authors, sync state, tombstone
+  flag, schema version, remote revision, base payload, payload hash, and last
+  error; it backfills non-sample user rows and fixed `settings` metadata
+  without altering existing tables. Backup v8 includes optional filtered
+  `syncRecords` metadata; v1–v7 backups still import, restore preserves supplied
+  IDs/ownership, tombstones dropped owned rows, and never tombstones fixed
+  `settings`.
+- **Strict Firestore Security Rules + tests.** Rewrote `firestore.rules` with
+  default deny, authenticated owner-only paths, exact envelope/payload/range/
+  date validation for every collection, revision increments, immutable
+  ownership/creation metadata, and tombstone finality. Added 11 rules tests
+  (`firestore-tests/`) run against the local Firestore emulator with
+  `@firebase/rules-unit-testing` and Java-17-compatible `firebase-tools`
+  13.35.1; all 11 pass. No permissive test rules remain.
+- **Tests/build:** 38 new JVM tests (sync engine/manager/mapper/restore
+  planner/visibility and backup v8) bring current `main` to **384 JVM tests
+  across 42 files, 0 failures**; `./scripts/verify.sh` passes (lint 0 errors,
+  debug APK built). Instrumented `MigrationTest` now has 4 tests (including
+  v8→v9 and v7→v9); local-emulator Firestore rules suite 11/11.
+- **Remaining Firebase steps:** `app/google-services.json` is still absent and
+  ignored, so real Google sign-in, multi-device sync, conflict handling,
+  account-deletion cleanup, and rules deployment have not been runtime-verified.
+  Follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md); full design in
+  [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md). No multi-user vehicle sharing.
+
 ### Optional account foundation & Google sign-in (Release 1, current `main`)
 
 - **Guest mode remains the default.** Added an optional Account screen

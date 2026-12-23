@@ -8,9 +8,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-23 (Release 1: optional Google sign-in/Firebase foundation; 346 JVM tests).** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (346
-> tests after the 2026-12-23 Release 1 work; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> **Last reviewed: 2026-12-23 (Release 2: personal cloud sync; 384 JVM tests).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (384
+> tests after the 2026-12-23 Release 2 work; 346 after Release 1; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0, 5.6.0, and current-`main` changes — see "Known issues & gaps".
 > Verification levels, per-suite inventory and the device checklist live in
@@ -22,7 +22,8 @@ limitations. This is the authoritative answer to "what is implemented?".
 > marked **post-5.6.0** (Chunks 3–5: derived service schedules, specs/relink,
 > Oil Change, reminder planner/Done, AI-first vehicle config import, pinned
 > More bars, setup-chip dismissal, Quick Entry speed dial, schema v8, backup v7)
-> and the Release 1 optional-account/Firebase foundation exist on current `main`
+> plus the Release 1 optional-account/Firebase foundation and Release 2 personal
+> cloud sync (schema v9, backup v8) exist on current `main`
 > but are **not** in the v5.6.0 APK; they need a newer tagged release before
 > public release claims include them. Real Google sign-in is not active until
 > `app/google-services.json` is supplied from the Firebase Console (see
@@ -42,7 +43,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (346 tests as of 2026-12-23; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (384 tests as of 2026-12-23; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -80,10 +81,10 @@ limitations. This is the authoritative answer to "what is implemented?".
 
 | Feature | Status | Source | Tests | Notes / limits |
 |---|---|---|---|---|
-| Room database schema v8 (9 entities, cascading FKs) — v8 post-5.6.0 (v7 shipped in 5.6.0) | ☑️ | `data/db/Entities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | `MigrationTest` (2 tests, device/emulator; v7→v8 and v6→v8) | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
-| Non-destructive migrations 1→8 | ☑️ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_7_8`) | `MigrationTest` covers 7→8 and 6→8 only; earlier steps manual/JVM-checks ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
-| Repository flows & transactional restore | ✅ | `data/repo/FleetRepository.kt` (`state`, `restoreAll`, `replaceCalibration`, `clearCalibration`) | indirect via backup tests | Restore replaces all tables in one transaction |
-| JSON backup v7 export/import (preview → confirm) — v7 post-5.6.0 (v6 shipped in 5.6.0) | ✅ | `data/backup/BackupManager.kt` (`VERSION = 7`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`) | `BackupManagerTest` (20), `BackupV7Test` (6) | Imports versions 1–7 plus legacy v4 web-state; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md); reserve readings, schedules, parts and calibration timestamps round-trip |
+| Room database schema v9 (10 entities, cascading FKs) — Release 2 | ☑️ | `data/db/Entities.kt`, `data/db/SyncEntities.kt`, `data/db/FleetDatabase.kt`, `app/schemas/` | `MigrationTest` (4 tests, device/emulator; v7→v8, v6→v8, v8→v9, v7→v9) | See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Non-destructive migrations 1→9 | ☑️ | `FleetDatabase.kt` (`MIGRATION_1_2`…`MIGRATION_8_9`) | `MigrationTest` covers 7→8, 6→8, 8→9, 7→9; earlier steps manual/JVM-checks ⚠️ | Destructive fallback downgrade-only; 2→3 correction shipped in 5.2.1 |
+| Repository flows & transactional restore | ✅ | `data/repo/FleetRepository.kt` (`state`, `restoreAll`, `replaceCalibration`, `clearCalibration`) | indirect via backup tests | Restore replaces all tables/sync metadata in one transaction; visible rows filtered by active owner |
+| JSON backup v8 export/import (preview → confirm) — Release 2 | ✅ | `data/backup/BackupManager.kt` (`VERSION = 8`), `ui/MainViewModel.kt` (`previewImport`, `confirmImport`), `data/sync/SyncRestorePlanner.kt` | `BackupManagerTest` (20), `BackupV7Test` (6), `BackupV8SyncTest` (3) | Imports versions 1–8 plus legacy v4 web-state; null-semantics per [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md); optional `syncRecords`, tombstones/IDs/account isolation on restore |
 | Legacy FleetPulse v4 web-state import | ✅ | `BackupManager.kt` | `BackupManagerTest` | Normalised into `BackupPayload` |
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
@@ -136,6 +137,18 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Sign-out & reauth-aware account deletion with cloud cleanup ordering | ☑️ | `auth/FirebaseAuthRepository.kt`, `data/cloud/CloudDataCleaner.kt` | `FirebaseAuthRepositoryTest` | Sign-out clears link/session only; deletion confirms, requires fresh Google verification/reauthentication, calls `CloudDataCleaner` before Firebase user delete, then clears link; no-op cleaner because Release 1 uploads nothing; local data and Google Account preserved; real configured flow pending Firebase config |
 | Firebase/Firestore foundation & restrictive rules | ☑️ | `build.gradle.kts`, `app/build.gradle.kts`, `firebase.json`, `firestore.rules`, `firestore.indexes.json` | build + `FirebaseAuthRepositoryTest` (config detection) | BoM 33.16.0 (Auth + Firestore), Credential Manager 1.5.0, Google Identity 1.1.1, Google Services 4.4.4 applied only when `app/google-services.json` exists; owner-only `/users/{userId}/{document=**}` rules and default deny elsewhere; no sync reads/writes in Release 1; rules not deployed/verified against a real Firebase project |
 
+## Personal cloud sync (Release 2)
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Optional personal Firestore sync (Room local source of truth, guest/offline preserved) | ☑️ | `data/sync/SyncEngine.kt`, `SyncManager.kt`, `data/cloud/FirestoreSyncGateway.kt`, `FleetPulseApp.kt` | `SyncEngineTest` (14), `SyncManagerTest` (8) | Only configured builds signed in with sync enabled touch Firestore; all eight collections use stable UUID doc IDs; reference/sample/app_meta excluded; real Firebase project not configured |
+| First guest → account detection and merge decision | ☑️ | `SyncManager.kt`, `ui/screens/AccountScreen.kt` | `SyncManagerTest` | Counts decide local-only/cloud-only/both; nothing uploads until user confirms; merge keeps both and adopts exact duplicates; never replaces local data with empty cloud |
+| Offline pending queue, retry, WorkManager recovery, foreground observers | ☑️ | `SyncWriteHook.kt`, `SyncWorker.kt`, `SyncScheduler`, `SyncManager.kt` | `SyncEngineTest` (offline/retry/idempotency/interruption), `SyncManagerTest` | Local save immediate; pending sync state in Account screen; network-constrained one-time + 6-hour periodic WorkManager; no polling, observer query limit 1; actual device/network runtime pending config |
+| Conflict resolution, stable IDs, tombstones, multi-device | ☑️ | `SyncEntityMapper.kt`, `SyncEngine.kt`, `RoomSyncLocalStore.kt` | `SyncEngineTest` (multi-device, structural/log conflicts, delete-vs-edit, clock skew, lost response), `SyncEntityMapperTest` (5) | Optimistic `revision` + content hash; structural same-field server wins; log conflicts preserve local copy as new record; delete wins; tombstones prevent stale-device resurrection |
+| Account isolation, switching, sign-out, deletion cleanup | ☑️ | `SyncVisibility.kt`, `SyncManager.kt`, `data/cloud/FirestoreCloudDataCleaner.kt`, `FleetRepository.kt` | `SyncManagerTest`, `SyncVisibilityTest` (2), `SyncRestorePlannerTest` (6), `FirebaseAuthRepositoryTest` | Per-UID ready/cursors/last-sync; sign-out keeps local rows; signed-in visibility filters another account's owned rows; shared device-level Room cache and settings row documented; real account deletion pending config |
+| Firestore Security Rules + emulator tests | ☑️ | `firestore.rules`, `firebase.json`, `firestore.indexes.json`, `firestore-tests/rules.test.js` | 11 rules tests pass against local emulator (2026-12-23) | Default deny, owner-only authenticated paths, strict envelope/payload/range/date validation, revision increments, immutable creation metadata, tombstone finality with fixed `settings`; not deployed to real project |
+| Schema v9 sync metadata + backup v8 restore planning | ☑️ | `FleetDatabase.kt` (`MIGRATION_8_9`), `SyncEntities.kt`, `BackupManager.kt`, `SyncRestorePlanner.kt` | `MigrationTest` (4 instrumented), `BackupV8SyncTest` (3), `SyncRestorePlannerTest` (6) | Additive table/backfill; sample exclusion; fixed `settings`; restore preserves IDs/ownership and tombstones dropped owned rows |
+
 ## Planned (no implementation yet)
 
 | Item | Status | Where it would land |
@@ -152,7 +165,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Item | Status | Note |
 |---|---|---|
 | `reference/FleetPulse-v4.html` prototype | ⛔ historical | Kept for parity/history; **not** part of the Android build |
-| Backup format versions 1–6 writers | ⛔ superseded | v7 reader accepts versions 1–7 and legacy v4 web-state (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
+| Backup format versions 1–7 writers | ⛔ superseded | v8 reader accepts versions 1–8 and legacy v4 web-state (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)) |
 | Multi-instance vehicle wizard | ⛔ superseded | Replaced by single `AppRoot` host (5.1.0) |
 
 ## Business rules that must be preserved (quick list)
@@ -175,11 +188,12 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-23, current `main` after Release 1 account foundation)
+## Known issues & gaps (2026-12-23, current `main` after Release 2 cloud sync)
 
-- ⚠️ `app/google-services.json` is absent; current builds are guest-only and **real Google sign-in, persisted session restore, reauthentication/account deletion against Firebase, and Firestore rules deployment have not been runtime-verified**. Supply configuration via [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and run its checklist before claiming sign-in works; never fabricate config or commit it.
+- ⚠️ `app/google-services.json` is absent; current builds are guest-only and **real Google sign-in, persisted session restore, real Firestore sync/multi-device/conflict/account-deletion behavior, and Firestore rules deployment have not been runtime-verified**. Supply configuration via [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and run its checklist before claiming sign-in/sync works; never fabricate config or commit it. Local rules are emulator-verified (11 tests) but not deployed.
+- ⚠️ Room is one device-level database and is not per-account encrypted. `SyncVisibility` hides another signed-in account's owned rows in UI/snapshots/backups, but local rows survive sign-out and could be read with OS-level access to app storage. The singleton `settings` row is shared device-wide. See [CLOUD_SYNC.md](CLOUD_SYNC.md) §6.
+- ⚠️ Tombstones are retained indefinitely as identity reservations; there is no in-app cloud-trash restore/retention UI (JSON backup/restore is the recovery path).
 - ⚠️ No full device acceptance pass: notification delivery/Done actions, SAF pickers, keyboard-open forms, TalkBack/accessibility, RTL/localization, themes, and visual review of every state remain manual (checklist in [VERIFICATION.md](VERIFICATION.md)).
-- ⚠️ Instrumented coverage is limited to `MigrationTest` (2 tests: v7→v8 and v6→v8), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks.
+- ⚠️ Instrumented coverage is limited to `MigrationTest` (4 tests: v7→v8, v6→v8, v8→v9, v7→v9), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks.
 - ⚠️ The v5.6.0 signed release could not be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior remains an outstanding manual check.
-- ⚠️ `BackupManager.kt` line 46 has a doc-comment example that still says `"version": 2` while `VERSION = 7` (and the reader accepts 1–7 + legacy v4 state) — comment-only drift; do not change code semantics for it.
 - ⚠️ Post-5.6.0 features (Chunks 3–5) are on `main` only; the stable v5.6.0 APK does not include them until a newer release is tagged and published.

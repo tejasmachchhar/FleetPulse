@@ -1,8 +1,8 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-23 against `main` (after Release 1 optional account/Firebase
-foundation; Chunk 5 features previously validated 2026-12-22). If code moves,
+2026-12-23 against `main` (after Release 2 personal cloud sync and Release 1
+optional account/Firebase foundation; Chunk 5 features previously validated 2026-12-22). If code moves,
 update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -14,12 +14,13 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, Quick Entry speed-dial FAB, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
 | `…/ui/screens/QuickEntryDial.kt` | Single-tap four-option Quick Entry speed dial: focusable popup, primary-row styling, accessibility labels | `QuickEntrySpeedDial` |
 | `…/ui/screens/QuickEntryDialModel.kt` | Pure ordering/availability for the Quick Entry speed dial | `QuickEntryKind`, `QuickEntryDialItem`, `quickEntryDialItems` |
-| `…/ui/screens/AccountScreen.kt` | Optional account UI: guest mode, unconfigured state, Google sign-in, signed-in identity, sign-out, delete confirmation/reauth dialogs | `AccountScreen` |
+| `…/ui/screens/AccountScreen.kt` | Optional account and sync UI: guest mode, unconfigured state, Google sign-in, signed-in identity, sync enable/status/pending/retry, initial local/cloud decision, sign-out, delete confirmation/reauth dialogs | `AccountScreen` |
 | `…/ui/components/Common.kt` | Shared cards, fields, empty states and the pinned sub-page frame | `SubpageScaffold`, `ScreenHeader`, `SectionCard` |
-| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker, conditional Firebase/auth wiring | `FleetPulseApp` |
+| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker, conditional Firebase/auth wiring, sync gateway/worker/scheduler wiring | `FleetPulseApp` |
 | `…/auth/` | Optional account boundary, Firebase/Credential Manager implementation, session observation, account-link metadata, presentation labels/errors | `AuthRepository`, `FirebaseAuthRepository`, `UnavailableAuthRepository`, `FirebaseConfig`, `FirebaseAuthGateway`, `CredentialManagerGoogleIdTokenProvider`, `PreferencesAccountLinkStore`, `PreferencesLocalDatasetIdStore`, `AuthSessionState`, `AuthError`, `AuthPresentation.kt` |
-| `…/data/cloud/` | Cloud-owned data cleanup boundary for account deletion | `CloudDataCleaner`, `NoCloudDataCleaner` |
-| `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
+| `…/data/cloud/` | Owned cloud-data cleanup boundary and real Firestore sync implementation | `CloudDataCleaner`, `NoCloudDataCleaner`, `FirestoreCloudDataCleaner`, `FirestoreSyncGateway` |
+| `…/data/sync/` | Release 2 sync metadata/mapping/merge engine/session manager/visibility/restore planner/WorkManager scheduling | `SyncEntities` (`SyncRecord`), `SyncEntityMapper`, `CloudSyncGateway`, `SyncLocalStore`, `RoomSyncLocalStore`, `SyncWriteHook`, `SyncSettingsStore`, `SyncEngine`, `SyncManager`, `SyncVisibility`, `SyncRestorePlanner`, `SyncWorker`/`SyncScheduler` |
+| `…/data/db/` | Entities, DAOs, database, migrations, sync metadata entity/collection names | `Entities.kt`, `FleetDatabase.kt`, `SyncEntities.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
@@ -37,13 +38,13 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/ReferenceRelink.kt` | Relink comparison: conflict detection, per-field apply/keep, stable identity | `ReferenceRelink.draft`, `apply` |
 | `…/domain/VehicleConfigImport.kt` | Versioned AI vehicle-configuration import contract, schema-derived prompt, strict JSON parser/validator, duplicate detector and local file reader | `VehicleConfigImport`, `SpecField`, `SetupInputs`, `aiPrompt`, `parse`, `validateDraft`, `findLikelyDuplicates`, `readJsonFile` |
 | `…/ui/screens/AiVehicleSetupScreen.kt` | AI-first Add Vehicle guided UI: clues, copyable prompt, paste/file JSON, editable provenance review, duplicate confirm, manual fallback | `AiVehicleSetupScreen`, `AiVehicleSetupState` |
-| `…/data/backup/` | JSON backup v7 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 7`) |
+| `…/data/backup/` | JSON backup v8 build/parse (optional sync metadata), legacy import, CSV | `BackupManager` (`VERSION = 8`) |
 | `…/data/prefs/` | DataStore preferences (plus optional account-link keys written via `auth/AccountLinkStore.kt`) | `AppPreferences`, `AppPreferencesState`, `fleetDataStore` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
 | `…/ui/` | View model, components, theme, screens | `MainViewModel`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v8 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `app/schemas/` | Exported Room schemas v1–v9 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -66,7 +67,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `feedback/feature?origin={origin}` | `FeatureRequestScreen` |
 | `feedback/general?origin={origin}` | `GeneralFeedbackScreen` |
 | `about` | `AboutScreen` |
-| `account` | `AccountScreen` (optional Google sign-in/guest mode) |
+| `account` | `AccountScreen` (optional Google sign-in/guest mode + Release 2 sync controls/status) |
 | `trip` | `TripPlanScreen` |
 | `support` | `SupportFleetPulseScreen` |
 | `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
@@ -103,7 +104,7 @@ touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
 | Settings | `saveSettings`, `setThemeMode`, `setNotificationsEnabled` | `saveSettings`, `ensureSettings` | `SettingsDao` | `SettingsEntity` → `app_settings` |
 | Tariffs (inside Settings) | `savePrice`, `deletePrice` | `savePrice`, `deletePrice` | `PriceDao` | `PriceEntry` → `price_history` |
 | Data management | `buildBackup`, `previewImport`, `confirmImport`, `clearImportPreview`, `usageCsv`, `maintenanceCsv`, `loadDemoData`, `removeSampleData`, `sampleCounts` | `restoreAll`, `loadDemoData`, `removeSampleData`, `snapshot*` | all (transaction) | all |
-| Account | `authSession`, `authBusy`, `deleteReauthRequired`, `signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`, `toast` | `AuthRepository` (`FirebaseAuthRepository` or `UnavailableAuthRepository`) | — (Firebase Auth/Credential Manager; optional) | — (no Room writes) |
+| Account | `authSession`, `authBusy`, `deleteReauthRequired`, `syncState`, `retrySync`, `setCloudSyncEnabled`, `chooseInitialSync`, `syncNow`, `signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`, `toast` | `AuthRepository`, `SyncManager`, `FleetRepository` | — (Firebase Auth/Credential Manager and Firestore sync when optional/configured; local writes still Room-first) | `SyncRecord` → `sync_records` |
 | More / About / Feedback / Support | `toast`, `refreshReferenceData` | `VehicleReferenceRepository` | own DataStore/Room cache | reference cache |
 | Verification | `runVerification`, `verification` | — (pure engine) | — | — |
 
@@ -114,12 +115,12 @@ Entities (`data/db/Entities.kt`) → tables: `Vehicle` → `vehicles`;
 `MaintenanceSchedule` → `maintenance_schedules`; `PriceEntry` →
 `price_history`; `CalibrationPoint` → `calibration_points`; `ReserveEvent` →
 `reserve_events`; `SettingsEntity` → `app_settings` (single row `id = 1`);
-`MetaEntity` → `app_meta` (`restoredAt`).
+`MetaEntity` → `app_meta` (`restoredAt`); `SyncRecord` → `sync_records` (v9 sync identity/tombstones).
 
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
-`ReserveEventDao`, `SettingsDao`, `MetaDao`.
-`FleetDatabase` version = **8**; migrations `MIGRATION_1_2`…`MIGRATION_7_8`
+`ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`.
+`FleetDatabase` version = **9**; migrations `MIGRATION_1_2`…`MIGRATION_8_9`
 registered in `FleetPulseApp`. Column-level detail:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
@@ -154,9 +155,12 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 
 ## 6. Backup & support entry points
 
-- `data/backup/BackupManager.kt`: `VERSION = 7`, build/parse (accepts versions
-  1–7 + legacy web-state), `usageCsv`, `maintenanceCsv`. Null semantics are a
-  contract — see decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
+- `data/backup/BackupManager.kt`: `VERSION = 8`, build/parse (accepts versions
+  1–8 + legacy web-state), optional `data.syncRecords`, `usageCsv`,
+  `maintenanceCsv`. Null semantics are a contract — see decision D-004 in
+  [development/DECISION_LOG.md](development/DECISION_LOG.md).
+- `data/sync/SyncRestorePlanner.kt`: pure restore planning for stable sync IDs,
+  ownership, tombstones for dropped owned rows, and fixed `settings` handling.
 - `support/SupportConfig.kt`: every external URL/UPI ID/email. Screens must not
   hardcode destinations.
 - `support/DiagnosticsLogger.kt` / `DiagnosticsRedactor.kt`: local rotated logs,
@@ -172,6 +176,12 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
 | `data/backup/BackupManagerTest.kt` | 20 | round-trip, legacy import, null semantics, rejection |
 | `data/backup/BackupV7Test.kt` | 6 | v7 parts + schedules round-trip, legacy array fallback, validation |
+| `data/backup/BackupV8SyncTest.kt` | 3 | v8 sync metadata round-trip, filtering, legacy v7 compatibility |
+| `data/sync/SyncEngineTest.kt` | 14 | first guest upload, cloud download, merge/duplicate adoption, offline/retry/idempotency, multi-device, conflicts, tombstones, clock skew, interruption, isolation, orphan deferral |
+| `data/sync/SyncEntityMapperTest.kt` | 5 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics |
+| `data/sync/SyncManagerTest.kt` | 8 | initial decisions, sign-out/switch, deleted-account detach, enable/disable, failure/retry, pending count |
+| `data/sync/SyncRestorePlannerTest.kt` | 6 | restore ID preservation, dropped-row tombstones, fixed settings, ownership isolation |
+| `data/sync/SyncVisibilityTest.kt` | 2 | signed-in visibility filter and guest/full-dataset behavior |
 | `data/db/MaintenanceCategoryTest.kt` | 4 | Oil Change default, legacy backfill, custom order, dedupe |
 | `domain/ServiceScheduleTest.kt` | 10 | km/months/days/hours plans, overrides, missing interval/baseline, unknown unit |
 | `domain/ReminderPlannerTest.kt` | 8 | manual/derived suppression, archived/OK filters, signature dedupe, cancel, encoding |
@@ -205,12 +215,14 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
-| **Total** | **346** | 36 files (2026-12-23; 254 / 26 files at v5.6.0; 141 at v5.4.0) |
+| **Total** | **384** | 42 files (2026-12-23; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
-(2 tests: v7→v8 and v6→v8). It requires a connected device/emulator and is
-**not** run by CI or `scripts/verify.sh`; CI is JVM-only.
+(4 tests: v7→v8, v6→v8, v8→v9, v7→v9). It requires a connected device/emulator and is
+**not** run by CI or `scripts/verify.sh`; CI is JVM-only. Firestore rules tests
+live separately in `firestore-tests/` and run against the local Firestore
+emulator (see `firestore-tests/README.md`).
 
 ## 8. Build & verification command reference
 
@@ -232,8 +244,18 @@ Reports: `app/build/reports/tests/testDebugUnitTest/`, `app/build/reports/lint-r
 APK: `app/build/outputs/apk/debug/app-debug.apk`. arm64 host notes and memory
 tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](../AGENTS.md).
 Optional Firebase configuration is local-only (`app/google-services.json` is
-gitignored); without it the build is guest-only. For the Firebase Console
-steps, fingerprints, and verification checklist, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+gitignored); without it the build is guest-only and performs no Firestore I/O.
+For the Firebase Console steps, fingerprints, and verification checklist, see
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md); sync architecture/conflicts/rules are in
+[CLOUD_SYNC.md](CLOUD_SYNC.md).
+
+Rules test command (Java 17-compatible `firebase-tools` 13.35.1):
+
+```bash
+cd firestore-tests
+npm install --no-audit --no-fund
+npm test   # firebase emulators:exec --only firestore ...
+```
 
 ## 9. Known hotspots (read before touching)
 
@@ -243,10 +265,16 @@ steps, fingerprints, and verification checklist, see [FIREBASE_SETUP.md](FIREBAS
 | `data/backup/BackupManager.kt` | Null semantics (D-004) and legacy import compatibility; every new field needs build+parse+tests |
 | `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
 | `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation and all optional-account actions live here |
-| `auth/FirebaseAuthRepository.kt` | Auth orchestration: mutex serialization, session reuse, token handoff, reauth-before-delete, cloud-cleanup-before-user-delete; keep Room untouched |
+| `auth/FirebaseAuthRepository.kt` | Auth orchestration: mutex serialization, session reuse, token handoff, reauth-before-delete, cloud-cleanup-before-user-delete; local rows preserved; deleted UID's sync metadata detached by `SyncManager` |
 | `auth/FirebaseAuthGateway.kt` / `CredentialManagerGoogleIdTokenProvider.kt` | Native Firebase/Credential Manager boundary; never log tokens or raw exception text |
-| `data/cloud/CloudDataCleaner.kt` | Account-deletion cleanup boundary; currently no-op because Release 1 has no cloud sync, must clear real cloud data before future sync release |
-| `firestore.rules` | Owner-only `/users/{userId}/...`; everything else denied; never weaken to public/test writes |
+| `data/cloud/CloudDataCleaner.kt` / `FirestoreCloudDataCleaner.kt` | Account-deletion cleanup boundary; `NoCloudDataCleaner` is used when unconfigured, real cleaner deletes all `/users/{uid}` docs in 400-doc batches before Firebase user deletion |
+| `data/sync/SyncEngine.kt` | Pull/push/merge/tombstone/conflict logic; optimistic revision + content hash; log conflict copies; no silent data loss |
+| `data/sync/SyncManager.kt` | Session lifecycle, initial local/cloud decision, UI state, retry, foreground observers, worker entry |
+| `data/sync/SyncVisibility.kt` | Hides another signed-in account's owned local rows from flows/snapshots/backups; not encryption |
+| `data/sync/RoomSyncLocalStore.kt` / `SyncWriteHook.kt` | Pending metadata in local write transactions; remote materialization; tombstone handling |
+| `data/sync/SyncWorker.kt` / `SyncScheduler` | Durable network-constrained WorkManager sync and retry/backoff |
+| `firestore.rules` / `firestore-tests/rules.test.js` | Strict owner-only production rules + 11 local emulator tests |
+| `firestore.rules` | Owner-only `/users/{userId}/{collection}/{docId}`, strict envelope/payload validation, default deny; never weaken to public/test writes |
 | `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
 | `data/repo/VehicleReferenceRepository.kt` | One of three documented optional network paths (reference refresh, release metadata, optional configured Google sign-in); privacy-relevant (D-002) |

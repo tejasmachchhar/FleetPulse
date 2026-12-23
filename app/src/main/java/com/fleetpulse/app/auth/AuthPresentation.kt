@@ -13,7 +13,7 @@ fun accountSummary(session: AuthSessionState): String = when (session) {
     AuthSessionState.Loading -> "Checking account…"
     AuthSessionState.NotConfigured -> "Guest mode · optional sign-in not configured in this build"
     AuthSessionState.SignedOut -> "Guest mode · optional Google sign-in available"
-    is AuthSessionState.SignedIn -> "${session.account.displayLabel()} · local data stays on this device"
+    is AuthSessionState.SignedIn -> "${session.account.displayLabel()} · local-first"
 }
 
 fun authErrorMessage(error: AuthError, deleting: Boolean = false): String = when (error) {

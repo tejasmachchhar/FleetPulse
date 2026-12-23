@@ -4,7 +4,8 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-23** (Release 1 optional account/Firebase
+Last structural review: **2026-12-23** (Release 2 personal cloud sync
+`AGENT-20261223-SYNC-01`, after Release 1 optional account/Firebase
 foundation `AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
 `AGENT-20261222-CHUNK6`, both in
 [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against current `main` after
@@ -28,6 +29,7 @@ Chunk 5 / stable v5.6.0.
 | What changed per version | [../../CHANGELOG.md](../../CHANGELOG.md) | Keep-a-Changelog; the only release-notes source |
 | Privacy behaviour | [../../PRIVACY.md](../../PRIVACY.md) | Must match `AndroidManifest.xml` and merged manifests exactly |
 | Optional Google account / Firebase setup, fingerprints, console steps, verification gate | [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) | Required configuration (`app/google-services.json` missing/ignored), console actions, test checklist; never stores credentials |
+| Personal cloud sync design: cloud data model, Room↔Firestore mapping, architecture, offline queue, conflict policies, account isolation/cache, backup/restore/retention, rules, migration, cost, testing, remaining Firebase steps | [../CLOUD_SYNC.md](../CLOUD_SYNC.md) | Release 2 authoritative sync reference; links to schema/rules/privacy rather than duplicating |
 | Pre-implementation Release 1 architecture analysis | [development/RELEASE1_ARCHITECTURE_REPORT.md](RELEASE1_ARCHITECTURE_REPORT.md) | Historical architecture report written before code changes |
 | Established technical decisions | [development/DECISION_LOG.md](DECISION_LOG.md) | Architectural/data-semantics choices only |
 | User-facing how-to | [../USER_GUIDE.md](../USER_GUIDE.md) | Shipped behaviour only |
@@ -40,6 +42,26 @@ Chunk 5 / stable v5.6.0.
 
 ## 2. Documents audited / restructured
 
+- **Updated for Release 2 personal cloud sync (2026-12-23):** created
+  CLOUD_SYNC.md (cloud data model, Room↔Firestore mapping, sync architecture,
+  offline behavior, conflict policies, account isolation/cache, backup/restore/
+  retention, Security Rules, migrations, cost, tests, remaining Firebase
+  steps); added `firestore-tests/` (11 local-emulator rules tests) and
+  `firestore-tests/README.md`; updated FIREBASE_SETUP (Release 2 sync status,
+  strict rules, initial decision/sync/deletion checklist), DATABASE_SCHEMA
+  (schema v9, `sync_records`, `MIGRATION_8_9`, backup v8, sync DataStore keys,
+  account-cache/security note), ARCHITECTURE (sync layer, wiring, schema v9/
+  backup v8, counts, limitations), FEATURE_REGISTRY (Release 2 rows, 384/42
+  tests, known Firebase/cache/tombstone gaps), CODEBASE_INDEX (sync/cloud
+  paths, schema v9, backup v8, test rows, 384/42), VERIFICATION (384/42,
+  Release 2 suites/rules tests, 4 migration tests, configured Firebase
+  checklist/limitations), USER_GUIDE (account/cloud sync, cache/sign-out,
+  transfer/FAQ), DEVELOPMENT (sync modules/deps/commands/tests, schema v9/
+  backup v8), PRIVACY (sync data, local cache, tombstones, deletion),
+  SECURITY (sync trust model, rules, cache), CHANGELOG (Release 2 section),
+  README (optional account + sync overview/status), DECISION_LOG (D-016), this
+  map, and the task ledger. `app/google-services.json` remains absent/ignored;
+  no credentials fabricated.
 - **Updated for Release 1 optional account/Firebase foundation (2026-12-23):**
   created FIREBASE_SETUP.md (missing-config status, fingerprints, exact console
   steps, verification checklist); added `docs/development/RELEASE1_ARCHITECTURE_REPORT.md`;
@@ -112,6 +134,7 @@ Chunk 5 / stable v5.6.0.
 | An architectural/data-semantics choice | DECISION_LOG (new or amended entry) |
 | Agent-facing rules or coordination state | AGENT_WORKFLOW / AGENT_TASK_LEDGER / FILE_OWNERSHIP as appropriate |
 | Firebase dependencies, auth behavior, security rules, `google-services.json` | FIREBASE_SETUP, PRIVACY, ARCHITECTURE, FEATURE_REGISTRY, CODEBASE_INDEX, VERIFICATION, CHANGELOG; never commit client config or credentials |
+| Sync behavior, mapping, conflict/retention policy, account isolation/cache | CLOUD_SYNC (authoritative), DATABASE_SCHEMA (sync_records/backup v8), ARCHITECTURE, FEATURE_REGISTRY, PRIVACY, SECURITY, USER_GUIDE, DECISION_LOG |
 
 ## 4. Writing rules (keep docs trustworthy)
 

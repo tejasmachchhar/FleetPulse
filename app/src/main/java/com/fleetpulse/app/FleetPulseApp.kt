@@ -1,6 +1,7 @@
 package com.fleetpulse.app
 
 import android.app.Application
+import android.content.Context
 import androidx.room.Room
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -13,14 +14,30 @@ import com.fleetpulse.app.auth.FirebaseConfig
 import com.fleetpulse.app.auth.PreferencesAccountLinkStore
 import com.fleetpulse.app.auth.PreferencesLocalDatasetIdStore
 import com.fleetpulse.app.auth.UnavailableAuthRepository
+import com.fleetpulse.app.data.cloud.CloudDataCleaner
+import com.fleetpulse.app.data.cloud.FirestoreCloudDataCleaner
+import com.fleetpulse.app.data.cloud.FirestoreSyncGateway
 import com.fleetpulse.app.data.cloud.NoCloudDataCleaner
 import com.fleetpulse.app.data.db.FleetDatabase
 import com.fleetpulse.app.data.prefs.AppPreferences
 import com.fleetpulse.app.data.repo.FleetRepository
+import com.fleetpulse.app.data.sync.CloudSyncGateway
+import com.fleetpulse.app.data.sync.PreferencesSyncSettings
+import com.fleetpulse.app.data.sync.RoomSyncLocalStore
+import com.fleetpulse.app.data.sync.RoomSyncWriteHook
+import com.fleetpulse.app.data.sync.SyncEngine
+import com.fleetpulse.app.data.sync.SyncManager
+import com.fleetpulse.app.data.sync.SyncScheduler
+import com.fleetpulse.app.data.sync.SyncSession
 import com.fleetpulse.app.notifications.ReminderWorker
 import com.fleetpulse.app.support.DiagnosticsLogger
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class FleetPulseApp : Application() {
@@ -32,6 +49,8 @@ class FleetPulseApp : Application() {
     lateinit var preferences: AppPreferences
         private set
     lateinit var authRepository: AuthRepository
+        private set
+    lateinit var syncManager: SyncManager
         private set
 
     override fun onCreate() {
@@ -46,35 +65,91 @@ class FleetPulseApp : Application() {
                 FleetDatabase.MIGRATION_5_6,
                 FleetDatabase.MIGRATION_6_7,
                 FleetDatabase.MIGRATION_7_8,
+                FleetDatabase.MIGRATION_8_9,
             )
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
-        repository = FleetRepository(database)
         preferences = AppPreferences(this)
-        authRepository = buildAuthRepository()
+        val syncSettings = PreferencesSyncSettings(this)
+        val syncSession = SyncSession()
+        val syncStore = RoomSyncLocalStore(database)
+        repository = FleetRepository(
+            db = database,
+            syncHook = RoomSyncWriteHook(
+                db = database,
+                ownerUidProvider = { syncSession.activeOwnerUid.value },
+                onLocalChange = { syncManager.requestBackgroundSyncIfActive() },
+            ),
+            visibleOwnerUid = syncSession.signedInUid,
+        )
+
+        val firebase = buildFirebase()
+        val gateway = firebase?.let { FirestoreSyncGateway(it.firestore) }
+        syncManager = SyncManager(
+            gateway = gateway,
+            store = syncStore,
+            settings = syncSettings,
+            session = syncSession,
+            engine = gateway?.let {
+                SyncEngine(
+                    store = syncStore,
+                    gateway = it,
+                    settings = syncSettings,
+                    deviceId = deviceId(),
+                )
+            },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            scheduleBackground = { SyncScheduler.scheduleImmediate(this) },
+        )
+        authRepository = buildAuthRepository(firebase, gateway)
+        syncManager.start(authRepository.session)
+        if (gateway != null) {
+            SyncScheduler.schedulePeriodic(this)
+        }
         ReminderWorker.ensureChannel(this)
         ReminderWorker.schedulePeriodic(this)
     }
 
+    private data class FirebaseComponents(
+        val auth: FirebaseAuth,
+        val firestore: FirebaseFirestore,
+    )
+
     /**
      * Firebase is optional: without app/google-services.json the app falls back
-     * to guest-only mode and never calls Firebase initialization. With valid
-     * Google Services resources, Credential Manager Google sign-in is wired in.
+     * to guest-only mode and never calls Firebase initialization.
      */
-    private fun buildAuthRepository(): AuthRepository {
-        if (!FirebaseConfig.isConfigured(this)) return UnavailableAuthRepository()
-        val firebaseApp = runCatching { FirebaseApp.initializeApp(this) }.getOrNull()
-            ?: return UnavailableAuthRepository()
-        val auth = runCatching { FirebaseAuth.getInstance(firebaseApp) }.getOrNull()
-            ?: return UnavailableAuthRepository()
+    private fun buildFirebase(): FirebaseComponents? {
+        if (!FirebaseConfig.isConfigured(this)) return null
+        val firebaseApp = runCatching { FirebaseApp.initializeApp(this) }.getOrNull() ?: return null
+        val auth = runCatching { FirebaseAuth.getInstance(firebaseApp) }.getOrNull() ?: return null
+        val firestore = runCatching { FirebaseFirestore.getInstance(firebaseApp) }.getOrNull() ?: return null
+        return FirebaseComponents(auth, firestore)
+    }
+
+    private fun buildAuthRepository(
+        firebase: FirebaseComponents?,
+        gateway: CloudSyncGateway?,
+    ): AuthRepository {
+        val auth = firebase?.auth ?: return UnavailableAuthRepository()
+        val cleaner: CloudDataCleaner = gateway?.let { FirestoreCloudDataCleaner(it) } ?: NoCloudDataCleaner()
         return FirebaseAuthRepository(
             gateway = FirebaseAuthGateway(auth),
             tokenProvider = CredentialManagerGoogleIdTokenProvider(),
             linkStore = PreferencesAccountLinkStore(this),
             localDatasetIdStore = PreferencesLocalDatasetIdStore(this),
-            cloudDataCleaner = NoCloudDataCleaner(),
+            cloudDataCleaner = cleaner,
             serverClientIdProvider = { FirebaseConfig.webClientId(this) },
         )
+    }
+
+    /** Stable random per-install device label; not a hardware identifier. */
+    private fun deviceId(): String {
+        val prefs = getSharedPreferences("fleetpulse_sync_device", Context.MODE_PRIVATE)
+        prefs.getString("device_id", null)?.let { return it }
+        val id = UUID.randomUUID().toString()
+        prefs.edit().putString("device_id", id).apply()
+        return id
     }
 
     /** Used by tests / diagnostics to verify the reminder job is enqueued. */

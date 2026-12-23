@@ -47,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -186,6 +190,22 @@ private fun AppRoot(
     val isCreating by vm.creating.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> vm.setAppForeground(true)
+                Lifecycle.Event.ON_STOP -> vm.setAppForeground(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            vm.setAppForeground(false)
+        }
+    }
 
     LaunchedEffect(Unit) {
         vm.messages.collect { message ->
@@ -626,14 +646,20 @@ private fun MainScaffold(
                 val authSession by vm.authSession.collectAsStateWithLifecycle()
                 val authBusy by vm.authBusy.collectAsStateWithLifecycle()
                 val deleteReauthRequired by vm.deleteReauthRequired.collectAsStateWithLifecycle()
+                val syncState by vm.syncState.collectAsStateWithLifecycle()
                 AccountScreen(
                     session = authSession,
                     busy = authBusy,
                     deleteReauthRequired = deleteReauthRequired,
+                    syncState = syncState,
                     onSignIn = vm::signInWithGoogle,
                     onSignOut = vm::signOut,
                     onDeleteAccount = vm::deleteAccount,
                     onCancelDeleteReauth = vm::cancelDeleteReauth,
+                    onSetCloudSyncEnabled = vm::setCloudSyncEnabled,
+                    onResolveInitialSync = vm::resolveInitialSync,
+                    onRetrySync = vm::retrySync,
+                    onSyncNow = vm::syncNow,
                     onContinueAsGuest = { navController.popBackStack() },
                     onBack = { navController.popBackStack() },
                 )

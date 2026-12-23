@@ -55,7 +55,7 @@ class BackupManagerTest {
             if (index == 0) entry.copy(socBefore = 20.0, socAfter = 96.5) else entry
         }
         val json = BackupManager.buildJson(sampleInput().copy(usage = usage))
-        assertEquals(7, JSONObject(json).getInt("version"))
+        assertEquals(BackupManager.VERSION, JSONObject(json).getInt("version"))
 
         val parsed = BackupManager.parse(json).getOrThrow()
         assertEquals(20.0, parsed.usage.first().socBefore!!, 1e-9)
@@ -116,7 +116,7 @@ class BackupManagerTest {
             settings = SampleData.settings().copy(lowEfficiencyWarningPct = 25.0),
         )
         val json = BackupManager.buildJson(input)
-        assertEquals(7, JSONObject(json).getInt("version"))
+        assertEquals(BackupManager.VERSION, JSONObject(json).getInt("version"))
 
         val parsed = BackupManager.parse(json).getOrThrow()
         assertEquals(1, parsed.reserveEvents.size)

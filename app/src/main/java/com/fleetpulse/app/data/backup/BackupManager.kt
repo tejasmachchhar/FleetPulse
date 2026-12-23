@@ -7,6 +7,9 @@ import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.SyncEntityTypes
+import com.fleetpulse.app.data.db.SyncRecord
+import com.fleetpulse.app.data.db.SyncStates
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvalResult
@@ -25,6 +28,8 @@ data class BackupPayload(
     val settings: SettingsEntity,
     val reserveEvents: List<ReserveEvent> = emptyList(),
     val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
+    /** Stable sync IDs/conflict bases from a v8 backup (optional). */
+    val syncRecords: List<SyncRecord> = emptyList(),
 )
 
 data class BackupBuildInput(
@@ -36,6 +41,7 @@ data class BackupBuildInput(
     val settings: SettingsEntity,
     val reserveEvents: List<ReserveEvent> = emptyList(),
     val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
+    val syncRecords: List<SyncRecord> = emptyList(),
 )
 
 /**
@@ -56,7 +62,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 7
+    const val VERSION = 8
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -74,6 +80,14 @@ object BackupManager {
         data.put("calibration", JSONArray().apply { input.calibration.forEach { put(calibrationJson(it)) } })
         data.put("reserveEvents", JSONArray().apply { input.reserveEvents.forEach { put(reserveEventJson(it)) } })
         data.put("settings", settingsJson(input.settings))
+        data.put(
+            "syncRecords",
+            JSONArray().apply {
+                input.syncRecords
+                    .filter { !it.deleted && it.entityType in SyncEntityTypes.ALL }
+                    .forEach { put(syncRecordJson(it)) }
+            },
+        )
         root.put("data", data)
         return root.toString(2)
     }
@@ -298,6 +312,41 @@ object BackupManager {
             "Some reserve readings have no odometer value"
         }
 
+        val syncJson = data.optJSONArray("syncRecords") ?: JSONArray()
+        val syncRecords = (0 until syncJson.length()).mapNotNull { i ->
+            val o = syncJson.optJSONObject(i) ?: return@mapNotNull null
+            val syncId = o.optString("syncId")
+            val entityType = o.optString("entityType")
+            val localId = o.optString("localId")
+            if (syncId.isBlank() || localId.isBlank() || entityType !in SyncEntityTypes.ALL) {
+                return@mapNotNull null
+            }
+            SyncRecord(
+                syncId = syncId,
+                entityType = entityType,
+                localId = localId,
+                ownerUid = o.optString("ownerUid").takeIf { it.isNotBlank() && it != "null" },
+                createdAt = o.optLong("createdAt", 0L),
+                updatedAt = o.optLong("updatedAt", 0L),
+                createdBy = o.optString("createdBy").takeIf { it.isNotBlank() && it != "null" },
+                lastModifiedBy = o.optString("lastModifiedBy").takeIf { it.isNotBlank() && it != "null" },
+                syncState = SyncStates.PENDING,
+                deleted = false,
+                deletedAt = null,
+                schemaVersion = o.optInt("schemaVersion", 1).coerceAtLeast(1),
+                remoteRevision = o.optLong("remoteRevision", 0L).coerceAtLeast(0L),
+                basePayloadJson = o.optString("basePayloadJson")
+                    .takeIf { it.isNotBlank() && it != "null" },
+                payloadHash = o.optString("payloadHash").takeIf { it.isNotBlank() && it != "null" },
+                lastError = null,
+            )
+        }.let { list ->
+            // Keep the first record per entity/local ID and per sync ID.
+            val seenKeys = mutableSetOf<Pair<String, String>>()
+            val seenIds = mutableSetOf<String>()
+            list.filter { seenKeys.add(it.entityType to it.localId) && seenIds.add(it.syncId) }
+        }
+
         val s = data.optJSONObject("settings")
         val bounds = s?.optJSONObject("plausibleBounds")
         val evBounds = bounds?.optJSONObject("Electricity")
@@ -339,7 +388,10 @@ object BackupManager {
             "Some vehicles have invalid purchase dates"
         }
 
-        BackupPayload(vehicles, usage, maintenance, prices, calibration, settings, reserveEvents, schedules)
+        BackupPayload(
+            vehicles, usage, maintenance, prices, calibration, settings,
+            reserveEvents, schedules, syncRecords,
+        )
     }
 
     // CSV exports ------------------------------------------------------
@@ -493,6 +545,21 @@ object BackupManager {
         put("id", r.id); put("vehicleId", r.vehicleId); put("date", r.date)
         put("odometer", r.odometer); put("remarks", r.remarks)
         put("isSample", r.isSample); put("createdAt", r.createdAt)
+    }
+
+    private fun syncRecordJson(r: SyncRecord) = JSONObject().apply {
+        put("syncId", r.syncId)
+        put("entityType", r.entityType)
+        put("localId", r.localId)
+        put("ownerUid", r.ownerUid ?: JSONObject.NULL)
+        put("createdAt", r.createdAt)
+        put("updatedAt", r.updatedAt)
+        put("createdBy", r.createdBy ?: JSONObject.NULL)
+        put("lastModifiedBy", r.lastModifiedBy ?: JSONObject.NULL)
+        put("schemaVersion", r.schemaVersion)
+        put("remoteRevision", r.remoteRevision)
+        put("basePayloadJson", r.basePayloadJson ?: JSONObject.NULL)
+        put("payloadHash", r.payloadHash ?: JSONObject.NULL)
     }
 
     private fun settingsJson(s: SettingsEntity) = JSONObject().apply {

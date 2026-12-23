@@ -9,23 +9,61 @@ import com.fleetpulse.app.data.db.MetaEntity
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.SyncEntityTypes
+import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.data.sync.SyncRestorePlanner
+import com.fleetpulse.app.data.sync.SyncVisibility
+import com.fleetpulse.app.data.sync.SyncWriteHook
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.SampleData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
-class FleetRepository(private val db: FleetDatabase) {
+class FleetRepository(
+    private val db: FleetDatabase,
+    private val syncHook: SyncWriteHook? = null,
+    /**
+     * UID currently signed in; null in guest mode. While non-null, rows owned
+     * by a different account are hidden from flows/snapshots (never deleted).
+     * The singleton settings row stays a device-level configuration row.
+     */
+    private val visibleOwnerUid: StateFlow<String?> = MutableStateFlow(null),
+) {
 
-    val vehicles: Flow<List<Vehicle>> = db.vehicleDao().observeAll()
-    val usageEntries: Flow<List<UsageEntry>> = db.usageDao().observeAll()
-    val maintenanceEntries: Flow<List<MaintenanceEntry>> = db.maintenanceDao().observeAll()
-    val priceHistory: Flow<List<PriceEntry>> = db.priceDao().observeAll()
-    val calibration: Flow<List<CalibrationPoint>> = db.calibrationDao().observeAll()
-    val reserveEvents: Flow<List<ReserveEvent>> = db.reserveEventDao().observeAll()
-    val maintenanceSchedules: Flow<List<MaintenanceSchedule>> = db.maintenanceScheduleDao().observeAll()
+    private fun <T> Flow<List<T>>.visibleAs(
+        entityType: String,
+        localIdOf: (T) -> String,
+    ): Flow<List<T>> = combine(
+        this,
+        db.syncDao().observeAll(),
+        visibleOwnerUid,
+    ) { rows, metadata, ownerUid ->
+        if (ownerUid == null) return@combine rows
+        val byLocalId = metadata.asSequence()
+            .filter { it.entityType == entityType }
+            .associateBy { it.localId }
+        rows.filter { row -> SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(row)]) }
+    }
+
+    val vehicles: Flow<List<Vehicle>> =
+        db.vehicleDao().observeAll().visibleAs(SyncEntityTypes.VEHICLE) { it.id }
+    val usageEntries: Flow<List<UsageEntry>> =
+        db.usageDao().observeAll().visibleAs(SyncEntityTypes.USAGE) { it.id }
+    val maintenanceEntries: Flow<List<MaintenanceEntry>> =
+        db.maintenanceDao().observeAll().visibleAs(SyncEntityTypes.MAINTENANCE) { it.id }
+    val priceHistory: Flow<List<PriceEntry>> =
+        db.priceDao().observeAll().visibleAs(SyncEntityTypes.PRICE) { it.id }
+    val calibration: Flow<List<CalibrationPoint>> =
+        db.calibrationDao().observeAll().visibleAs(SyncEntityTypes.CALIBRATION) { it.id }
+    val reserveEvents: Flow<List<ReserveEvent>> =
+        db.reserveEventDao().observeAll().visibleAs(SyncEntityTypes.RESERVE) { it.id }
+    val maintenanceSchedules: Flow<List<MaintenanceSchedule>> =
+        db.maintenanceScheduleDao().observeAll().visibleAs(SyncEntityTypes.SCHEDULE) { it.vehicleId }
     val settings: Flow<SettingsEntity> = db.settingsDao().observe().map { it ?: SettingsEntity() }
 
     private data class CoreData(
@@ -60,20 +98,56 @@ class FleetRepository(private val db: FleetDatabase) {
         )
     }
 
-    suspend fun ensureSettings(default: SettingsEntity = SettingsEntity()) {
-        if (db.settingsDao().get() == null) db.settingsDao().upsert(default)
+    private suspend fun saved(entityType: String, localId: String, now: Long, isSample: Boolean = false) {
+        if (!isSample) syncHook?.onSaved(entityType, localId, now)
     }
 
-    suspend fun saveSettings(settings: SettingsEntity) = db.settingsDao().upsert(settings)
+    private suspend fun deleted(entityType: String, localId: String, now: Long) {
+        syncHook?.onDeleted(entityType, localId, now)
+    }
+
+    suspend fun ensureSettings(default: SettingsEntity = SettingsEntity()) {
+        db.withTransaction {
+            if (db.settingsDao().get() == null) {
+                val now = System.currentTimeMillis()
+                db.settingsDao().upsert(default)
+                saved(SyncEntityTypes.SETTINGS, SyncEntityTypes.SETTINGS_LOCAL_ID, now)
+            }
+        }
+    }
+
+    suspend fun saveSettings(settings: SettingsEntity) = db.withTransaction {
+        db.settingsDao().upsert(settings)
+        saved(SyncEntityTypes.SETTINGS, SyncEntityTypes.SETTINGS_LOCAL_ID, System.currentTimeMillis())
+    }
 
     // Vehicles -----------------------------------------------------------
-    suspend fun saveVehicle(vehicle: Vehicle) = db.vehicleDao().upsert(vehicle)
-    suspend fun setVehicleArchived(id: String, archived: Boolean) = db.vehicleDao().setArchived(id, archived)
-    suspend fun deleteVehicle(id: String) = db.withTransaction { db.vehicleDao().deleteById(id) }
+    suspend fun saveVehicle(vehicle: Vehicle) = db.withTransaction {
+        db.vehicleDao().upsert(vehicle)
+        saved(SyncEntityTypes.VEHICLE, vehicle.id, System.currentTimeMillis(), vehicle.isSample)
+    }
+
+    suspend fun setVehicleArchived(id: String, archived: Boolean) = db.withTransaction {
+        db.vehicleDao().setArchived(id, archived)
+        val vehicle = db.vehicleDao().getById(id)
+        if (vehicle != null) {
+            saved(SyncEntityTypes.VEHICLE, id, System.currentTimeMillis(), vehicle.isSample)
+        }
+    }
+
+    suspend fun deleteVehicle(id: String) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        syncHook?.onVehicleDeleting(id, now)
+        db.vehicleDao().deleteById(id)
+    }
+
     suspend fun vehicleCount(): Int = db.vehicleDao().count()
 
     // Usage --------------------------------------------------------------
-    suspend fun saveUsage(entry: UsageEntry) = db.usageDao().upsert(entry)
+    suspend fun saveUsage(entry: UsageEntry) = db.withTransaction {
+        db.usageDao().upsert(entry)
+        saved(SyncEntityTypes.USAGE, entry.id, System.currentTimeMillis(), entry.isSample)
+    }
 
     /**
      * Appends a whole import in one transaction. Existing rows are never
@@ -82,55 +156,116 @@ class FleetRepository(private val db: FleetDatabase) {
      */
     suspend fun appendUsage(entries: List<UsageEntry>) {
         if (entries.isEmpty()) return
-        db.withTransaction { db.usageDao().upsertAll(entries) }
+        db.withTransaction {
+            val now = System.currentTimeMillis()
+            db.usageDao().upsertAll(entries)
+            entries.forEach { saved(SyncEntityTypes.USAGE, it.id, now, it.isSample) }
+        }
     }
 
-    suspend fun deleteUsage(id: String) = db.usageDao().deleteById(id)
+    suspend fun deleteUsage(id: String) = db.withTransaction {
+        deleted(SyncEntityTypes.USAGE, id, System.currentTimeMillis())
+        db.usageDao().deleteById(id)
+    }
+
     suspend fun sampleUsageCount(): Int = db.usageDao().sampleCount()
 
     // Maintenance --------------------------------------------------------
-    suspend fun saveMaintenance(entry: MaintenanceEntry) = db.maintenanceDao().upsert(entry)
-    suspend fun deleteMaintenance(id: String) = db.maintenanceDao().deleteById(id)
+    suspend fun saveMaintenance(entry: MaintenanceEntry) = db.withTransaction {
+        db.maintenanceDao().upsert(entry)
+        saved(SyncEntityTypes.MAINTENANCE, entry.id, System.currentTimeMillis(), entry.isSample)
+    }
+
+    suspend fun deleteMaintenance(id: String) = db.withTransaction {
+        deleted(SyncEntityTypes.MAINTENANCE, id, System.currentTimeMillis())
+        db.maintenanceDao().deleteById(id)
+    }
 
     // Service schedules --------------------------------------------------
     suspend fun saveMaintenanceSchedule(schedule: MaintenanceSchedule) =
-        db.maintenanceScheduleDao().upsert(schedule)
+        db.withTransaction {
+            db.maintenanceScheduleDao().upsert(schedule)
+            saved(SyncEntityTypes.SCHEDULE, schedule.vehicleId, System.currentTimeMillis())
+        }
 
     suspend fun deleteMaintenanceSchedule(vehicleId: String) =
-        db.maintenanceScheduleDao().deleteForVehicle(vehicleId)
+        db.withTransaction {
+            deleted(SyncEntityTypes.SCHEDULE, vehicleId, System.currentTimeMillis())
+            db.maintenanceScheduleDao().deleteForVehicle(vehicleId)
+        }
 
     // Prices -------------------------------------------------------------
-    suspend fun savePrice(entry: PriceEntry) = db.priceDao().upsert(entry)
-    suspend fun deletePrice(id: String) = db.priceDao().deleteById(id)
+    suspend fun savePrice(entry: PriceEntry) = db.withTransaction {
+        db.priceDao().upsert(entry)
+        saved(SyncEntityTypes.PRICE, entry.id, System.currentTimeMillis(), entry.isSample)
+    }
+
+    suspend fun deletePrice(id: String) = db.withTransaction {
+        deleted(SyncEntityTypes.PRICE, id, System.currentTimeMillis())
+        db.priceDao().deleteById(id)
+    }
 
     // Calibration --------------------------------------------------------
-    suspend fun saveCalibration(point: CalibrationPoint) = db.calibrationDao().upsert(point)
-    suspend fun saveCalibrationBatch(points: List<CalibrationPoint>) =
-        db.calibrationDao().upsertAll(points)
+    suspend fun saveCalibration(point: CalibrationPoint) = db.withTransaction {
+        db.calibrationDao().upsert(point)
+        saved(SyncEntityTypes.CALIBRATION, point.id, System.currentTimeMillis(), point.isSample)
+    }
 
-    suspend fun deleteCalibration(id: String) = db.calibrationDao().deleteById(id)
+    suspend fun saveCalibrationBatch(points: List<CalibrationPoint>) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        db.calibrationDao().upsertAll(points)
+        points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
+    }
+
+    suspend fun deleteCalibration(id: String) = db.withTransaction {
+        deleted(SyncEntityTypes.CALIBRATION, id, System.currentTimeMillis())
+        db.calibrationDao().deleteById(id)
+    }
 
     /**
      * Replaces a vehicle's whole curve in one transaction, so an interrupted
-     * template apply or import can never leave a half-copied curve.
+     * template apply or import can never leave a half-copied curve. Removed
+     * points become tombstones when they had already reached the cloud.
      */
     suspend fun replaceCalibration(vehicleId: String, points: List<CalibrationPoint>) =
         db.withTransaction {
+            val now = System.currentTimeMillis()
+            val oldIds = db.calibrationDao().getAll()
+                .filter { it.vehicleId == vehicleId }
+                .map { it.id }
+                .toSet()
+            val newIds = points.map { it.id }.toSet()
             db.calibrationDao().deleteForVehicle(vehicleId)
             db.calibrationDao().upsertAll(points)
+            oldIds.filter { it !in newIds }.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
+            points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
         }
 
     suspend fun clearCalibration(vehicleId: String) =
-        db.calibrationDao().deleteForVehicle(vehicleId)
+        db.withTransaction {
+            val now = System.currentTimeMillis()
+            val oldIds = db.calibrationDao().getAll()
+                .filter { it.vehicleId == vehicleId }
+                .map { it.id }
+            db.calibrationDao().deleteForVehicle(vehicleId)
+            oldIds.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
+        }
 
     // Reserve events -----------------------------------------------------
-    suspend fun saveReserveEvent(event: ReserveEvent) = db.reserveEventDao().upsert(event)
+    suspend fun saveReserveEvent(event: ReserveEvent) = db.withTransaction {
+        db.reserveEventDao().upsert(event)
+        saved(SyncEntityTypes.RESERVE, event.id, System.currentTimeMillis(), event.isSample)
+    }
 
-    suspend fun deleteReserveEvent(id: String) = db.reserveEventDao().deleteById(id)
+    suspend fun deleteReserveEvent(id: String) = db.withTransaction {
+        deleted(SyncEntityTypes.RESERVE, id, System.currentTimeMillis())
+        db.reserveEventDao().deleteById(id)
+    }
 
     /**
      * Loads the reference workbook demo data. Only inserts records; existing
-     * user records with the same IDs are never overwritten.
+     * user records with the same IDs are never overwritten. Sample rows are
+     * deliberately excluded from cloud sync metadata.
      */
     suspend fun loadDemoData() = db.withTransaction {
         val existingVehicles = db.vehicleDao().getAll().associateBy { it.id }.toMutableMap()
@@ -152,7 +287,11 @@ class FleetRepository(private val db: FleetDatabase) {
         val existingReserve = db.reserveEventDao().getAll().map { it.id }.toSet()
         db.reserveEventDao().upsertAll(SampleData.reserveEvents().filter { it.id !in existingReserve })
 
-        if (db.settingsDao().get() == null) db.settingsDao().upsert(SampleData.settings())
+        if (db.settingsDao().get() == null) {
+            val now = System.currentTimeMillis()
+            db.settingsDao().upsert(SampleData.settings())
+            saved(SyncEntityTypes.SETTINGS, SyncEntityTypes.SETTINGS_LOCAL_ID, now)
+        }
     }
 
     /**
@@ -174,16 +313,50 @@ class FleetRepository(private val db: FleetDatabase) {
     }
 
     // Full backup / restore ---------------------------------------------
-    suspend fun snapshotUsage(): List<UsageEntry> = db.usageDao().getAll()
-    suspend fun snapshotMaintenance(): List<MaintenanceEntry> = db.maintenanceDao().getAll()
-    suspend fun snapshotPrices(): List<PriceEntry> = db.priceDao().getAll()
-    suspend fun snapshotCalibration(): List<CalibrationPoint> = db.calibrationDao().getAll()
-    suspend fun snapshotReserveEvents(): List<ReserveEvent> = db.reserveEventDao().getAll()
-    suspend fun snapshotMaintenanceSchedules(): List<MaintenanceSchedule> = db.maintenanceScheduleDao().getAll()
-    suspend fun snapshotVehicles(): List<Vehicle> = db.vehicleDao().getAll()
-    suspend fun snapshotSettings(): SettingsEntity = db.settingsDao().get() ?: SettingsEntity()
+    private suspend fun <T> visibleSnapshot(
+        entityType: String,
+        rows: List<T>,
+        localIdOf: (T) -> String,
+    ): List<T> {
+        val ownerUid = visibleOwnerUid.value ?: return rows
+        val byLocalId = db.syncDao().getAll()
+            .filter { it.entityType == entityType }
+            .associateBy { it.localId }
+        return rows.filter { SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(it)]) }
+    }
 
-    /** Replaces the entire local dataset in a single transaction. */
+    suspend fun snapshotUsage(): List<UsageEntry> =
+        visibleSnapshot(SyncEntityTypes.USAGE, db.usageDao().getAll()) { it.id }
+    suspend fun snapshotMaintenance(): List<MaintenanceEntry> =
+        visibleSnapshot(SyncEntityTypes.MAINTENANCE, db.maintenanceDao().getAll()) { it.id }
+    suspend fun snapshotPrices(): List<PriceEntry> =
+        visibleSnapshot(SyncEntityTypes.PRICE, db.priceDao().getAll()) { it.id }
+    suspend fun snapshotCalibration(): List<CalibrationPoint> =
+        visibleSnapshot(SyncEntityTypes.CALIBRATION, db.calibrationDao().getAll()) { it.id }
+    suspend fun snapshotReserveEvents(): List<ReserveEvent> =
+        visibleSnapshot(SyncEntityTypes.RESERVE, db.reserveEventDao().getAll()) { it.id }
+    suspend fun snapshotMaintenanceSchedules(): List<MaintenanceSchedule> =
+        visibleSnapshot(SyncEntityTypes.SCHEDULE, db.maintenanceScheduleDao().getAll()) { it.vehicleId }
+    suspend fun snapshotVehicles(): List<Vehicle> =
+        visibleSnapshot(SyncEntityTypes.VEHICLE, db.vehicleDao().getAll()) { it.id }
+    suspend fun snapshotSettings(): SettingsEntity = db.settingsDao().get() ?: SettingsEntity()
+    suspend fun snapshotSyncRecords(): List<SyncRecord> {
+        val ownerUid = visibleOwnerUid.value ?: return db.syncDao().getAll()
+        return db.syncDao().getAll().filter {
+            it.entityType == SyncEntityTypes.SETTINGS || SyncVisibility.isVisible(ownerUid, it)
+        }
+    }
+
+    /**
+     * Replaces the entire local dataset in a single transaction.
+     *
+     * When [syncRecords] came from a v8 backup, stable sync IDs and conflict
+     * bases are preserved for restored rows. Rows dropped by the restore that
+     * had already been synchronised are converted to tombstones so their cloud
+     * copies are removed instead of resurrected later. Restored rows become
+     * pending only for their own owner (or the active account if the backup had
+     * no owner); another account can never upload them.
+     */
     suspend fun restoreAll(
         vehicles: List<Vehicle>,
         usage: List<UsageEntry>,
@@ -193,7 +366,29 @@ class FleetRepository(private val db: FleetDatabase) {
         reserveEvents: List<ReserveEvent>,
         maintenanceSchedules: List<MaintenanceSchedule>,
         settings: SettingsEntity,
+        syncRecords: List<SyncRecord> = emptyList(),
     ) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val activeOwner = syncHook?.activeOwnerUid()
+
+        val restoredKeys = linkedSetOf<Pair<String, String>>()
+        vehicles.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.VEHICLE to it.id }
+        usage.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.USAGE to it.id }
+        maintenance.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.MAINTENANCE to it.id }
+        maintenanceSchedules.forEach { restoredKeys += SyncEntityTypes.SCHEDULE to it.vehicleId }
+        prices.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.PRICE to it.id }
+        calibration.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.CALIBRATION to it.id }
+        reserveEvents.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.RESERVE to it.id }
+        restoredKeys += SyncEntityTypes.SETTINGS to SyncEntityTypes.SETTINGS_LOCAL_ID
+
+        val plan = SyncRestorePlanner.plan(
+            oldMetadata = db.syncDao().getAll(),
+            restoredKeys = restoredKeys,
+            suppliedRecords = syncRecords,
+            activeOwnerUid = activeOwner,
+            now = now,
+        )
+
         db.usageDao().deleteAll()
         db.maintenanceDao().deleteAll()
         db.priceDao().deleteAll()
@@ -209,6 +404,10 @@ class FleetRepository(private val db: FleetDatabase) {
         db.reserveEventDao().upsertAll(reserveEvents)
         db.maintenanceScheduleDao().upsertAll(maintenanceSchedules)
         db.settingsDao().upsert(settings)
-        db.metaDao().upsert(MetaEntity("restoredAt", System.currentTimeMillis().toString()))
+        db.metaDao().upsert(MetaEntity("restoredAt", now.toString()))
+
+        db.syncDao().deleteAll()
+        plan.tombstones.forEach { db.syncDao().upsert(it) }
+        plan.restored.forEach { db.syncDao().upsert(it) }
     }
 }

@@ -4,17 +4,21 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Executes the real v7→v8 migration (and the v6→v8 chain) against SQLite.
+ * Executes the real v7→v8 and v8→v9 migrations against SQLite.
  *
- * This is the gate for the additive Chunk 3 schema change: every existing row
- * must keep its values, `parts` must stay null until a service records one,
- * and the resulting schema must match the exported 8.json identity hash.
+ * v7→v8: every existing row keeps its values, `parts` stays null until a
+ * service records one, and the result matches the exported 8.json identity.
+ * v8→v9: adds `sync_records` only, backfills a stable UUID for every non-sample
+ * user row plus the fixed `settings` document, excludes sample rows, and keeps
+ * all existing entity rows untouched.
  */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
@@ -92,6 +96,163 @@ class MigrationTest {
                 assertEquals(1, cursor.getInt(0))
             }
             db.query("SELECT COUNT(*) FROM maintenance_schedules").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+
+    @Test
+    fun migrate8To9_backfillsSyncMetadataAndExcludesSamples() {
+        helper.createDatabase(TEST_DB, 8).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample)
+                VALUES ('V1', 'Truck', 'Pickup', 'Petrol', 'pickup_truck', 'pickup',
+                    'distance_km', '', '', 1000, '#2563EB', '', 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample)
+                VALUES ('SAMPLE1', 'Demo', 'Bike', 'Petrol', 'two_wheeler', 'motorcycle',
+                    'distance_km', '', '', 0, '#2563EB', '', 0, 1)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType, energyAdded,
+                    remarks, isSample, createdAt)
+                VALUES ('U1', '2026-01-10', 'V1', 1100, 'Full tank', 10, '', 0, 555)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType, energyAdded,
+                    remarks, isSample, createdAt)
+                VALUES ('SU1', '2026-01-11', 'V1', 1200, 'Ride only', NULL, 'sample', 1, 666)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO maintenance_entries (id, date, vehicleId, odometer, category,
+                    description, amount, remarks, isSample, createdAt)
+                VALUES ('M1', '2026-01-12', 'V1', 1250, 'Oil Change', 'Oil', 1500, '', 0, 777)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO maintenance_schedules (vehicleId, category, everyKm, source, updatedAt)
+                VALUES ('V1', 'Oil Change', 5000, 'user', 888)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO price_history (id, energySource, effectiveFrom, price, note, isSample)
+                VALUES ('P1', 'Petrol', '2026-01-01', 105, 'tariff', 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO calibration_points (id, vehicleId, voltage, percent, note, isSample, recordedAt)
+                VALUES ('C1', 'V1', 58.4, 100, 'full', 0, 999)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO reserve_events (id, vehicleId, date, odometer, remarks, isSample, createdAt)
+                VALUES ('R1', 'V1', '2026-01-13', 1300, 'reserve', 0, 1000)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO app_settings (id, chargerEfficiency, maxPlausibleDistance,
+                    excludeImplausible, warnDays, warnKm, chartStartMonth, evPlausibleMin,
+                    evPlausibleMax, petrolPlausibleMin, petrolPlausibleMax, lowEfficiencyWarningPct,
+                    maintenanceCategories)
+                VALUES (1, 89, 250, 1, 14, 200, '2026-10', 10, 80, 20, 90, 20, 'Oil Change')
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 9, true, FleetDatabase.MIGRATION_8_9).use { db ->
+            db.query("SELECT COUNT(*) FROM sync_records").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(8, cursor.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM sync_records WHERE localId IN ('SAMPLE1', 'SU1')").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.query("SELECT syncId, ownerUid, syncState, deleted, remoteRevision FROM sync_records WHERE entityType = 'vehicles'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                val syncId = cursor.getString(0)
+                assertTrue(syncId.matches(Regex("[0-9a-f]{32}")))
+                assertTrue(cursor.isNull(1))
+                assertEquals("LOCAL", cursor.getString(2))
+                assertEquals(0, cursor.getInt(3))
+                assertEquals(0L, cursor.getLong(4))
+            }
+            db.query("SELECT syncId, localId FROM sync_records WHERE entityType = 'settings'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("settings", cursor.getString(0))
+                assertEquals("1", cursor.getString(1))
+            }
+            db.query("SELECT createdAt, updatedAt FROM sync_records WHERE entityType = 'usageEntries'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(555L, cursor.getLong(0))
+                assertEquals(555L, cursor.getLong(1))
+            }
+            db.query("SELECT DISTINCT syncId FROM sync_records").use { cursor ->
+                val ids = mutableSetOf<String>()
+                while (cursor.moveToNext()) assertTrue(ids.add(cursor.getString(0)))
+                assertEquals(8, ids.size)
+                assertNotNull(ids.firstOrNull { it == "settings" })
+                assertFalse(ids.any { it.isBlank() })
+            }
+            // Existing local rows were not modified by the migration.
+            db.query("SELECT COUNT(*) FROM vehicles WHERE id = 'V1'").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM usage_entries").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(2, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
+        helper.createDatabase(TEST_DB, 7).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample, tankCapacity)
+                VALUES ('V1', 'Truck', 'Pickup', 'Petrol', 'pickup_truck', 'pickup',
+                    'distance_km', '', '', 1000, '#2563EB', '', 0, 0, 45)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB,
+            9,
+            true,
+            FleetDatabase.MIGRATION_7_8,
+            FleetDatabase.MIGRATION_8_9,
+        ).use { db ->
+            db.query("SELECT COUNT(*) FROM sync_records WHERE entityType = 'vehicles'").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM maintenance_entries").use { cursor ->
                 cursor.moveToFirst()
                 assertEquals(0, cursor.getInt(0))
             }

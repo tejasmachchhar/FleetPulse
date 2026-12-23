@@ -1,4 +1,4 @@
-# Firebase Setup — Optional Google Sign-In (Release 1)
+# Firebase Setup — Optional Google Sign-In and Personal Cloud Sync (Release 1 + Release 2)
 
 **Status checked 2026-12-23:** `app/google-services.json` is **not present** in
 this repository or build workspace. No Firebase project ID, client ID, API key,
@@ -8,9 +8,12 @@ shows **Google sign-in not configured**.
 
 This guide lists exactly what is missing, where to obtain it from the Firebase
 Console, and which console steps are still required before real Google sign-in
-can be verified. It covers **Release 1 only**: optional sign-in and account
-deletion foundation. Cloud synchronization and multi-user sharing are **not**
-part of this release, and the app performs **no Firestore reads or writes**.
+and personal cloud synchronization can be verified. Release 1 added optional
+sign-in/account deletion; Release 2 adds personal Firestore sync of selected
+user records for the signed-in account. Multi-user vehicle sharing is **not**
+part of either release. Without configuration the app performs **no Firestore
+reads or writes**. The full sync design, mapping, conflict policies, and
+limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md).
 
 > **Never share private credentials in chat, commits, logs, or screenshots.**
 > Nobody needs a Google account password, service-account private key, keystore
@@ -27,7 +30,7 @@ part of this release, and the app performs **no Firestore reads or writes**.
 | Google sign-in provider | Not enabled in this workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
 | Firestore database and rules | Not created/deployed in this workspace | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
-| Real-device Google sign-in verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
+| Real-device Google sign-in and sync verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
 
 The repository **already contains** the app-side foundation:
 
@@ -38,10 +41,14 @@ The repository **already contains** the app-side foundation:
 - `BuildConfig.FIREBASE_CONFIGURED` plus runtime checks for `google_app_id`
   and `default_web_client_id`; a partial or missing configuration falls back to
   guest mode rather than crashing.
-- Restrictive [firestore.rules](../firestore.rules) and
-  [firestore.indexes.json](../firestore.indexes.json).
+- Restrictive production [firestore.rules](../firestore.rules) and
+  [firestore.indexes.json](../firestore.indexes.json), validated against the
+  local Firestore emulator by [`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js).
 - Optional **More → Account** UI, guest-mode option, sign-in, sign-out, account
-  deletion with re-authentication, and JVM tests with test doubles.
+  deletion with re-authentication, and the Release 2 sync controls (enable/disable,
+  initial local/cloud decision, last sync, pending count, retry).
+- Room v9 `sync_records` metadata, Firestore sync gateway/cleaner, WorkManager
+  background sync, conflict policies, and JVM sync tests with test doubles.
 
 ## 2. Certificate fingerprints
 
@@ -139,8 +146,9 @@ owner's own login; this workspace cannot sign in for you.
 
 ### 3.5 Create Firestore in production mode and deploy restrictive rules
 
-Release 1 does **not** read or write Firestore and does **not** upload vehicle
-data. The database/rules are foundation for a later release only.
+Release 2 uses Cloud Firestore for personal cloud sync when configured, signed
+in, and enabled. Create the database in production mode and deploy the strict
+rules before enabling sync on a device.
 
 1. In the Firebase Console choose **Build → Firestore Database**.
 2. Choose **Create database**.
@@ -156,11 +164,15 @@ data. The database/rules are foundation for a later release only.
    ```
 
    Or open **Firestore Database → Rules**, replace the default rules with the
-   contents of [firestore.rules](../firestore.rules), and publish. The Rules
-   Playground / console should show that unauthenticated reads and writes are
-   denied, and that only an authenticated user whose UID equals the `{userId}`
-   path segment can access `/users/{userId}/...`. No collection is publicly
-   writable.
+   contents of [firestore.rules](../firestore.rules), and publish. The rules
+   require default deny, authenticated owner-only
+   `/users/{uid}/{collection}/{docId}` paths (eight known collections), exact
+   envelope/payload validation, revision increments, immutable ownership and
+   creation fields, and tombstone finality (with the fixed `settings` singleton
+   exception). Unknown paths and unauthenticated requests are denied. No
+   collection is publicly writable. The repository already includes
+   `firestore-tests/` with 11 local-emulator rules tests; see
+   [`firestore-tests/README.md`](../firestore-tests/README.md).
 
 > `.firebaserc` is not committed. Do not commit service-account JSON files or
 > CI tokens used by the Firebase CLI.
@@ -196,21 +208,34 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
   `default_web_client_id`; the token is passed directly to
   `FirebaseAuth.signInWithCredential(GoogleAuthProvider.getCredential(...))`.
   The token is never stored by FleetPulse's own code, logged, or shown in UI.
-- **Local data:** signing in does not touch Room. It adds only DataStore
-  metadata (`linked_account_uid`, and a generated `local_dataset_id` for future
-  sync planning). Vehicle IDs, usage, maintenance, calibration, tariffs,
-  settings, and backups remain as they were.
-- **Sign-out:** signs out of Firebase and clears the local account link; local
-  data stays on the device and guest use continues.
+- **Local data:** signing in does not delete, replace, or upload local rows by
+  itself. It adds optional DataStore metadata (`linked_account_uid` and a
+  generated `local_dataset_id`). On first sign-in with configuration, the
+  Account screen compares local eligible record counts with cloud document
+  counts and asks the user to **Upload local data**, **Download from cloud**, or
+  **Merge local and cloud (recommended)** when both sides have data. Nothing is
+  uploaded before that decision. See [CLOUD_SYNC.md](CLOUD_SYNC.md) §3.
+- **Sync behavior:** local saves are immediate and marked pending; a
+  network-constrained WorkManager job synchronizes when connectivity is
+  available, with periodic recovery and optional foreground listeners only while
+  the UI is started. Synced collections are `vehicles`, `usageEntries`,
+  `maintenanceEntries`, `maintenanceSchedules`, `priceHistory`,
+  `calibrationPoints`, `reserveEvents`, and the fixed `settings` document.
+  Bundled reference data and `isSample` demo rows are never uploaded.
+- **Sign-out:** signs out of Firebase, clears the local account link, and stops
+  sync/listeners; local data stays on the device and guest use continues. Rows
+  owned by another account are hidden while a different account is signed in,
+  but the single device-level Room cache is not erased; see the cache note in
+  [CLOUD_SYNC.md](CLOUD_SYNC.md) §6.
 - **Delete account:** confirms with the user, obtains a fresh Google credential
-  for Firebase reauthentication, calls the `CloudDataCleaner` boundary before
-  deleting the Firebase user, and clears the local account link on success. In
-  Release 1 the cleaner is intentionally a no-op because no cloud data has ever
-  been uploaded. It must become a real Firestore-backed cleaner before any
-  future sync release. Local data and the user's Google Account are never
-  deleted by this action.
-- **Firestore:** dependency and rules only. No sync, no sharing, no Firestore
-  reads/writes in Release 1.
+  for Firebase reauthentication, calls the real `FirestoreCloudDataCleaner` to
+  hard-delete all documents under `/users/{uid}` before deleting the Firebase
+  user, then clears the local account link and detaches owned sync metadata
+  from the deleted UID. Local vehicle data and the user's Google Account are
+  never deleted by this action.
+- **Firestore:** Release 2 reads/writes only when a configured build has a
+  signed-in user with sync enabled. Guest and unconfigured builds never touch
+  Firestore.
 
 ## 5. Security and source-control rules
 
@@ -219,15 +244,20 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
   service-account keys, access tokens, or real backups.
 - Never ask the user for their Google password or paste a token into chat.
 - Do not weaken `firestore.rules` to public/test mode. There is no public
-  writable collection, and future sync code must enforce per-user ownership.
+  writable collection; every read/write is owner-only and default deny.
 - Do not log authentication tokens, authorization headers, or raw Firebase
   exception messages. The auth code maps failures to `AuthError` values and
   user-safe text.
 - Do not bump the release version or label a build as a production release
-  until the Firebase configuration and real sign-in/account-deletion flows have
-  been verified on device.
+  until the Firebase configuration and real sign-in/sync/account-deletion flows
+  have been verified on device.
 
 ## 6. Verification checklist once config exists
+
+Run `./scripts/verify.sh` plus the local rules tests
+(`cd firestore-tests && npm install --no-audit --no-fund && npm test`, using
+Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
+verify:
 
 1. `./scripts/verify.sh` passes; the generated debug APK includes Firebase
    resources and `BuildConfig.FIREBASE_CONFIGURED = true`.
@@ -240,22 +270,39 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
    mode, local data unchanged.
 6. Put the device in airplane mode and try sign-in: offline/network message,
    app remains usable offline, local data unchanged.
-7. Sign in with a Google account: Account shows the correct display name/email;
-   local vehicles/usage/maintenance/calibration/settings/backups are unchanged
-   and count/IDs match the pre-sign-in data.
+7. Sign in with a Google account: Account shows the correct display name/email
+   and an initial sync decision when local/cloud counts warrant it; local
+   vehicles/usage/maintenance/calibration/settings/backups are unchanged before
+   the user confirms any upload/download/merge, and count/IDs match the
+   pre-sign-in data. Choose the merge decision and verify progress, last-sync
+   time, and pending count.
 8. Force-stop and relaunch: the signed-in account is still shown (session
    persistence) and all local data remains.
 9. Repeated sign-in taps while signed in do not launch duplicate prompts or
    create duplicate accounts.
 10. Sign out: app returns to guest mode; local data still present; optional
     account link cleared; sign-in prompt can open again.
-11. Delete account: confirm dialog explains cloud/local effects; fresh Google
+11. Offline/create/edit/delete sync: put the device in airplane mode, add/edit
+    a fuel/charging/maintenance record and delete another; confirm local saves
+    are immediate with pending status. Reconnect and verify pending count clears,
+    `sync_records` is `SYNCED`, and Firestore shows the matching documents under
+    `/users/{uid}/<collection>/<syncId>` (tombstone for deletes).
+12. Multi-device/conflict smoke: sign in with the same account on a second
+    device/emulator, sync, modify the same record on both, and verify the
+    documented structural/log conflict policies preserve data and do not create
+    duplicates. Check that a deleted record does not reappear from a stale
+    offline device.
+13. Sign out / switch account: confirm local data remains in guest mode; sign in
+    with a second account and verify the first account's owned rows are hidden
+    from screens/backups and its cloud data is untouched. Switch back and confirm
+    the first account's rows reappear.
+14. Delete account: confirm dialog explains cloud/local effects; fresh Google
     verification is requested. Cancel verification: account remains, local data
-    unchanged. Complete verification: Firebase user is deleted, app returns to
-    guest mode, local data unchanged, and the user can continue offline.
-12. Firestore Console shows the restrictive rules; no vehicle documents were
-    created by the app. The user's Google Account still exists after in-app
-    account deletion.
+    unchanged. Complete verification: Firestore `/users/{uid}` documents are
+    deleted, the Firebase user is deleted, app returns to guest mode with local
+    data intact, and the user can continue offline.
+15. Firestore Console shows the deployed restrictive rules; the user's Google
+    Account still exists after in-app account deletion.
 
 If any configured check fails, treat Firebase/Google sign-in as **not verified**
 and keep builds guest-only until fixed.
@@ -276,7 +323,9 @@ and keep builds guest-only until fixed.
 ## 8. CI and release note
 
 The current Android CI workflow builds without `google-services.json`, so CI
-artifacts are guest-only builds with optional sign-in unconfigured. Supplying
+artifacts are guest-only builds with optional sign-in and cloud sync
+unconfigured. The separate `firestore-tests/` suite runs against the local
+Firestore emulator and needs no project credentials. Supplying
 Firebase config to CI/release requires a controlled secret or build-time file
 injection by the maintainer (not committed to Git). Do not publish a production
 release that claims working Google sign-in until that configuration is present

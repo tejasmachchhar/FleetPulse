@@ -223,6 +223,52 @@ interface MetaDao {
     suspend fun clear()
 }
 
+@Dao
+interface SyncDao {
+    @Query("SELECT * FROM sync_records")
+    fun observeAll(): Flow<List<SyncRecord>>
+
+    @Query("SELECT * FROM sync_records")
+    suspend fun getAll(): List<SyncRecord>
+
+    @Query("SELECT * FROM sync_records WHERE syncId = :syncId LIMIT 1")
+    suspend fun getBySyncId(syncId: String): SyncRecord?
+
+    @Query("SELECT * FROM sync_records WHERE entityType = :entityType AND localId = :localId LIMIT 1")
+    suspend fun getForLocal(entityType: String, localId: String): SyncRecord?
+
+    @Query("SELECT * FROM sync_records WHERE ownerUid = :uid ORDER BY entityType, localId")
+    suspend fun getForOwner(uid: String): List<SyncRecord>
+
+    @Query("SELECT * FROM sync_records WHERE ownerUid = :uid AND syncState = 'PENDING' ORDER BY entityType, updatedAt")
+    suspend fun getPending(uid: String): List<SyncRecord>
+
+    @Upsert
+    suspend fun upsert(record: SyncRecord)
+
+    @Upsert
+    suspend fun upsertAll(records: List<SyncRecord>)
+
+    @Query("DELETE FROM sync_records WHERE syncId = :syncId")
+    suspend fun deleteBySyncId(syncId: String)
+
+    @Query("DELETE FROM sync_records")
+    suspend fun deleteAll()
+
+    @Query("UPDATE sync_records SET syncState = 'PENDING', lastError = NULL, updatedAt = :now WHERE ownerUid = :uid AND syncState = 'FAILED'")
+    suspend fun resetFailed(uid: String, now: Long)
+
+    @Query(
+        "UPDATE sync_records SET ownerUid = NULL, syncState = 'LOCAL', remoteRevision = 0, " +
+            "basePayloadJson = NULL, payloadHash = NULL, lastError = NULL, deleted = 0, deletedAt = NULL " +
+            "WHERE ownerUid = :uid AND deleted = 0",
+    )
+    suspend fun detachActiveOwner(uid: String)
+
+    @Query("DELETE FROM sync_records WHERE ownerUid = :uid AND deleted = 1")
+    suspend fun deleteTombstonesForOwner(uid: String)
+}
+
 @Database(
     entities = [
         Vehicle::class,
@@ -234,8 +280,9 @@ interface MetaDao {
         MaintenanceSchedule::class,
         SettingsEntity::class,
         MetaEntity::class,
+        SyncRecord::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -248,6 +295,7 @@ abstract class FleetDatabase : RoomDatabase() {
     abstract fun maintenanceScheduleDao(): MaintenanceScheduleDao
     abstract fun settingsDao(): SettingsDao
     abstract fun metaDao(): MetaDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         const val NAME = "fleetpulse.db"
@@ -400,6 +448,122 @@ abstract class FleetDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_maintenance_schedules_vehicleId` " +
                         "ON `maintenance_schedules` (`vehicleId`)",
+                )
+            }
+        }
+
+        /**
+         * v9 adds cloud-sync metadata/tombstones only. Existing local rows are
+         * untouched and receive a LOCAL metadata row with a generated stable
+         * sync ID; sample rows and the bundled reference database are excluded.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `sync_records` (
+                        `syncId` TEXT NOT NULL,
+                        `entityType` TEXT NOT NULL,
+                        `localId` TEXT NOT NULL,
+                        `ownerUid` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `createdBy` TEXT,
+                        `lastModifiedBy` TEXT,
+                        `syncState` TEXT NOT NULL,
+                        `deleted` INTEGER NOT NULL,
+                        `deletedAt` INTEGER,
+                        `schemaVersion` INTEGER NOT NULL,
+                        `remoteRevision` INTEGER NOT NULL,
+                        `basePayloadJson` TEXT,
+                        `payloadHash` TEXT,
+                        `lastError` TEXT,
+                        PRIMARY KEY(`syncId`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_sync_records_entityType_localId` " +
+                        "ON `sync_records` (`entityType`, `localId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_sync_records_syncState` " +
+                        "ON `sync_records` (`syncState`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_sync_records_ownerUid` " +
+                        "ON `sync_records` (`ownerUid`)",
+                )
+
+                fun backfill(entityType: String, sql: String) {
+                    db.execSQL(
+                        """
+                        INSERT INTO sync_records (
+                            syncId, entityType, localId, ownerUid, createdAt, updatedAt,
+                            createdBy, lastModifiedBy, syncState, deleted, deletedAt,
+                            schemaVersion, remoteRevision, basePayloadJson, payloadHash, lastError
+                        )
+                        $sql
+                        """.trimIndent(),
+                    )
+                }
+
+                backfill(
+                    "vehicles",
+                    "SELECT lower(hex(randomblob(16))), 'vehicles', id, NULL, 0, 0, NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM vehicles WHERE isSample = 0",
+                )
+                backfill(
+                    "usageEntries",
+                    "SELECT lower(hex(randomblob(16))), 'usageEntries', id, NULL, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM usage_entries WHERE isSample = 0",
+                )
+                backfill(
+                    "maintenanceEntries",
+                    "SELECT lower(hex(randomblob(16))), 'maintenanceEntries', id, NULL, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM maintenance_entries WHERE isSample = 0",
+                )
+                backfill(
+                    "maintenanceSchedules",
+                    "SELECT lower(hex(randomblob(16))), 'maintenanceSchedules', vehicleId, NULL, " +
+                        "updatedAt, updatedAt, NULL, NULL, 'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL " +
+                        "FROM maintenance_schedules",
+                )
+                backfill(
+                    "priceHistory",
+                    "SELECT lower(hex(randomblob(16))), 'priceHistory', id, NULL, 0, 0, NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM price_history WHERE isSample = 0",
+                )
+                backfill(
+                    "calibrationPoints",
+                    "SELECT lower(hex(randomblob(16))), 'calibrationPoints', id, NULL, " +
+                        "COALESCE(recordedAt, 0), COALESCE(recordedAt, 0), NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM calibration_points WHERE isSample = 0",
+                )
+                backfill(
+                    "reserveEvents",
+                    "SELECT lower(hex(randomblob(16))), 'reserveEvents', id, NULL, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, " +
+                        "CASE WHEN createdAt > 0 THEN createdAt ELSE 0 END, NULL, NULL, " +
+                        "'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL FROM reserve_events WHERE isSample = 0",
+                )
+                // Settings uses a fixed sync/document ID so every device converges
+                // on one settings document.
+                db.execSQL(
+                    """
+                    INSERT INTO sync_records (
+                        syncId, entityType, localId, ownerUid, createdAt, updatedAt,
+                        createdBy, lastModifiedBy, syncState, deleted, deletedAt,
+                        schemaVersion, remoteRevision, basePayloadJson, payloadHash, lastError
+                    )
+                    SELECT 'settings', 'settings', CAST(id AS TEXT), NULL, 0, 0, NULL, NULL,
+                        'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL
+                    FROM app_settings WHERE id = 1
+                    """.trimIndent(),
                 )
             }
         }

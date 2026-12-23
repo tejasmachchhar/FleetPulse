@@ -1,8 +1,8 @@
 # Architecture
 
-FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check. There is no FleetPulse backend, no cloud sync in Release 1, and no analytics; vehicle/usage data never leaves the device unless the user exports it. The app declares the `INTERNET` permission for three optional purposes — the vehicle-reference update check and latest-stable-release check against this project's public GitHub repository, plus optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in (see [Universal vehicle support](#universal-vehicle-support), [Firebase setup](FIREBASE_SETUP.md), and [PRIVACY.md](../PRIVACY.md)). The app remains fully usable offline in guest mode.
+FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check plus optional background sync recovery. There is no FleetPulse backend and no analytics. Vehicle/usage data stays on the device unless the user exports it or, in Release 2, signs in with a configured Firebase build and enables optional personal Firestore synchronization. The app declares the `INTERNET` permission for four documented optional purposes — the vehicle-reference update check and latest-stable-release check against this project's public GitHub repository, optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in, and personal Firestore sync of selected user records for that signed-in account (see [Universal vehicle support](#universal-vehicle-support), [Firebase setup](FIREBASE_SETUP.md), [Cloud sync](CLOUD_SYNC.md), and [PRIVACY.md](../PRIVACY.md)). The app remains fully usable offline in guest mode.
 
-Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) (schema and backups), [CODEBASE_INDEX.md](CODEBASE_INDEX.md) (navigation), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) (feature status). Multi-agent working rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md).
+Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) (schema and backups), [CLOUD_SYNC.md](CLOUD_SYNC.md) (sync design/mapping/conflicts/security), [CODEBASE_INDEX.md](CODEBASE_INDEX.md) (navigation), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) (feature status). Multi-agent working rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md).
 
 ## Goals
 
@@ -10,7 +10,7 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 - Make every stored value traceable to a user-entered record.
 - Separate sample records from genuine records with `isSample`.
 - Never silently hide a missing value behind a zero or a fabricated result.
-- Keep data on the device unless the user explicitly exports it or chooses an external feedback/support action.
+- Keep data on the device unless the user explicitly exports it, chooses an external feedback/support action, or opts into configured personal Firestore sync while signed in.
 - Make feedback low-effort without silently collecting vehicle or financial data.
 - Preserve the reference behaviour of the original FleetPulse v4 prototype while using native Android storage and UI.
 
@@ -35,10 +35,10 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 └──────────────────────────────┬───────────────────────────────┘
                                │ entities and flows
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Data: Room, DataStore, backup/CSV, repository, auth boundary │
+│ Data: Room, DataStore, backup/CSV, repository, auth + sync   │
 │     FleetRepository, FleetDatabase, BackupManager,           │
-│     AppPreferences, auth/AuthRepository + account-link store,│
-│     data/cloud/CloudDataCleaner                              │
+│     AppPreferences, auth/AuthRepository, data/sync/*,        │
+│     data/cloud/FirestoreSyncGateway + cleaner                │
 └──────────────────────────────┬───────────────────────────────┘
                                │ local storage (Room is truth)
 ┌──────────────────────────────▼───────────────────────────────┐
@@ -80,7 +80,7 @@ data class UiSnapshot(
 
 The view model also owns validation that needs the full dataset, such as duplicate odometer detection, duplicate entry detection, and the "at least one vehicle must remain" rule.
 
-For the optional account, `MainViewModel` exposes `authSession`, `authBusy`, `deleteReauthRequired`, and navigation-safe actions (`signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`). Screens only observe these states and call the view-model actions; they never call Firebase or Credential Manager directly. Sign-in/sign-out/delete never write Room rows or replace the local snapshot.
+For the optional account, `MainViewModel` exposes `authSession`, `authBusy`, `deleteReauthRequired`, sync status/decision actions (`syncState`, `retrySync`, `setCloudSyncEnabled`, `chooseInitialSync`, `syncNow`), and navigation-safe actions (`signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`). Screens only observe these states and call the view-model actions; they never call Firebase or Credential Manager directly. Local saves update Room immediately and enqueue coalesced sync work; sign-in/sign-out/delete never replace the local snapshot.
 
 ### Domain layer
 
@@ -100,11 +100,11 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 
 ### Data layer
 
-- `FleetDatabase` is a Room database (schema v8) with nine entities: vehicles, usage entries, maintenance entries, maintenance schedules, price history, calibration points, reserve events, app settings, and app metadata.
+- `FleetDatabase` is a Room database (schema v9) with ten entities: vehicles, usage entries, maintenance entries, maintenance schedules, price history, calibration points, reserve events, app settings, app metadata, and `sync_records` (Release 2 sync identity/state/tombstones).
 - DAOs expose `Flow` queries for observation and `suspend` queries for writes/reads. Writes use `@Upsert` where appropriate.
 - Foreign keys cascade from vehicles to usage, maintenance, maintenance schedules, calibration, and reserve events. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
-- `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
-- `BackupManager` builds and parses the JSON v7 backup, reads backups v1–v7 plus legacy v4 web-state files, preserves nullable fields (`distanceKm`, `hoursUsed`, `parts`, …) exactly as absent, and generates evaluated CSV text.
+- `FleetRepository` combines flows, filters rows through `SyncVisibility` for the signed-in account, wraps non-sample writes/deletes with the transactional `SyncWriteHook`, provides demo load/remove, and performs restore in a `withTransaction` through `SyncRestorePlanner`.
+- `BackupManager` builds and parses the JSON v8 backup (including optional `syncRecords` metadata), reads backups v1–v8 plus legacy v4 web-state files, preserves nullable fields (`distanceKm`, `hoursUsed`, `parts`, …) exactly as absent, and generates evaluated CSV text.
 - `AppPreferences` stores theme mode, onboarding completion and setup-chip dismissal, notification enablement, last dashboard filters, last entry mode/vehicle, and notified reminder signatures in DataStore Preferences (`fleetpulse_prefs`).
 - The optional account layer stores only `linked_account_uid` and a generated `local_dataset_id` in the same DataStore via `AccountLinkStore`; these keys are not part of `AppPreferencesState` and no Room rows or backups are changed.
 
@@ -114,12 +114,20 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - `FleetPulseApp` initializes Firebase and wires `FirebaseAuthRepository` only when `FirebaseConfig.isConfigured(context)` is true and Firebase initialization succeeds. Failure falls back to `UnavailableAuthRepository`; Room, DataStore, onboarding and WorkManager are created regardless.
 - `FirebaseAuthRepository` uses `CredentialManagerGoogleIdTokenProvider` (AndroidX Credential Manager + `GetGoogleIdOption`) to obtain a Google ID token and passes it to `AuthGateway.signInWithGoogleIdToken(...)` (Firebase `signInWithCredential(GoogleAuthProvider.getCredential(...))`). Tokens are never stored, logged, or shown; failures map to `AuthError` and user-safe text.
 - `session` observes Firebase auth state and maps it to `AuthSessionState` (`Loading`, `NotConfigured`, `SignedOut`, `SignedIn`). Repeated sign-in attempts reuse an existing account; sign-in and delete-account operations are mutex-serialized to prevent duplicate prompts/accounts.
-- Sign-out clears the optional link and Firebase session without touching Room data. Account deletion requires a fresh Google ID token for reauthentication, calls `CloudDataCleaner.clearAccountData(uid)` before `deleteCurrentUser()`, and clears the local link only after success. In Release 1 `NoCloudDataCleaner` is a no-op because no sync uploads exist; local records and the user's Google Account are untouched.
-- Firestore is a build dependency and security-rules foundation only in Release 1 (`firestore.rules`, `firebase.json`, `firestore.indexes.json`). No sync code performs Firestore reads or writes.
+- Sign-out clears the optional link, Firebase session, active sync owner/listeners, and claiming state without touching Room data. Account deletion requires a fresh Google ID token for reauthentication, calls `CloudDataCleaner.clearAccountData(uid)` before `deleteCurrentUser()`, then detaches local sync metadata from that deleted UID without deleting local rows; the local link is cleared only after success. Local records and the user's Google Account are untouched.
+- `data/cloud/FirestoreCloudDataCleaner` is the Release 2 cleaner: it deletes all eight collections under `/users/{uid}` in 400-document batches and propagates failures so account deletion cannot proceed with orphaned cloud data.
+
+### Optional cloud sync layer (Release 2)
+
+- `data/sync/SyncEngine.kt` implements pull/push sync, optimistic-concurrency conflicts, three-way merge, idempotent retries, exact-duplicate adoption, orphan-child deferral, tombstones, and initial guest/cloud decisions. `SyncManager` owns per-account session state, UI status, retry, foreground listeners, and worker entry; `SyncScheduler`/`SyncWorker` provide network-constrained WorkManager work with exponential backoff and 6-hour periodic recovery.
+- `data/sync/RoomSyncLocalStore.kt` + `SyncWriteHook.kt` write pending metadata inside the same Room transaction as each local edit and materialise pulled remote documents back into Room. `SyncEntityMapper.kt` maps entities to canonical JSON payloads, hashes `"active:"`/`"deleted:"` + payload with SHA-256, and performs field-level three-way merges.
+- `data/sync/SyncVisibility.kt` filters `FleetRepository` flows/snapshots so a signed-in account sees its own and unowned guest rows, while guest mode sees the full device dataset; it is UI-level isolation in one device-level Room database, not encryption. See [CLOUD_SYNC.md](CLOUD_SYNC.md) §6 for cache/sign-out semantics.
+- `FirestoreSyncGateway` uses server transactions for writes, paginated `Source.SERVER` queries (400 docs), aggregate `count()` checks, `FieldValue.serverTimestamp()`, and optional foreground observers that skip initial snapshots and debounce events. Only `app/google-services.json`-configured builds with a signed-in user and sync enabled perform Firestore I/O.
+- `firestore.rules` enforces default deny, authenticated owner-only `/users/{uid}/{collection}/{docId}` paths, exact envelope/payload validation, revision increments, immutable ownership/creation fields, and tombstone finality (fixed `settings` singleton exception). Rules are tested against the local Firestore emulator in `firestore-tests/rules.test.js` (11 tests).
 
 ### Platform layer
 
-- `FleetPulseApp` installs the local diagnostics logger, creates the Room database, repository, and preferences, wires the optional auth repository, then creates the notification channel and schedules the unique periodic reminder work.
+- `FleetPulseApp` installs the local diagnostics logger, creates the Room database, repository, and preferences, wires the optional auth repository and (only when Firebase is configured) the Firestore sync gateway/cleaner, then creates the notification channel and schedules the unique periodic reminder work plus optional sync recovery/workers.
 - `ReminderWorker` reads the database directly, evaluates maintenance with `CalcEngine`, and posts local notifications for overdue/due-soon reminders. It returns success even when notifications are disabled or permission is missing; the worker does not retry noisily.
 - Backup export/import and CSV export use Android's Storage Access Framework through `ActivityResultContracts.CreateDocument` and `OpenDocument`.
 - `FileProvider` is declared with a private cache path for any file sharing that needs a content URI. No files are shared automatically.
@@ -177,7 +185,7 @@ ReportPreviewDialog (exact text + consent)
         ├── clipboard
         └── email draft (subject/body prefilled; user sends it in their email app)
 
-No automatic upload, no FleetPulse backend, and no cloud sync in Release 1. The `INTERNET` permission also allows optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in, as described in [PRIVACY.md](../PRIVACY.md) and [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+No automatic upload and no FleetPulse backend. The `INTERNET` permission also allows optional Google sign-in and personal Firestore sync only when a build includes Firebase configuration, the user signs in, and sync is enabled, as described in [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), and [CLOUD_SYNC.md](CLOUD_SYNC.md).
 ```
 
 ## Data flow for a saved entry
@@ -208,9 +216,9 @@ A save is asynchronous. The screen calls a view-model method, which launches in 
 
 ## Backup and restore
 
-- Export builds a `BackupBuildInput` from `rawState` and serialises JSON v7 with a format marker, version, timestamp, and data sections. The default file name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, so two exports the same day do not collide.
-- Import parses and validates the file first (versions 1–7 are accepted). The view model stores the parsed `BackupPayload` as a preview; no database write occurs until the user confirms.
-- Restore replaces all nine tables inside one Room transaction. If an unexpected exception occurs, the transaction rolls back and the existing dataset remains.
+- Export builds a `BackupBuildInput` from the visible (account-filtered) state plus live sync metadata and serialises JSON v8 with a format marker, version, timestamp, and data sections. The default file name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, so two exports the same day do not collide.
+- Import parses and validates the file first (versions 1–8 are accepted). The view model stores the parsed `BackupPayload` as a preview; no database write occurs until the user confirms.
+- Restore replaces all ten tables (including planning sync metadata/tombstones) inside one Room transaction. If an unexpected exception occurs, the transaction rolls back and the existing dataset remains. Restored rows keep supplied sync IDs where valid; dropped owned rows are tombstoned for cloud deletion; the fixed `settings` ID is never tombstoned.
 - Legacy v4 raw state JSON is accepted and normalised into the same `BackupPayload`.
 - Missing `includeInMileage` values import as `true`, preserving pre-upgrade behaviour.
 - Missing `reserveEvents` or `maintenanceSchedules` sections in older backups import as empty lists; missing `maintenanceEntries[].parts`, `socBefore`/`socAfter`, and calibration `recordedAt` stay `null` rather than being invented; absent `settings.lowEfficiencyWarningPct` defaults to `20.0`.
@@ -258,12 +266,12 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. `AuthFoundationTest` (5 tests) and `FirebaseAuthRepositoryTest` (15 tests) cover config detection, guest-only fallback, user-safe auth messages, successful Google sign-in, cancellation, missing-account/network/invalid/expired failures, existing-session reuse, concurrent duplicate prevention, local-data preservation, sign-out, and deletion reauth/cloud-cleanup ordering with test doubles. Current `main` has **346 tests** across 36 files (verified 2026-12-23); the v5.6.0 release had 254 across 26 files, the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
-- Two instrumented Room tests in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` cover `MIGRATION_7_8` and the v6→v8 chain against SQLite and exported `8.json`. They require a connected device/emulator and are **not** run by `scripts/verify.sh` or CI. Compose UI, notification hand-off, SAF picker, and external-intent coverage remain manual/device-only (see the checklist in [VERIFICATION.md](VERIFICATION.md)).
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. `AuthFoundationTest` (5 tests) and `FirebaseAuthRepositoryTest` (15 tests) cover config detection, guest-only fallback, user-safe auth messages, successful Google sign-in, cancellation, missing-account/network/invalid/expired failures, existing-session reuse, concurrent duplicate prevention, local-data preservation, sign-out, and deletion reauth/cloud-cleanup ordering with test doubles. Release 2 adds sync/backup/visibility suites with cloud/local test doubles (`SyncEngineTest` 14, `SyncManagerTest` 8, `SyncRestorePlannerTest` 6, `SyncEntityMapperTest` 5, `SyncVisibilityTest` 2, `BackupV8SyncTest` 3) and 11 Firestore-emulator rules tests. Current `main` has **384 JVM tests** across 42 files (verified 2026-12-23); the v5.6.0 release had 254 across 26 files, the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
+- Four instrumented Room tests in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` cover `MIGRATION_7_8`, the v6→v8 chain, v8→v9 sync metadata, and the v7→v9 chain against SQLite and exported schema JSON. They require a connected device/emulator and are **not** run by `scripts/verify.sh` or CI. Compose UI, notification hand-off, SAF picker, external-intent, and real Firebase-configured sync coverage remain manual/device-only (see the checklist in [VERIFICATION.md](VERIFICATION.md)).
 
 ## Deliberate non-goals
 
-- No cloud sync, vehicle-data upload, or multi-user sharing in Release 1; optional Google account identity is available only when configured and chosen.
+- No FleetPulse backend, multi-user vehicle sharing, or shared-fleet roles. Personal cloud sync is optional and strictly per-account/config-gated; guest mode and offline use remain complete without it.
 - No email/password authentication, analytics, or FleetPulse backend.
 - No automatic GPS trip detection.
 - No OBD-II integration.

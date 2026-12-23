@@ -1,18 +1,18 @@
 # Database Schema
 
-FleetPulse stores its authoritative data in a local Room database named `fleetpulse.db`. Small UI/onboarding preferences are stored separately in DataStore Preferences. There is no server database and no automatic cloud backup.
+FleetPulse stores its authoritative data in a local Room database named `fleetpulse.db`. Small UI/onboarding preferences are stored separately in DataStore Preferences. Room remains the local source of truth; the optional Release 2 personal Firestore sync layer mirrors selected user records to `/users/{uid}/...` and is documented in [CLOUD_SYNC.md](CLOUD_SYNC.md). There is no FleetPulse server database or automatic Android cloud backup.
 
 ## Room database
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **8**
+- Current version: **9**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `8.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `9.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -37,6 +37,7 @@ vehicles (1) ──< usage_entries
 price_history       (independent, matched by energySource + date)
 app_settings        (single row, id = 1)
 app_meta            (independent key/value metadata)
+sync_records        (device-independent sync identity/tombstones; v9)
 ```
 
 `usage_entries`, `maintenance_entries`, `calibration_points`, and
@@ -262,7 +263,34 @@ Currently used for:
 
 - `restoredAt` — epoch millis set after a successful full restore.
 
-The table is not a general user-facing setting store. It is intentionally separate from `app_settings`.
+The table is not a general user-facing setting store. It is intentionally separate from `app_settings`. It is local-only and never synchronised.
+
+### `sync_records` (v9)
+
+Local sync metadata for selected user records. The entity tables keep their existing primary keys and relationships; `syncId` is the stable, device-independent Firestore document ID. See [CLOUD_SYNC.md](CLOUD_SYNC.md) for mapping and lifecycle details.
+
+| Column | SQLite type | Null | Notes |
+|---|---|---:|---|
+| `syncId` | `TEXT` | no | Primary key; generated 32-hex UUID, or literal `settings` for the singleton settings row |
+| `entityType` | `TEXT` | no | One of `vehicles`, `usageEntries`, `maintenanceEntries`, `maintenanceSchedules`, `priceHistory`, `calibrationPoints`, `reserveEvents`, `settings` |
+| `localId` | `TEXT` | no | Current Room primary key; unique together with `entityType` |
+| `ownerUid` | `TEXT` | yes | Firebase UID that owns the cloud copy; `NULL` for local-only/guest rows |
+| `createdAt` | `INTEGER` | no | Epoch millis; creation time (copied from row timestamp where available) |
+| `updatedAt` | `INTEGER` | no | Epoch millis; last local modification time |
+| `createdBy` | `TEXT` | yes | Author marker (UID or local device author) |
+| `lastModifiedBy` | `TEXT` | yes | Author of the most recent edit |
+| `syncState` | `TEXT` | no | `LOCAL`, `PENDING`, `SYNCED`, or `FAILED` |
+| `deleted` | `INTEGER` | no | Boolean 0/1 tombstone marker |
+| `deletedAt` | `INTEGER` | yes | Epoch millis when tombstoned |
+| `schemaVersion` | `INTEGER` | no | Cloud payload schema version (currently `1`) |
+| `remoteRevision` | `INTEGER` | no | Last confirmed server revision for optimistic concurrency |
+| `basePayloadJson` | `TEXT` | yes | Canonical last-synced payload used as the three-way merge base |
+| `payloadHash` | `TEXT` | yes | SHA-256 content hash for idempotent retries |
+| `lastError` | `TEXT` | yes | User-safe last error message for `FAILED` rows |
+
+Indices: unique `(entityType, localId)`; `syncState`; `ownerUid`.
+
+Sample rows (`isSample = 1`) are never given sync metadata. Deleting an owned record leaves a row here with `deleted = 1` so its cloud document can become a tombstone and stale devices cannot resurrect it; local-ID reuse moves that tombstone aside to a synthetic `localId` (`oldId#tombstone#syncId`) instead of reusing the cloud identity.
 
 ## Migration history
 
@@ -358,6 +386,17 @@ Adds per-vehicle service-schedule overrides and service-record completion parts:
 
 Everything is additive; existing rows keep their values and parts stay `null` until recorded. `MigrationTest` covers this v7→v8 step and the v6→v8 chain against SQLite and exported `8.json`.
 
+### Version 8 → 9
+
+Additive sync metadata for Release 2 personal Firestore synchronization:
+
+- Creates `sync_records` and its unique `(entityType, localId)`, `syncState`, and `ownerUid` indices.
+- Backfills one row per non-sample record in `vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, and `reserve_events` with a generated 32-hex UUID, `syncState = 'LOCAL'`, no owner, schema version 1, revision 0, and null base/hash/error. Creation/update timestamps are copied from existing row timestamps where available.
+- Inserts the fixed metadata row `syncId = 'settings'`, `localId = '1'` if `app_settings` row 1 exists.
+- Does not alter existing tables, primary keys, foreign keys, or sample rows.
+
+`MigrationTest` covers v8→v9 backfill/sample exclusion/fixed settings and the v7→v9 chain against SQLite and exported `9.json`.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -370,12 +409,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_5_6,
         FleetDatabase.MIGRATION_6_7,
         FleetDatabase.MIGRATION_7_8,
+        FleetDatabase.MIGRATION_8_9,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 2 tests covering v7→v8 and v6→v8, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 4 tests covering v7→v8, v6→v8, v8→v9, and v7→v9, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -401,7 +441,16 @@ File: `fleetpulse_prefs` (Preferences DataStore, stored under the app's private 
 | `last_vehicle_id` | String | empty | Vehicle of the last saved usage entry; Quick Entry fallback |
 | `notified_reminders` | String | empty | Encoded reminder keys/signatures last notified by the worker |
 
-`AppPreferencesState.loaded` is not persisted. It is false until DataStore emits its first value and is used to avoid flashing the onboarding screen during startup.
+Release 2 sync settings are stored in the same DataStore through `SyncSettingsStore`:
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `cloud_sync_enabled` | Boolean | `true` | User preference for personal cloud sync (only active in configured builds) |
+| `sync_ready_{uid}` | Boolean | `false` | Whether the first guest/cloud decision for that account was resolved |
+| `sync_last_success_{uid}` | Long | `0` | Epoch millis of the last successful sync for that UID |
+| `sync_cursor_{uid}_{entityType}` | Long | `0` | Incremental pull cursor (server timestamp millis) per UID and collection |
+
+These per-UID keys isolate accounts on the same device. External/account-deletion reset also uses a `sync_reset_marker` preference. `AppPreferencesState.loaded` is not persisted. It is false until DataStore emits its first value and is used to avoid flashing the onboarding screen during startup.
 
 ## `maintenance_schedules` (v8)
 
@@ -421,11 +470,11 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration and the v6→v8 chain against SQLite and validate against `8.json`.
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, and the v8→v9/v7→v9 sync-metadata migrations against SQLite and exported schema JSON.
 
 ## Backup mapping
 
-JSON v7 (`format: "fleetpulse-backup"`, `version: 7`) maps to the tables as follows:
+JSON v8 (`format: "fleetpulse-backup"`, `version: 8`) maps to the tables as follows. The reader still accepts native versions 1–8 plus legacy v4 web-state files.
 
 | JSON section | Table |
 |---|---|
@@ -438,8 +487,9 @@ JSON v7 (`format: "fleetpulse-backup"`, `version: 7`) maps to the tables as foll
 | `data.maintenanceSchedules` | `maintenance_schedules` |
 | `maintenanceEntries[].parts` | `maintenance_entries.parts` |
 | `data.settings` | `app_settings` |
+| `data.syncRecords` | `sync_records` (optional, v8; tombstones excluded) |
 
-`app_meta` is not exported. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
+`app_meta` is not exported. `syncRecords` carries `syncId`, `entityType`, `localId`, optional `ownerUid`, timestamps/authors, schema version, remote revision, base payload JSON, and payload hash. Missing `syncRecords` (v1–v7) yields no supplied sync metadata; restore still generates fresh sync IDs for rows and marks them pending for the active account. Duplicate/malformed sync metadata is filtered safely. See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
@@ -459,5 +509,6 @@ CSV exports are evaluated views, not backups. They contain computed fields and s
 - FleetPulse does **not** use SQLCipher or application-level database encryption. A rooted device or a backup of the app's private data can expose the database, as with most local Android databases.
 - Android auto-backup is disabled (`android:allowBackup="false"`), so the database is not copied to Google's auto-backup service.
 - Exported JSON and CSV files are outside the app's sandbox once the user chooses a destination. Their protection is the responsibility of the destination and the user.
-- The app declares `INTERNET` only for optional documented uses: anonymous vehicle-reference updates and latest-stable-release metadata checks against this project's public GitHub repository, plus optional Google sign-in through Credential Manager/Firebase Authentication when the build includes `app/google-services.json` and the user chooses to sign in. The GitHub checks send no user data and the release check only shows a validated link (never downloads or installs an APK); Release 1 has no sync and uploads no vehicle data. See [PRIVACY.md](../PRIVACY.md) and [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- The app declares `INTERNET` for optional documented uses: anonymous vehicle-reference updates and latest-stable-release metadata checks against this project's public GitHub repository, optional Google sign-in through Credential Manager/Firebase Authentication when the build includes `app/google-services.json` and the user chooses to sign in, and Release 2 personal Firestore sync of selected user records when signed in, enabled, and configured. The GitHub checks send no user data and the release check only shows a validated link (never downloads or installs an APK). See [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), and [CLOUD_SYNC.md](CLOUD_SYNC.md).
+- Room is a single device-level database. Sync ownership metadata lets the UI hide another signed-in account's owned rows, but local rows survive sign-out and are not separately encrypted per account; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §6.
 - Never commit a real `fleetpulse.db`, exported backup, CSV, or screenshot containing personal data.

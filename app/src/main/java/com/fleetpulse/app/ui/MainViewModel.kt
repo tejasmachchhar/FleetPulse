@@ -29,6 +29,8 @@ import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.data.repo.FleetRepository
 import com.fleetpulse.app.data.repo.VehicleReferenceRefreshStatus
 import com.fleetpulse.app.data.repo.VehicleReferenceRepository
+import com.fleetpulse.app.data.sync.InitialSyncChoice
+import com.fleetpulse.app.data.sync.SyncUiState
 import com.fleetpulse.app.data.update.AppUpdateRepository
 import com.fleetpulse.app.data.update.AppUpdateUiState
 import com.fleetpulse.app.data.update.DataStoreUpdateCheckCache
@@ -117,6 +119,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _deleteReauthRequired = MutableStateFlow(false)
     val deleteReauthRequired: StateFlow<Boolean> = _deleteReauthRequired
 
+    // Release 2 cloud sync: Account screen only; Home stays uncluttered.
+    val syncState: StateFlow<SyncUiState> = app.syncManager.state
+
+    fun setCloudSyncEnabled(enabled: Boolean) = viewModelScope.launch {
+        app.syncManager.setEnabled(enabled)
+    }
+
+    fun resolveInitialSync(choice: InitialSyncChoice) = viewModelScope.launch {
+        app.syncManager.resolveInitialChoice(choice)
+    }
+
+    fun retrySync() = viewModelScope.launch {
+        app.syncManager.retry()
+    }
+
+    fun syncNow() = viewModelScope.launch {
+        val result = app.syncManager.syncNow()
+        if (result != null) {
+            toast(
+                if (result.completed) "Cloud sync complete."
+                else result.lastError ?: "Sync could not finish. Local data is safe.",
+            )
+        }
+    }
+
+    fun setAppForeground(active: Boolean) {
+        app.syncManager.setForeground(active)
+    }
+
     fun signInWithGoogle(activityContext: Context) {
         if (!_authBusy.compareAndSet(false, true)) return
         viewModelScope.launch {
@@ -162,11 +193,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteAccount(activityContext: Context) {
         if (!_authBusy.compareAndSet(false, true)) return
         _deleteReauthRequired.value = false
+        val deletingUid = (authSession.value as? AuthSessionState.SignedIn)?.account?.uid
         viewModelScope.launch {
             try {
                 when (val outcome = authRepository.deleteAccount(activityContext)) {
                     DeleteAccountOutcome.Deleted -> {
                         _deleteReauthRequired.value = false
+                        if (deletingUid != null) {
+                            app.syncManager.detachDeletedAccount(deletingUid)
+                        }
                         toast("Account deleted. Local data on this device is unchanged.")
                     }
                     DeleteAccountOutcome.ReauthRequired -> {
@@ -749,7 +784,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Backup / restore --------------------------------------------------
-    fun buildBackup(): String? {
+    suspend fun buildBackup(): String? {
         val s = rawState.value ?: return null
         return BackupManager.buildJson(
             BackupBuildInput(
@@ -761,6 +796,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 settings = s.settings,
                 reserveEvents = s.reserveEvents,
                 maintenanceSchedules = s.maintenanceSchedules,
+                syncRecords = repo.snapshotSyncRecords(),
             ),
         )
     }
@@ -783,6 +819,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 reserveEvents = payload.reserveEvents,
                 maintenanceSchedules = payload.maintenanceSchedules,
                 settings = payload.settings,
+                syncRecords = payload.syncRecords,
             )
         }.onSuccess {
             _lastImportPreview.value = null
