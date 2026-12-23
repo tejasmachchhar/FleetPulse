@@ -372,8 +372,9 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261223-SYNC-01 — Release 2: Personal Cloud Data Synchronization
 - **Agent/session:** OpenCode Mobile session (Release 2 Firestore sync implementation)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-23 (UTC)
+- **Completed:** 2026-12-23 (UTC)
 - **Branch:** `main`
 - **Base commit:** `66769805a4ee47e33e71890e25d368e2a2626631`
 - **Files in scope:**
@@ -386,7 +387,7 @@ its files — coordinate via a new note in your own entry or ask the user.
   - docs: `docs/CLOUD_SYNC.md` (new), `docs/FIREBASE_SETUP.md`, `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`, `PRIVACY.md`, `SECURITY.md`, `CHANGELOG.md`, `README.md`, `docs/development/DECISION_LOG.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
 - **Objective:** Release 2 only — personal cloud synchronization for Release 1's optional Google account: Room remains local source of truth; documented entity mapping; stable sync IDs and metadata with additive Room v9 migration; initial guest-to-account merge decision; offline pending queue; WorkManager background sync with retry; incremental Firestore pull/push with conflict policies, tombstones and idempotent retries; account isolation/sign-out/account switch safeguards; real Firestore account-data cleaner; production Firestore rules + tests; Account sync UI; JVM tests with test doubles/emulator where tooling permits. No multi-user vehicle sharing.
 - **Depends on:** `AGENT-20261223-AUTH-01`
-- **Latest commit:** pending (commit to follow)
+- **Latest commit:** `0f27b82`
 - **Tests/verification:**
   - `./scripts/verify.sh` (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) — BUILD SUCCESSFUL (2026-12-23): 384 JVM tests across 42 files, 0 failures/errors/skipped; lint 0 errors; debug APK built.
   - `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest` — BUILD SUCCESSFUL (2026-12-23): 4/4 tests passed (v7→v8, v6→v8, v8→v9, v7→v9).
