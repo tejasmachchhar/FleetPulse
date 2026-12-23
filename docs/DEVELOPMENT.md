@@ -27,9 +27,12 @@ All versions are declared directly in `app/build.gradle.kts`; there is no Gradle
 - **Core/AndroidX:** `core-ktx` 1.15.0, `core-splashscreen` 1.0.1, `activity-compose` 1.9.3, `lifecycle-runtime-ktx` / `lifecycle-runtime-compose` / `lifecycle-viewmodel-compose` 2.8.7, `navigation-compose` 2.8.5.
 - **Compose (BOM 2024.12.01):** Compose UI, Material 3, `material-icons-extended`, `ui-tooling-preview`, plus debug `ui-tooling`. Compose UI testing uses `ui-test-junit4` and `ui-test-manifest` (debug).
 - **Persistence/background:** Room 2.6.1 (`room-runtime`, `room-ktx`, KSP `room-compiler`), DataStore Preferences 1.1.1, WorkManager `work-runtime-ktx` 2.10.0, `kotlinx-coroutines-android` 1.9.0.
+- **Optional account (Release 1):** Firebase BoM `33.16.0` (`firebase-auth`, `firebase-firestore`), `androidx.credentials:credentials` / `credentials-play-services-auth` `1.5.0`, `com.google.android.libraries.identity.googleid:googleid` `1.1.1`, `kotlinx-coroutines-play-services` `1.9.0`; Google Services plugin `4.4.4` declared in the root build and applied in `app/build.gradle.kts` **only when `app/google-services.json` exists**.
 - **Other:** ZXing `core` 3.5.3 for locally generated QR codes.
 - **Tests:** JUnit 4.13.2, `org.json` 20260814, `kotlinx-coroutines-test` 1.9.0, `androidx.room:room-testing` 2.6.1, `androidx.test.ext:junit` 1.2.1, `androidx.test.espresso:espresso-core` 3.6.1.
-- **Plugins:** Android Gradle Plugin 8.7.3, Kotlin Android/Compose plugin 2.0.21, KSP 2.0.21-1.0.28.
+- **Plugins:** Android Gradle Plugin 8.7.3, Kotlin Android/Compose plugin 2.0.21, KSP 2.0.21-1.0.28, Google Services 4.4.4 (conditional).
+
+Optional Firebase configuration is **not** in source control. `app/google-services.json` is ignored by `.gitignore`; without it, `BuildConfig.FIREBASE_CONFIGURED` is false and the app builds as guest-only. The exact Firebase Console steps, fingerprints, required generated resources (`google_app_id`, `default_web_client_id`), and verification gate are in [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Never ask for or commit passwords, service-account private keys, tokens, keystores, or `google-services.json`.
 
 Optional release signing is environment-driven via `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEYSTORE_PASSWORD`, `FLEETPULSE_KEY_ALIAS`, and `FLEETPULSE_KEY_PASSWORD`. If any is missing, the release variant is unsigned and the Release workflow publishes a clearly labelled debug development build instead of a production release; see [RELEASE_PROCESS.md](RELEASE_PROCESS.md). Never commit a keystore, password, token, or real backup.
 
@@ -124,8 +127,10 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 │       │   ├── assets/vehicle-reference/ Mirrored copy of root vehicle-reference/ (synced at build)
 │       │   └── java/com/fleetpulse/app/
 │       │       ├── MainActivity.kt      Compose shell, navigation, FAB / speed-dial, onboarding gate
-│       │       ├── FleetPulseApp.kt     Room + DataStore + WorkManager bootstrap
+│       │       ├── FleetPulseApp.kt     Room + DataStore + WorkManager bootstrap; conditional Firebase/auth wiring
+│       │       ├── auth/                Optional AuthRepository, Firebase/Credential Manager gateway, config detection, link stores
 │       │       ├── data/
+│       │       │   ├── cloud/           CloudDataCleaner boundary (no-op in Release 1)
 │       │       │   ├── db/              Entities, DAOs, FleetDatabase, non-destructive migrations
 │       │       │   ├── repo/            FleetRepository flows/restore, catalogue search, reference refresh
 │       │       │   ├── backup/          BackupManager JSON build/parse + CSV exports
@@ -134,10 +139,11 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 │       │       ├── domain/              Pure Kotlin calculation/import/validation logic
 │       │       ├── notifications/       ReminderWorker, channel setup, Done action
 │       │       ├── support/             SupportConfig links, diagnostics, redaction, intents
-│       │       └── ui/                  MainViewModel, components, theme, screens
-│       ├── test/                        34 JVM test files (326 tests on current main)
+│       │       └── ui/                  MainViewModel, components, theme, screens (incl. AccountScreen)
+│       ├── test/                        36 JVM test files (346 tests on current main)
 │       └── androidTest/                 MigrationTest (2 instrumented Room tests)
 ├── docs/                                Architecture, formulas, schema, verification, guides
+├── firebase.json, firestore.rules, firestore.indexes.json   Firestore foundation/rules (no sync in Release 1)
 ├── vehicle-reference/                   Source of truth for the bundled catalogue
 ├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh
 ├── .github/workflows/                   Android CI and tagged Release workflows
@@ -155,7 +161,9 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 | `data/db/` | Room entities/DAOs and `FleetDatabase`; migrations `MIGRATION_1_2` … `MIGRATION_7_8` |
 | `data/repo/` | `FleetRepository` reactive state, transactional restore, sample-data load/remove; `VehicleCatalogSearch`; `VehicleReferenceRepository` |
 | `data/backup/` | `BackupManager` JSON backup build/parse, legacy import, null-semantics preservation, CSV export text |
-| `data/prefs/` | `AppPreferences` DataStore keys (theme, onboarding/chip state, filters, notifications, last entry/vehicle, notified reminders) |
+| `data/prefs/` | `AppPreferences` DataStore keys (theme, onboarding/chip state, filters, notifications, last entry/vehicle, notified reminders); optional account-link keys (`linked_account_uid`, `local_dataset_id`) are written by `auth/AccountLinkStore.kt` |
+| `auth/` | `AuthRepository` boundary, Firebase/Credential Manager implementation, config detection, account-link/local-dataset stores, user-safe auth labels/errors |
+| `data/cloud/` | `CloudDataCleaner` boundary called before Firebase user deletion; `NoCloudDataCleaner` is a no-op because Release 1 has no sync uploads |
 | `data/update/` | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository`: throttled, validated latest-stable-release check |
 | `notifications/` | `ReminderWorker`: daily local WorkManager maintenance check, signature dedupe, notification actions |
 | `support/` | `SupportConfig` central verified links/UPI/email, report/email builders, diagnostics logger/redactor, permission-free intents |
@@ -164,9 +172,10 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 
 - Room is the source of truth; DAO `Flow`s combine into `FleetRepository.state`, `MainViewModel` evaluates it with `CalcEngine.evaluate`, and screens render the resulting snapshot. Writes return to Room and re-render only from the next emission.
 - Backups are previewed before any write; confirmed restore replaces all tables in one `withTransaction`. Missing/null nullable fields restore as `null` (never `0.0`); see the null-semantics contract in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
-- **Current `main` storage:** Room schema **v8** with 9 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`); backup JSON **v7** reading versions 1–7 plus legacy v4 web-state. The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial) are not in the v5.6.0 APK.
-- Network use is deliberately narrow: optional vehicle-reference HTTPS GETs from `raw.githubusercontent.com` and an optional latest-stable-release metadata GET from `api.github.com`; both are offline-safe, anonymous, and never carry user data. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
-- WorkManager runs the daily local reminder worker and contributes local scheduling permissions only. There is no backend, analytics, or automatic crash upload.
+- **Current `main` storage:** Room schema **v8** with 9 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`); backup JSON **v7** reading versions 1–7 plus legacy v4 web-state. The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial, plus the Release 1 optional-account/Firebase foundation) are not in the v5.6.0 APK.
+- Optional account metadata lives only in the existing DataStore (`linked_account_uid`, generated `local_dataset_id`) via `auth/AccountLinkStore.kt`; Room schema/backups are unchanged. Signing in/out/deleting never mutates local records.
+- Network use is deliberately narrow and optional: vehicle-reference HTTPS GETs from `raw.githubusercontent.com`, latest-stable-release metadata GET from `api.github.com`, and optional Google sign-in through Credential Manager/Firebase Authentication when `app/google-services.json` was present at build time and the user chooses to sign in. The GitHub checks are anonymous/offline-safe and never carry user data; sign-in never uploads vehicle data in Release 1. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
+- WorkManager runs the daily local reminder worker and contributes local scheduling permissions only. There is no FleetPulse backend, analytics, or automatic crash upload, and no cloud data sync in Release 1. Firestore is foundation/rules only (`firestore.rules`, `firebase.json`, `firestore.indexes.json`). See [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 
 ## Code style and conventions
 
@@ -175,7 +184,8 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 - Use Material 3 theme colours and existing components. Avoid hard-coded colours except the defined vehicle palette.
 - Keep user-facing strings explicit and honest. If a value is unavailable, show `—` or a labelled unavailable state, not `0`. State the basis (Verified, Provisional, Measured, Estimated, Actual, Rated) whenever it affects a number.
 - Preserve the pure-Kotlin boundary of `domain/`: it must not import Android classes. New formulas/rules belong there with tests.
-- Do not add network calls beyond the two documented optional checks, and never add analytics, ads, crash-reporting SDKs, or payment verification SDKs/backends. Do not add automatic diagnostic upload; reports stay previewed and consent-gated.
+- Do not add network calls beyond the three documented optional uses (anonymous vehicle-reference/release checks on GitHub, and optional Google sign-in only when Firebase configuration is present), and never add analytics, ads, crash-reporting SDKs, or payment verification SDKs/backends. Do not add automatic diagnostic upload; reports stay previewed and consent-gated. Do not add cloud sync or Firestore reads/writes in Release 1.
+- Keep optional account wiring behind `auth/AuthRepository`; screens call `MainViewModel` actions and never Firebase directly. Never log or store ID tokens; use user-safe `AuthPresentation` messages. Never fabricate or commit `app/google-services.json`; it is local-only and ignored by `.gitignore` (see [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
 - Keep external destinations and verified values in `support/SupportConfig.kt`; never scatter unverified URLs, UPI IDs, email addresses, or payment links through screens. Optional values stay `null` and the UI hides them. `SUPPORT_EMAIL` is the verified public support mailbox.
 - Do not add a dependency for something the standard library or existing Compose/Room APIs can do.
 - Add KDoc for non-obvious formulas and state-machine transitions. Update the affected docs listed in [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md) when behaviour changes.
@@ -188,13 +198,14 @@ The JVM suite is the main safety net:
 ./gradlew :app:testDebugUnitTest
 ```
 
-Current `main` has **326 tests in 34 files** (verified 2026-12-22); the v5.6.0 release had 254 tests in 26 files, the 5.5.0 release had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
+Current `main` has **346 tests in 36 files** (verified 2026-12-23); the v5.6.0 release had 254 tests in 26 files, the 5.5.0 release had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 
 Test areas:
 
 - **Calculation and domain:** `CalcEngineTest` (workbook parity, full-to-full state machine, eligibility, battery wear, maintenance, tariffs, calibration, periods), `BreakEvenTest`, `TripEstimatorTest`, `BatterySocTest`, `RideOnlyExclusionTest`, `Chunk2InsightsTest` (SoH, reserve mileage, low-efficiency hint, next-event reliability, break-even), `VehicleSpecsTest`, `TariffCoverageTest`, `TariffPrefillTest`, `EntryDefaultsTest`, `ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `VehicleConfigImportTest`, `UsageImportTest`, `PetrolPricingTest`, `NumberTextTest`, `VerificationSuiteTest`.
 - **Backup/storage:** `BackupManagerTest`, `BackupV7Test`, `MaintenanceCategoryTest`.
 - **Reference/update/support/UI logic:** `VehicleCatalogSearchTest`, `VehicleReferenceRepositoryTest`, `AppVersionTest`, `UpdateMetadataParserTest`, `AppUpdateRepositoryTest`, `FeedbackSupportTest`, `CalibrationImportTest`, `CalibrationTemplatesTest`, `AiCalibrationPromptTest`, `DashboardPresentationTest`, `WizardStepNavigationTest`, `QuickEntryDialTest`.
+- **Optional account (Release 1, test doubles):** `AuthFoundationTest` (config gating, guest-only fallback, presentation labels/errors) and `FirebaseAuthRepositoryTest` (Google sign-in success/cancel/missing account/network/invalid/expired/config failures, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, account deletion fresh verification and cloud-cleanup-before-user-delete ordering). Real Firebase integration and configured-device flows remain unverified until `app/google-services.json` exists.
 
 Instrumented tests live in `app/src/androidTest/` and currently contain `data/db/MigrationTest.kt` (2 tests: the v7→v8 migration and the v6→v8 chain, validated against exported `8.json`). Run them with:
 

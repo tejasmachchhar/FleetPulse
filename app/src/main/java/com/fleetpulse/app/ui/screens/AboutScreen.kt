@@ -110,9 +110,10 @@ fun AboutScreen(
                     Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "No accounts, no analytics, no ads. Network access is limited to optional checks " +
-                            "for vehicle-reference data and new app releases; your records stay in the local " +
-                            "Room database and in the backups you choose to export.",
+                        "No analytics, no ads, and no account required. Optional Google sign-in is " +
+                            "available in builds with Firebase configuration; network access also covers " +
+                            "optional checks for vehicle-reference data and new app releases; your records " +
+                            "stay in the local Room database and in the backups you choose to export.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -271,7 +272,8 @@ fun AboutScreen(
                 subtitle = "Two quick ways to help the project",
             ) {
                 Text(
-                    "FleetPulse is free, open source and has no accounts or ads. A star helps other " +
+                    "FleetPulse is free, open source and has no ads. Optional Google sign-in never " +
+                        "replaces local guest use. A star helps other " +
                         "riders find it, and sharing is the fastest way to support development.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

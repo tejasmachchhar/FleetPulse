@@ -4,9 +4,11 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-22** (Chunk 6 documentation restructuring
-`AGENT-20261222-CHUNK6` in [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)),
-against current `main` after Chunk 5 / stable v5.6.0.
+Last structural review: **2026-12-23** (Release 1 optional account/Firebase
+foundation `AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
+`AGENT-20261222-CHUNK6`, both in
+[AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against current `main` after
+Chunk 5 / stable v5.6.0.
 
 ## 1. Authoritative sources
 
@@ -24,7 +26,9 @@ against current `main` after Chunk 5 / stable v5.6.0.
 | How to release | [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md) | Rules and checklists |
 | Which releases exist | [development/RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Index only; notes live in CHANGELOG |
 | What changed per version | [../../CHANGELOG.md](../../CHANGELOG.md) | Keep-a-Changelog; the only release-notes source |
-| Privacy behaviour | [../../PRIVACY.md](../../PRIVACY.md) | Must match `AndroidManifest.xml` exactly |
+| Privacy behaviour | [../../PRIVACY.md](../../PRIVACY.md) | Must match `AndroidManifest.xml` and merged manifests exactly |
+| Optional Google account / Firebase setup, fingerprints, console steps, verification gate | [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) | Required configuration (`app/google-services.json` missing/ignored), console actions, test checklist; never stores credentials |
+| Pre-implementation Release 1 architecture analysis | [development/RELEASE1_ARCHITECTURE_REPORT.md](RELEASE1_ARCHITECTURE_REPORT.md) | Historical architecture report written before code changes |
 | Established technical decisions | [development/DECISION_LOG.md](DECISION_LOG.md) | Architectural/data-semantics choices only |
 | User-facing how-to | [../USER_GUIDE.md](../USER_GUIDE.md) | Shipped behaviour only |
 | Vehicle reference dataset | [../VEHICLE_REFERENCE_DEVELOPMENT.md](../VEHICLE_REFERENCE_DEVELOPMENT.md) + [../../vehicle-reference/README.md](../../vehicle-reference/README.md) | Dataset rules and batch process |
@@ -34,9 +38,24 @@ against current `main` after Chunk 5 / stable v5.6.0.
 | File scope claims | [development/FILE_OWNERSHIP.md](FILE_OWNERSHIP.md) | Advisory ownership areas |
 | Where a project link/URL lives | `app/src/main/java/com/fleetpulse/app/support/SupportConfig.kt` | Code is the source; docs only describe it |
 
-## 2. Documents audited / restructured (2026-12-22)
+## 2. Documents audited / restructured
 
-- **Restructured:** README is now a concise landing page (features, verified
+- **Updated for Release 1 optional account/Firebase foundation (2026-12-23):**
+  created FIREBASE_SETUP.md (missing-config status, fingerprints, exact console
+  steps, verification checklist); added `docs/development/RELEASE1_ARCHITECTURE_REPORT.md`;
+  updated README (guest-first optional account, 346/36 tests, Firebase status,
+  docs links), PRIVACY (optional sign-in/Firebase processing, no Release 1
+  sync/uploads, permissions), THIRD_PARTY_NOTICES (Firebase/Credential Manager/
+  Google Identity), CHANGELOG (`Unreleased` optional-account section),
+  ARCHITECTURE (auth layer, account flow, network/account non-goals, counts),
+  FEATURE_REGISTRY (optional-account rows/status/config gap, counts),
+  CODEBASE_INDEX (auth/cloud paths, `account` route, test rows, counts),
+  DEVELOPMENT (deps/config build gating, module layout, auth tests, counts),
+  VERIFICATION (counts, auth inventory/checklist, Firebase-unverified
+  limitation), USER_GUIDE (guest/optional account section, privacy/FAQ), this
+  map, and the task ledger. `app/google-services.json` is absent and ignored;
+  no credentials fabricated.
+- **Restructured (2026-12-22):** README is now a concise landing page (features, verified
   stable download/quick start, 4 hero screenshots + `<details>` gallery for the
   other 12, short calculation summaries) and links to DEVELOPMENT,
   VERIFICATION, CALCULATION_LOGIC and FEATURE_REGISTRY for detail.
@@ -51,9 +70,10 @@ against current `main` after Chunk 5 / stable v5.6.0.
   VEHICLE_CONFIG_IMPORT, CHANGELOG, PRIVACY, SECURITY, SUPPORT, CONTRIBUTING,
   CODE_OF_CONDUCT, THIRD_PARTY_NOTICES, root AGENTS.md,
   `vehicle-reference/README.md` (+ its two batch reports).
-- **Corrected for factual drift (2026-12-22, Chunk 6):** ARCHITECTURE (9
+- **Corrected for factual drift (2026-12-22, Chunk 6; counts now 346/36 after
+  Release 1 on 2026-12-23):** ARCHITECTURE (9
   entities, schema v8/backup v7, 4-page onboarding, reminder planner,
-  326/34 tests + MigrationTest), FEATURE_REGISTRY (review date/scope note,
+  326/34 tests at that review + MigrationTest), FEATURE_REGISTRY (review date/scope note,
   schema v8/backup v7, test counts, planned/known issues), DATABASE_SCHEMA
   (`8.json`, `MIGRATION_7_8`, full DataStore keys, v7 mappings), CODEBASE_INDEX
   (schema v8, entities/DAOs/cascades, androidTest presence), USER_GUIDE
@@ -86,11 +106,12 @@ against current `main` after Chunk 5 / stable v5.6.0.
 | Navigation routes | CODEBASE_INDEX (route index), ARCHITECTURE (navigation section) |
 | Entities, DAOs, migrations, backup format | DATABASE_SCHEMA, DEVELOPMENT (schema/backup sections), FEATURE_REGISTRY (backup rows) |
 | Any formula or data-quality rule | CALCULATION_LOGIC (+ reference values if they shift), FEATURE_REGISTRY "Business rules" links |
-| Permissions, network behaviour, data leaves device | PRIVACY, README (privacy section), VERIFICATION (network checks manual status), ARCHITECTURE (if layer-level) |
+| Permissions, network behaviour, data leaves device | PRIVACY, README (privacy section), VERIFICATION (network checks manual status), ARCHITECTURE (if layer-level), FIREBASE_SETUP (optional sign-in setup/verification) |
 | Build commands, toolchain, scripts | DEVELOPMENT (verify against the actual Gradle config first), VERIFICATION (CI/release validation) |
 | versionName/versionCode + tag | CHANGELOG, RELEASE_HISTORY, FEATURE_REGISTRY footer |
 | An architectural/data-semantics choice | DECISION_LOG (new or amended entry) |
 | Agent-facing rules or coordination state | AGENT_WORKFLOW / AGENT_TASK_LEDGER / FILE_OWNERSHIP as appropriate |
+| Firebase dependencies, auth behavior, security rules, `google-services.json` | FIREBASE_SETUP, PRIVACY, ARCHITECTURE, FEATURE_REGISTRY, CODEBASE_INDEX, VERIFICATION, CHANGELOG; never commit client config or credentials |
 
 ## 4. Writing rules (keep docs trustworthy)
 

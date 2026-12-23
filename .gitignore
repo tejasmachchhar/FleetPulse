@@ -36,6 +36,10 @@ signing.properties
 .env.*
 secrets.properties
 
+# Firebase project configuration is supplied locally/CI from the Firebase
+# Console for applicationId com.fleetpulse.app and is never committed here.
+app/google-services.json
+
 # Logs and OS/editor noise
 *.log
 .DS_Store

@@ -1,8 +1,9 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-22 against `main` (after Chunk 5). If code moves, update this file (see
-[development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
+2026-12-23 against `main` (after Release 1 optional account/Firebase
+foundation; Chunk 5 features previously validated 2026-12-22). If code moves,
+update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
 
@@ -13,8 +14,11 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, Quick Entry speed-dial FAB, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
 | `…/ui/screens/QuickEntryDial.kt` | Single-tap four-option Quick Entry speed dial: focusable popup, primary-row styling, accessibility labels | `QuickEntrySpeedDial` |
 | `…/ui/screens/QuickEntryDialModel.kt` | Pure ordering/availability for the Quick Entry speed dial | `QuickEntryKind`, `QuickEntryDialItem`, `quickEntryDialItems` |
+| `…/ui/screens/AccountScreen.kt` | Optional account UI: guest mode, unconfigured state, Google sign-in, signed-in identity, sign-out, delete confirmation/reauth dialogs | `AccountScreen` |
 | `…/ui/components/Common.kt` | Shared cards, fields, empty states and the pinned sub-page frame | `SubpageScaffold`, `ScreenHeader`, `SectionCard` |
-| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker | `FleetPulseApp` |
+| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker, conditional Firebase/auth wiring | `FleetPulseApp` |
+| `…/auth/` | Optional account boundary, Firebase/Credential Manager implementation, session observation, account-link metadata, presentation labels/errors | `AuthRepository`, `FirebaseAuthRepository`, `UnavailableAuthRepository`, `FirebaseConfig`, `FirebaseAuthGateway`, `CredentialManagerGoogleIdTokenProvider`, `PreferencesAccountLinkStore`, `PreferencesLocalDatasetIdStore`, `AuthSessionState`, `AuthError`, `AuthPresentation.kt` |
+| `…/data/cloud/` | Cloud-owned data cleanup boundary for account deletion | `CloudDataCleaner`, `NoCloudDataCleaner` |
 | `…/data/db/` | Entities, DAOs, database, migrations | `Entities.kt`, `FleetDatabase.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
@@ -34,7 +38,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/VehicleConfigImport.kt` | Versioned AI vehicle-configuration import contract, schema-derived prompt, strict JSON parser/validator, duplicate detector and local file reader | `VehicleConfigImport`, `SpecField`, `SetupInputs`, `aiPrompt`, `parse`, `validateDraft`, `findLikelyDuplicates`, `readJsonFile` |
 | `…/ui/screens/AiVehicleSetupScreen.kt` | AI-first Add Vehicle guided UI: clues, copyable prompt, paste/file JSON, editable provenance review, duplicate confirm, manual fallback | `AiVehicleSetupScreen`, `AiVehicleSetupState` |
 | `…/data/backup/` | JSON backup v7 build/parse, legacy import, CSV | `BackupManager` (`VERSION = 7`) |
-| `…/data/prefs/` | DataStore preferences | `AppPreferences`, `AppPreferencesState` |
+| `…/data/prefs/` | DataStore preferences (plus optional account-link keys written via `auth/AccountLinkStore.kt`) | `AppPreferences`, `AppPreferencesState`, `fleetDataStore` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
@@ -62,6 +66,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `feedback/feature?origin={origin}` | `FeatureRequestScreen` |
 | `feedback/general?origin={origin}` | `GeneralFeedbackScreen` |
 | `about` | `AboutScreen` |
+| `account` | `AccountScreen` (optional Google sign-in/guest mode) |
 | `trip` | `TripPlanScreen` |
 | `support` | `SupportFleetPulseScreen` |
 | `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
@@ -98,6 +103,7 @@ touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
 | Settings | `saveSettings`, `setThemeMode`, `setNotificationsEnabled` | `saveSettings`, `ensureSettings` | `SettingsDao` | `SettingsEntity` → `app_settings` |
 | Tariffs (inside Settings) | `savePrice`, `deletePrice` | `savePrice`, `deletePrice` | `PriceDao` | `PriceEntry` → `price_history` |
 | Data management | `buildBackup`, `previewImport`, `confirmImport`, `clearImportPreview`, `usageCsv`, `maintenanceCsv`, `loadDemoData`, `removeSampleData`, `sampleCounts` | `restoreAll`, `loadDemoData`, `removeSampleData`, `snapshot*` | all (transaction) | all |
+| Account | `authSession`, `authBusy`, `deleteReauthRequired`, `signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`, `toast` | `AuthRepository` (`FirebaseAuthRepository` or `UnavailableAuthRepository`) | — (Firebase Auth/Credential Manager; optional) | — (no Room writes) |
 | More / About / Feedback / Support | `toast`, `refreshReferenceData` | `VehicleReferenceRepository` | own DataStore/Room cache | reference cache |
 | Verification | `runVerification`, `verification` | — (pure engine) | — | — |
 
@@ -197,7 +203,9 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
-| **Total** | **326** | (2026-12-22; 254 at the 5.6.0 release; 141 at the v5.4.0 release) |
+| `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
+| `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
+| **Total** | **346** | 36 files (2026-12-23; 254 / 26 files at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
@@ -223,6 +231,9 @@ python3 vehicle-reference/scripts/validate_database.py               # reference
 Reports: `app/build/reports/tests/testDebugUnitTest/`, `app/build/reports/lint-results-debug.html`,
 APK: `app/build/outputs/apk/debug/app-debug.apk`. arm64 host notes and memory
 tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](../AGENTS.md).
+Optional Firebase configuration is local-only (`app/google-services.json` is
+gitignored); without it the build is guest-only. For the Firebase Console
+steps, fingerprints, and verification checklist, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 
 ## 9. Known hotspots (read before touching)
 
@@ -231,10 +242,14 @@ tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](.
 | `domain/CalcEngine.kt` | Single point of truth for every number; changes must keep the reference values in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) green |
 | `data/backup/BackupManager.kt` | Null semantics (D-004) and legacy import compatibility; every new field needs build+parse+tests |
 | `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
-| `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation lives here |
+| `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation and all optional-account actions live here |
+| `auth/FirebaseAuthRepository.kt` | Auth orchestration: mutex serialization, session reuse, token handoff, reauth-before-delete, cloud-cleanup-before-user-delete; keep Room untouched |
+| `auth/FirebaseAuthGateway.kt` / `CredentialManagerGoogleIdTokenProvider.kt` | Native Firebase/Credential Manager boundary; never log tokens or raw exception text |
+| `data/cloud/CloudDataCleaner.kt` | Account-deletion cleanup boundary; currently no-op because Release 1 has no cloud sync, must clear real cloud data before future sync release |
+| `firestore.rules` | Owner-only `/users/{userId}/...`; everything else denied; never weaken to public/test writes |
 | `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
-| `data/repo/VehicleReferenceRepository.kt` | One of two network paths; privacy-relevant (D-002) |
-| `data/update/AppUpdateRepository.kt` | Second network path; never auto-install, validate tag + release URL, keep offline-first |
+| `data/repo/VehicleReferenceRepository.kt` | One of three documented optional network paths (reference refresh, release metadata, optional configured Google sign-in); privacy-relevant (D-002) |
+| `data/update/AppUpdateRepository.kt` | Another documented network path (app-release metadata); never auto-install, validate tag + release URL, keep offline-first |
 | `vehicle-reference/` + `app/src/main/assets/vehicle-reference/` | Must stay byte-identical; CI diffs them |
 | `support/SupportConfig.kt` | Verified destinations only; unverified stays `null` (D-011) |

@@ -8,9 +8,9 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-22 (Chunk 5: pinned More bars, setup-chip dismissal & Quick Entry speed dial; 326 JVM tests).** Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (326
-> tests after the 2026-12-22 work; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> **Last reviewed: 2026-12-23 (Release 1: optional Google sign-in/Firebase foundation; 346 JVM tests).** Verification level per
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (346
+> tests after the 2026-12-23 Release 1 work; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0, 5.6.0, and current-`main` changes — see "Known issues & gaps".
 > Verification levels, per-suite inventory and the device checklist live in
@@ -22,8 +22,11 @@ limitations. This is the authoritative answer to "what is implemented?".
 > marked **post-5.6.0** (Chunks 3–5: derived service schedules, specs/relink,
 > Oil Change, reminder planner/Done, AI-first vehicle config import, pinned
 > More bars, setup-chip dismissal, Quick Entry speed dial, schema v8, backup v7)
-> exist on current `main` but are **not** in the v5.6.0 APK; they need a newer
-> tagged release before public release claims include them.
+> and the Release 1 optional-account/Firebase foundation exist on current `main`
+> but are **not** in the v5.6.0 APK; they need a newer tagged release before
+> public release claims include them. Real Google sign-in is not active until
+> `app/google-services.json` is supplied from the Firebase Console (see
+> [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
 
 ## Status vocabulary
 
@@ -39,7 +42,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (326 tests as of 2026-12-22; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (346 tests as of 2026-12-23; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -85,7 +88,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | CSV exports (usage, maintenance) | ✅ | `BackupManager.kt` (`usageCsv`, `maintenanceCsv`) | indirect | Evaluated views; not restore sources |
 | Sample data load/remove | ✅ | `FleetRepository.kt`, `domain/SampleData.kt` | indirect | `isSample` separation; genuine records survive removal |
 | Vehicle reference database v1.3.0-batch4 (bundled, 131 records / 455 sources) | ✅ | `vehicle-reference/`, `app/src/main/assets/vehicle-reference/`, `data/repo/VehicleReferenceRepository.kt` | `VehicleReferenceRepositoryTest` (10) | CI validates root↔assets sync (`diff -r`) |
-| Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; one of two optional network uses — see [PRIVACY.md](../PRIVACY.md) |
+| Runtime reference refresh (GitHub check, on-demand fetch, offline-safe) | ☑️ | `VehicleReferenceRepository.kt`, `ui/MainViewModel.kt` (`refreshReferenceData`) | `VehicleReferenceRepositoryTest` | Only schema 1.0.0 accepted; one of three optional network uses (reference, app-release metadata, optional configured Google sign-in) — see [PRIVACY.md](../PRIVACY.md) |
 | App update check (latest stable GitHub release, validated link, throttled) | ✅ | `data/update/AppUpdate.kt`, `data/update/AppUpdateRepository.kt`, `ui/screens/AboutScreen.kt`, `ui/MainViewModel.kt` | `AppVersionTest` (7), `UpdateMetadataParserTest` (11), `AppUpdateRepositoryTest` (12) | No auto-download or install; drafts/prereleases excluded; `https://github.com/tejasmachchhar/FleetPulse/releases` URL allow-list; device-verified |
 | Catalogue search (normalise, token match, manufacturer filter) | ✅ | `data/repo/VehicleCatalogSearch.kt` | `VehicleCatalogSearchTest` (24) | Pure module; JVM-testable |
 
@@ -122,6 +125,16 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Daily reminder worker + notification channel | ☑️ | `notifications/ReminderWorker.kt`, `FleetPulseApp.kt` | none (engine states covered) | Local-only; deep link to Maintenance |
 | Release signing pipeline (conditional on secrets) | ✅ | `.github/workflows/release.yml`, `app/build.gradle.kts` | — | Unsigned when secrets absent; debug builds published as prerelease |
 | Genuine device screenshot set (16 screens) | ✅ | `docs/screenshots/`, `scripts/capture-screenshots.sh` | — | POCO F5, release-signed 5.5.0 set; Dashboard and Analysis refreshed from the 5.6.0 build on 2026-12-12; synthetic `[SAMPLE]` data; 540 px wide, ≤250 KB each |
+
+## Optional account (Release 1 foundation)
+
+| Feature | Status | Source | Tests | Notes / limits |
+|---|---|---|---|---|
+| Guest mode & unconfigured-build fallback (default) | ☑️ | `FleetPulseApp.kt`, `auth/FirebaseConfig.kt`, `auth/UnavailableAuthRepository.kt`, `ui/screens/AccountScreen.kt` | `AuthFoundationTest` (5) | No account/network required; without `app/google-services.json` the Account screen shows “Google sign-in not configured” and all local features work; unconfigured device smoke on POCO F5 passed with no FATAL/ANR and unchanged local data counts/IDs |
+| Optional Google sign-in & session management (Google provider only) | ☑️ | `auth/FirebaseAuthRepository.kt`, `CredentialManagerGoogleIdTokenProvider.kt`, `FirebaseAuthGateway.kt`, `AuthPresentation.kt`, `ui/MainViewModel.kt`, `AuthRepository.kt` | `FirebaseAuthRepositoryTest` (15) | Credential Manager ID token → Firebase `signInWithCredential`; handles success/cancel/missing account/network/invalid/expired/rate-limit/config with test doubles; existing-session reuse and mutex duplicate prevention; observes auth state for session restore; tokens never stored/logged; real device sign-in pending Firebase config |
+| Account link metadata & local-data preservation | ☑️ | `auth/AccountLinkStore.kt` | `FirebaseAuthRepositoryTest` | Only optional DataStore keys `linked_account_uid` and generated `local_dataset_id`; no Room schema/DAO/entity/backup changes; sign-in/sign-out/delete never mutate vehicle IDs, records, backups |
+| Sign-out & reauth-aware account deletion with cloud cleanup ordering | ☑️ | `auth/FirebaseAuthRepository.kt`, `data/cloud/CloudDataCleaner.kt` | `FirebaseAuthRepositoryTest` | Sign-out clears link/session only; deletion confirms, requires fresh Google verification/reauthentication, calls `CloudDataCleaner` before Firebase user delete, then clears link; no-op cleaner because Release 1 uploads nothing; local data and Google Account preserved; real configured flow pending Firebase config |
+| Firebase/Firestore foundation & restrictive rules | ☑️ | `build.gradle.kts`, `app/build.gradle.kts`, `firebase.json`, `firestore.rules`, `firestore.indexes.json` | build + `FirebaseAuthRepositoryTest` (config detection) | BoM 33.16.0 (Auth + Firestore), Credential Manager 1.5.0, Google Identity 1.1.1, Google Services 4.4.4 applied only when `app/google-services.json` exists; owner-only `/users/{userId}/{document=**}` rules and default deny elsewhere; no sync reads/writes in Release 1; rules not deployed/verified against a real Firebase project |
 
 ## Planned (no implementation yet)
 
@@ -162,8 +175,9 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-22, current `main` after Chunk 5)
+## Known issues & gaps (2026-12-23, current `main` after Release 1 account foundation)
 
+- ⚠️ `app/google-services.json` is absent; current builds are guest-only and **real Google sign-in, persisted session restore, reauthentication/account deletion against Firebase, and Firestore rules deployment have not been runtime-verified**. Supply configuration via [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and run its checklist before claiming sign-in works; never fabricate config or commit it.
 - ⚠️ No full device acceptance pass: notification delivery/Done actions, SAF pickers, keyboard-open forms, TalkBack/accessibility, RTL/localization, themes, and visual review of every state remain manual (checklist in [VERIFICATION.md](VERIFICATION.md)).
 - ⚠️ Instrumented coverage is limited to `MigrationTest` (2 tests: v7→v8 and v6→v8), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks.
 - ⚠️ The v5.6.0 signed release could not be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior remains an outstanding manual check.

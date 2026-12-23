@@ -5,6 +5,12 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val googleServicesConfig = layout.projectDirectory.file("google-services.json")
+val hasFirebaseConfig = googleServicesConfig.asFile.exists()
+if (hasFirebaseConfig) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // The bundled vehicle-reference dataset is a mirror of the root
 // `vehicle-reference/` directory. A Sync task keeps the copy exact (stale
 // asset files are removed), so a fresh build never needs manual file copying.
@@ -52,6 +58,9 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        // True only when app/google-services.json is present at build time. The
+        // optional account UI stays safe and fully guest-capable otherwise.
+        buildConfigField("boolean", "FIREBASE_CONFIGURED", hasFirebaseConfig.toString())
     }
 
     signingConfigs {
@@ -142,7 +151,18 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     implementation("com.google.zxing:core:3.5.3")
+
+    // Optional account foundation (Release 1). Release operation is gated on
+    // app/google-services.json; without it the app stays guest-only.
+    val firebaseBom = platform("com.google.firebase:firebase-bom:33.16.0")
+    implementation(firebaseBom)
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")

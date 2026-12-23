@@ -1,6 +1,6 @@
 # Support
 
-FleetPulse is maintained as an open-source project. Support is best-effort; there is no paid support, account system, or response SLA.
+FleetPulse is maintained as an open-source project. Support is best-effort; there is no paid support, FleetPulse server, or response SLA. Guest mode requires no account.
 
 ## Where to ask
 
@@ -95,8 +95,8 @@ If you accidentally post a secret, rotate it immediately and ask for the content
 
 ## Common answers
 
-- **No internet is required.** Every feature works offline. The manifest's `INTERNET` permission is used only for two optional, anonymous GitHub checks: vehicle-reference updates and latest-stable-release metadata. No vehicle, account, or usage data is sent.
-- **No sync.** Export/import JSON is the transfer mechanism.
+- **No internet is required.** Every feature works offline. The manifest's `INTERNET` permission is used only for optional purposes: two anonymous GitHub checks (vehicle-reference updates and latest-stable-release metadata) and optional Google sign-in when the build includes Firebase configuration and you choose to sign in. The GitHub checks send no vehicle, account, or usage data; signing in never uploads vehicle data in Release 1.
+- **No sync.** Release 1 has no cloud synchronization; export/import JSON is the transfer mechanism.
 - **No OBD-II or GPS.** Entries are manual.
 - **Battery wear is an allowance**, not a cash transaction.
 - **Unavailable metrics are not zero.** The UI labels missing bases.

@@ -9,7 +9,7 @@ The latest published release and the current `main` branch receive security fixe
 | 4.1.x | Yes |
 | Older private iterations | No public support |
 
-FleetPulse is a local-first Android app. It does not provide a server, account system, or network API.
+FleetPulse is a local-first Android app. It does not provide a FleetPulse server, cloud sync, or network API. Guest mode requires no account; an optional Google sign-in/Firebase authentication foundation exists in configured builds, and no vehicle data is uploaded in Release 1 (see [PRIVACY.md](PRIVACY.md) and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)).
 
 ## Reporting a vulnerability
 
@@ -53,7 +53,8 @@ Examples of out-of-scope reports:
 
 ## Security model
 
-- The Android app declares no `INTERNET` permission.
+- The Android app declares `INTERNET` only for documented optional uses: anonymous vehicle-reference and latest-stable-release checks against this project's public GitHub repository, plus optional Google sign-in when Firebase configuration is present and the user chooses to sign in. It has no FleetPulse backend and no cloud sync; vehicle data is not uploaded (`PRIVACY.md` must match the manifest and merged Firebase/Credential Manager components).
+- `app/google-services.json` is local build configuration and is ignored by `.gitignore`; never commit it or Firebase/signing credentials.
 - Android auto-backup is disabled (`android:allowBackup="false"`).
 - Data is stored in the app's private Room database and DataStore files.
 - The database is not application-encrypted; it relies on the Android app sandbox and device storage encryption.

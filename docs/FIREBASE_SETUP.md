@@ -1,0 +1,283 @@
+# Firebase Setup — Optional Google Sign-In (Release 1)
+
+**Status checked 2026-12-23:** `app/google-services.json` is **not present** in
+this repository or build workspace. No Firebase project ID, client ID, API key,
+or web client ID has been invented or committed. Without that file the app
+builds as a **guest-only** build: all local features work, and **More → Account**
+shows **Google sign-in not configured**.
+
+This guide lists exactly what is missing, where to obtain it from the Firebase
+Console, and which console steps are still required before real Google sign-in
+can be verified. It covers **Release 1 only**: optional sign-in and account
+deletion foundation. Cloud synchronization and multi-user sharing are **not**
+part of this release, and the app performs **no Firestore reads or writes**.
+
+> **Never share private credentials in chat, commits, logs, or screenshots.**
+> Nobody needs a Google account password, service-account private key, keystore
+> password, or OAuth client secret to configure this app. Do not paste such
+> values into prompts or source files.
+
+## 1. What is missing right now
+
+| Item | Current state | Where to get it / what to do |
+|---|---|---|
+| `app/google-services.json` | **Missing**; ignored by `.gitignore` | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
+| Firebase Android app for `com.fleetpulse.app` | Not created/verified in this workspace | Register Android package `com.fleetpulse.app` in the Firebase project |
+| SHA-1 / SHA-256 fingerprints | Not added in this workspace (values below) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
+| Google sign-in provider | Not enabled in this workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
+| Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
+| Firestore database and rules | Not created/deployed in this workspace | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
+| Real-device Google sign-in verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
+
+The repository **already contains** the app-side foundation:
+
+- Firebase BoM `33.16.0` with Firebase Authentication and Cloud Firestore.
+- Credential Manager `1.5.0` + Google Identity `1.1.1` for Google ID tokens.
+- Conditional Google Services plugin: applied only when
+  `app/google-services.json` exists at build time.
+- `BuildConfig.FIREBASE_CONFIGURED` plus runtime checks for `google_app_id`
+  and `default_web_client_id`; a partial or missing configuration falls back to
+  guest mode rather than crashing.
+- Restrictive [firestore.rules](../firestore.rules) and
+  [firestore.indexes.json](../firestore.indexes.json).
+- Optional **More → Account** UI, guest-mode option, sign-in, sign-out, account
+  deletion with re-authentication, and JVM tests with test doubles.
+
+## 2. Certificate fingerprints
+
+Use these under **Project settings → General → Your apps → Android app
+(`com.fleetpulse.app`) → Add fingerprint**.
+
+| Build | Certificate | SHA-1 | SHA-256 |
+|---|---|---|---|
+| Debug APK installed on the POCO F5 test phone | Debug signing certificate of `app/build/outputs/apk/debug/app-debug.apk` | `67:39:CF:1D:C8:5E:AF:4D:F2:95:9F:D1:7F:EB:E1:C1:6B:F9:B6:2F` | `DC:DA:A8:C1:E7:08:D0:FD:72:0F:11:49:7E:2E:9B:4E:48:9E:5F:7A:34:91:6B:44:62:53:CB:B5:6B:65:78:A3` |
+| Release APK/AAB | Release keystore `/root/.fleetpulse-release/fleetpulse-release.jks`, alias `fleetpulse-release` (`CN=FleetPulse Release`) | `AE:AB:BD:97:0E:0C:44:53:73:05:5A:BB:54:E9:8E:DD:99:5A:8B:94` | `EB:50:1A:2D:D0:BF:BA:88:F5:26:66:91:FA:65:28:35:BF:8F:2D:D8:50:7C:B5:EF:3B:49:D4:78:F5:2B:9B:B1` |
+
+Notes:
+
+- The debug values come from the installed debug APK; the release values come
+  from the existing release certificate. If CI or another machine signs builds
+  with a different certificate, add **that** certificate's fingerprints too.
+- Verify locally before adding if the keystore or debug key changes:
+
+  ```bash
+  # Debug APK
+  apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+
+  # Release keystore (enter the password interactively; do not paste it in chat)
+  keytool -list -v -keystore /root/.fleetpulse-release/fleetpulse-release.jks \
+    -alias fleetpulse-release
+  ```
+
+- A certificate mismatch usually produces a Google sign-in `DEVELOPER_ERROR`
+  (status code 10) or a `12500`/`12501` credential error.
+
+## 3. Exact Firebase Console setup
+
+Do these in order in <https://console.firebase.google.com/>. Use the project
+owner's own login; this workspace cannot sign in for you.
+
+### 3.1 Create or select the Firebase project
+
+1. Open the Firebase Console and either use an existing Firebase project or
+   choose **Add project**.
+2. Complete the wizard. Google Analytics is **not** required for Release 1 and
+   FleetPulse has no analytics; you may disable it.
+3. Do **not** create or download a service-account private key. The Android app
+   uses the public client configuration in `google-services.json` and user
+   consent through Google sign-in.
+
+### 3.2 Register the Android app
+
+1. On the project overview, choose **Add app** → **Android** (or **Project
+   settings → General → Your apps → Add app**).
+2. **Android package name:** enter exactly `com.fleetpulse.app`.
+3. **App nickname:** any label, for example `FleetPulse Android`.
+4. **Debug signing certificate SHA-1:** optional in the wizard; add both debug
+   and release fingerprints now or immediately after registering (Section 2).
+5. Choose **Register app**.
+6. Keep the page open for downloading the config file after Section 3.4.
+
+### 3.3 Enable Google as a sign-in provider
+
+1. In the left navigation choose **Build → Authentication**.
+2. If prompted, choose **Get started**.
+3. Open the **Sign-in method** tab.
+4. Select **Google** from the providers list, toggle **Enable**, choose a
+   project public-facing name and a support email, and save.
+5. Do **not** enable Email/Password or other providers for Release 1. The app
+   only implements Google sign-in through Firebase Authentication.
+6. Enabling Google sign-in creates/uses an OAuth **Web client** in the linked
+   Google Cloud project (visible under Google Cloud Console → APIs & Services →
+   Credentials). The Google Services plugin turns that Web client ID into the
+   Android string resource `default_web_client_id`, which Credential Manager
+   uses as `serverClientId`. Do not hand-edit `google-services.json` to invent
+   this ID.
+
+### 3.4 Download and place `google-services.json`
+
+1. Return to **Project settings → General → Your apps → Android
+   (`com.fleetpulse.app`)**.
+2. Confirm both debug and release fingerprints from Section 2 appear in the
+   app's **SHA certificate fingerprints** list.
+3. Choose **Download google-services.json**.
+4. Save it **exactly** as:
+
+   ```text
+   <repository-root>/app/google-services.json
+   ```
+
+   The package name inside the file must be `com.fleetpulse.app`, and it must
+   come from the same Firebase project where Google sign-in is enabled. If you
+   downloaded the file before enabling Google sign-in, download it again after
+   Section 3.3 and check that `oauth_client` includes a Web client
+   (`"client_type": 3`).
+5. The file is deliberately ignored by Git (`.gitignore`). Do not commit it,
+   and do not share its contents unnecessarily. It is build-time client
+   configuration, not a server secret, but this repository's policy keeps it
+   out of source control.
+
+### 3.5 Create Firestore in production mode and deploy restrictive rules
+
+Release 1 does **not** read or write Firestore and does **not** upload vehicle
+data. The database/rules are foundation for a later release only.
+
+1. In the Firebase Console choose **Build → Firestore Database**.
+2. Choose **Create database**.
+3. Select **Production mode** (do not start in test mode with public writes).
+4. Choose a region and create the database.
+5. Deploy the repository's rules and indexes from the repository root using the
+   Firebase CLI if available:
+
+   ```bash
+   firebase login
+   firebase use --add        # select the same Firebase project
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```
+
+   Or open **Firestore Database → Rules**, replace the default rules with the
+   contents of [firestore.rules](../firestore.rules), and publish. The Rules
+   Playground / console should show that unauthenticated reads and writes are
+   denied, and that only an authenticated user whose UID equals the `{userId}`
+   path segment can access `/users/{userId}/...`. No collection is publicly
+   writable.
+
+> `.firebaserc` is not committed. Do not commit service-account JSON files or
+> CI tokens used by the Firebase CLI.
+
+### 3.6 Rebuild with configuration
+
+With `app/google-services.json` in place, clean/sync Gradle and rebuild. The
+Google Services plugin is now applied and generates `google_app_id` and
+`default_web_client_id`; `BuildConfig.FIREBASE_CONFIGURED` becomes `true`.
+
+```bash
+./scripts/verify.sh
+```
+
+On a connected device, install over the existing app without clearing data:
+
+```bash
+adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 4. What the app does after configuration
+
+- **Startup:** `FirebaseConfig.isConfigured()` requires the build flag plus both
+  `google_app_id` and `default_web_client_id`. If valid, `FleetPulseApp` creates
+  the Firebase app/auth gateway and `FirebaseAuthRepository`; otherwise it uses
+  `UnavailableAuthRepository`. Either way Room, DataStore, onboarding,
+  reminders, and all local features start unchanged.
+- **Session:** Firebase Authentication persists the signed-in session using its
+  default local persistence and observes auth-state changes through
+  `AuthStateListener`. A restored session is shown in **More → Account** and
+  reused on repeated sign-in attempts rather than prompting again.
+- **Sign-in:** Credential Manager requests a Google ID token with the
+  `default_web_client_id`; the token is passed directly to
+  `FirebaseAuth.signInWithCredential(GoogleAuthProvider.getCredential(...))`.
+  The token is never stored by FleetPulse's own code, logged, or shown in UI.
+- **Local data:** signing in does not touch Room. It adds only DataStore
+  metadata (`linked_account_uid`, and a generated `local_dataset_id` for future
+  sync planning). Vehicle IDs, usage, maintenance, calibration, tariffs,
+  settings, and backups remain as they were.
+- **Sign-out:** signs out of Firebase and clears the local account link; local
+  data stays on the device and guest use continues.
+- **Delete account:** confirms with the user, obtains a fresh Google credential
+  for Firebase reauthentication, calls the `CloudDataCleaner` boundary before
+  deleting the Firebase user, and clears the local account link on success. In
+  Release 1 the cleaner is intentionally a no-op because no cloud data has ever
+  been uploaded. It must become a real Firestore-backed cleaner before any
+  future sync release. Local data and the user's Google Account are never
+  deleted by this action.
+- **Firestore:** dependency and rules only. No sync, no sharing, no Firestore
+  reads/writes in Release 1.
+
+## 5. Security and source-control rules
+
+- Keep `app/google-services.json` local or injected in a controlled CI build
+  environment; it is ignored by Git. Never commit keystores, passwords,
+  service-account keys, access tokens, or real backups.
+- Never ask the user for their Google password or paste a token into chat.
+- Do not weaken `firestore.rules` to public/test mode. There is no public
+  writable collection, and future sync code must enforce per-user ownership.
+- Do not log authentication tokens, authorization headers, or raw Firebase
+  exception messages. The auth code maps failures to `AuthError` values and
+  user-safe text.
+- Do not bump the release version or label a build as a production release
+  until the Firebase configuration and real sign-in/account-deletion flows have
+  been verified on device.
+
+## 6. Verification checklist once config exists
+
+1. `./scripts/verify.sh` passes; the generated debug APK includes Firebase
+   resources and `BuildConfig.FIREBASE_CONFIGURED = true`.
+2. Installed over existing data with `adb install -r`; logcat has no
+   `FATAL EXCEPTION` or ANR.
+3. **More → Account** shows **Sign in with Google** (not “not configured”) and
+   **Continue without an account** is still available.
+4. Google account chooser opens via Credential Manager.
+5. **Cancel** the chooser: toast says sign-in was cancelled, app stays in guest
+   mode, local data unchanged.
+6. Put the device in airplane mode and try sign-in: offline/network message,
+   app remains usable offline, local data unchanged.
+7. Sign in with a Google account: Account shows the correct display name/email;
+   local vehicles/usage/maintenance/calibration/settings/backups are unchanged
+   and count/IDs match the pre-sign-in data.
+8. Force-stop and relaunch: the signed-in account is still shown (session
+   persistence) and all local data remains.
+9. Repeated sign-in taps while signed in do not launch duplicate prompts or
+   create duplicate accounts.
+10. Sign out: app returns to guest mode; local data still present; optional
+    account link cleared; sign-in prompt can open again.
+11. Delete account: confirm dialog explains cloud/local effects; fresh Google
+    verification is requested. Cancel verification: account remains, local data
+    unchanged. Complete verification: Firebase user is deleted, app returns to
+    guest mode, local data unchanged, and the user can continue offline.
+12. Firestore Console shows the restrictive rules; no vehicle documents were
+    created by the app. The user's Google Account still exists after in-app
+    account deletion.
+
+If any configured check fails, treat Firebase/Google sign-in as **not verified**
+and keep builds guest-only until fixed.
+
+## 7. Troubleshooting
+
+| Symptom | Likely cause / fix |
+|---|---|
+| **More → Account** says “Google sign-in not configured” | `app/google-services.json` is missing or build did not regenerate resources; ensure the file exists at `app/google-services.json`, re-sync Gradle, and check both `google_app_id` and `default_web_client_id` were generated |
+| Build fails or Firebase initialization fails | JSON package name does not match `com.fleetpulse.app`, malformed JSON, or download was from the wrong project; re-download the Android app config |
+| Sign-in fails with configuration error | Google provider not enabled, or `google-services.json` lacks the Web client (`client_type: 3`); enable Google sign-in and re-download |
+| Google sign-in returns `DEVELOPER_ERROR` / status 10 | SHA-1/SHA-256 of the installed signing key not registered for `com.fleetpulse.app`; add fingerprints from Section 2 and re-download config if needed |
+| No Google account available | No Google account on device or Play services unavailable; user can continue as guest |
+| Network error | Device offline or Google Play services unreachable; local app still works offline |
+| Session expired / reauth required during deletion | Sign in again / complete fresh Google verification; account is not deleted until verification succeeds |
+| `google-services.json` accidentally staged | Unstage it; `.gitignore` excludes it. It is build configuration, not vehicle data; never commit it |
+
+## 8. CI and release note
+
+The current Android CI workflow builds without `google-services.json`, so CI
+artifacts are guest-only builds with optional sign-in unconfigured. Supplying
+Firebase config to CI/release requires a controlled secret or build-time file
+injection by the maintainer (not committed to Git). Do not publish a production
+release that claims working Google sign-in until that configuration is present
+and the checklist in Section 6 has passed.

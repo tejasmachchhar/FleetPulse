@@ -13,10 +13,11 @@ FleetPulse validates the JSON locally, labels every imported value, lets the per
 edit it, asks for confirmation when a likely duplicate exists, and saves only when
 the person presses **Save vehicle**.
 
-This feature adds **no network calls, no AI API, no account, no API keys, and no
-automatic external transmission**. It is the same offline-first model as the usage-log
-import. The prompt is generated from the parser's own schema metadata so the prompt
-cannot promise fields the validator does not read.
+This feature adds **no network calls, no AI API, no FleetPulse account
+requirement (guest mode works), no API keys, and no automatic external
+transmission**. It is the same offline-first model as the usage-log import. The
+prompt is generated from the parser's own schema metadata so the prompt cannot
+promise fields the validator does not read.
 
 ## 1. User flow
 

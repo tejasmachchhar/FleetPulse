@@ -8,6 +8,53 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Optional account foundation & Google sign-in (Release 1, current `main`)
+
+- **Guest mode remains the default.** Added an optional Account screen
+  (**More → Account**) and a guest-only fallback; onboarding, tracking,
+  calculations, reminders, and backups never require sign-in or Firebase.
+- **Firebase foundation.** Added Firebase BoM 33.16.0 (Authentication and
+  Cloud Firestore), AndroidX Credential Manager + Google Identity for Google ID
+  tokens, and the Google Services plugin 4.4.4. The plugin is applied only when
+  `app/google-services.json` exists; its absence produces a guest-only build
+  and a clear “Google sign-in not configured” state instead of a crash.
+- **Optional Google sign-in and account lifecycle.** `More → Account` offers
+  **Continue without an account** or **Sign in with Google**. Cancellation,
+  missing Google account, offline, invalid/expired credentials, rate-limit, and
+  configuration failures are mapped to user-safe messages. Displays the
+  signed-in name/email, observes Firebase auth-state changes for session
+  restoration, reuses an existing session to prevent duplicate attempts, and
+  supports sign-out without touching local data.
+- **Account deletion.** Confirmed via dialog with explicit cloud/local effects:
+  fresh Google verification/reauthentication is required, cloud-owned data is
+  cleared through a `CloudDataCleaner` boundary before the Firebase user is
+  deleted, and local vehicle/usage/maintenance/settings/backups and the user's
+  Google Account are untouched. Release 1 has no cloud sync, so the cleaner is
+  a documented no-op.
+- **Local data preserved by construction.** No Room schema or backup change.
+  Sign-in adds only optional DataStore metadata (`linked_account_uid` and a
+  generated `local_dataset_id`); vehicle IDs, relationships, and records are
+  never replaced or deduplicated against cloud data.
+- **Firestore foundation only.** Added restrictive owner-only
+  `firestore.rules`, empty `firestore.indexes.json`, and `firebase.json`. No
+  public writes, no reads/writes, no sync, and no multi-user sharing in Release 1.
+- **Tests:** 20 new JVM tests with test doubles cover guest fallback, sign-in
+  success/cancellation/network/invalid/expired failure paths, persisted-session
+  reuse, concurrent duplicate prevention, sign-out preserving local data, and
+  account-deletion reauth/cloud-cleanup ordering. Current `main` has 346 JVM
+  tests across 36 files, 0 failures; lint 0 errors; debug APK builds.
+- **Device smoke (guest build on POCO F5):** installed over existing data with
+  `install -r`, verified More → Account / Continue without an account and the
+  unconfigured guest state; no FATAL/ANR; local vehicle/usage/etc. counts and
+  vehicle IDs unchanged. Firestore rules were not deployed to a real project
+  and real Google sign-in is not yet runtime-verified because
+  `app/google-services.json` is absent — see
+  [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+- **Not included:** cloud synchronization, Firestore runtime usage, multi-user
+  sharing, email/password sign-in, production release/version bump. A signed
+  release must not claim working Google sign-in until configuration and the
+  device checklist are completed.
+
 ### Navigation, onboarding chip & Quick Entry discoverability (Chunk 5)
 
 - **Pinned top app bars on every More sub-page.** Analysis, Trip estimate, Data

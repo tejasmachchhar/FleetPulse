@@ -19,9 +19,9 @@
 
 FleetPulse is a native Kotlin/Jetpack Compose Android app for tracking a small personal fleet of **Electric Vehicles (EVs)** and **Petrol / Internal Combustion Engine (ICE)** vehicles — cars, two-wheelers, three-wheelers, and other categories. It records full-to-full mileage, wall energy or fuel use, historical tariffs, battery wear as a per-kilometre allowance, service reminders, and running costs, so real-world efficiency and EV-versus-petrol costs stay traceable to the entries you log.
 
-It is deliberately local-first: no account, cloud sync, analytics, ads, or tracking SDK. Data stays in the app's private Room database and DataStore preferences. Network access is limited to two optional, anonymous HTTPS checks against this project's public GitHub repository — vehicle-reference data updates and the latest stable release metadata — and every feature keeps working offline.
+It is deliberately local-first and **works fully in guest mode**: no account is required, and there is no cloud sync, analytics, ads, or tracking SDK in Release 1. Data stays in the app's private Room database and DataStore preferences. Network access is limited to two optional, anonymous HTTPS checks against this project's public GitHub repository — vehicle-reference data updates and the latest stable release metadata — plus optional Google sign-in when a build is configured with Firebase and you choose to sign in. Every local feature keeps working offline.
 
-**Release status:** the latest stable release is **v5.6.0**, verified with 254 JVM tests across 26 files, lint, and the signed release build published with `SHA256SUMS`; runtime device checks are targeted smoke tests, not a full device acceptance pass. Current `main` adds post-5.6.0 work (326 JVM tests in 34 files; Room schema v8 and backup format v7) that is **not** in the v5.6.0 APK. See [docs/VERIFICATION.md](docs/VERIFICATION.md) for verification levels, current limitations, and the checklist.
+**Release status:** the latest stable release is **v5.6.0**, verified with 254 JVM tests across 26 files, lint, and the signed release build published with `SHA256SUMS`; runtime device checks are targeted smoke tests, not a full device acceptance pass. Current `main` adds post-5.6.0 work (**346 JVM tests in 36 files**; Room schema v8, backup format v7, and the optional-account/Firebase foundation with 20 tests) that is **not** in the v5.6.0 APK. `app/google-services.json` is not present in the repository, so current builds remain guest-only until the user supplies Firebase configuration; see [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md). [docs/VERIFICATION.md](docs/VERIFICATION.md) records verification levels, current limitations, and the checklist.
 
 Jump to: [Download](#download--quick-start) · [Screenshots](#screenshots) · [Key Features](#key-features) · [More Screenshots](#more-screenshots) · [How FleetPulse Works](#how-fleetpulse-works) · [Technology Stack](#technology-stack) · [Privacy](#privacy--offline-use) · [Developer Documentation](#developer-documentation)
 
@@ -35,7 +35,7 @@ Jump to: [Download](#download--quick-start) · [Screenshots](#screenshots) · [K
 
 ### Three-step setup
 
-1. **Install and open.** Download the release APK above and open it on the phone. If Android asks, allow installation from the browser or file manager you used. No account, subscription, or server is needed.
+1. **Install and open.** Download the release APK above and open it on the phone. If Android asks, allow installation from the browser or file manager you used. No account, subscription, or FleetPulse server is required.
 2. **Choose how to start.** On the Welcome screen, tap **Get started** for your own clean dataset (or **Skip**), or tap **Explore with sample data** to load synthetic records marked `[SAMPLE]`. Sample records are clearly labelled and can be removed later from **More → Data Management** without touching genuine records. The short tutorial walks through Add vehicle → Log first entry → Ready.
 3. **Add a vehicle and log the first entry.** Enter a vehicle (or use the sample fleet), then open the **+** button to record an odometer reading plus a charge or refill. On Android 13 and newer, notification permission is requested once after onboarding for optional local service reminders. Export a backup from **More → Data Management** whenever you want one.
 
@@ -87,6 +87,14 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
 - Record service history with date and odometer reminders. The latest service in each category retires older same-category reminders as **Completed**; states are **Overdue**, **Due Soon**, **OK**, and **Logged**. A daily local WorkManager check posts optional notifications, and km reminders use the latest logged odometer.
 - Plan a trip with energy, cost, and charge-headroom estimates; also inspect reserve-to-reserve mileage (fuel vehicles, labelled alternative estimate), a low-efficiency inspection hint based on the last three verified stretches, an estimated EV battery state of health (SoH) from metered wide charge cycles with confidence and an honest unavailable state, and an expected next refuel or charge only when recent data is reliable.
 - Search the bundled vehicle reference catalogue during setup and optionally refresh it from GitHub; supported energy sources for the cost/efficiency models are **Electricity (EV)** and **Petrol (ICE)**. Other fuel labels can be stored as vehicle metadata but do not have separate efficiency or cost formulas.
+
+### Optional account (Release 1 foundation)
+
+- **Guest mode is the default and always available.** Onboarding, tracking, calculations, reminders, and backups never require an account or network connection.
+- **Optional Google sign-in.** In a build configured with Firebase, **More → Account** offers **Sign in with Google** through Android Credential Manager alongside **Continue without an account**. Account cancellation, missing Google account, offline, invalid/expired session, rate-limit, and configuration errors show clear messages and keep local features usable.
+- **Local data stays local.** Signing in does not modify Room rows or replace local data with cloud data. Only optional account-link metadata (`linked_account_uid`, `local_dataset_id`) is added to DataStore. No vehicle data is uploaded, and Firestore is foundation-only with restrictive owner-only rules in Release 1.
+- **Lifecycle controls.** The Account screen shows the signed-in name/email, supports session restoration after restart, signs out without deleting local data, and deletes only the Firebase sign-in account after fresh Google verification and a cloud-data-cleanup check. Local vehicle data and the user's Google Account are not deleted.
+- **Configuration required for real sign-in.** Without `app/google-services.json`, builds remain guest-only. The console steps, fingerprints, and verification checklist are in [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md). Cloud sync and multi-user sharing are future work, not part of this release.
 
 ## More Screenshots
 
@@ -247,6 +255,7 @@ Reference parity values (for example 254.0 km verified distance, 5.43 kWh wall e
 | Architecture | Single-activity Compose shell, `AndroidViewModel`, `StateFlow` |
 | Persistence | Room 2.6.1 with KSP; DataStore Preferences 1.1.1 |
 | Background work | WorkManager 2.10.0 (daily local reminder check) |
+| Optional account | Firebase BoM 33.16.0 (Auth + Firestore), AndroidX Credential Manager 1.5.0, Google Identity 1.1.1; Google Services plugin 4.4.4 applied only when `app/google-services.json` exists |
 | QR codes | ZXing core 3.5.3 (local generation only) |
 | Build | Gradle 8.9, Android Gradle Plugin 8.7.3, JDK 17 |
 | SDK | `minSdk 26`, `compileSdk 35`, `targetSdk 35` |
@@ -257,12 +266,14 @@ Full dependency versions, module layout, and build setup are in [docs/DEVELOPMEN
 ## Privacy & Offline Use
 
 - The database is `fleetpulse.db` in the app's private storage; UI preferences are in DataStore. Android auto-backup is disabled (`android:allowBackup="false"`).
-- No account, sync, analytics, advertising, crash-reporting SDK, or cloud backend. Data leaves the app only when you export a JSON backup or CSV through Android's system file picker, or when you choose an explicit external hand-off (GitHub, email, share sheet, clipboard, UPI app, or Buy Me a Coffee page).
-- The manifest declares the `INTERNET` permission for two optional, anonymous HTTPS checks only: vehicle-reference data updates from `raw.githubusercontent.com`, and latest-stable-release metadata from `api.github.com`. Requests carry no account, identifier, token, or user data, are skipped offline, and never download or install an APK. Every feature keeps working from bundled/local data when offline.
+- No account is required; there is no cloud sync, analytics, advertising, crash-reporting SDK, or FleetPulse backend. Data leaves the app only when you export a JSON backup or CSV through Android's system file picker, or when you choose an explicit external hand-off (Google sign-in when configured, GitHub, email, share sheet, clipboard, UPI app, or Buy Me a Coffee page).
+- Optional Google sign-in uses Google/Firebase Authentication to show your account identity. FleetPulse never sees or stores your Google password, does not log authentication tokens, and does not upload vehicle data in Release 1. Firestore has owner-only rules and receives no reads/writes from the app yet.
+- The manifest declares `INTERNET` for optional vehicle-reference updates (`raw.githubusercontent.com`) and latest-stable-release metadata checks (`api.github.com`), plus optional Google sign-in when configured and chosen. The two GitHub checks carry no account, identifier, token, or user data, are skipped offline, and never download or install an APK. Every local feature keeps working offline.
+- Signing in, signing out, or deleting the optional account never deletes or modifies local vehicles, usage, maintenance, settings, or backups.
 - Feedback reports are prepared locally, previewed exactly, consent-gated, and limited to app/device/environment details and redacted diagnostics you leave enabled. Diagnostics are capped at two rotated 64 KiB files locally, redacted, and never uploaded automatically.
 - Payment/support actions are optional and handled by external apps; FleetPulse never verifies a payment or stores payment credentials.
 
-See [PRIVACY.md](PRIVACY.md), [SUPPORT.md](SUPPORT.md), and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full policy, support details, and storage/backup format.
+See [PRIVACY.md](PRIVACY.md), [SUPPORT.md](SUPPORT.md), [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md), and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for the full policy, support details, Firebase setup, and storage/backup format.
 
 ## Developer Documentation
 
@@ -273,6 +284,7 @@ See [PRIVACY.md](PRIVACY.md), [SUPPORT.md](SUPPORT.md), and [docs/DATABASE_SCHEM
 | [docs/CALCULATION_LOGIC.md](docs/CALCULATION_LOGIC.md) | Implemented formulas, assumptions, estimates, reference values, and insufficient-data rules |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Layer/data-flow design and Room schema/backup mapping |
 | [docs/FEATURE_REGISTRY.md](docs/FEATURE_REGISTRY.md) · [docs/CODEBASE_INDEX.md](docs/CODEBASE_INDEX.md) | Feature status with tests/limits and code-navigation index |
+| [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) · [docs/development/RELEASE1_ARCHITECTURE_REPORT.md](docs/development/RELEASE1_ARCHITECTURE_REPORT.md) | Required Firebase Console setup/fingerprints/verification checklist and the pre-implementation Release 1 architecture report |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) · [CHANGELOG.md](CHANGELOG.md) | User-facing how-to and release notes |
 
 ## Contributing & License

@@ -77,6 +77,7 @@ import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.UiSnapshot
+import com.fleetpulse.app.ui.screens.AccountScreen
 import com.fleetpulse.app.ui.screens.AnalysisScreen
 import com.fleetpulse.app.ui.screens.AboutScreen
 import com.fleetpulse.app.ui.screens.BugReportScreen
@@ -585,11 +586,14 @@ private fun MainScaffold(
             }
             composable("more") {
                 val referenceVersion by vm.referenceDatabaseVersion.collectAsStateWithLifecycle()
+                val authSession by vm.authSession.collectAsStateWithLifecycle()
                 MoreScreen(
                     prefs = prefs,
                     sampleTotal = sampleTotal,
                     referenceDatabaseVersion = referenceVersion,
+                    authSession = authSession,
                     onRefreshReferenceData = { vm.refreshReferenceData(manual = true) },
+                    onAccount = { openDetail("account") },
                     onCalibration = { openDetail("calibration") },
                     onSettings = { openDetail("settings") },
                     onData = { openDetail("data") },
@@ -616,6 +620,22 @@ private fun MainScaffold(
                     onClearCurve = vm::clearCalibrationCurve,
                     onBack = { navController.popBackStack() },
                     vm = vm,
+                )
+            }
+            composable("account") {
+                val authSession by vm.authSession.collectAsStateWithLifecycle()
+                val authBusy by vm.authBusy.collectAsStateWithLifecycle()
+                val deleteReauthRequired by vm.deleteReauthRequired.collectAsStateWithLifecycle()
+                AccountScreen(
+                    session = authSession,
+                    busy = authBusy,
+                    deleteReauthRequired = deleteReauthRequired,
+                    onSignIn = vm::signInWithGoogle,
+                    onSignOut = vm::signOut,
+                    onDeleteAccount = vm::deleteAccount,
+                    onCancelDeleteReauth = vm::cancelDeleteReauth,
+                    onContinueAsGuest = { navController.popBackStack() },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable("settings") {

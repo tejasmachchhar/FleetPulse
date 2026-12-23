@@ -1,9 +1,16 @@
 package com.fleetpulse.app.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fleetpulse.app.FleetPulseApp
+import com.fleetpulse.app.auth.AuthError
+import com.fleetpulse.app.auth.AuthSessionState
+import com.fleetpulse.app.auth.DeleteAccountOutcome
+import com.fleetpulse.app.auth.SignInOutcome
+import com.fleetpulse.app.auth.authErrorMessage
+import com.fleetpulse.app.auth.displayLabel
 import com.fleetpulse.app.data.backup.BackupBuildInput
 import com.fleetpulse.app.data.backup.BackupManager
 import com.fleetpulse.app.data.backup.BackupPayload
@@ -39,6 +46,7 @@ import com.fleetpulse.app.domain.VerificationResult
 import com.fleetpulse.app.domain.VerificationSuite
 import com.fleetpulse.app.support.BuildInfo
 import com.fleetpulse.app.support.DiagnosticsLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -92,6 +100,95 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val preferences: StateFlow<AppPreferencesState> = app.preferences.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferencesState())
+
+    // Optional account (Release 1) — guest mode is the default and never
+    // requires Firebase configuration or network access.
+    private val authRepository = app.authRepository
+
+    val authSession: StateFlow<AuthSessionState> = authRepository.session.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        if (authRepository.isConfigured) AuthSessionState.Loading else AuthSessionState.NotConfigured,
+    )
+
+    private val _authBusy = MutableStateFlow(false)
+    val authBusy: StateFlow<Boolean> = _authBusy
+
+    private val _deleteReauthRequired = MutableStateFlow(false)
+    val deleteReauthRequired: StateFlow<Boolean> = _deleteReauthRequired
+
+    fun signInWithGoogle(activityContext: Context) {
+        if (!_authBusy.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                when (val outcome = authRepository.signInWithGoogle(activityContext)) {
+                    is SignInOutcome.Success ->
+                        toast(
+                            "Signed in as ${outcome.account.displayLabel()}. " +
+                                "Local data on this device is unchanged.",
+                        )
+                    SignInOutcome.Cancelled ->
+                        toast("Sign-in cancelled. FleetPulse keeps working without an account.")
+                    is SignInOutcome.Failure ->
+                        toast(authErrorMessage(outcome.error))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast(authErrorMessage(AuthError.UNEXPECTED))
+            } finally {
+                _authBusy.value = false
+            }
+        }
+    }
+
+    fun signOut() {
+        if (!_authBusy.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                authRepository.signOut()
+                _deleteReauthRequired.value = false
+                toast("Signed out. Local data stayed on this device.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast("Could not sign out. Please try again.")
+            } finally {
+                _authBusy.value = false
+            }
+        }
+    }
+
+    fun deleteAccount(activityContext: Context) {
+        if (!_authBusy.compareAndSet(false, true)) return
+        _deleteReauthRequired.value = false
+        viewModelScope.launch {
+            try {
+                when (val outcome = authRepository.deleteAccount(activityContext)) {
+                    DeleteAccountOutcome.Deleted -> {
+                        _deleteReauthRequired.value = false
+                        toast("Account deleted. Local data on this device is unchanged.")
+                    }
+                    DeleteAccountOutcome.ReauthRequired -> {
+                        _deleteReauthRequired.value = true
+                        toast(authErrorMessage(AuthError.REAUTH_REQUIRED, deleting = true))
+                    }
+                    is DeleteAccountOutcome.Failure ->
+                        toast(authErrorMessage(outcome.error, deleting = true))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                toast(authErrorMessage(AuthError.UNEXPECTED, deleting = true))
+            } finally {
+                _authBusy.value = false
+            }
+        }
+    }
+
+    fun cancelDeleteReauth() {
+        _deleteReauthRequired.value = false
+    }
 
     private val _creating = MutableStateFlow(false)
     val creating: StateFlow<Boolean> = _creating

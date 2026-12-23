@@ -33,14 +33,14 @@ Do not record routine implementation choices.
 - **Consequences:** no Android context, logging, or date classes beyond `java.time` in `domain/`; new calculations belong in `CalcEngine` (or a sibling pure file), not in screens.
 - **Evidence:** `app/src/main/java/com/fleetpulse/app/domain/CalcEngine.kt`; [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md); [../ARCHITECTURE.md](../ARCHITECTURE.md) "Testing boundaries".
 
-### D-002 — Local-first storage; INTERNET permission only for reference-data refresh
-- **Date:** baseline; **Amended:** 2026-11 (batch 2 reference release)
-- **Context:** the app must never leak vehicle/expense data; originally this meant "no INTERNET permission at all".
-- **Options considered:** stay fully permission-less (refresh impossible); add a network stack; add one narrow permission for catalogue updates.
-- **Decision:** data stays in Room/DataStore; auto-backup disabled; the only network use is optional anonymous HTTPS GETs to this repository for vehicle-reference updates (`VehicleReferenceRepository`), fully offline-safe.
-- **Reason:** keeps the privacy promise while letting catalogue batches reach installed apps without a new APK.
-- **Consequences:** no analytics/ads/crash SDKs may be added; any new network use is a privacy-relevant decision requiring PRIVACY.md updates and user-visible disclosure.
-- **Evidence:** `AndroidManifest.xml` (`INTERNET`, `POST_NOTIFICATIONS` only); [../../PRIVACY.md](../../PRIVACY.md); commit `20bd40a`; ARCHITECTURE.md previously claimed "no INTERNET permission" — that claim was corrected when the permission was introduced.
+### D-002 — Local-first storage; INTERNET permission limited to documented optional uses
+- **Date:** baseline; **Amended:** 2026-11 (batch 2 reference release), 2026-12 (latest-release metadata check and Release 1 optional Google sign-in foundation)
+- **Context:** the app must never leak vehicle/expense data; originally this meant "no INTERNET permission at all". Optional catalogue updates, an update-availability check, and optional Google sign-in require narrow network use.
+- **Options considered:** stay fully permission-less (no refresh/update/sign-in); add a general network/backend stack; declare `INTERNET` only for documented, optional, privacy-reviewed uses.
+- **Decision:** data stays in Room/DataStore; auto-backup disabled; network use is limited to optional anonymous HTTPS GETs to this repository/public GitHub for vehicle-reference updates and latest-release metadata (`VehicleReferenceRepository`, `AppUpdateRepository`), plus optional Google sign-in via Credential Manager/Firebase Authentication (`auth/`) only in builds with `app/google-services.json` and only when the user chooses sign-in. Release 1 has no FleetPulse backend, no cloud sync, and uploads no vehicle data.
+- **Reason:** keeps the privacy promise while allowing catalogue batches, release-awareness, and optional account identity without a FleetPulse server.
+- **Consequences:** no analytics/ads/crash SDKs/FleetPulse backend may be added; any new network use is a privacy-relevant decision requiring PRIVACY.md/README/VERIFICATION/FIREBASE_SETUP updates and user-visible disclosure. Never commit `app/google-services.json` or credentials.
+- **Evidence:** `AndroidManifest.xml` (`INTERNET`, `POST_NOTIFICATIONS` plus merged library permissions); [../../PRIVACY.md](../../PRIVACY.md); [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md); commit `20bd40a`; ARCHITECTURE.md previously claimed "no INTERNET permission" — corrected when the permission was introduced.
 
 ### D-003 — Sample data is flag-separated, never deleted as collateral
 - **Date:** baseline
@@ -149,3 +149,12 @@ Do not record routine implementation choices.
 - **Reason:** the rules are safety-relevant — an archived vehicle must not trap the form, and a historical cost must never change silently.
 - **Consequences:** new defaults should be added here with tests rather than in Compose state; tariff write-back is date-scoped and never rewrites earlier rows.
 - **Evidence:** `domain/EntryDefaults.kt`, `EntryDefaultsTest` (13), `ui/MainViewModel.kt` (`persistDefaultTariff`).
+
+### D-015 — Optional account foundation never rewrites Room identity or syncs in Release 1
+- **Date:** 2026-12-23 (unreleased Release 1)
+- **Context:** an optional Google sign-in foundation was requested while preserving every existing local record, vehicle ID, relationship, backup, and guest-mode path. Adding account ownership columns or pulling cloud data would risk migration/duplicate/overwrite bugs before any sync contract exists.
+- **Options considered:** add account/owner columns to Room and migrate; upload local data to Firestore immediately; keep Room untouched and store only optional link metadata behind auth boundaries, with Firestore rules as foundation only.
+- **Decision:** `auth/AuthRepository` separates auth/UI/data; Firebase initialization and plugin application are gated on `app/google-services.json` with a guest-only fallback. Sign-in records only optional DataStore keys `linked_account_uid` and a generated `local_dataset_id`; Room schema/backup format do not change and no vehicle data is uploaded. Sign-out clears link/session only. Account deletion requires fresh Google reauthentication and calls `CloudDataCleaner` before deleting the Firebase user; `NoCloudDataCleaner` is a documented no-op in Release 1. `firestore.rules` denies all paths except an authenticated owner's future `/users/{userId}/...` document tree. No email/password provider or multi-user sharing is added.
+- **Reason:** preserves local data by construction, keeps guest mode and offline behavior intact, avoids unverified cloud behavior, and gives a clear boundary for a future sync release.
+- **Consequences:** no sync/Firestore runtime reads or writes may be added without a separate design, migration/identity contract, consent/retention review, and a real `CloudDataCleaner`; never fabricate or commit `app/google-services.json`; real sign-in must complete the configured-device checklist in [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) before release claims.
+- **Evidence:** `app/src/main/java/com/fleetpulse/app/auth/`, `data/cloud/CloudDataCleaner.kt`, `ui/screens/AccountScreen.kt`, `firestore.rules`, `firebase.json`, `firestore.indexes.json`, `AuthFoundationTest`, `FirebaseAuthRepositoryTest`, [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md), [RELEASE1_ARCHITECTURE_REPORT.md](RELEASE1_ARCHITECTURE_REPORT.md).

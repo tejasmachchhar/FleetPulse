@@ -6,14 +6,17 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-**Scope check (2026-12-22, current `main`):** the latest stable release is
+**Scope check (2026-12-23, current `main`):** the latest stable release is
 **v5.6.0** (published 2026-12-12), verified with 254 JVM tests across 26 files.
-Current `main` contains post-5.6.0 work (Chunks 3–5) with **326 JVM tests across
-34 files**, Room schema v8 and backup v7; those additions are **not** in the
-v5.6.0 APK. Runtime evidence on the target phone is targeted smoke testing, not
-a complete manual acceptance pass. Historical totals: 254 tests in v5.6.0, 200
-in v5.5.0, and 141 at v5.4.0; release-by-release evidence is recorded in
-[CHANGELOG.md](../CHANGELOG.md) and
+Current `main` contains post-5.6.0 work (Chunks 3–5 and the Release 1 optional
+account/Firebase foundation) with **346 JVM tests across 36 files**, Room schema
+v8 and backup v7; those additions are **not** in the v5.6.0 APK. Runtime evidence
+on the target phone is targeted smoke testing, not a complete manual acceptance
+pass. `app/google-services.json` is absent, so current builds are guest-only and
+real Google sign-in/session/account-deletion flows are **not yet verified**
+(see [FIREBASE_SETUP.md](FIREBASE_SETUP.md)). Historical totals: 254 tests in
+v5.6.0, 200 in v5.5.0, and 141 at v5.4.0; release-by-release evidence is
+recorded in [CHANGELOG.md](../CHANGELOG.md) and
 [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md).
 
 Jump to: [Verification levels](#verification-levels) ·
@@ -27,15 +30,15 @@ Jump to: [Verification levels](#verification-levels) ·
 
 ## Verification levels
 
-| Level | What it establishes | How it runs | Current evidence (2026-12-22) |
+| Level | What it establishes | How it runs | Current evidence (2026-12-23) |
 |---|---|---|---|
-| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on current `main` after Chunk 5; debug APK is an uploaded CI artifact |
-| 2. JVM unit tests | Pure-Kotlin engine, backup parsing, reference parsing, update/support helpers and small UI models | `./gradlew :app:testDebugUnitTest` | 326 tests in 34 files, 0 failures on current `main` (254 / 26 at v5.6.0) |
+| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on current `main`; debug APK is an uploaded CI artifact |
+| 2. JVM unit tests | Pure-Kotlin engine, backup/reference parsing, update/support helpers, small UI models and optional-account orchestration with test doubles | `./gradlew :app:testDebugUnitTest` | 346 tests in 36 files, 0 failures on current `main` (254 / 26 at v5.6.0) |
 | 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on current `main` (0 errors, warnings non-blocking); release path uses `lintRelease` |
 | 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 2 tests / 0 failures recorded for `MigrationTest` on 2026-12-21; **not** run in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Workflow defined; current `main` local equivalent recorded green (326 tests, lint, debug APK) |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Workflow defined; current `main` local equivalent recorded green (346 tests, lint, debug APK). CI has no Firebase config, so CI artifacts are guest-only |
 | 6. Release workflow | Tag/version validation, signing gate, release build, signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | `v5.6.0` stable release published with signed APK, AAB and `SHA256SUMS`; download URL checked 2026-12-22 |
-| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 (v5.5.0, v5.6.0, Chunks 3–5); **full acceptance pass still pending** |
+| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 (v5.5.0, v5.6.0, Chunks 3–5, and unconfigured guest-only Account smoke); **full acceptance pass and real Firebase-configured sign-in still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
 Storage Access Framework pickers, notifications, IME behaviour, or external
@@ -85,7 +88,9 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | `ui/screens/DashboardPresentationTest` | 5 | Home attention policy, honest low-data rows, mileage guidance |
 | `ui/screens/QuickEntryDialTest` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/WizardStepNavigationTest` | 7 | Wizard step-tab reachability and manual-entry navigation |
-| **Total** | **326** | 34 files (2026-12-22; 254 / 26 files at v5.6.0) |
+| `auth/AuthFoundationTest` | 5 | Firebase config detection/partial-resource gating, guest-only unavailable repository, account labels and user-safe error text |
+| `auth/FirebaseAuthRepositoryTest` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config failures, session restore/reuse, concurrent duplicate prevention, sign-out local-data preservation, deletion reauth/cloud-cleanup ordering |
+| **Total** | **346** | 36 files (2026-12-23; 254 / 26 files at v5.6.0) |
 
 ## Instrumented tests
 
@@ -193,7 +198,8 @@ changes the evidence.
 
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
-| Build, JVM, lint (current `main`) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-22: 326 tests / 34 files, 0 failures; lint 0 errors (warnings allowed); assembleDebug green |
+| Build, JVM, lint (current `main`) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-23: 346 tests / 36 files, 0 failures; lint 0 errors (warnings allowed); assembleDebug green |
+| Optional account / Firebase foundation (Release 1, current `main`) | Guest fallback without config, Google sign-in success/cancel/failures, session restore/reuse, duplicate prevention, sign-out, deletion reauth/cloud cleanup, local data preservation, restrictive rules | JVM verified: `AuthFoundationTest` (5), `FirebaseAuthRepositoryTest` (15) with test doubles. Unconfigured guest build smoke on POCO F5: More → Account, Continue without an account, no FATAL/ANR, local counts/vehicle IDs unchanged (2026-12-23). **Configured real Google sign-in/session/delete and deployed Firestore rules not verified** — `app/google-services.json` absent; checklist in [FIREBASE_SETUP.md](FIREBASE_SETUP.md#6-verification-checklist-once-config-exists) |
 | Calculation engine & in-app parity | Full-to-full mileage, eligibility, wear, tariffs, periods, verification suite | JVM verified (`CalcEngineTest`, `VerificationSuiteTest`, related domain tests); in-app Verification screen passed 30/30 on device at v5.5.0; screenshot `16-verification.png` |
 | First run, onboarding & sample data | Fresh install/upgrade gating, **Get started**/Skip, **Explore with sample data**, 4-page tutorial, sample removal | No JVM UI coverage. Setup chip dismissal/replay and current-main chip behavior smoke-tested in Chunk 5; v5.6.0 device smoke used existing install; full fresh-install and upgrade matrix remains manual |
 | Vehicles & setup | Add/edit/archive/delete, reference catalogue search, manual fallback, AI-first config import | JVM verified: `VehicleCatalogSearchTest`, `VehicleConfigImportTest`, reference/spec tests. Chunk 4 device smoke covered Find card, prompt/copy, invalid JSON, `.json` picker, review labels, duplicate-cancel and manual fallback; final add/save cutoff was not exercised interactively |
@@ -340,6 +346,15 @@ Keep `.opencode/` untracked; do not commit test screenshots from it.
 - [ ] **Visual/accessibility/IME:** light/dark themes, large font/small screen,
       keyboard-open forms in dialogs (bring-into-view/no double IME padding),
       TalkBack labels, RTL/localization review.
+- [ ] **Optional account (Release 1):** build without `app/google-services.json`
+      shows **Google sign-in not configured** and **Continue without an account**;
+      with valid config verify sign-in success, cancellation, offline/network
+      error, missing account, persisted session after restart, duplicate-tap
+      prevention, sign-out preserving local data, delete confirmation, fresh
+      Google verification/reauth cancellation, successful Firebase user deletion
+      with local data/Google Account preserved, and no vehicle data in Firestore.
+      Full steps and expected results are in
+      [FIREBASE_SETUP.md](FIREBASE_SETUP.md#6-verification-checklist-once-config-exists).
 - [ ] **Upgrade path:** install signed release over matching signed build
       preserving data (do not uninstall debug build); backup/restore across
       upgrade; no FATAL/ANR in logcat.
@@ -413,11 +428,20 @@ ledger entry. See the old README's relocated command set; the script's
   cannot be installed over the debug build without uninstalling (which would
   delete app data). The post-release signed-install update check/upgrade path
   should be tested on a spare install/data backup.
-- **Current `main` is ahead of the stable APK.** Chunk 3–5 work (schema v8 /
-  backup v7, service schedules, specs/relink/Oil Change, AI-first config
-  import, pinned More bars/chip dismissal/speed dial) needs a future tagged
-  release before public release claims include it. Do not label `main` builds
-  as v5.6.0.
+- **Optional account is not runtime-verified with real Firebase.** This
+  repository does not contain `app/google-services.json`, so current debug/CI
+  builds are guest-only. JVM tests cover the auth orchestration with test
+  doubles, and the unconfigured guest UI was smoke-tested on the POCO F5, but
+  real Google sign-in, Firebase session persistence, reauthentication/account
+  deletion, and deployment of `firestore.rules` to a real project remain
+  pending until the maintainer completes
+  [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Release 1 has no sync and must not
+  claim one; Firestore receives no reads/writes from the app.
+- **Current `main` is ahead of the stable APK.** Chunk 3–5 work and the
+  Release 1 optional-account/Firebase foundation (schema v8 / backup v7,
+  service schedules, specs/relink/Oil Change, AI-first config import, pinned
+  More bars/chip dismissal/speed dial) need a future tagged release before
+  public release claims include it. Do not label `main` builds as v5.6.0.
 - **Release signing depends on maintainer secrets.** Without all signing
   secrets, the tag workflow publishes a clearly labelled debug prerelease; the
   maintainer must verify `apksigner`, `SHA256SUMS`, and release notes before

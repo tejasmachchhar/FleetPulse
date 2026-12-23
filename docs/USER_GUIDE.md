@@ -2,9 +2,9 @@
 
 FleetPulse is an offline Android app for tracking daily vehicle use, full-to-full mileage, fuel and charging costs, maintenance, and running costs. It is designed for a small personal fleet of electric and petrol two-wheelers, though the fields are general enough for other vehicles.
 
-All data stays on the phone unless you export a backup or CSV file. The app has no account, server, ads, or analytics. Network access is limited to optional checks for vehicle-reference data and new app releases; every feature works offline.
+All data stays on the phone unless you export a backup or CSV file. No account is required; guest mode is the default and always works offline. The app has no ads, analytics, or FleetPulse server, and Release 1 has no cloud sync. Network access is limited to optional checks for vehicle-reference data and new app releases, plus optional Google sign-in when the build includes Firebase configuration and you choose to sign in. Every feature works offline.
 
-> **Version note (2026-12-22):** this guide tracks current `main`, including post-v5.6.0 additions (AI-first vehicle setup/configuration import, reference-driven service schedules/specs/relinking, pinned More bars, persistent setup-chip dismissal and the single-tap Quick Entry speed dial). The latest stable **v5.6.0** APK includes the features through Chunk 1–2 and the guided Home redesign; anything described here as a post-5.6.0 addition needs a newer build. See [VERIFICATION.md](VERIFICATION.md) for release and verification status.
+> **Version note (2026-12-23):** this guide tracks current `main`, including post-v5.6.0 additions (AI-first vehicle setup/configuration import, reference-driven service schedules/specs/relinking, pinned More bars, persistent setup-chip dismissal, the single-tap Quick Entry speed dial, and the optional-account/Firebase foundation). The latest stable **v5.6.0** APK includes the features through Chunk 1–2 and the guided Home redesign; anything described here as a post-5.6.0 addition needs a newer build. Optional Google sign-in is not active in current builds because `app/google-services.json` is absent; see [FIREBASE_SETUP.md](FIREBASE_SETUP.md). See [VERIFICATION.md](VERIFICATION.md) for release and verification status.
 
 ## Install and first launch
 
@@ -45,11 +45,22 @@ The bottom bar contains:
 - **Usage Log** — all usage records with status filters.
 - **Analysis** — mileage, cost, energy, and savings details.
 - **Maintenance** — service records and reminders.
-- **More** — Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
+- **More** — Account (optional), Feedback & Support, About FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and Trip estimate.
 
 The floating **+** button opens a compact quick-entry speed dial with four options: **EV charge**, **Fuel refill**, **Odometer / ride only**, and **Maintenance record**. The last-used available action is highlighted as **Last used** and placed at the bottom, nearest your thumb; unavailable EV or fuel options stay visible but disabled with the reason. With no active vehicle, the dial offers **Add a vehicle first** instead. Choose an option to open its form, or tap **+** again, tap outside, or press Back to close the dial without recording anything.
 
-Detail screens hide the bottom bar. On the More sub-pages (Analysis, Trip estimate, Data management, Settings, Calibration, User Guide, Calculation verification, Feedback & Support forms, About FleetPulse and Support FleetPulse), the Back arrow and page title stay pinned at the top while only the content scrolls. Use the back arrow to return.
+Detail screens hide the bottom bar. On the More sub-pages (Account, Analysis, Trip estimate, Data management, Settings, Calibration, User Guide, Calculation verification, Feedback & Support forms, About FleetPulse and Support FleetPulse), the Back arrow and page title stay pinned at the top while only the content scrolls. Use the back arrow to return.
+
+## Optional account (Release 1 foundation)
+
+FleetPulse works fully in **guest mode** and never requires an account or internet connection. **More → Account** opens the optional account screen, which always keeps **Continue without an account** available.
+
+- **Unconfigured builds:** if the APK was built without `app/google-services.json`, the Account screen says **Google sign-in not configured** and remains guest-only. Every local feature still works. Release 1 has no synchronization even in configured builds; setup steps are in [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- **Sign in with Google (configured builds):** choose **Sign in with Google** and pick a Google account through Android's account chooser. FleetPulse uses only the Google provider; there is no email/password sign-in. Cancelling the chooser leaves you in guest mode. Missing Google account, offline/network failure, invalid or expired credentials, rate limits, and configuration errors show a clear message and leave local features usable.
+- **Account identity:** when signed in, the screen shows your Google display name or email from Firebase Authentication. The session is restored from Firebase's local SDK storage after a restart; repeated sign-in taps reuse the existing session rather than opening duplicate prompts. FleetPulse's own code does not store tokens or log them.
+- **Local data is never replaced:** signing in records only optional account-link metadata in DataStore (`linked_account_uid` and a generated `local_dataset_id` for future sync planning). It does not change Room rows, vehicle IDs, usage, maintenance, calibration, tariffs, settings, or backups. No vehicle data is uploaded in Release 1.
+- **Sign out:** returns the app to guest mode and clears the optional local account link and Firebase session. It does **not** delete or modify any local vehicle, usage, maintenance, settings, or backup data.
+- **Delete account:** asks for confirmation explaining cloud and local effects, then requires a fresh Google verification/reauthentication before deletion. Any cloud-owned account data is cleared through the cloud-data-cleanup boundary first (a no-op in Release 1 because nothing has been uploaded), then the Firebase Authentication user is deleted. Local FleetPulse data on this device and your Google Account itself are **not** deleted. If you cancel verification, nothing is deleted.
 
 ## Vehicles
 
@@ -57,7 +68,7 @@ Open **Vehicles → Add vehicle**.
 
 ### Add a vehicle with AI research (recommended)
 
-The **Recommended · Add with AI research** card on **Find** is the primary path. It works with any external web-enabled AI chat (for example ChatGPT, Google Gemini, Microsoft Copilot or Claude); a free tier is enough and FleetPulse never needs an API key, account or subscription. FleetPulse does not call an AI service or send anything automatically.
+The **Recommended · Add with AI research** card on **Find** is the primary path. It works with any external web-enabled AI chat (for example ChatGPT, Google Gemini, Microsoft Copilot or Claude); a free tier is enough and FleetPulse never needs an API key, its own account, or a subscription. FleetPulse does not call an AI service or send anything automatically.
 
 1. **Enter clues (all optional).** Type only what you know: a name, manufacturer, model, variant, generation, year, category, fuel/energy type, battery capacity, tank capacity, rated range or power. A name, manufacturer or model alone is enough to start.
 2. **Copy the prompt.** Tap **Copy prompt** and paste it into the AI chat. The prompt is generated from FleetPulse's own import schema and asks the AI to research the exact vehicle, separate manufacturer-verified specs from estimates, cite sources and return strict JSON only.
@@ -609,7 +620,8 @@ A failure means the engine does not match the expected reference values. Report 
 
 ## Data safety and privacy
 
-- No analytics, ads, or cloud account. Optional anonymous network checks are limited to vehicle-reference data and app-release metadata.
+- No analytics or ads, and no account required. Optional Google sign-in, when configured and chosen, uses Google/Firebase Authentication for account identity only; Release 1 has no cloud sync. Optional anonymous network checks are limited to vehicle-reference data and app-release metadata.
+- Signing in, signing out, or deleting the optional account never deletes or modifies local vehicles, usage, maintenance, settings, or backups.
 - Android auto-backup is disabled.
 - The database and preferences are in the app's private storage.
 - Backups and CSV files go only where you choose through the system file picker.
@@ -671,9 +683,9 @@ Do not publish it. Use the synthetic demo dataset or redact the image before sha
 
 ## FAQ
 
-**Does the app need internet?** No. Every feature works offline without a connection. The manifest declares the `INTERNET` permission only for two optional, anonymous checks against this project's public GitHub repository: vehicle-reference data updates and latest-stable-release metadata. No vehicle, usage, account, or personal data is sent, and no request is made when offline.
+**Does the app need internet?** No. Every feature works offline without a connection. The manifest declares the `INTERNET` permission for three optional purposes: anonymous vehicle-reference data updates and latest-stable-release metadata checks against this project's public GitHub repository, and optional Google sign-in when the build includes Firebase configuration and you choose to sign in. The GitHub checks carry no vehicle, usage, account, or personal data; no request is made when offline, and signing in never uploads vehicle data in Release 1.
 
-**Does it sync between phones?** No. Export/import is the transfer mechanism.
+**Does it sync between phones?** Not in Release 1. Optional Google sign-in identifies an account only; cloud sync is not implemented. Export/import a JSON backup is the transfer mechanism.
 
 **Can I track a car?** The fields are general, but the interface and defaults are tuned for two-wheelers. You can enter a car as a vehicle and use the same calculations.
 

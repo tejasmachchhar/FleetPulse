@@ -13,12 +13,16 @@ The following are used by the application and are licensed under the **Apache Li
 - AndroidX Room runtime, room-ktx, and Room compiler (KSP)
 - AndroidX DataStore Preferences
 - AndroidX WorkManager runtime-ktx
+- AndroidX Credential Manager (credentials and credentials-play-services-auth)
 - Kotlin standard library and Kotlin coroutines
-- Kotlin Coroutines Android and coroutines-test
+- Kotlin Coroutines Android, coroutines-play-services, and coroutines-test
+- Google Firebase BoM 33.16.0 with Firebase Authentication and Cloud Firestore SDKs, and Google Identity (`googleid`) libraries; Google Play services components are included transitively. These optional-account libraries are governed by Google's/Firebase's applicable SDK license terms and privacy policies in addition to their open-source notices. <https://firebase.google.com/terms> · <https://developers.google.com/android/guides/overview>
 - **ZXing core 3.5.3** — Apache License 2.0, used only for local QR-code generation. <https://github.com/zxing/zxing>
 
 Project links:
 
+- Firebase Android SDKs: <https://firebase.google.com/docs/android/setup>
+- Android Credential Manager: <https://developer.android.com/identity/sign-in/credential-manager>
 - AndroidX: <https://developer.android.com/jetpack/androidx>
 - Jetpack Compose: <https://developer.android.com/jetpack/compose>
 - Room: <https://developer.android.com/training/data-storage/room>
@@ -47,7 +51,7 @@ The Android Gradle Plugin, Gradle wrapper, and KSP are build-time tools under th
 - **Inter** — SIL Open Font License 1.1. <https://rsms.me/inter/>
 - **JetBrains Mono** — SIL Open Font License 1.1. <https://www.jetbrains.com/lp/mono/>
 
-Those assets are fetched from Google Fonts, the Tailwind CDN, and jsDelivr only when the HTML file is opened in a browser. The Android app does not load the file and has no network permission.
+Those assets are fetched from Google Fonts, the Tailwind CDN, and jsDelivr only when the HTML file is opened in a browser. The Android app does not load the file or those CDNs; its own optional network uses are described in [PRIVACY.md](PRIVACY.md).
 
 ## Android SDK
 

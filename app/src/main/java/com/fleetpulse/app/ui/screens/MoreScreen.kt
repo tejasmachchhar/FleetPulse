@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
@@ -39,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.auth.AuthSessionState
+import com.fleetpulse.app.auth.accountSummary
 import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
@@ -52,7 +55,9 @@ fun MoreScreen(
     prefs: AppPreferencesState,
     sampleTotal: Int,
     referenceDatabaseVersion: String?,
+    authSession: AuthSessionState = AuthSessionState.NotConfigured,
     onRefreshReferenceData: () -> Unit,
+    onAccount: () -> Unit = {},
     onCalibration: () -> Unit,
     onSettings: () -> Unit,
     onData: () -> Unit,
@@ -99,6 +104,18 @@ fun MoreScreen(
                         )
                     }
                 }
+            }
+        }
+
+        item {
+            SectionCard(title = "Account (optional)", subtitle = "Guest mode stays the default") {
+                MenuRow(
+                    icon = Icons.Default.AccountCircle,
+                    title = "Account",
+                    subtitle = accountSummary(authSession),
+                    tint = FleetBlue,
+                    onClick = onAccount,
+                )
             }
         }
 
@@ -215,9 +232,11 @@ fun MoreScreen(
                     Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "No accounts, no analytics. Your data stays in the local Room database and in the backups " +
-                            "you choose to export. Network access is limited to optional checks for " +
-                            "vehicle-reference data and new app releases; both keep working offline.",
+                        "No account required, no analytics. Your data stays in the local Room database " +
+                            "and in the backups you choose to export. Optional Google sign-in (when " +
+                            "configured) links an account without uploading vehicle data in this release. " +
+                            "Network access also covers optional vehicle-reference and app-release checks; " +
+                            "everything keeps working offline.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

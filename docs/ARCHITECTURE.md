@@ -1,6 +1,6 @@
 # Architecture
 
-FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check. There is no backend and no analytics; user data never leaves the device unless the user exports it. The app declares the `INTERNET` permission for two optional, anonymous purposes — the vehicle-reference update check and a latest-stable-release check against this project's public GitHub repository (see [Universal vehicle support](#universal-vehicle-support) and [PRIVACY.md](../PRIVACY.md)); the app remains fully usable offline.
+FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check. There is no FleetPulse backend, no cloud sync in Release 1, and no analytics; vehicle/usage data never leaves the device unless the user exports it. The app declares the `INTERNET` permission for three optional purposes — the vehicle-reference update check and latest-stable-release check against this project's public GitHub repository, plus optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in (see [Universal vehicle support](#universal-vehicle-support), [Firebase setup](FIREBASE_SETUP.md), and [PRIVACY.md](../PRIVACY.md)). The app remains fully usable offline in guest mode.
 
 Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) (schema and backups), [CODEBASE_INDEX.md](CODEBASE_INDEX.md) (navigation), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) (feature status). Multi-agent working rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md).
 
@@ -19,14 +19,15 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ UI: Compose screens, navigation, dialogs, charts             │
-│     MainActivity, screens/*, components/*, theme/*           │
+│     MainActivity, screens/*, AccountScreen, components/*     │
 └──────────────────────────────┬───────────────────────────────┘
-                               │ UiSnapshot / actions
+                               │ UiSnapshot / auth actions
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Presentation: MainViewModel                                   │
-│     StateFlow<UiSnapshot>, filters, imports, verification    │
+│ Presentation: MainViewModel                                  │
+│     StateFlow<UiSnapshot>, auth session/actions, filters,   │
+│     imports, verification                                    │
 └──────────────────────────────┬───────────────────────────────┘
-                               │ EngineState
+                               │ EngineState + optional account
 ┌──────────────────────────────▼───────────────────────────────┐
 │ Domain: pure Kotlin                                          │
 │     CalcEngine, PetrolPricing, NumberText,                   │
@@ -34,21 +35,23 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 └──────────────────────────────┬───────────────────────────────┘
                                │ entities and flows
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Data: Room, DataStore, backup/CSV, repository                │
+│ Data: Room, DataStore, backup/CSV, repository, auth boundary │
 │     FleetRepository, FleetDatabase, BackupManager,           │
-│     AppPreferences                                           │
+│     AppPreferences, auth/AuthRepository + account-link store,│
+│     data/cloud/CloudDataCleaner                              │
 └──────────────────────────────┬───────────────────────────────┘
-                               │ local storage
+                               │ local storage (Room is truth)
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Platform: Application, WorkManager, notifications, SAF        │
+│ Platform: Application, WorkManager, notifications, SAF,      │
+│           Firebase/Credential Manager when configured         │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 ### UI layer
 
-- `MainActivity` is the only activity. It enables edge-to-edge drawing, collects preferences and the UI snapshot, and shows either onboarding, a loading state, or the main scaffold.
+- `MainActivity` is the only activity. It enables edge-to-edge drawing, collects preferences, the UI snapshot and optional account session state, and shows either onboarding, a loading state, or the main scaffold.
 - `MainScaffold` owns the `NavHost`, bottom navigation, and the Quick Entry speed-dial FAB.
-- Bottom destinations are Dashboard, Vehicles, Usage Log, Maintenance, and More. Analysis is a detail destination reached from Home or More (`analysis?tab=usage|mileage|costs|energy`); `vehicles?focus=<id>` opens the Garage scrolled to one vehicle. Other detail destinations are Feedback & Support, bug/feature/general report forms, Support FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and the entry form.
+- Bottom destinations are still Dashboard, Vehicles, Usage Log, Maintenance, and More; Analysis is a detail destination reached from Home or More (`analysis?tab=usage|mileage|costs|energy`), `vehicles?focus=<id>` opens the Garage scrolled to one vehicle, and `account` opens the optional account screen from More. Other detail destinations are Feedback & Support, bug/feature/general report forms, Support FleetPulse, Calibration, Settings, Data Management, User Guide, Calculation Verification, and the entry form.
 - More sub-pages use the shared `SubpageScaffold`, which pins a Material 3 top app bar (Back, title/subtitle, optional actions) above a scrolling content area. Its nested Scaffold consumes zero extra window insets so the root `safeDrawing` padding is not doubled; only content scrolls.
 - `Scaffold` uses `WindowInsets.safeDrawing`; full-screen editors use the same inset policy. Editable fields request bring-into-view when the IME inset changes.
 - Screens receive immutable data and callbacks. They do not open the database directly.
@@ -77,6 +80,8 @@ data class UiSnapshot(
 
 The view model also owns validation that needs the full dataset, such as duplicate odometer detection, duplicate entry detection, and the "at least one vehicle must remain" rule.
 
+For the optional account, `MainViewModel` exposes `authSession`, `authBusy`, `deleteReauthRequired`, and navigation-safe actions (`signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`). Screens only observe these states and call the view-model actions; they never call Firebase or Credential Manager directly. Sign-in/sign-out/delete never write Room rows or replace the local snapshot.
+
 ### Domain layer
 
 The domain layer has no Android dependencies.
@@ -100,11 +105,21 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - Foreign keys cascade from vehicles to usage, maintenance, maintenance schedules, calibration, and reserve events. A vehicle deletion therefore removes its dependent records in one database operation. Applying a template or importing a pasted curve replaces a vehicle's calibration inside one transaction (`replaceCalibration`), so the curve is never left half-written.
 - `FleetRepository` combines flows, provides demo load/remove, and performs restore in a `withTransaction`.
 - `BackupManager` builds and parses the JSON v7 backup, reads backups v1–v7 plus legacy v4 web-state files, preserves nullable fields (`distanceKm`, `hoursUsed`, `parts`, …) exactly as absent, and generates evaluated CSV text.
-- `AppPreferences` stores theme mode, onboarding completion and setup-chip dismissal, notification enablement, last dashboard filters, last entry mode/vehicle, and notified reminder signatures in DataStore Preferences.
+- `AppPreferences` stores theme mode, onboarding completion and setup-chip dismissal, notification enablement, last dashboard filters, last entry mode/vehicle, and notified reminder signatures in DataStore Preferences (`fleetpulse_prefs`).
+- The optional account layer stores only `linked_account_uid` and a generated `local_dataset_id` in the same DataStore via `AccountLinkStore`; these keys are not part of `AppPreferencesState` and no Room rows or backups are changed.
+
+### Optional account layer
+
+- `auth/AuthRepository.kt` separates optional account operations from UI and data access. `UnavailableAuthRepository` is the guest-only fallback when `BuildConfig.FIREBASE_CONFIGURED` is false or the generated `google_app_id`/`default_web_client_id` resources are missing.
+- `FleetPulseApp` initializes Firebase and wires `FirebaseAuthRepository` only when `FirebaseConfig.isConfigured(context)` is true and Firebase initialization succeeds. Failure falls back to `UnavailableAuthRepository`; Room, DataStore, onboarding and WorkManager are created regardless.
+- `FirebaseAuthRepository` uses `CredentialManagerGoogleIdTokenProvider` (AndroidX Credential Manager + `GetGoogleIdOption`) to obtain a Google ID token and passes it to `AuthGateway.signInWithGoogleIdToken(...)` (Firebase `signInWithCredential(GoogleAuthProvider.getCredential(...))`). Tokens are never stored, logged, or shown; failures map to `AuthError` and user-safe text.
+- `session` observes Firebase auth state and maps it to `AuthSessionState` (`Loading`, `NotConfigured`, `SignedOut`, `SignedIn`). Repeated sign-in attempts reuse an existing account; sign-in and delete-account operations are mutex-serialized to prevent duplicate prompts/accounts.
+- Sign-out clears the optional link and Firebase session without touching Room data. Account deletion requires a fresh Google ID token for reauthentication, calls `CloudDataCleaner.clearAccountData(uid)` before `deleteCurrentUser()`, and clears the local link only after success. In Release 1 `NoCloudDataCleaner` is a no-op because no sync uploads exist; local records and the user's Google Account are untouched.
+- Firestore is a build dependency and security-rules foundation only in Release 1 (`firestore.rules`, `firebase.json`, `firestore.indexes.json`). No sync code performs Firestore reads or writes.
 
 ### Platform layer
 
-- `FleetPulseApp` installs the local diagnostics logger, creates the Room database, repository, and preferences, then creates the notification channel and schedules the unique periodic reminder work.
+- `FleetPulseApp` installs the local diagnostics logger, creates the Room database, repository, and preferences, wires the optional auth repository, then creates the notification channel and schedules the unique periodic reminder work.
 - `ReminderWorker` reads the database directly, evaluates maintenance with `CalcEngine`, and posts local notifications for overdue/due-soon reminders. It returns success even when notifications are disabled or permission is missing; the worker does not retry noisily.
 - Backup export/import and CSV export use Android's Storage Access Framework through `ActivityResultContracts.CreateDocument` and `OpenDocument`.
 - `FileProvider` is declared with a private cache path for any file sharing that needs a content URI. No files are shared automatically.
@@ -162,7 +177,7 @@ ReportPreviewDialog (exact text + consent)
         ├── clipboard
         └── email draft (subject/body prefilled; user sends it in their email app)
 
-No automatic upload, no backend. The `INTERNET` permission is used only for the optional vehicle-reference and app-release checks described in [PRIVACY.md](../PRIVACY.md).
+No automatic upload, no FleetPulse backend, and no cloud sync in Release 1. The `INTERNET` permission also allows optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in, as described in [PRIVACY.md](../PRIVACY.md) and [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 ```
 
 ## Data flow for a saved entry
@@ -243,12 +258,13 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. Current `main` has **326 tests** across 34 files (verified 2026-12-22); the v5.6.0 release had 254 across 26 files, the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. `AuthFoundationTest` (5 tests) and `FirebaseAuthRepositoryTest` (15 tests) cover config detection, guest-only fallback, user-safe auth messages, successful Google sign-in, cancellation, missing-account/network/invalid/expired failures, existing-session reuse, concurrent duplicate prevention, local-data preservation, sign-out, and deletion reauth/cloud-cleanup ordering with test doubles. Current `main` has **346 tests** across 36 files (verified 2026-12-23); the v5.6.0 release had 254 across 26 files, the 5.5.0 release had 200, the v5.4.0 release had 141, and the CHANGELOG's Verification sections track the count for each release. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
 - Two instrumented Room tests in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` cover `MIGRATION_7_8` and the v6→v8 chain against SQLite and exported `8.json`. They require a connected device/emulator and are **not** run by `scripts/verify.sh` or CI. Compose UI, notification hand-off, SAF picker, and external-intent coverage remain manual/device-only (see the checklist in [VERIFICATION.md](VERIFICATION.md)).
 
 ## Deliberate non-goals
 
-- No cloud sync, account, or remote API.
+- No cloud sync, vehicle-data upload, or multi-user sharing in Release 1; optional Google account identity is available only when configured and chosen.
+- No email/password authentication, analytics, or FleetPulse backend.
 - No automatic GPS trip detection.
 - No OBD-II integration.
 - No Play Store billing or subscription.

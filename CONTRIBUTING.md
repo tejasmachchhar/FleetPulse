@@ -18,7 +18,7 @@ Please do not open a public issue for a security vulnerability. Use the private 
 
 - Search existing issues and pull requests.
 - For a large change, open an issue first so the approach can be agreed.
-- Keep the app offline-first. Do not add networking, analytics, ads, cloud accounts, or tracking.
+- Keep the app offline-first. Do not add undocumented networking, analytics, ads, tracking, or cloud sync. Optional Google sign-in/Credential Manager/Firebase is the only existing account path and requires Firebase configuration plus privacy/security review (see [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)).
 - Do not include real vehicle records, registration numbers, addresses, backups, screenshots with personal data, tokens, or keystores in any issue or commit.
 
 ## Development setup
@@ -92,7 +92,7 @@ Do not change reference values only to make a test pass. Explain why the old val
 - Pin versions in `app/build.gradle.kts`; Dependabot will propose updates.
 - Review each Dependabot pull request against the pinned toolchain. Some newer AndroidX releases require a newer Android Gradle Plugin and `compileSdk`; do not merge those until the toolchain migration is deliberate and tested.
 - Explain why a new dependency is necessary and its license.
-- Do not add a dependency that introduces network access, telemetry, or a proprietary backend.
+- Do not add a dependency that introduces undocumented network access, telemetry, or a proprietary backend. The optional Firebase/Credential Manager/Google Identity dependencies are documented in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md); never commit `app/google-services.json` or credentials.
 
 ## Privacy and data in reports
 
