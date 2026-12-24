@@ -46,7 +46,7 @@ service cloud.firestore {
     }
 
     function validVehiclePayload(p) {
-      return p.keys().hasOnly([
+      return p is map && p.keys().hasOnly([
           'name', 'type', 'energySource', 'category', 'subcategory',
           'trackingBasis', 'referenceRecordId', 'referenceDatabaseVersion',
           'referenceRawJson', 'referenceOverridesJson', 'regNo', 'purchaseDate',
@@ -57,11 +57,6 @@ service cloud.firestore {
           'cargoCapacityLiters', 'seatingCapacity', 'wheelCount',
           'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
           'engineOilGrade', 'color', 'notes', 'archived'
-        ]) &&
-        p.keys().hasAll([
-          'name', 'type', 'energySource', 'category', 'subcategory',
-          'trackingBasis', 'regNo', 'purchaseDate', 'initialOdometer',
-          'color', 'notes', 'archived'
         ]) &&
         p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
         p.type is string && p.type.size() <= 80 &&
@@ -96,6 +91,38 @@ service cloud.firestore {
         (!('engineDisplacementCc' in p) || p.engineDisplacementCc == null || (isNum(p.engineDisplacementCc) && p.engineDisplacementCc >= 0)) &&
         (!('torqueNm' in p) || p.torqueNm == null || (isNum(p.torqueNm) && p.torqueNm >= 0)) &&
         (!('engineOilGrade' in p) || p.engineOilGrade == null || p.engineOilGrade is string) &&
+        p.color is string && p.color.size() <= 32 &&
+        p.notes is string && p.notes.size() <= 2000 &&
+        p.archived is bool;
+    }
+
+    // Shared roots are owner-managed copies of an already validated personal
+    // vehicle. Validate the allowlisted key set and all identity/physics fields
+    // that affect shared calculations, keeping rule evaluation under the
+    // Firestore 1000-expression batch budget.
+    function validSharedVehiclePayload(p) {
+      return p is map &&
+        p.keys().hasOnly([
+          'name', 'type', 'energySource', 'category', 'subcategory',
+          'trackingBasis', 'referenceRecordId', 'referenceDatabaseVersion',
+          'referenceRawJson', 'referenceOverridesJson', 'regNo', 'purchaseDate',
+          'initialOdometer', 'initialOperatingHours', 'batteryCapacity',
+          'batteryRate', 'batteryLifeYears', 'chargeCycles', 'ratedKmPerCharge',
+          'dailyKmPlan', 'acquisitionPriceInr', 'comparablePetrolKmL',
+          'bepHorizonMonths', 'tankCapacity', 'tankCapacityLiters',
+          'cargoCapacityLiters', 'seatingCapacity', 'wheelCount',
+          'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
+          'engineOilGrade', 'color', 'notes', 'archived'
+        ]) &&
+        p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
+        p.type is string && p.type.size() <= 80 &&
+        p.energySource in ['Petrol', 'Diesel', 'CNG', 'LPG', 'Hybrid', 'Electricity'] &&
+        p.category is string && p.category.size() <= 60 &&
+        p.subcategory is string && p.subcategory.size() <= 80 &&
+        p.trackingBasis in ['distance_km', 'operating_hours', 'both'] &&
+        p.regNo is string && p.regNo.size() <= 40 &&
+        p.purchaseDate is string && (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
+        isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
         p.color is string && p.color.size() <= 32 &&
         p.notes is string && p.notes.size() <= 2000 &&
         p.archived is bool;
@@ -250,6 +277,7 @@ service cloud.firestore {
         ]) &&
         data.ownerUid == uid &&
         data.entityType == collection &&
+        data.payload is map &&
         data.createdAt is int && data.createdAt >= 0 &&
         data.updatedAt is int && data.updatedAt >= 0 &&
         data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
@@ -268,6 +296,441 @@ service cloud.firestore {
                validPayload(collection, data.payload) &&
                validDocId(collection, docId))
         );
+    }
+
+    // Release 3: shared-vehicle access. Authority always derives from the
+    // canonical root document and the caller's own membership document, never
+    // from a hidden UI check or a vehicle-ID-only link.
+
+    function sharedRootPath(vehicleId) {
+      return /databases/$(database)/documents/sharedVehicles/$(vehicleId);
+    }
+
+    function sharedMemberPath(vehicleId, uid) {
+      return /databases/$(database)/documents/sharedVehicles/$(vehicleId)/members/$(uid);
+    }
+
+    function sharedInvitationPath(vehicleId, token) {
+      return /databases/$(database)/documents/sharedVehicles/$(vehicleId)/invitations/$(token);
+    }
+
+    function sharedRootActive(vehicleId) {
+      return exists(sharedRootPath(vehicleId)) &&
+        get(sharedRootPath(vehicleId)).data.sharingActive == true &&
+        get(sharedRootPath(vehicleId)).data.deleted == false;
+    }
+
+    function isSharedOwner(vehicleId) {
+      return signedIn() &&
+        exists(sharedRootPath(vehicleId)) &&
+        get(sharedRootPath(vehicleId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isActiveMember(vehicleId) {
+      return signedIn() &&
+        sharedRootActive(vehicleId) &&
+        exists(sharedMemberPath(vehicleId, request.auth.uid)) &&
+        get(sharedMemberPath(vehicleId, request.auth.uid)).data.uid == request.auth.uid &&
+        get(sharedMemberPath(vehicleId, request.auth.uid)).data.active == true;
+    }
+
+    function sharedRole(vehicleId) {
+      return isActiveMember(vehicleId)
+        ? get(sharedMemberPath(vehicleId, request.auth.uid)).data.role
+        : '';
+    }
+
+    function activeMemberData(vehicleId, uid) {
+      return get(sharedMemberPath(vehicleId, uid)).data;
+    }
+
+    function sharedOwnerAfter(vehicleId) {
+      return signedIn() &&
+        existsAfter(sharedRootPath(vehicleId)) &&
+        getAfter(sharedRootPath(vehicleId)).data.ownerUid == request.auth.uid;
+    }
+
+    function sharedActiveMemberAfter(vehicleId) {
+      return signedIn() &&
+        existsAfter(sharedRootPath(vehicleId)) &&
+        getAfter(sharedRootPath(vehicleId)).data.sharingActive == true &&
+        getAfter(sharedRootPath(vehicleId)).data.deleted == false &&
+        existsAfter(sharedMemberPath(vehicleId, request.auth.uid)) &&
+        getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.uid == request.auth.uid &&
+        getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.active == true;
+    }
+
+    function sharedChildCollection(collection) {
+      return collection in [
+        'usageEntries',
+        'maintenanceEntries',
+        'maintenanceSchedules',
+        'calibrationPoints',
+        'reserveEvents'
+      ];
+    }
+
+    function validSharedRootData(data) {
+      return data.keys().hasOnly([
+          'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
+          'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
+          'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt',
+          'sharingActive'
+        ]) &&
+        data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid.size() <= 128 &&
+        data.entityType == 'vehicles' &&
+        validSharedVehiclePayload(data.payload) &&
+        data.createdAt is int && data.createdAt >= 0 &&
+        data.updatedAt is int && data.updatedAt >= 0 &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        data.lastModifiedBy is string && data.lastModifiedBy.size() > 0 && data.lastModifiedBy.size() <= 128 &&
+        data.deleted == false &&
+        data.deletedAt == null &&
+        data.revision is int && data.revision >= 1 &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
+        data.contentHash is string && data.contentHash.matches('^[0-9a-f]{64}$') &&
+        data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 128 &&
+        data.serverUpdatedAt == request.time &&
+        data.sharingActive is bool;
+    }
+
+    function validSharedChildData(vehicleId, collection, docId, data) {
+      return data.keys().hasOnly([
+          'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
+          'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
+          'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
+        ]) &&
+        data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid.size() <= 128 &&
+        data.entityType == collection &&
+        data.createdAt is int && data.createdAt >= 0 &&
+        data.updatedAt is int && data.updatedAt >= 0 &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        data.ownerUid == data.createdBy &&
+        data.lastModifiedBy is string && data.lastModifiedBy.size() > 0 && data.lastModifiedBy.size() <= 128 &&
+        data.deleted is bool &&
+        data.revision is int && data.revision >= 1 &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
+        data.contentHash is string && data.contentHash.matches('^[0-9a-f]{64}$') &&
+        data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 128 &&
+        data.serverUpdatedAt == request.time &&
+        (
+          data.deleted == true
+            ? (data.payload is map && data.payload.size() == 0 &&
+               data.deletedAt is int && data.deletedAt >= 0 &&
+               validDocId(collection, docId))
+            : (data.deletedAt == null &&
+               validPayload(collection, data.payload) &&
+               data.payload.vehicleSyncId == vehicleId &&
+               validDocId(collection, docId))
+        );
+    }
+
+    function validMemberData(vehicleId, memberUid, data) {
+      return data.keys().hasOnly([
+          'uid', 'vehicleId', 'role', 'displayName', 'active', 'joinedAt',
+          'updatedAt', 'invitedBy', 'invitationId'
+        ]) &&
+        data.uid == memberUid &&
+        data.vehicleId == vehicleId &&
+        data.role in ['owner', 'editor', 'viewer'] &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 80 &&
+        data.active is bool &&
+        data.joinedAt is int && data.joinedAt >= 0 &&
+        data.updatedAt is int && data.updatedAt >= 0 &&
+        data.invitedBy is string && data.invitedBy.size() <= 128 &&
+        data.invitationId is string && data.invitationId.size() <= 128;
+    }
+
+    function validPendingInvitation(vehicleId, token, role, invitedBy) {
+      return token.matches('^[A-Za-z0-9_-]{32,128}$') &&
+        exists(sharedInvitationPath(vehicleId, token)) &&
+        get(sharedInvitationPath(vehicleId, token)).data.token == token &&
+        get(sharedInvitationPath(vehicleId, token)).data.vehicleId == vehicleId &&
+        get(sharedInvitationPath(vehicleId, token)).data.role == role &&
+        get(sharedInvitationPath(vehicleId, token)).data.createdBy == invitedBy &&
+        get(sharedInvitationPath(vehicleId, token)).data.status == 'pending' &&
+        get(sharedInvitationPath(vehicleId, token)).data.expiresAt is int &&
+        get(sharedInvitationPath(vehicleId, token)).data.expiresAt > request.time.toMillis() &&
+        (
+          get(sharedInvitationPath(vehicleId, token)).data.invitedEmail == '' ||
+          (
+            request.auth.token.email is string &&
+            get(sharedInvitationPath(vehicleId, token)).data.invitedEmail == request.auth.token.email.lower()
+          )
+        );
+    }
+
+    function validNewInvitationData(vehicleId, token, data) {
+      return data.keys().hasOnly([
+          'token', 'vehicleId', 'role', 'invitedEmail', 'createdBy',
+          'createdAt', 'expiresAt', 'status', 'acceptedBy', 'acceptedAt'
+        ]) &&
+        data.token == token &&
+        data.vehicleId == vehicleId &&
+        data.role in ['editor', 'viewer'] &&
+        data.invitedEmail is string && data.invitedEmail.size() <= 254 &&
+        data.createdBy == request.auth.uid &&
+        data.createdAt is int && data.createdAt >= 0 &&
+        data.expiresAt is int && data.expiresAt > data.createdAt &&
+        data.status == 'pending' &&
+        data.acceptedBy == '' &&
+        data.acceptedAt == 0;
+    }
+
+    // Collection-group queries used only to find the caller's own memberships.
+    // They never expose another member's document.
+    match /{path=**}/members/{memberUid} {
+      allow list: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /sharedVehicles/{vehicleId} {
+      allow get: if signedIn() && (isSharedOwner(vehicleId) || isActiveMember(vehicleId));
+
+      allow create: if signedIn() &&
+        vehicleId.matches('^[A-Za-z0-9_-]{1,80}$') &&
+        validSharedRootData(request.resource.data) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.lastModifiedBy == request.auth.uid &&
+        request.resource.data.revision == 1 &&
+        request.resource.data.sharingActive == true;
+
+      allow update: if isSharedOwner(vehicleId) &&
+        vehicleId.matches('^[A-Za-z0-9_-]{1,80}$') &&
+        validSharedRootData(request.resource.data) &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.entityType == resource.data.entityType &&
+        request.resource.data.revision == resource.data.revision + 1 &&
+        request.resource.data.lastModifiedBy == request.auth.uid &&
+        (
+          // Normal owner edit or stop sharing (owner unchanged).
+          (request.resource.data.ownerUid == resource.data.ownerUid &&
+            (
+              request.resource.data.sharingActive == resource.data.sharingActive ||
+              (resource.data.sharingActive == true && request.resource.data.sharingActive == false) ||
+              (resource.data.sharingActive == false && request.resource.data.sharingActive == true &&
+                existsAfter(sharedMemberPath(vehicleId, request.auth.uid)) &&
+                getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.role == 'owner' &&
+                getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.active == true)
+            ))
+          ||
+          // Atomic ownership transfer to an active non-owner member.
+          (resource.data.ownerUid == request.auth.uid &&
+            request.resource.data.ownerUid != resource.data.ownerUid &&
+            request.resource.data.ownerUid.size() > 0 &&
+            request.resource.data.sharingActive == true &&
+            resource.data.sharingActive == true &&
+            exists(sharedMemberPath(vehicleId, request.resource.data.ownerUid)) &&
+            activeMemberData(vehicleId, request.resource.data.ownerUid).active == true &&
+            activeMemberData(vehicleId, request.resource.data.ownerUid).role in ['editor', 'viewer'] &&
+            // Ownership must move atomically with both membership roles.
+            existsAfter(sharedMemberPath(vehicleId, request.resource.data.ownerUid)) &&
+            getAfter(sharedMemberPath(vehicleId, request.resource.data.ownerUid)).data.role == 'owner' &&
+            getAfter(sharedMemberPath(vehicleId, request.resource.data.ownerUid)).data.active == true &&
+            existsAfter(sharedMemberPath(vehicleId, request.auth.uid)) &&
+            getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.role == 'editor' &&
+            getAfter(sharedMemberPath(vehicleId, request.auth.uid)).data.active == true)
+        );
+    }
+
+    match /sharedVehicles/{vehicleId}/members/{memberUid} {
+      allow get, list: if isSharedOwner(vehicleId) || isActiveMember(vehicleId);
+
+      allow create: if signedIn() &&
+        validMemberData(vehicleId, memberUid, request.resource.data) &&
+        (
+          // Owner's own membership created atomically with the shared root, or
+          // restored after an owner stopped and later re-enabled sharing.
+          (memberUid == request.auth.uid &&
+            request.resource.data.role == 'owner' &&
+            request.resource.data.active == true &&
+            request.resource.data.invitedBy == '' &&
+            request.resource.data.invitationId == '' &&
+            request.resource.data.joinedAt == request.resource.data.updatedAt &&
+            sharedOwnerAfter(vehicleId))
+          ||
+          // Explicit invitation acceptance by the signed-in invitee only.
+          (memberUid == request.auth.uid &&
+            request.resource.data.role in ['editor', 'viewer'] &&
+            request.resource.data.active == true &&
+            request.resource.data.invitedBy.size() > 0 &&
+            request.resource.data.invitationId.size() >= 16 &&
+            request.resource.data.joinedAt == request.resource.data.updatedAt &&
+            sharedRootActive(vehicleId) &&
+            validPendingInvitation(
+              vehicleId,
+              request.resource.data.invitationId,
+              request.resource.data.role,
+              request.resource.data.invitedBy
+            ))
+        );
+
+      allow update: if isSharedOwner(vehicleId) &&
+        validMemberData(vehicleId, memberUid, request.resource.data) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.vehicleId == resource.data.vehicleId &&
+        request.resource.data.joinedAt == resource.data.joinedAt &&
+        request.resource.data.invitedBy == resource.data.invitedBy &&
+        request.resource.data.invitationId == resource.data.invitationId &&
+        request.resource.data.active == resource.data.active &&
+        request.resource.data.displayName == resource.data.displayName &&
+        (
+          // Outgoing owner is demoted only in the same commit that moves the
+          // canonical root ownerUid to another member.
+          (resource.data.role == 'owner' &&
+            request.resource.data.role == 'editor' &&
+            memberUid == request.auth.uid &&
+            existsAfter(sharedRootPath(vehicleId)) &&
+            getAfter(sharedRootPath(vehicleId)).data.ownerUid != request.auth.uid)
+          ||
+          (resource.data.role in ['editor', 'viewer'] &&
+            request.resource.data.role in ['editor', 'viewer'])
+          ||
+          // Promotion to owner is only valid together with the root update.
+          (resource.data.role in ['editor', 'viewer'] &&
+            request.resource.data.role == 'owner' &&
+            existsAfter(sharedRootPath(vehicleId)) &&
+            getAfter(sharedRootPath(vehicleId)).data.ownerUid == memberUid)
+        );
+
+      allow delete: if isSharedOwner(vehicleId) &&
+        (
+          resource.data.role != 'owner' ||
+          get(sharedRootPath(vehicleId)).data.sharingActive == false
+        );
+    }
+
+    match /sharedVehicles/{vehicleId}/invitations/{token} {
+      // A signed-in user with the exact unpredictable token may preview it.
+      // Listing is restricted to the vehicle owner.
+      allow get: if signedIn() && token.matches('^[A-Za-z0-9_-]{32,128}$');
+      allow list: if isSharedOwner(vehicleId);
+
+      allow create: if isSharedOwner(vehicleId) &&
+        sharedRootActive(vehicleId) &&
+        token.matches('^[A-Za-z0-9_-]{32,128}$') &&
+        validNewInvitationData(vehicleId, token, request.resource.data);
+
+      allow update: if
+        // Owner revocation of a pending invitation.
+        (isSharedOwner(vehicleId) &&
+          resource.data.status == 'pending' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+          request.resource.data.status == 'revoked')
+        ||
+        // Single-use, unexpired acceptance by the intended signed-in user.
+        (signedIn() &&
+          resource.data.status == 'pending' &&
+          resource.data.expiresAt > request.time.toMillis() &&
+          (
+            resource.data.invitedEmail == '' ||
+            (request.auth.token.email is string &&
+              resource.data.invitedEmail == request.auth.token.email.lower())
+          ) &&
+          sharedRootActive(vehicleId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'acceptedAt']) &&
+          request.resource.data.status == 'accepted' &&
+          request.resource.data.acceptedBy == request.auth.uid &&
+          request.resource.data.acceptedAt is int && request.resource.data.acceptedAt >= 0);
+
+      allow delete: if isSharedOwner(vehicleId) &&
+        get(sharedRootPath(vehicleId)).data.sharingActive == false;
+    }
+
+    function validAuditData(vehicleId, data) {
+      return data.keys().hasOnly([
+          'actorUid', 'vehicleId', 'action', 'targetId', 'detail',
+          'createdAt', 'serverUpdatedAt'
+        ]) &&
+        data.actorUid == request.auth.uid &&
+        data.vehicleId == vehicleId &&
+        data.targetId is string && data.targetId.size() <= 128 &&
+        data.detail is string && data.detail.size() <= 200 &&
+        data.createdAt is int && data.createdAt >= 0 &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    match /sharedVehicles/{vehicleId}/auditLog/{entryId} {
+      allow get, list: if isSharedOwner(vehicleId) || isActiveMember(vehicleId);
+
+      // Owner management actions. stop_sharing / ownership_transferred /
+      // share_vehicle require the corresponding root transition in the same batch.
+      allow create: if signedIn() &&
+        request.resource.data.action in [
+          'share_vehicle', 'stop_sharing', 'invite_created', 'invite_revoked',
+          'member_removed', 'role_changed', 'ownership_transferred'
+        ] &&
+        validAuditData(vehicleId, request.resource.data) &&
+        (isSharedOwner(vehicleId) || sharedOwnerAfter(vehicleId)) &&
+        (request.resource.data.action != 'stop_sharing' ||
+          (exists(sharedRootPath(vehicleId)) &&
+            get(sharedRootPath(vehicleId)).data.sharingActive == true &&
+            existsAfter(sharedRootPath(vehicleId)) &&
+            getAfter(sharedRootPath(vehicleId)).data.sharingActive == false)) &&
+        (request.resource.data.action != 'ownership_transferred' ||
+          (existsAfter(sharedRootPath(vehicleId)) &&
+            getAfter(sharedRootPath(vehicleId)).data.ownerUid != request.auth.uid)) &&
+        (request.resource.data.action != 'share_vehicle' ||
+          (existsAfter(sharedRootPath(vehicleId)) &&
+            getAfter(sharedRootPath(vehicleId)).data.ownerUid == request.auth.uid &&
+            getAfter(sharedRootPath(vehicleId)).data.sharingActive == true));
+
+      // Invitation acceptance audit entry is written by the accepting member.
+      allow create: if signedIn() &&
+        request.resource.data.action == 'invite_accepted' &&
+        validAuditData(vehicleId, request.resource.data) &&
+        sharedActiveMemberAfter(vehicleId) &&
+        existsAfter(sharedMemberPath(vehicleId, request.auth.uid));
+
+      // Shared record edits/deletions by an active editor or by a member who
+      // was an active editor when the batch started.
+      allow create: if signedIn() &&
+        request.resource.data.action in ['record_deleted', 'record_updated'] &&
+        validAuditData(vehicleId, request.resource.data) &&
+        isActiveMember(vehicleId) &&
+        sharedRole(vehicleId) in ['owner', 'editor'];
+
+      allow update, delete: if false;
+    }
+
+    match /sharedVehicles/{vehicleId}/{collection}/{docId} {
+      allow get, list: if sharedChildCollection(collection) && isActiveMember(vehicleId);
+
+      allow create: if sharedChildCollection(collection) &&
+        isActiveMember(vehicleId) &&
+        (!(collection in ['maintenanceSchedules', 'calibrationPoints']) || isSharedOwner(vehicleId)) &&
+        sharedRole(vehicleId) in ['owner', 'editor'] &&
+        validSharedChildData(vehicleId, collection, docId, request.resource.data) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.lastModifiedBy == request.auth.uid &&
+        request.resource.data.revision == 1 &&
+        request.resource.data.deleted == false;
+
+      allow update: if sharedChildCollection(collection) &&
+        isActiveMember(vehicleId) &&
+        validSharedChildData(vehicleId, collection, docId, request.resource.data) &&
+        resource.data.deleted == false &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.entityType == resource.data.entityType &&
+        request.resource.data.revision == resource.data.revision + 1 &&
+        request.resource.data.lastModifiedBy == request.auth.uid &&
+        (
+          (collection in ['maintenanceSchedules', 'calibrationPoints'] && isSharedOwner(vehicleId))
+          ||
+          (!(collection in ['maintenanceSchedules', 'calibrationPoints']) &&
+            (
+              isSharedOwner(vehicleId) ||
+              (sharedRole(vehicleId) == 'editor' && resource.data.createdBy == request.auth.uid)
+            ))
+        );
+
+      // Shared record deletion is always a tombstone update so the audit trail
+      // and attribution remain intact; direct deletes are denied.
+      allow delete: if false;
     }
 
     // Only explicit sync document paths under /users/{ownerUid} are reachable.

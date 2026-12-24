@@ -9,6 +9,7 @@ import com.fleetpulse.app.data.db.MetaEntity
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.SharedMembershipStatus
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.UsageEntry
@@ -65,6 +66,22 @@ class FleetRepository(
     val maintenanceSchedules: Flow<List<MaintenanceSchedule>> =
         db.maintenanceScheduleDao().observeAll().visibleAs(SyncEntityTypes.SCHEDULE) { it.vehicleId }
     val settings: Flow<SettingsEntity> = db.settingsDao().observe().map { it ?: SettingsEntity() }
+
+    /**
+     * Sync metadata visible to the current account. Shared rows keep
+     * `ownerUid = current member uid` locally, so they stay visible while
+     * another account's private rows remain hidden.
+     */
+    val syncRecords: Flow<List<SyncRecord>> =
+        combine(db.syncDao().observeAll(), visibleOwnerUid) { records, ownerUid ->
+            if (ownerUid == null) {
+                records
+            } else {
+                records.filter {
+                    it.entityType == SyncEntityTypes.SETTINGS || SyncVisibility.isVisible(ownerUid, it)
+                }
+            }
+        }
 
     private data class CoreData(
         val vehicles: List<Vehicle>,
@@ -136,6 +153,12 @@ class FleetRepository(
     }
 
     suspend fun deleteVehicle(id: String) = db.withTransaction {
+        val sharedId = db.syncDao().getForLocal(SyncEntityTypes.VEHICLE, id)?.sharedVehicleId
+        if (sharedId != null &&
+            db.sharedVehicleDao().getById(sharedId)?.status == SharedMembershipStatus.ACTIVE
+        ) {
+            throw IllegalStateException("Stop sharing this vehicle before deleting it.")
+        }
         val now = System.currentTimeMillis()
         syncHook?.onVehicleDeleting(id, now)
         db.vehicleDao().deleteById(id)

@@ -64,6 +64,7 @@ import com.fleetpulse.app.domain.EvaluatedMaintenance
 import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.domain.ReferenceSpecs
 import com.fleetpulse.app.domain.ServiceSchedule
+import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
@@ -79,6 +80,7 @@ import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.theme.FleetAmber
+import com.fleetpulse.app.ui.theme.FleetBlue
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetRed
 import java.time.LocalDate
@@ -89,6 +91,7 @@ fun MaintenanceScreen(
     vehicles: List<Vehicle>,
     items: List<EvaluatedMaintenance>,
     settings: SettingsEntity,
+    sharing: SharingUiState = SharingUiState(),
     selectedVehicle: String,
     onVehicleFilter: (String) -> Unit,
     currentOdometer: (String) -> Double,
@@ -102,6 +105,7 @@ fun MaintenanceScreen(
     onConsumeAutoDone: () -> Unit = {},
     onSave: (MaintenanceEntry, Boolean) -> Unit,
     onDelete: (String) -> Unit,
+    canModifyMaintenance: (String) -> Boolean = { true },
     onReportProblem: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<MaintenanceEntry?>(null) }
@@ -110,6 +114,16 @@ fun MaintenanceScreen(
     var statusFilter by remember { mutableStateOf("PENDING") }
     var prefill by remember { mutableStateOf<CompletionPrefill?>(null) }
     var scheduleTarget by remember { mutableStateOf<ServiceSchedule.Plan?>(null) }
+
+    fun vehicleWritable(vehicleId: String): Boolean {
+        val shared = sharing.vehicles[vehicleId] ?: return true
+        return !shared.isRevoked && (!shared.isShared || shared.canWrite)
+    }
+
+    fun vehicleOwnerWritable(vehicleId: String): Boolean {
+        val shared = sharing.vehicles[vehicleId] ?: return true
+        return !shared.isRevoked && (!shared.isShared || shared.isOwner)
+    }
 
     LaunchedEffect(autoOpenAdd, vehicles.isNotEmpty()) {
         if (autoOpenAdd && vehicles.isNotEmpty()) {
@@ -140,6 +154,12 @@ fun MaintenanceScreen(
 
     val activeIds = vehicles.map { it.id }.toSet()
     val effectiveSelectedVehicle = selectedVehicle.takeIf { it == "ALL" || it in activeIds } ?: "ALL"
+    val canLog = if (effectiveSelectedVehicle == "ALL") {
+        vehicles.any { vehicleWritable(it.id) }
+    } else {
+        vehicleWritable(effectiveSelectedVehicle)
+    }
+    val sharedCount = vehicles.count { sharing.vehicles[it.id]?.isShared == true }
     val selected = items.filter { effectiveSelectedVehicle == "ALL" || it.entry.vehicleId == effectiveSelectedVehicle }
     val shown = selected.filter {
         when (statusFilter) {
@@ -159,7 +179,8 @@ fun MaintenanceScreen(
         item {
             ScreenHeader(
                 title = "Maintenance",
-                subtitle = "Reminders retire automatically when a newer record of the same category is logged",
+                subtitle = "Reminders retire automatically when a newer record of the same category is logged" +
+                    if (sharedCount > 0) " · shared history" else "",
                 actions = {
                     IconButton(onClick = onReportProblem) {
                         Icon(
@@ -172,7 +193,7 @@ fun MaintenanceScreen(
                     Button(
                         onClick = { creating = true },
                         shape = RoundedCornerShape(12.dp),
-                        enabled = vehicles.isNotEmpty(),
+                        enabled = vehicles.isNotEmpty() && canLog,
                     ) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
@@ -228,6 +249,7 @@ fun MaintenanceScreen(
                 vehicles = vehicles.filter { effectiveSelectedVehicle == "ALL" || it.id == effectiveSelectedVehicle },
                 plans = servicePlans,
                 schedules = schedules,
+                canConfigure = { vehicleId -> vehicleOwnerWritable(vehicleId) },
                 onConfigure = { scheduleTarget = it },
             )
         }
@@ -243,8 +265,26 @@ fun MaintenanceScreen(
         }
 
         items(shown, key = { it.entry.id }) { m ->
+            val vehicleSharing = sharing.vehicles[m.entry.vehicleId]
+            val canModify = canModifyMaintenance(m.entry.id)
+            val policyHint = when {
+                canModify -> null
+                vehicleSharing?.isRevoked == true -> "Shared access ended · read-only"
+                vehicleSharing?.isViewer == true -> "Viewer access is read-only"
+                vehicleSharing?.isShared == true ->
+                    "Editors can edit or delete only records they added"
+                else -> null
+            }
             MaintenanceCard(
                 item = m,
+                attribution = sharing.maintenanceAttribution[m.entry.id]?.label,
+                sharedStatus = when {
+                    vehicleSharing?.isShared == true -> "Shared"
+                    vehicleSharing?.isRevoked == true -> "Shared access ended"
+                    else -> null
+                },
+                canModify = canModify,
+                policyHint = policyHint,
                 onEdit = { editing = m.entry },
                 onDelete = { deleteTarget = m },
             )
@@ -342,7 +382,15 @@ private fun SummaryPill(label: String, count: Int, color: androidx.compose.ui.gr
 }
 
 @Composable
-private fun MaintenanceCard(item: EvaluatedMaintenance, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun MaintenanceCard(
+    item: EvaluatedMaintenance,
+    attribution: String?,
+    sharedStatus: String?,
+    canModify: Boolean,
+    policyHint: String?,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Card(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -365,6 +413,13 @@ private fun MaintenanceCard(item: EvaluatedMaintenance, onEdit: () -> Unit, onDe
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (sharedStatus != null) {
+                        Text(
+                            sharedStatus + if (!attribution.isNullOrBlank()) " · $attribution" else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (sharedStatus.startsWith("Shared access")) FleetAmber else FleetBlue,
+                        )
+                    }
                 }
                 StatusBadge(item.status)
             }
@@ -417,17 +472,25 @@ private fun MaintenanceCard(item: EvaluatedMaintenance, onEdit: () -> Unit, onDe
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Edit")
+            if (canModify) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Edit")
+                    }
+                    TextButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Delete", color = FleetRed)
+                    }
                 }
-                TextButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Delete", color = FleetRed)
-                }
+            } else if (policyHint != null) {
+                Text(
+                    policyHint,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -702,6 +765,7 @@ private fun ServiceScheduleCard(
     vehicles: List<Vehicle>,
     plans: Map<String, ServiceSchedule.Plan>,
     schedules: List<MaintenanceSchedule>,
+    canConfigure: (String) -> Boolean = { true },
     onConfigure: (ServiceSchedule.Plan) -> Unit,
 ) {
     if (vehicles.isEmpty()) return
@@ -768,7 +832,15 @@ private fun ServiceScheduleCard(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { onConfigure(plan) }) { Text("Configure") }
+                if (canConfigure(vehicle.id)) {
+                    TextButton(onClick = { onConfigure(plan) }) { Text("Configure") }
+                } else {
+                    Text(
+                        "Owner-managed",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         if (schedules.isEmpty()) {

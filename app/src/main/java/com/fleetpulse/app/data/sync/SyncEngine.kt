@@ -1,5 +1,9 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.SharedMemberEntity
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.SharedVehicleEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.SyncStates
@@ -33,6 +37,7 @@ class SyncEngine(
     private val deviceId: String,
     private val now: () -> Long = { System.currentTimeMillis() },
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val sharingStore: SharingStore? = null,
 ) {
 
     suspend fun syncIncremental(uid: String): SyncRunResult {
@@ -55,6 +60,7 @@ class SyncEngine(
             )
         }
         pullIncremental(uid, counters)
+        sharingStore?.let { syncShared(uid, it, counters) }
         pushPending(uid, counters)
         return counters.result()
     }
@@ -98,7 +104,7 @@ class SyncEngine(
         // a second copy.
         val duplicateCandidates = store.allRecords()
             .filter {
-                it.ownerUid == uid && !it.deleted && it.payloadJson != null &&
+                it.ownerUid == uid && it.sharedVehicleId == null && !it.deleted && it.payloadJson != null &&
                     (it.syncId in claimed ||
                         ((it.syncState == SyncStates.PENDING || it.syncState == SyncStates.FAILED) &&
                             it.remoteRevision == 0L))
@@ -128,6 +134,7 @@ class SyncEngine(
             }
         }
 
+        sharingStore?.let { syncShared(uid, it, counters) }
         pushPending(uid, counters)
         return counters.result()
     }
@@ -157,6 +164,7 @@ class SyncEngine(
         uid: String,
         doc: RemoteSyncDocument,
         counters: Counters,
+        sharedVehicleId: String? = null,
     ) {
         if (doc.entityType.isNotBlank() && !SyncEntityTypes.isKnown(doc.entityType)) return
         val existing = store.recordBySyncId(doc.id)
@@ -165,6 +173,18 @@ class SyncEngine(
             // a locally owned record.
             return
         }
+        if (sharedVehicleId == null && existing?.sharedVehicleId != null) {
+            // A shared record must never be overwritten by a stale personal
+            // cloud copy (for example an old personal copy left after sharing).
+            return
+        }
+        if (sharedVehicleId != null && existing?.sharedVehicleId != null &&
+            existing.sharedVehicleId != sharedVehicleId
+        ) {
+            // Cross-vehicle isolation: a syncId belongs to exactly one vehicle.
+            return
+        }
+        val shared = sharedVehicleId ?: existing?.sharedVehicleId
         val remoteCanonical = if (doc.deleted) "{}" else runCatching {
             SyncEntityMapper.canonicalJsonFromJson(doc.payloadJson.ifBlank { "{}" })
         }.getOrNull() ?: return
@@ -187,6 +207,7 @@ class SyncEngine(
                         doc = doc,
                         canonicalPayload = remoteCanonical,
                         contentHash = remoteHash,
+                        sharedVehicleId = shared,
                     ),
                 )
                 counters.pulled++
@@ -201,6 +222,7 @@ class SyncEngine(
                 store.saveMetadata(
                     existing.copy(
                         ownerUid = uid,
+                        sharedVehicleId = shared,
                         syncState = SyncStates.SYNCED,
                         remoteRevision = doc.revision,
                         deletedAt = existing.deletedAt ?: doc.deletedAtMillis,
@@ -215,16 +237,17 @@ class SyncEngine(
             if (localChanged && existing.entityType in SyncEntityTypes.LOG_TYPES &&
                 existing.payloadJson != null
             ) {
-                preserveLocalCopy(uid, existing, counters)
+                preserveLocalCopy(uid, existing, counters, shared)
                 counters.conflictsResolved++
             }
-            if (existing.entityType == SyncEntityTypes.VEHICLE) {
+            if (existing.entityType == SyncEntityTypes.VEHICLE && shared == null) {
                 tombstoneChildrenForVehicle(uid, doc.id, existing.localId, counters)
             }
             store.deleteEntity(existing.entityType, existing.localId)
             store.saveMetadata(
                 existing.copy(
                     ownerUid = uid,
+                    sharedVehicleId = shared,
                     deleted = true,
                     deletedAt = doc.deletedAtMillis ?: now(),
                     lastModifiedBy = doc.lastModifiedBy.ifBlank { uid },
@@ -246,6 +269,7 @@ class SyncEngine(
             store.saveMetadata(
                 existing.copy(
                     ownerUid = uid,
+                    sharedVehicleId = shared,
                     deleted = true,
                     syncState = SyncStates.PENDING,
                     remoteRevision = doc.revision,
@@ -267,6 +291,7 @@ class SyncEngine(
                 store.saveMetadata(
                     existing.copy(
                         ownerUid = uid,
+                        sharedVehicleId = shared,
                         deleted = false,
                         syncState = SyncStates.SYNCED,
                         remoteRevision = doc.revision,
@@ -289,7 +314,7 @@ class SyncEngine(
         val pending = existing.syncState == SyncStates.PENDING || existing.syncState == SyncStates.FAILED
         if (!pending) {
             if (existing.basePayloadJson == remoteCanonical && existing.payloadHash == remoteHash &&
-                existing.remoteRevision == doc.revision
+                existing.remoteRevision == doc.revision && existing.sharedVehicleId == shared
             ) {
                 return
             }
@@ -297,6 +322,7 @@ class SyncEngine(
                 store.saveMetadata(
                     existing.copy(
                         ownerUid = uid,
+                        sharedVehicleId = shared,
                         syncState = SyncStates.SYNCED,
                         remoteRevision = doc.revision,
                         basePayloadJson = remoteCanonical,
@@ -308,7 +334,7 @@ class SyncEngine(
                 )
                 return
             }
-            applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters)
+            applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters, shared)
             return
         }
 
@@ -322,6 +348,7 @@ class SyncEngine(
                 store.saveMetadata(
                     existing.copy(
                         ownerUid = uid,
+                        sharedVehicleId = shared,
                         syncState = SyncStates.SYNCED,
                         remoteRevision = doc.revision,
                         basePayloadJson = remoteCanonical,
@@ -332,7 +359,7 @@ class SyncEngine(
                     ).toSyncRecord(),
                 )
             } else {
-                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters)
+                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters, shared)
             }
             return
         }
@@ -340,7 +367,7 @@ class SyncEngine(
             // Remote is unchanged from our base; local edit will be pushed.
             return
         }
-        resolveActiveConflict(uid, existing, doc, localCanonical, remoteCanonical, remoteHash, counters)
+        resolveActiveConflict(uid, existing, doc, localCanonical, remoteCanonical, remoteHash, counters, shared)
     }
 
     private suspend fun applyRemoteToExisting(
@@ -350,12 +377,14 @@ class SyncEngine(
         remoteCanonical: String,
         remoteHash: String,
         counters: Counters,
+        sharedVehicleId: String? = null,
     ) {
         try {
             store.materializeEntity(existing.entityType, existing.syncId, existing.localId, remoteCanonical)
             store.saveMetadata(
                 existing.copy(
                     ownerUid = uid,
+                    sharedVehicleId = sharedVehicleId ?: existing.sharedVehicleId,
                     deleted = false,
                     syncState = SyncStates.SYNCED,
                     remoteRevision = doc.revision,
@@ -381,6 +410,7 @@ class SyncEngine(
         remoteCanonical: String,
         remoteHash: String,
         counters: Counters,
+        sharedVehicleId: String? = null,
     ) {
         val merge = SyncEntityMapper.mergeFields(
             baseJson = existing.basePayloadJson,
@@ -393,13 +423,14 @@ class SyncEngine(
         if (structural) {
             if (merge.conflicts > 0) counters.conflictsResolved++
             if (merge.payloadJson == remoteCanonical) {
-                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters)
+                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters, sharedVehicleId)
             } else {
                 try {
                     store.materializeEntity(existing.entityType, existing.syncId, existing.localId, merge.payloadJson)
                     store.saveMetadata(
                         existing.copy(
                             ownerUid = uid,
+                            sharedVehicleId = sharedVehicleId ?: existing.sharedVehicleId,
                             deleted = false,
                             syncState = SyncStates.PENDING,
                             remoteRevision = doc.revision,
@@ -419,13 +450,14 @@ class SyncEngine(
 
         if (merge.conflicts == 0) {
             if (merge.payloadJson == remoteCanonical) {
-                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters)
+                applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters, sharedVehicleId)
             } else {
                 try {
                     store.materializeEntity(existing.entityType, existing.syncId, existing.localId, merge.payloadJson)
                     store.saveMetadata(
                         existing.copy(
                             ownerUid = uid,
+                            sharedVehicleId = sharedVehicleId ?: existing.sharedVehicleId,
                             deleted = false,
                             syncState = SyncStates.PENDING,
                             remoteRevision = doc.revision,
@@ -446,12 +478,17 @@ class SyncEngine(
         // Logs/expenses: never silently discard the local valid record. Keep
         // the cloud revision canonical and save the local version as a new
         // record, which the push phase uploads with its own stable syncId.
-        preserveLocalCopy(uid, existing, counters)
+        preserveLocalCopy(uid, existing, counters, sharedVehicleId)
         counters.conflictsResolved++
-        applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters)
+        applyRemoteToExisting(uid, existing, doc, remoteCanonical, remoteHash, counters, sharedVehicleId)
     }
 
-    private suspend fun preserveLocalCopy(uid: String, local: LocalSyncRecord, counters: Counters) {
+    private suspend fun preserveLocalCopy(
+        uid: String,
+        local: LocalSyncRecord,
+        counters: Counters,
+        sharedVehicleId: String? = null,
+    ) {
         val payload = local.payloadJson ?: return
         val canonical = runCatching { SyncEntityMapper.canonicalJsonFromJson(payload) }.getOrNull() ?: return
         val copySyncId = newId()
@@ -475,6 +512,7 @@ class SyncEngine(
                     basePayloadJson = null,
                     payloadHash = null,
                     lastError = null,
+                    sharedVehicleId = sharedVehicleId ?: local.sharedVehicleId,
                 ),
             )
             counters.conflictCopiesCreated++
@@ -528,6 +566,241 @@ class SyncEngine(
         }
     }
 
+    // Shared vehicle sync --------------------------------------------------
+
+    /**
+     * Pulls membership changes, the canonical shared vehicle root and only the
+     * changed records of vehicles the signed-in account belongs to. Removed
+     * members and stopped sharing preserve local history and pending edits for
+     * review/export instead of deleting them or uploading under another account.
+     */
+    private suspend fun syncShared(uid: String, sharing: SharingStore, counters: Counters) {
+        val memberships = try {
+            gateway.fetchMemberships(uid)
+        } catch (e: CloudTransientException) {
+            throw e
+        } catch (e: CloudPermanentException) {
+            counters.lastError = e.message ?: "Shared vehicles could not be refreshed."
+            return
+        }
+        val activeIds = mutableSetOf<String>()
+        for (m in memberships) {
+            if (!m.active) {
+                deactivateSharedVehicle(
+                    uid, m.vehicleId, m.role == SharedRoles.OWNER, sharing, counters,
+                )
+                continue
+            }
+            val root = try {
+                gateway.fetchSharedVehicle(uid, m.vehicleId)
+            } catch (e: CloudTransientException) {
+                throw e
+            } catch (e: CloudPermanentException) {
+                null
+            }
+            if (root == null) {
+                deactivateSharedVehicle(
+                    uid, m.vehicleId, m.role == SharedRoles.OWNER, sharing, counters,
+                )
+                continue
+            }
+            val role = m.role
+            val active = root.sharingActive && !root.deleted
+            val existing = sharing.sharedVehicle(m.vehicleId)
+            val status = when {
+                active -> SharedMembershipStatus.ACTIVE
+                role == SharedRoles.OWNER -> SharedMembershipStatus.STOPPED
+                else -> SharedMembershipStatus.REVOKED
+            }
+            val owner = root.ownerUid.ifBlank { existing?.ownerUid ?: m.uid }
+            val updated = SharedVehicleEntity(
+                vehicleSyncId = m.vehicleId,
+                memberUid = uid,
+                ownerUid = owner,
+                ownerDisplayName = existing?.ownerDisplayName.orEmpty(),
+                role = role,
+                status = status,
+                sharingActive = active,
+                joinedAt = existing?.joinedAt ?: m.joinedAt,
+                updatedAt = now(),
+                lastError = if (active) null else "You no longer have access to this shared vehicle.",
+            )
+            sharing.saveSharedVehicle(updated)
+            if (!active) {
+                if (role == SharedRoles.OWNER) {
+                    restoreOwnerRecordsToPersonal(uid, m.vehicleId, sharing)
+                } else {
+                    failPendingSharedRecords(
+                        uid, m.vehicleId,
+                        "You no longer have access to this shared vehicle. Changes saved on this device were not uploaded.",
+                    )
+                }
+                continue
+            }
+            activeIds += m.vehicleId
+
+            val members = try {
+                gateway.fetchMembers(uid, m.vehicleId)
+            } catch (e: CloudTransientException) {
+                throw e
+            } catch (e: CloudPermanentException) {
+                null
+            }
+            if (members != null) {
+                sharing.replaceMembers(
+                    m.vehicleId,
+                    members.filter { it.active }.map {
+                        SharedMemberEntity(
+                            vehicleSyncId = m.vehicleId,
+                            uid = it.uid,
+                            role = it.role,
+                            displayName = it.displayName,
+                            active = it.active,
+                            joinedAt = it.joinedAt,
+                            updatedAt = it.updatedAt,
+                            invitedBy = it.invitedBy,
+                        )
+                    },
+                )
+                val ownerName = members.firstOrNull { it.uid == owner }?.displayName?.trim().orEmpty()
+                if (ownerName.isNotBlank() && ownerName != updated.ownerDisplayName) {
+                    sharing.saveSharedVehicle(updated.copy(ownerDisplayName = ownerName))
+                }
+            }
+
+            val rootDoc = root.copy(
+                entityType = root.entityType.ifBlank { SyncEntityTypes.VEHICLE },
+                sharedVehicleId = m.vehicleId,
+                sharingActive = true,
+            )
+            applyRemoteDocument(uid, rootDoc, counters, sharedVehicleId = m.vehicleId)
+
+            for (type in SharedEntityTypes.COLLECTIONS) {
+                val cursor = sharing.cursor(m.vehicleId, type)
+                val docs = try {
+                    if (cursor <= 0L) {
+                        gateway.fetchSharedAll(uid, m.vehicleId, type)
+                    } else {
+                        gateway.fetchSharedChangesSince(
+                            uid, m.vehicleId, type, maxOf(0L, cursor - CURSOR_OVERLAP_MS),
+                        )
+                    }
+                } catch (e: CloudTransientException) {
+                    throw e
+                } catch (e: CloudPermanentException) {
+                    counters.lastError = e.message ?: "Shared records could not be refreshed."
+                    continue
+                }
+                var maxServer = cursor
+                val skippedBefore = counters.skippedOrphans
+                for (doc in docs.sortedBy { it.serverUpdatedAtMs }) {
+                    maxServer = maxOf(maxServer, doc.serverUpdatedAtMs)
+                    applyRemoteDocument(
+                        uid,
+                        doc.copy(sharedVehicleId = m.vehicleId),
+                        counters,
+                        sharedVehicleId = m.vehicleId,
+                    )
+                }
+                if (counters.skippedOrphans == skippedBefore) {
+                    val next = when {
+                        maxServer > cursor -> maxServer
+                        cursor == 0L -> now()
+                        else -> cursor
+                    }
+                    if (next != cursor) sharing.setCursor(m.vehicleId, type, next)
+                }
+            }
+        }
+        // Locally known active memberships no longer present on the server.
+        for (sv in sharing.sharedVehiclesFor(uid)) {
+            if (sv.status == SharedMembershipStatus.ACTIVE && sv.vehicleSyncId !in activeIds) {
+                deactivateSharedVehicle(
+                    uid, sv.vehicleSyncId, sv.role == SharedRoles.OWNER, sharing, counters,
+                )
+            }
+        }
+    }
+
+    private suspend fun deactivateSharedVehicle(
+        uid: String,
+        vehicleId: String,
+        wasOwner: Boolean,
+        sharing: SharingStore,
+        counters: Counters,
+    ) {
+        val message = if (wasOwner) {
+            "Sharing was stopped. This vehicle is private again on this device."
+        } else {
+            "You no longer have access to this shared vehicle. Changes saved on this device were not uploaded."
+        }
+        sharing.sharedVehicle(vehicleId)?.let { existing ->
+            sharing.saveSharedVehicle(
+                existing.copy(
+                    status = if (wasOwner) SharedMembershipStatus.STOPPED else SharedMembershipStatus.REVOKED,
+                    sharingActive = false,
+                    updatedAt = now(),
+                    lastError = message,
+                ),
+            )
+        }
+        if (wasOwner) {
+            restoreOwnerRecordsToPersonal(uid, vehicleId, sharing)
+        } else {
+            failPendingSharedRecords(uid, vehicleId, message)
+        }
+    }
+
+    private suspend fun restoreOwnerRecordsToPersonal(
+        uid: String,
+        vehicleId: String,
+        sharing: SharingStore,
+    ) {
+        val records = store.allRecords().filter {
+            it.ownerUid == uid && it.sharedVehicleId == vehicleId
+        }
+        for (record in records) {
+            store.saveMetadata(
+                record.copy(
+                    sharedVehicleId = null,
+                    syncState = SyncStates.PENDING,
+                    remoteRevision = 0L,
+                    basePayloadJson = null,
+                    payloadHash = null,
+                    lastError = null,
+                ).toSyncRecord(),
+            )
+        }
+        sharing.replaceMembers(vehicleId, emptyList())
+        sharing.replaceInvitations(vehicleId, emptyList())
+        sharing.clearCursors(vehicleId)
+    }
+
+    private suspend fun failPendingSharedRecords(uid: String, vehicleId: String, message: String) {
+        for (record in store.allRecords()) {
+            if (record.ownerUid == uid && record.sharedVehicleId == vehicleId &&
+                (record.syncState == SyncStates.PENDING || record.syncState == SyncStates.FAILED)
+            ) {
+                store.saveMetadata(
+                    record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                )
+            }
+        }
+    }
+
+    /**
+     * A shared write was denied by the rules. Do not flip the local membership
+     * to REVOKED here: the denial may be a policy rejection (for example an
+     * editor touching someone else's entry) while membership is still valid.
+     * The next membership refresh decides whether access was actually removed.
+     */
+    private suspend fun markSharedRevoked(uid: String, vehicleId: String, message: String) {
+        val sharing = sharingStore ?: return
+        val existing = sharing.sharedVehicle(vehicleId) ?: return
+        sharing.saveSharedVehicle(existing.copy(updatedAt = now(), lastError = message))
+        failPendingSharedRecords(uid, vehicleId, message)
+    }
+
     // Push -----------------------------------------------------------------
 
     private suspend fun pushPending(uid: String, counters: Counters) {
@@ -555,6 +828,72 @@ class SyncEngine(
             if (record.syncState != SyncStates.PENDING && record.syncState != SyncStates.FAILED) continue
             if (record.entityType !in SyncEntityTypes.ALL) continue
 
+            val sharedId = record.sharedVehicleId
+            if (sharedId != null) {
+                // Shared writes are re-checked locally before touching the
+                // network. The same rules are enforced server-side.
+                val membership = sharingStore?.sharedVehicle(sharedId)
+                if (membership == null) {
+                    store.saveMetadata(
+                        record.copy(
+                            syncState = SyncStates.FAILED,
+                            lastError = "This shared vehicle is not available under the current account.",
+                        ).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = "This shared vehicle is not available under the current account."
+                    continue
+                }
+                if (membership.status != com.fleetpulse.app.data.db.SharedMembershipStatus.ACTIVE) {
+                    val message = "You no longer have access to this shared vehicle. The change is kept on this device for review or export."
+                    store.saveMetadata(
+                        record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = message
+                    continue
+                }
+                if (membership.role == com.fleetpulse.app.data.db.SharedRoles.VIEWER) {
+                    val message = "Viewers can only view shared history; this change was not uploaded."
+                    store.saveMetadata(
+                        record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = message
+                    continue
+                }
+                if (!SharedEntityTypes.isShared(record.entityType)) {
+                    val message = "This record type stays private and cannot be shared."
+                    store.saveMetadata(
+                        record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = message
+                    continue
+                }
+                if (membership.ownerOnlyWrite(record.entityType)) {
+                    val message = "Only the vehicle owner can change shared vehicle settings and service schedules."
+                    store.saveMetadata(
+                        record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = message
+                    continue
+                }
+                if (membership.role == SharedRoles.EDITOR &&
+                    record.createdBy != null && record.createdBy != uid &&
+                    (record.remoteRevision > 0L || record.deleted)
+                ) {
+                    val message = "Editors can only edit or delete entries they added."
+                    store.saveMetadata(
+                        record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                    )
+                    counters.permanentFailures++
+                    counters.lastError = message
+                    continue
+                }
+            }
+
             val canonical = if (record.deleted) {
                 "{}"
             } else {
@@ -581,7 +920,12 @@ class SyncEngine(
                 schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
             )
             try {
-                when (val outcome = gateway.writeDocument(uid, request)) {
+                val outcome = if (sharedId != null) {
+                    gateway.writeSharedDocument(uid, sharedId, request)
+                } else {
+                    gateway.writeDocument(uid, request)
+                }
+                when (outcome) {
                     is RemoteWriteResult.Applied -> {
                         val serverDoc = outcome.document
                         if (record.deleted) {
@@ -590,6 +934,8 @@ class SyncEngine(
                             } else {
                                 store.saveMetadata(
                                     record.copy(
+                                        ownerUid = uid,
+                                        sharedVehicleId = sharedId ?: record.sharedVehicleId,
                                         deleted = true,
                                         deletedAt = serverDoc.deletedAtMillis ?: record.deletedAt,
                                         syncState = SyncStates.SYNCED,
@@ -610,6 +956,7 @@ class SyncEngine(
                             store.saveMetadata(
                                 record.copy(
                                     ownerUid = uid,
+                                    sharedVehicleId = sharedId ?: record.sharedVehicleId,
                                     deleted = false,
                                     syncState = SyncStates.SYNCED,
                                     remoteRevision = serverDoc.revision,
@@ -626,8 +973,12 @@ class SyncEngine(
 
                     is RemoteWriteResult.Conflict -> {
                         counters.conflictsResolved++
-                        val remoteDoc = outcome.remote
-                        applyRemoteDocument(uid, remoteDoc, counters)
+                        val remoteDoc = if (sharedId != null && outcome.remote.sharedVehicleId == null) {
+                            outcome.remote.copy(sharedVehicleId = sharedId)
+                        } else {
+                            outcome.remote
+                        }
+                        applyRemoteDocument(uid, remoteDoc, counters, sharedId)
                         // A resolution may leave the same record pending (merged
                         // edit or deletion beating an edit) or create a conflict
                         // copy. Enqueue both so this run converges when online.
@@ -649,6 +1000,17 @@ class SyncEngine(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: CloudAccessRevokedException) {
+                counters.permanentFailures++
+                val message = e.message?.takeIf { it.isNotBlank() }
+                    ?: "You no longer have access to this shared vehicle. The change is kept on this device for review or export."
+                counters.lastError = message
+                if (sharedId != null) {
+                    markSharedRevoked(uid, sharedId, message)
+                }
+                store.saveMetadata(
+                    record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
+                )
             } catch (e: CloudTransientException) {
                 counters.transientFailures++
                 val message = e.message?.takeIf { it.isNotBlank() } ?: "Network unavailable"
@@ -688,7 +1050,7 @@ class SyncEngine(
         val usedRemote = mutableSetOf<String>()
         for (type in PULL_ORDER) {
             val claimed = store.allRecords().filter {
-                it.entityType == type && it.syncId in claimedIds &&
+                it.entityType == type && it.syncId in claimedIds && it.sharedVehicleId == null &&
                     !it.deleted && it.payloadJson != null
             }
             val remotes = remoteByType[type].orEmpty().filter { !it.deleted && it.ownerUid == uid }
@@ -779,6 +1141,7 @@ class SyncEngine(
         doc: RemoteSyncDocument,
         canonicalPayload: String,
         contentHash: String,
+        sharedVehicleId: String? = null,
     ): SyncRecord = SyncRecord(
         syncId = syncId,
         entityType = entityType,
@@ -796,6 +1159,7 @@ class SyncEngine(
         basePayloadJson = canonicalPayload,
         payloadHash = contentHash,
         lastError = null,
+        sharedVehicleId = sharedVehicleId,
     )
 
     private class Counters {

@@ -45,6 +45,7 @@ import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvaluatedUsage
+import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -56,6 +57,7 @@ import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.theme.FleetAmber
+import com.fleetpulse.app.ui.theme.FleetBlue
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetRed
 
@@ -63,11 +65,13 @@ import com.fleetpulse.app.ui.theme.FleetRed
 fun UsageLogScreen(
     vehicles: List<Vehicle>,
     evaluated: List<EvaluatedUsage>,
+    sharing: SharingUiState = SharingUiState(),
     selectedVehicle: String,
     onVehicleFilter: (String) -> Unit,
     onAdd: (String?) -> Unit,
     onEditEntry: (String) -> Unit,
     onDeleteEntry: (String) -> Unit,
+    canModifyUsage: (String) -> Boolean = { true },
     onReportProblem: () -> Unit,
     onPreviewImport: (String) -> Result<com.fleetpulse.app.domain.UsageImportPreview>,
     onCommitImport: (com.fleetpulse.app.domain.UsageImportPreview) -> Unit,
@@ -76,12 +80,23 @@ fun UsageLogScreen(
     var pendingDelete by remember { mutableStateOf<EvaluatedUsage?>(null) }
     var showImport by remember { mutableStateOf(false) }
 
+    fun vehicleWritable(vehicleId: String): Boolean {
+        val shared = sharing.vehicles[vehicleId] ?: return true
+        return !shared.isRevoked && (!shared.isShared || shared.canWrite)
+    }
+
     val filtered = evaluated
         .filter { selectedVehicle == "ALL" || it.entry.vehicleId == selectedVehicle }
         .filter { statusFilter == "ALL" || it.status == statusFilter }
         .sortedWith(compareByDescending<EvaluatedUsage> { it.entry.date }.thenByDescending { it.entry.createdAt })
 
     val allForSelection = evaluated.filter { selectedVehicle == "ALL" || it.entry.vehicleId == selectedVehicle }
+    val canAdd = if (selectedVehicle == "ALL") {
+        vehicles.any { vehicleWritable(it.id) }
+    } else {
+        vehicleWritable(selectedVehicle)
+    }
+    val sharedCount = vehicles.count { sharing.vehicles[it.id]?.isShared == true }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -93,7 +108,8 @@ fun UsageLogScreen(
         item {
             ScreenHeader(
                 title = "Usage log",
-                subtitle = "${allForSelection.size} entries · full-to-full verification",
+                subtitle = "${allForSelection.size} entries · full-to-full verification" +
+                    if (sharedCount > 0) " · shared history" else "",
                 actions = {
                     IconButton(onClick = onReportProblem) {
                         Icon(
@@ -103,10 +119,13 @@ fun UsageLogScreen(
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    TextButton(onClick = { showImport = true }) {
+                    TextButton(onClick = { showImport = true }, enabled = canAdd) {
                         Text("Import")
                     }
-                    TextButton(onClick = { onAdd(selectedVehicle.takeIf { it != "ALL" }) }) {
+                    TextButton(
+                        onClick = { onAdd(selectedVehicle.takeIf { it != "ALL" }) },
+                        enabled = canAdd,
+                    ) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Add")
@@ -177,8 +196,26 @@ fun UsageLogScreen(
         }
 
         items(filtered, key = { it.entry.id }) { row ->
+            val vehicleSharing = sharing.vehicles[row.entry.vehicleId]
+            val canModify = canModifyUsage(row.entry.id)
+            val policyHint = when {
+                canModify -> null
+                vehicleSharing?.isRevoked == true -> "Shared access ended · read-only"
+                vehicleSharing?.isViewer == true -> "Viewer access is read-only"
+                vehicleSharing?.isShared == true ->
+                    "Editors can edit or delete only entries they added"
+                else -> null
+            }
             UsageCard(
                 row = row,
+                attribution = sharing.usageAttribution[row.entry.id]?.label,
+                sharedStatus = when {
+                    vehicleSharing?.isShared == true -> "Shared"
+                    vehicleSharing?.isRevoked == true -> "Shared access ended"
+                    else -> null
+                },
+                canModify = canModify,
+                policyHint = policyHint,
                 onEdit = { onEditEntry(row.entry.id) },
                 onDelete = { pendingDelete = row },
             )
@@ -220,7 +257,15 @@ fun UsageLogScreen(
 }
 
 @Composable
-private fun UsageCard(row: EvaluatedUsage, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun UsageCard(
+    row: EvaluatedUsage,
+    attribution: String?,
+    sharedStatus: String?,
+    canModify: Boolean,
+    policyHint: String?,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val isEv = row.energySource == SOURCE_ELECTRICITY
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -242,6 +287,13 @@ private fun UsageCard(row: EvaluatedUsage, onEdit: () -> Unit, onDelete: () -> U
                         style = MaterialTheme.typography.labelSmall,
                         color = if (row.entry.isSample) FleetAmber else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (sharedStatus != null) {
+                        Text(
+                            sharedStatus + if (!attribution.isNullOrBlank()) " · $attribution" else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (sharedStatus.startsWith("Shared access")) FleetAmber else FleetBlue,
+                        )
+                    }
                 }
                 StatusBadge(row.status)
             }
@@ -315,17 +367,25 @@ private fun UsageCard(row: EvaluatedUsage, onEdit: () -> Unit, onDelete: () -> U
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Edit")
+            if (canModify) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Edit")
+                    }
+                    TextButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Delete", color = FleetRed)
+                    }
                 }
-                TextButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Delete", color = FleetRed)
-                }
+            } else if (policyHint != null) {
+                Text(
+                    policyHint,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

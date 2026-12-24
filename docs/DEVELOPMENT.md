@@ -124,8 +124,8 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 ```text
 .
 ├── app/
-│   ├── build.gradle.kts                 Versions, signing config, dependencies, schema export
-│   ├── schemas/                         Exported Room schemas 1.json … 9.json (tracked)
+│   ├── build.gradle.kts                 Versions, signing config, dependencies, schema export (v10)
+│   ├── schemas/                         Exported Room schemas 1.json … 10.json (tracked)
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml      Launcher activity, INTERNET + POST_NOTIFICATIONS, allowBackup=false
@@ -145,12 +145,12 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 │       │       ├── domain/              Pure Kotlin calculation/import/validation logic
 │       │       ├── notifications/       ReminderWorker, channel setup, Done action
 │       │       ├── support/             SupportConfig links, diagnostics, redaction, intents
-│       │       └── ui/                  MainViewModel, components, theme, screens (incl. AccountScreen)
-│       ├── test/                        42 JVM test files (384 tests on current main)
-│       └── androidTest/                 MigrationTest (4 instrumented Room tests)
+│       │       └── ui/                  MainViewModel, sharing dialogs/models, components, theme, screens (incl. AccountScreen, SharingDialogs)
+│       ├── test/                        43 JVM test files (406 tests on current main)
+│       └── androidTest/                 MigrationTest (5 instrumented Room tests)
 ├── docs/                                Architecture, formulas, schema, verification, cloud-sync guides
-├── firebase.json, firestore.rules, firestore.indexes.json   Firestore rules/config for Release 2 sync
-├── firestore-tests/                     Local-emulator Security Rules tests (11 tests)
+├── firebase.json, firestore.rules, firestore.indexes.json   Firestore rules/indexes for Release 2–3 sync + sharing
+├── firestore-tests/                     Local-emulator Security Rules tests (22 tests)
 ├── vehicle-reference/                   Source of truth for the bundled catalogue
 ├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh
 ├── .github/workflows/                   Android CI and tagged Release workflows
@@ -163,15 +163,15 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 |---|---|
 | `ui/MainActivity.kt` | Single activity, edge-to-edge Compose shell, bottom navigation, Quick Entry speed dial, onboarding gate, single wizard host where applicable |
 | `ui/MainViewModel.kt` | Combines repository flows into `UiSnapshot` (`EngineState` + `EvalResult` + filter); owns full-dataset validation, import previews and one-shot messages |
-| `ui/screens/`, `ui/components/`, `ui/theme/` | Immutable-state screens, shared cards/fields/charts, Material 3 theme; screens never open the database directly |
+| `ui/screens/`, `ui/components/`, `ui/theme/` | Immutable-state screens, shared cards/fields/charts, Material 3 theme; sharing dialogs/badges/attribution on vehicle/usage/maintenance screens; screens never open the database directly |
 | `domain/` | Pure Kotlin (no Android imports): `CalcEngine`, `PetrolPricing`, `NumberText`, `TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, `ReferenceSpecs`, `ReferenceRelink`, `VehicleConfigImport`, `UsageImport`, `BatterySoc`, `VehicleSpecs`, `EntryDefaults`, `SampleData`, `VerificationSuite` |
-| `data/db/` | Room entities/DAOs, `SyncRecord` metadata entity, `FleetDatabase`; migrations `MIGRATION_1_2` … `MIGRATION_8_9` |
+| `data/db/` | Room entities/DAOs, `SyncRecord` metadata entity (`sharedVehicleId` v10), sharing mirror entities/DAOs (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`), `FleetDatabase`; migrations `MIGRATION_1_2` … `MIGRATION_9_10` |
 | `data/repo/` | `FleetRepository` reactive state, transactional restore, sample-data load/remove; `VehicleCatalogSearch`; `VehicleReferenceRepository` |
 | `data/backup/` | `BackupManager` JSON backup build/parse, legacy import, null-semantics preservation, CSV export text |
 | `data/prefs/` | `AppPreferences` DataStore keys (theme, onboarding/chip state, filters, notifications, last entry/vehicle, notified reminders); optional account-link keys (`linked_account_uid`, `local_dataset_id`) are written by `auth/AccountLinkStore.kt` |
 | `auth/` | `AuthRepository` boundary, Firebase/Credential Manager implementation, config detection, account-link/local-dataset stores, user-safe auth labels/errors |
 | `data/cloud/` | `CloudDataCleaner` boundary called before Firebase user deletion; `NoCloudDataCleaner` for unconfigured builds and `FirestoreCloudDataCleaner` for real batched `/users/{uid}` cleanup; `FirestoreSyncGateway` Firestore implementation |
-| `data/sync/` | Release 2 sync: stable IDs/payload mapping/hash/merge, pull/push engine, per-account session manager, Room write hook/local store, visibility filtering, WorkManager worker/scheduler, restore planner, DataStore sync settings |
+| `data/sync/` | Release 2 sync: stable IDs/payload mapping/hash/merge, pull/push engine, per-account session manager, Room write hook/local store, visibility filtering, WorkManager worker/scheduler, restore planner, DataStore sync settings. Release 3 sharing: canonical `/sharedVehicles/{vehicleId}` routing, targeted shared listeners, invitations/roles/attribution/audit, atomic ownership transfer, owner-confirmed stop sharing, removed-member revocation handling (`SharingManager`, `SharingStore`, `SharingModels`, `SharingEntities`) |
 | `data/update/` | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository`: throttled, validated latest-stable-release check |
 | `notifications/` | `ReminderWorker`: daily local WorkManager maintenance check, signature dedupe, notification actions |
 | `support/` | `SupportConfig` central verified links/UPI/email, report/email builders, diagnostics logger/redactor, permission-free intents |
@@ -180,10 +180,10 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 
 - Room is the source of truth; DAO `Flow`s combine into `FleetRepository.state`, `MainViewModel` evaluates it with `CalcEngine.evaluate`, and screens render the resulting snapshot. Writes return to Room and re-render only from the next emission.
 - Backups are previewed before any write; confirmed restore replaces all tables in one `withTransaction`. Missing/null nullable fields restore as `null` (never `0.0`); see the null-semantics contract in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
-- **Current `main` storage:** Room schema **v9** with 10 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`, `sync_records`); backup JSON **v8** reading versions 1–8 plus legacy v4 web-state. The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial, Release 1 optional-account/Firebase foundation, and Release 2 personal cloud sync) are not in the v5.6.0 APK.
-- Optional account metadata lives in DataStore (`linked_account_uid`, generated `local_dataset_id`) via `auth/AccountLinkStore.kt`; sync settings/cursors are also per-UID in DataStore. Room v9 adds `sync_records`; local entity primary keys/relationships stay stable. Sign-in/out never deletes local rows. Sync uploads selected user records only when configured, signed in, sync enabled, and the initial local/cloud decision is resolved; see [CLOUD_SYNC.md](CLOUD_SYNC.md).
-- Network use is deliberately narrow and optional: vehicle-reference HTTPS GETs from `raw.githubusercontent.com`, latest-stable-release metadata GET from `api.github.com`, optional Google sign-in through Credential Manager/Firebase Authentication, and optional personal Firestore sync when `app/google-services.json` is present, the user signs in, and sync is enabled. Guest/unconfigured builds never touch Firestore. The GitHub checks are anonymous/offline-safe and never carry user data. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
-- WorkManager runs the daily reminder worker plus optional network-constrained sync recovery/one-time jobs. There is no FleetPulse backend, analytics, or automatic crash upload, and no multi-user sharing. Firestore is used only through `data/sync`/`data/cloud` behind `CloudSyncGateway`; rules live in `firestore.rules` with emulator tests in `firestore-tests/`. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and [CLOUD_SYNC.md](CLOUD_SYNC.md).
+- **Current `main` storage:** Room schema **v10** with 14 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`, `sync_records` with nullable `sharedVehicleId`, plus sharing mirrors `shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`); backup JSON **v8** reading versions 1–8 plus legacy v4 web-state (optional `syncRecords.sharedVehicleId`). The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial, Release 1 optional-account/Firebase foundation, Release 2 personal cloud sync, and Release 3 multi-user sharing) are not in the v5.6.0 APK.
+- Optional account metadata lives in DataStore (`linked_account_uid`, generated `local_dataset_id`) via `auth/AccountLinkStore.kt`; sync settings/cursors are also per-UID in DataStore. Room v9 adds `sync_records`; v10 adds `sharedVehicleId` and the four sharing mirror tables; local entity primary keys/relationships stay stable. Sign-in/out never deletes local rows. Sync uploads selected user records only when configured, signed in, sync enabled, and the initial local/cloud decision is resolved; see [CLOUD_SYNC.md](CLOUD_SYNC.md). Release 3 shared vehicles use canonical `/sharedVehicles/{vehicleId}` roots and rules-only permissions/invitations/roles/audit; private tariffs/settings are never shared; see [SHARING.md](SHARING.md).
+- Network use is deliberately narrow and optional: vehicle-reference HTTPS GETs from `raw.githubusercontent.com`, latest-stable-release metadata GET from `api.github.com`, optional Google sign-in through Credential Manager/Firebase Authentication, optional personal Firestore sync when `app/google-services.json` is present, the user signs in, and sync is enabled, and optional shared-vehicle Firestore reads/writes for vehicles explicitly shared with the signed-in account. Guest/unconfigured builds never touch Firestore. The GitHub checks are anonymous/offline-safe and never carry user data. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
+- WorkManager runs the daily reminder worker plus optional network-constrained sync recovery/one-time jobs. There is no FleetPulse backend, Cloud Functions, analytics, or automatic crash upload. Firestore is used only through `data/sync`/`data/cloud` behind `CloudSyncGateway`; rules/indexes live in `firestore.rules` and `firestore.indexes.json` with 22 emulator tests in `firestore-tests/`. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [SHARING.md](SHARING.md).
 
 ## Code style and conventions
 
@@ -192,7 +192,7 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 - Use Material 3 theme colours and existing components. Avoid hard-coded colours except the defined vehicle palette.
 - Keep user-facing strings explicit and honest. If a value is unavailable, show `—` or a labelled unavailable state, not `0`. State the basis (Verified, Provisional, Measured, Estimated, Actual, Rated) whenever it affects a number.
 - Preserve the pure-Kotlin boundary of `domain/`: it must not import Android classes. New formulas/rules belong there with tests.
-- Do not add network calls beyond the documented optional uses (anonymous vehicle-reference/release checks on GitHub, optional Google sign-in, and optional personal Firestore sync when configured/signed-in/enabled), and never add analytics, ads, crash-reporting SDKs, payment verification SDKs/backends, or multi-user sharing. Do not add automatic diagnostic upload; reports stay previewed and consent-gated. Keep Firestore access behind `CloudSyncGateway`/`SyncEngine`; never touch Firestore from screens or from guest/unconfigured paths.
+- Do not add network calls beyond the documented optional uses (anonymous vehicle-reference/release checks on GitHub, optional Google sign-in, optional personal Firestore sync when configured/signed-in/enabled, and optional Firestore reads/writes for explicitly shared vehicles with the signed-in account), and never add analytics, ads, crash-reporting SDKs, or payment verification SDKs/backends. Do not add automatic diagnostic upload; reports stay previewed and consent-gated. Keep Firestore access behind `CloudSyncGateway`/`SyncEngine`; never touch Firestore from screens or from guest/unconfigured paths. Keep sharing authorization server-enforced in `firestore.rules`, never only in UI/ViewModel guards, and never share account-level tariffs/settings unless the sharing schema is deliberately versioned.
 - Keep optional account wiring behind `auth/AuthRepository` and sync behind `SyncManager`/`CloudSyncGateway`; screens call `MainViewModel` actions and never Firebase/Firestore directly. Never log or store ID tokens; use user-safe `AuthPresentation` messages. Never fabricate or commit `app/google-services.json`; it is local-only and ignored by `.gitignore` (see [FIREBASE_SETUP.md](FIREBASE_SETUP.md)). Local saves must stay immediate/offline and never wait on sync.
 - Keep external destinations and verified values in `support/SupportConfig.kt`; never scatter unverified URLs, UPI IDs, email addresses, or payment links through screens. Optional values stay `null` and the UI hides them. `SUPPORT_EMAIL` is the verified public support mailbox.
 - Do not add a dependency for something the standard library or existing Compose/Room APIs can do.
@@ -206,16 +206,16 @@ The JVM suite is the main safety net:
 ./gradlew :app:testDebugUnitTest
 ```
 
-Current `main` has **384 tests in 42 files** (verified 2026-12-23); the v5.6.0 release had 254 tests in 26 files, the 5.5.0 release had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
+Current `main` has **406 tests in 43 files** (verified 2026-12-23); the Release 2 baseline had 384 in 42 files, the Release 1 baseline 346 in 36, v5.6.0 had 254 in 26 files, 5.5.0 had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 
 Test areas:
 
 - **Calculation and domain:** `CalcEngineTest` (workbook parity, full-to-full state machine, eligibility, battery wear, maintenance, tariffs, calibration, periods), `BreakEvenTest`, `TripEstimatorTest`, `BatterySocTest`, `RideOnlyExclusionTest`, `Chunk2InsightsTest` (SoH, reserve mileage, low-efficiency hint, next-event reliability, break-even), `VehicleSpecsTest`, `TariffCoverageTest`, `TariffPrefillTest`, `EntryDefaultsTest`, `ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `VehicleConfigImportTest`, `UsageImportTest`, `PetrolPricingTest`, `NumberTextTest`, `VerificationSuiteTest`.
-- **Backup/storage/sync:** `BackupManagerTest`, `BackupV7Test`, `BackupV8SyncTest`, `MaintenanceCategoryTest`, `SyncEntityMapperTest`, `SyncEngineTest`, `SyncManagerTest`, `SyncRestorePlannerTest`, `SyncVisibilityTest` (cloud/local test doubles; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §11).
+- **Backup/storage/sync/share:** `BackupManagerTest`, `BackupV7Test`, `BackupV8SyncTest`, `MaintenanceCategoryTest`, `SyncEntityMapperTest`, `SyncEngineTest`, `SyncManagerTest`, `SyncRestorePlannerTest`, `SyncVisibilityTest` (cloud/local test doubles; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §11), plus `SharingTest` (22 tests for sharing/invitations/roles/attribution/revocation/transfer/stop/offline; see [SHARING.md](SHARING.md) §10).
 - **Reference/update/support/UI logic:** `VehicleCatalogSearchTest`, `VehicleReferenceRepositoryTest`, `AppVersionTest`, `UpdateMetadataParserTest`, `AppUpdateRepositoryTest`, `FeedbackSupportTest`, `CalibrationImportTest`, `CalibrationTemplatesTest`, `AiCalibrationPromptTest`, `DashboardPresentationTest`, `WizardStepNavigationTest`, `QuickEntryDialTest`.
 - **Optional account (Release 1, test doubles):** `AuthFoundationTest` (config gating, guest-only fallback, presentation labels/errors) and `FirebaseAuthRepositoryTest` (Google sign-in success/cancel/missing account/network/invalid/expired/config failures, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, account deletion fresh verification and cloud-cleanup-before-user-delete ordering). Real Firebase integration and configured-device flows remain unverified until `app/google-services.json` exists.
 
-Instrumented tests live in `app/src/androidTest/` and currently contain `data/db/MigrationTest.kt` (4 tests: v7→v8, v6→v8, v8→v9 sync metadata, and v7→v9 chain, validated against exported schema JSON). Run them with:
+Instrumented tests live in `app/src/androidTest/` and currently contain `data/db/MigrationTest.kt` (5 tests: v7→v8, v6→v8, v8→v9 sync metadata, v7→v9 chain, and v9→v10 sharing metadata, validated against exported schema JSON). Run them with:
 
 ```bash
 ./gradlew :app:connectedDebugAndroidTest \
@@ -243,7 +243,7 @@ The database is at schema version 9 on current `main`; exported schemas under `a
 4. Register it in `FleetPulseApp` (`addMigrations(...)`).
 5. Run `./gradlew :app:kspDebugKotlin` or a normal build to export the new schema JSON.
 6. Commit the new `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/<version>.json`.
-7. Add/extend a migration test in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` using `MigrationTestHelper` (currently covers v7→v8, v6→v8, v8→v9, v7→v9).
+7. Add/extend a migration test in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` using `MigrationTestHelper` (currently covers v7→v8, v6→v8, v8→v9, v7→v9, v9→v10).
 8. Update [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md), [ARCHITECTURE.md](ARCHITECTURE.md), and backup notes if fields change.
 9. Verify exported schema identity and run `./gradlew :app:connectedDebugAndroidTest` on a device/emulator when available.
 

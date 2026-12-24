@@ -1,8 +1,9 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-23 against `main` (after Release 2 personal cloud sync and Release 1
-optional account/Firebase foundation; Chunk 5 features previously validated 2026-12-22). If code moves,
+2026-12-23 against `main` (after Release 3 multi-user vehicle sharing, Release 2
+personal cloud sync, and Release 1 optional account/Firebase foundation; Chunk 5
+features previously validated 2026-12-22). If code moves,
 update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -19,8 +20,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker, conditional Firebase/auth wiring, sync gateway/worker/scheduler wiring | `FleetPulseApp` |
 | `…/auth/` | Optional account boundary, Firebase/Credential Manager implementation, session observation, account-link metadata, presentation labels/errors | `AuthRepository`, `FirebaseAuthRepository`, `UnavailableAuthRepository`, `FirebaseConfig`, `FirebaseAuthGateway`, `CredentialManagerGoogleIdTokenProvider`, `PreferencesAccountLinkStore`, `PreferencesLocalDatasetIdStore`, `AuthSessionState`, `AuthError`, `AuthPresentation.kt` |
 | `…/data/cloud/` | Owned cloud-data cleanup boundary and real Firestore sync implementation | `CloudDataCleaner`, `NoCloudDataCleaner`, `FirestoreCloudDataCleaner`, `FirestoreSyncGateway` |
-| `…/data/sync/` | Release 2 sync metadata/mapping/merge engine/session manager/visibility/restore planner/WorkManager scheduling | `SyncEntities` (`SyncRecord`), `SyncEntityMapper`, `CloudSyncGateway`, `SyncLocalStore`, `RoomSyncLocalStore`, `SyncWriteHook`, `SyncSettingsStore`, `SyncEngine`, `SyncManager`, `SyncVisibility`, `SyncRestorePlanner`, `SyncWorker`/`SyncScheduler` |
-| `…/data/db/` | Entities, DAOs, database, migrations, sync metadata entity/collection names | `Entities.kt`, `FleetDatabase.kt`, `SyncEntities.kt` |
+| `…/data/sync/` | Release 2 sync metadata/mapping/merge engine/session manager/visibility/restore planner/WorkManager scheduling + Release 3 sharing | `SyncEntities` (`SyncRecord`), `SyncEntityMapper`, `CloudSyncGateway`, `SyncLocalStore`, `RoomSyncLocalStore`, `SyncWriteHook`, `SyncSettingsStore`, `SyncEngine`, `SyncManager`, `SyncVisibility`, `SyncRestorePlanner`, `SyncWorker`/`SyncScheduler`, `SharingModels`, `SharingStore`/`RoomSharingStore`, `SharingManager` |
+| `…/data/db/` | Entities, DAOs, database, migrations, sync metadata entity/collection names, Release 3 sharing mirror tables | `Entities.kt`, `FleetDatabase.kt`, `SyncEntities.kt`, `SharingEntities.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
@@ -43,8 +44,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
-| `…/ui/` | View model, components, theme, screens | `MainViewModel`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v9 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `…/ui/` | View model, sharing presentation models/dialogs, components, theme, screens | `MainViewModel`, `SharingUiModels.kt`, `ui/screens/SharingDialogs.kt`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
+| `app/schemas/` | Exported Room schemas v1–v10 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -68,6 +69,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `feedback/general?origin={origin}` | `GeneralFeedbackScreen` |
 | `about` | `AboutScreen` |
 | `account` | `AccountScreen` (optional Google sign-in/guest mode + Release 2 sync controls/status) |
+| `vehicles` sharing controls / deep link `fleetpulse://invite?v=…&t=…` | `VehiclesScreen` Share/Manage dialogs, Join shared dialog, `MainActivity` deep-link accept dialog |
 | `trip` | `TripPlanScreen` |
 | `support` | `SupportFleetPulseScreen` |
 | `entry?mode={mode}&vehicleId={vehicleId}&entryId={entryId}` | `QuickEntryScreen` (new/edit; mode: EV charge, petrol refill, ride only, maintenance) |
@@ -110,16 +112,16 @@ touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
 
 ## 4. Database entity & DAO index
 
-Entities (`data/db/Entities.kt`) → tables: `Vehicle` → `vehicles`;
+Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.kt`) → tables: `Vehicle` → `vehicles`;
 `UsageEntry` → `usage_entries`; `MaintenanceEntry` → `maintenance_entries`;
 `MaintenanceSchedule` → `maintenance_schedules`; `PriceEntry` →
 `price_history`; `CalibrationPoint` → `calibration_points`; `ReserveEvent` →
 `reserve_events`; `SettingsEntity` → `app_settings` (single row `id = 1`);
-`MetaEntity` → `app_meta` (`restoredAt`); `SyncRecord` → `sync_records` (v9 sync identity/tombstones).
+`MetaEntity` → `app_meta` (`restoredAt`); `SyncRecord` → `sync_records` (v9 sync identity/tombstones + v10 nullable `sharedVehicleId`); `SharedVehicleEntity` → `shared_vehicles`; `SharedMemberEntity` → `shared_members`; `SharedInvitationEntity` → `shared_invitations`; `SharedSyncCursorEntity` → `shared_sync_cursors` (v10 sharing mirrors).
 
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
-`ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`.
+`ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
 `FleetDatabase` version = **9**; migrations `MIGRATION_1_2`…`MIGRATION_8_9`
 registered in `FleetPulseApp`. Column-level detail:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
@@ -161,6 +163,13 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
   [development/DECISION_LOG.md](development/DECISION_LOG.md).
 - `data/sync/SyncRestorePlanner.kt`: pure restore planning for stable sync IDs,
   ownership, tombstones for dropped owned rows, and fixed `settings` handling.
+- `data/sync/SharingManager.kt` / `SharingStore.kt` / `SharingModels.kt`:
+  owner share-existing-vehicle migration, invitation link/code creation/preview/
+  accept/revoke, member role changes/removal, atomic ownership transfer, stop
+  sharing, refresh, attribution helpers, role/status/audit constants.
+- `ui/SharingUiModels.kt` / `ui/screens/SharingDialogs.kt`: policy-safe labels
+  and share/manage/invite/accept dialogs used by `VehiclesScreen`, `UsageLogScreen`,
+  `MaintenanceScreen`, and `MainActivity` deep links.
 - `support/SupportConfig.kt`: every external URL/UPI ID/email. Screens must not
   hardcode destinations.
 - `support/DiagnosticsLogger.kt` / `DiagnosticsRedactor.kt`: local rotated logs,
@@ -215,14 +224,15 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
-| **Total** | **384** | 42 files (2026-12-23; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| `data/sync/SharingTest.kt` | 22 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks |
+| **Total** | **406** | 43 files (2026-12-23; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
-(4 tests: v7→v8, v6→v8, v8→v9, v7→v9). It requires a connected device/emulator and is
-**not** run by CI or `scripts/verify.sh`; CI is JVM-only. Firestore rules tests
-live separately in `firestore-tests/` and run against the local Firestore
-emulator (see `firestore-tests/README.md`).
+(5 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10). It requires a connected
+device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
+Firestore rules tests live separately in `firestore-tests/` and run against the
+local Firestore emulator (22 tests; see `firestore-tests/README.md`).
 
 ## 8. Build & verification command reference
 
@@ -273,7 +283,7 @@ npm test   # firebase emulators:exec --only firestore ...
 | `data/sync/SyncVisibility.kt` | Hides another signed-in account's owned local rows from flows/snapshots/backups; not encryption |
 | `data/sync/RoomSyncLocalStore.kt` / `SyncWriteHook.kt` | Pending metadata in local write transactions; remote materialization; tombstone handling |
 | `data/sync/SyncWorker.kt` / `SyncScheduler` | Durable network-constrained WorkManager sync and retry/backoff |
-| `firestore.rules` / `firestore-tests/rules.test.js` | Strict owner-only production rules + 11 local emulator tests |
+| `firestore.rules` / `firestore-tests/rules.test.js` | Strict production rules (personal sync + shared vehicles/members/invitations/audit) + 22 local emulator tests |
 | `firestore.rules` | Owner-only `/users/{userId}/{collection}/{docId}`, strict envelope/payload validation, default deny; never weaken to public/test writes |
 | `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |

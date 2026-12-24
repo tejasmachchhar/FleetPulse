@@ -68,6 +68,7 @@ class RoomSyncWriteHook(
             existing = null
         }
         val activeUid = ownerUidProvider()
+        val sharedId = resolveSharedVehicleId(entityType, localId)
         if (existing == null) {
             val owner = activeUid
             val syncId = if (entityType == SyncEntityTypes.SETTINGS) {
@@ -96,28 +97,57 @@ class RoomSyncWriteHook(
                 basePayloadJson = null,
                 payloadHash = null,
                 lastError = null,
+                sharedVehicleId = sharedId,
             )
             db.syncDao().upsert(record)
             onLocalChange()
             return
         }
 
+        // A member editing a shared record keeps its shared routing and original
+        // creator; the current account becomes lastModifiedBy for attribution.
+        val resolvedShared = existing.sharedVehicleId ?: sharedId
         val owner = existing.ownerUid ?: activeUid
+        val actor = activeUid ?: owner
         val state = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL
         db.syncDao().upsert(
             existing.copy(
                 ownerUid = owner,
                 updatedAt = now,
                 createdBy = existing.createdBy ?: owner,
-                lastModifiedBy = owner ?: existing.lastModifiedBy,
+                lastModifiedBy = actor ?: existing.lastModifiedBy,
                 syncState = state,
                 deleted = false,
                 deletedAt = null,
                 schemaVersion = 1,
                 lastError = null,
+                sharedVehicleId = resolvedShared,
             ),
         )
         onLocalChange()
+    }
+
+    /**
+     * Resolves the canonical shared vehicle for a local row using the vehicle
+     * sync record. Price history and settings are account-level and never shared.
+     */
+    private suspend fun resolveSharedVehicleId(entityType: String, localId: String): String? {
+        if (!SharedEntityTypes.isShared(entityType)) return null
+        if (entityType == SyncEntityTypes.VEHICLE) {
+            return db.syncDao().getForLocal(entityType, localId)?.sharedVehicleId
+        }
+        val vehicleLocalId = when (entityType) {
+            SyncEntityTypes.USAGE -> db.usageDao().getAll().firstOrNull { it.id == localId }?.vehicleId
+            SyncEntityTypes.MAINTENANCE ->
+                db.maintenanceDao().getAll().firstOrNull { it.id == localId }?.vehicleId
+            SyncEntityTypes.CALIBRATION ->
+                db.calibrationDao().getAll().firstOrNull { it.id == localId }?.vehicleId
+            SyncEntityTypes.RESERVE ->
+                db.reserveEventDao().getAll().firstOrNull { it.id == localId }?.vehicleId
+            SyncEntityTypes.SCHEDULE -> localId
+            else -> null
+        } ?: return null
+        return db.syncDao().getForLocal(SyncEntityTypes.VEHICLE, vehicleLocalId)?.sharedVehicleId
     }
 
     override suspend fun onDeleted(entityType: String, localId: String, now: Long) {

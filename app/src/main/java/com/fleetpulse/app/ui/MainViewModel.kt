@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fleetpulse.app.FleetPulseApp
+import com.fleetpulse.app.auth.AccountIdentity
 import com.fleetpulse.app.auth.AuthError
 import com.fleetpulse.app.auth.AuthSessionState
 import com.fleetpulse.app.auth.DeleteAccountOutcome
@@ -23,6 +24,14 @@ import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.SharedInvitationEntity
+import com.fleetpulse.app.data.db.SharedMemberEntity
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.SharedVehicleEntity
+import com.fleetpulse.app.data.db.SyncEntityTypes
+import com.fleetpulse.app.data.db.SyncRecord
+import com.fleetpulse.app.data.db.SyncStates
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.prefs.AppPreferencesState
@@ -30,6 +39,10 @@ import com.fleetpulse.app.data.repo.FleetRepository
 import com.fleetpulse.app.data.repo.VehicleReferenceRefreshStatus
 import com.fleetpulse.app.data.repo.VehicleReferenceRepository
 import com.fleetpulse.app.data.sync.InitialSyncChoice
+import com.fleetpulse.app.data.sync.InvitationCodec
+import com.fleetpulse.app.data.sync.RemoteInvitation
+import com.fleetpulse.app.data.sync.ShareInvite
+import com.fleetpulse.app.data.sync.SharedAttribution
 import com.fleetpulse.app.data.sync.SyncUiState
 import com.fleetpulse.app.data.update.AppUpdateRepository
 import com.fleetpulse.app.data.update.AppUpdateUiState
@@ -122,6 +135,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Release 2 cloud sync: Account screen only; Home stays uncluttered.
     val syncState: StateFlow<SyncUiState> = app.syncManager.state
 
+    // Release 3 sharing: derived UI projection of Room metadata, cached
+    // members/invitations and sync records. No network call happens here.
+    val sharingState: StateFlow<SharingUiState> = combine(
+        app.sharingManager.observeSharedVehicles(),
+        app.sharingManager.observeMembers(),
+        app.sharingManager.observeInvitations(),
+        repo.syncRecords,
+        app.syncManager.state,
+    ) { sharedVehicles, members, invitations, records, sync ->
+        buildSharingState(sharedVehicles, members, invitations, records, sync)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        SharingUiState(
+            configured = app.sharingManager.isSupported,
+            syncEnabled = app.syncManager.state.value.enabled,
+        ),
+    )
+
     fun setCloudSyncEnabled(enabled: Boolean) = viewModelScope.launch {
         app.syncManager.setEnabled(enabled)
     }
@@ -146,6 +178,327 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAppForeground(active: Boolean) {
         app.syncManager.setForeground(active)
+    }
+
+    // Release 3 sharing ------------------------------------------------
+    private fun sharingAccount(): AccountIdentity? =
+        (authSession.value as? AuthSessionState.SignedIn)?.account
+
+    private fun sharingUidForWrite(requireSyncEnabled: Boolean = true): String? {
+        if (!app.sharingManager.isSupported) {
+            toast("Cloud sharing isn't configured in this build.")
+            return null
+        }
+        val sync = app.syncManager.state.value
+        val uid = sync.accountUid
+        if (!sync.configured) {
+            toast("Cloud sharing isn't configured in this build.")
+            return null
+        }
+        if (!sync.signedIn || uid == null) {
+            toast("Sign in with Google and enable cloud sync to use shared vehicles.")
+            return null
+        }
+        if (requireSyncEnabled && !sync.enabled) {
+            toast("Cloud sync is off. Enable it in Account before sharing vehicles.")
+            return null
+        }
+        return uid
+    }
+
+    private fun triggerSharedSync() {
+        app.syncManager.restartForegroundListener()
+        app.syncManager.requestBackgroundSyncIfActive()
+        viewModelScope.launch {
+            if (app.syncManager.state.value.enabled) {
+                runCatching { app.syncManager.syncNow() }
+            }
+        }
+    }
+
+    /** Converts the existing local vehicle into one canonical shared vehicle. */
+    fun shareVehicle(vehicleLocalId: String, vehicleName: String) {
+        val uid = sharingUidForWrite() ?: return
+        val account = sharingAccount()
+        val displayName = account?.displayName?.trim()?.takeIf { it.isNotBlank() }
+            ?: account?.email?.substringBefore('@')?.trim()?.takeIf { it.isNotBlank() }
+            ?: "Owner"
+        viewModelScope.launch {
+            app.sharingManager.shareExistingVehicle(uid, vehicleLocalId, displayName)
+                .onSuccess {
+                    toast("$vehicleName is now shared. Invite members to collaborate.")
+                    triggerSharedSync()
+                }
+                .onFailure {
+                    toast(it.message ?: "Could not share this vehicle. Local data is unchanged.")
+                }
+        }
+    }
+
+    fun createSharingInvitation(
+        vehicleSyncId: String,
+        role: String,
+        email: String,
+        onCreated: (ShareInvite) -> Unit = {},
+    ) {
+        val uid = sharingUidForWrite() ?: return
+        viewModelScope.launch {
+            app.sharingManager.createInvitation(uid, vehicleSyncId, role, email)
+                .onSuccess {
+                    toast("Invitation created. Share it with one person; the link works once.")
+                    onCreated(it)
+                    app.syncManager.requestBackgroundSyncIfActive()
+                }
+                .onFailure { toast(it.message ?: "Could not create an invitation.") }
+        }
+    }
+
+    fun revokeSharingInvitation(vehicleSyncId: String, token: String) {
+        val uid = sharingUidForWrite() ?: return
+        viewModelScope.launch {
+            app.sharingManager.revokeInvitation(uid, vehicleSyncId, token)
+                .onSuccess { toast("Invitation revoked.") }
+                .onFailure { toast(it.message ?: "Could not revoke this invitation.") }
+        }
+    }
+
+    fun refreshSharing(vehicleSyncId: String) {
+        val uid = sharingUidForWrite() ?: return
+        viewModelScope.launch {
+            app.sharingManager.refresh(uid, vehicleSyncId)
+                .onSuccess { toast("Sharing details refreshed.") }
+                .onFailure { toast(it.message ?: "Could not refresh sharing details.") }
+        }
+    }
+
+    fun removeSharingMember(vehicleSyncId: String, memberUid: String, memberName: String) {
+        val uid = sharingUidForWrite() ?: return
+        val name = memberName.trim().ifBlank { "Member" }
+        viewModelScope.launch {
+            app.sharingManager.removeMember(uid, vehicleSyncId, memberUid)
+                .onSuccess {
+                    toast("Removed $name. Their access ends immediately.")
+                    app.syncManager.requestBackgroundSyncIfActive()
+                }
+                .onFailure { toast(it.message ?: "Could not remove this member.") }
+        }
+    }
+
+    fun changeSharingRole(
+        vehicleSyncId: String,
+        memberUid: String,
+        role: String,
+        memberName: String,
+    ) {
+        val uid = sharingUidForWrite() ?: return
+        val name = memberName.trim().ifBlank { "Member" }
+        viewModelScope.launch {
+            app.sharingManager.updateMemberRole(uid, vehicleSyncId, memberUid, role)
+                .onSuccess { toast("$name now has ${role.lowercase()} access.") }
+                .onFailure { toast(it.message ?: "Could not change this member's role.") }
+        }
+    }
+
+    fun transferSharingOwnership(
+        vehicleSyncId: String,
+        newOwnerUid: String,
+        newOwnerName: String,
+    ) {
+        val uid = sharingUidForWrite() ?: return
+        val name = newOwnerName.trim().ifBlank { "New owner" }
+        viewModelScope.launch {
+            app.sharingManager.transferOwnership(uid, vehicleSyncId, newOwnerUid)
+                .onSuccess {
+                    toast("Ownership transferred to $name. You now have editor access.")
+                    triggerSharedSync()
+                }
+                .onFailure { toast(it.message ?: "Could not transfer ownership.") }
+        }
+    }
+
+    fun stopSharing(vehicleSyncId: String, vehicleName: String) {
+        val uid = sharingUidForWrite() ?: return
+        viewModelScope.launch {
+            app.sharingManager.stopSharing(uid, vehicleSyncId)
+                .onSuccess {
+                    toast(
+                        "Sharing stopped. $vehicleName is private again and its records " +
+                            "sync to your personal cloud.",
+                    )
+                    triggerSharedSync()
+                }
+                .onFailure { toast(it.message ?: "Could not stop sharing this vehicle.") }
+        }
+    }
+
+    /** Validates and fetches an invitation for the signed-in account. */
+    suspend fun previewInvitation(raw: String): Result<RemoteInvitation> {
+        val parsed = InvitationCodec.parse(raw)
+            ?: return Result.failure(IllegalStateException("Enter a valid invitation link or code."))
+        if (!app.sharingManager.isSupported) {
+            return Result.failure(
+                IllegalStateException("Cloud sharing isn't configured in this build."),
+            )
+        }
+        val sync = app.syncManager.state.value
+        val uid = sync.accountUid
+        if (!sync.signedIn || uid == null) {
+            return Result.failure(
+                IllegalStateException("Sign in with Google to accept a shared vehicle invitation."),
+            )
+        }
+        if (!sync.enabled) {
+            return Result.failure(
+                IllegalStateException(
+                    "Cloud sync is off. Enable it in Account before accepting this invitation.",
+                ),
+            )
+        }
+        val (vehicleId, token) = parsed
+        return try {
+            val invite = app.sharingManager.previewInvitation(uid, vehicleId, token)
+                .getOrThrow()
+                ?: error("This invitation is no longer available.")
+            when {
+                invite.status == "accepted" ->
+                    error("This invitation has already been used.")
+                invite.status != "pending" ->
+                    error("This invitation was revoked and can no longer be used.")
+                invite.expiresAt <= System.currentTimeMillis() ->
+                    error("This invitation has expired. Ask the owner for a new one.")
+            }
+            val myEmail = sharingAccount()?.email.orEmpty().trim()
+            if (invite.invitedEmail.isNotBlank() && myEmail.isNotEmpty() &&
+                !invite.invitedEmail.equals(myEmail, ignoreCase = true)
+            ) {
+                error("This invitation was sent to a different email address.")
+            }
+            Result.success(invite)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(
+                IllegalStateException(
+                    e.message?.takeIf { it.isNotBlank() } ?: "Could not check this invitation.",
+                    e,
+                ),
+            )
+        }
+    }
+
+    suspend fun acceptInvitation(vehicleId: String, token: String): Result<Unit> {
+        if (!app.sharingManager.isSupported) {
+            val message = "Cloud sharing isn't configured in this build."
+            toast(message)
+            return Result.failure(IllegalStateException(message))
+        }
+        val sync = app.syncManager.state.value
+        val uid = sync.accountUid
+        val account = sharingAccount()
+        if (!sync.signedIn || uid == null || account == null) {
+            val message = "Sign in with Google to accept this invitation."
+            toast(message)
+            return Result.failure(IllegalStateException(message))
+        }
+        if (!sync.enabled) {
+            val message = "Cloud sync is off. Enable it in Account before accepting this invitation."
+            toast(message)
+            return Result.failure(IllegalStateException(message))
+        }
+        val displayName = account.displayName?.trim()?.takeIf { it.isNotBlank() }
+            ?: account.email?.substringBefore('@')?.trim()?.takeIf { it.isNotBlank() }
+            ?: "Member"
+        val result = app.sharingManager.acceptInvitation(
+            uid = uid,
+            vehicleId = vehicleId,
+            token = token,
+            displayName = displayName.take(80),
+            email = account.email.orEmpty(),
+        )
+        result.onSuccess {
+            toast("Invitation accepted. The shared vehicle will appear after sync.")
+            triggerSharedSync()
+        }.onFailure {
+            toast(it.message ?: "Could not accept this invitation. Check your connection and try again.")
+        }
+        return result.map { }
+    }
+
+    // Shared-vehicle write policy guards --------------------------------
+    private fun sharingForVehicle(vehicleLocalId: String): VehicleSharingUi? =
+        sharingState.value.vehicles[vehicleLocalId]
+
+    private fun requireVehicleLogWrite(vehicleLocalId: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        if (sharing.isRevoked) {
+            toast("Access to this shared vehicle ended. Changes on this device are read-only; export a backup before deleting.")
+            return false
+        }
+        if (sharing.isShared && !sharing.canWrite) {
+            toast("Viewer access is read-only. Ask the vehicle owner for editor access.")
+            return false
+        }
+        return true
+    }
+
+    private fun requireVehicleOwnerWrite(vehicleLocalId: String, action: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        if (sharing.isRevoked) {
+            toast("Access to this shared vehicle ended. Changes on this device are read-only.")
+            return false
+        }
+        if (sharing.isShared && !sharing.isOwner) {
+            toast("Only the vehicle owner can $action on a shared vehicle.")
+            return false
+        }
+        return true
+    }
+
+    private fun requireRecordModify(entityType: String, localId: String): Boolean {
+        val state = sharingState.value
+        val meta = state.recordMeta["$entityType:$localId"] ?: return true
+        val sharing = state.vehiclesBySyncId[meta.sharedVehicleSyncId] ?: return true
+        if (sharing.isRevoked) {
+            toast("Access to this shared vehicle ended. Changes on this device are read-only; export a backup before deleting.")
+            return false
+        }
+        if (!sharing.isShared) return true
+        if (!sharing.canWrite) {
+            toast("Viewer access is read-only. Ask the vehicle owner for editor access.")
+            return false
+        }
+        if (!sharing.isOwner && meta.createdBy != state.signedInUid) {
+            toast("Editors can only edit or delete entries they added.")
+            return false
+        }
+        return true
+    }
+
+    fun canModifyUsage(id: String): Boolean = canModifyRecord(SyncEntityTypes.USAGE, id)
+    fun canModifyMaintenance(id: String): Boolean = canModifyRecord(SyncEntityTypes.MAINTENANCE, id)
+    fun canModifyReserve(id: String): Boolean = canModifyRecord(SyncEntityTypes.RESERVE, id)
+    fun canEditVehicleSetup(vehicleLocalId: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        return !sharing.isRevoked && (!sharing.isShared || sharing.isOwner)
+    }
+    fun canWriteVehicleLogs(vehicleLocalId: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        return !sharing.isRevoked && (!sharing.isShared || sharing.canWrite)
+    }
+    fun canDeleteVehicle(vehicleLocalId: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        return !sharing.isShared && !sharing.isRevoked
+    }
+
+    private fun canModifyRecord(entityType: String, localId: String): Boolean {
+        val state = sharingState.value
+        val meta = state.recordMeta["$entityType:$localId"] ?: return true
+        val sharing = state.vehiclesBySyncId[meta.sharedVehicleSyncId] ?: return true
+        if (sharing.isRevoked) return false
+        if (!sharing.isShared) return true
+        if (!sharing.canWrite) return false
+        if (sharing.isOwner) return true
+        return meta.createdBy == state.signedInUid
     }
 
     fun signInWithGoogle(activityContext: Context) {
@@ -478,6 +831,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("Battery rate per kWh is required for battery wear estimation.")
             return false
         }
+        if (!isNew && !requireVehicleOwnerWrite(vehicle.id, "change vehicle setup")) return false
         viewModelScope.launch {
             repo.saveVehicle(vehicle.copy(isSample = false))
             val saved = if (isNew) "Added ${vehicle.name} to the fleet." else "Updated ${vehicle.name}."
@@ -498,6 +852,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setVehicleArchived(id: String, archived: Boolean) {
+        if (!requireVehicleOwnerWrite(id, "archive or restore the vehicle")) return
         viewModelScope.launch {
             repo.setVehicleArchived(id, archived)
             if (archived && filter.value.vehicleId == id) {
@@ -508,12 +863,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteVehicleCascade(id: String, name: String) {
+        val sharing = sharingForVehicle(id)
+        if (sharing?.isShared == true) {
+            toast("Stop sharing $name before deleting it.")
+            return
+        }
+        if (sharing?.isRevoked == true) {
+            toast("Access to this shared vehicle ended. Export a backup before deleting it.")
+            return
+        }
         viewModelScope.launch {
             if (repo.vehicleCount() <= 1) {
                 toast("At least one vehicle must remain in the fleet.")
                 return@launch
             }
-            repo.deleteVehicle(id)
+            runCatching { repo.deleteVehicle(id) }
+                .onFailure {
+                    toast(it.message ?: "Could not delete this vehicle.")
+                    return@launch
+                }
             if (filter.value.vehicleId == id) filter.value = filter.value.copy(vehicleId = "ALL")
             toast("$name and its records were deleted.")
         }
@@ -537,6 +905,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("A matching entry already exists for this vehicle and date. Not saved twice.")
             return false
         }
+        if (!requireVehicleLogWrite(entry.vehicleId)) return false
+        if (!isNew && !requireRecordModify(SyncEntityTypes.USAGE, entry.id)) return false
         viewModelScope.launch {
             val saved = entry.copy(isSample = false, createdAt = if (isNew) System.currentTimeMillis() else entry.createdAt)
             repo.saveUsage(saved)
@@ -594,9 +964,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteUsage(id: String) = viewModelScope.launch {
-        repo.deleteUsage(id)
-        toast("Usage entry deleted.")
+    fun deleteUsage(id: String) {
+        if (!requireRecordModify(SyncEntityTypes.USAGE, id)) return
+        viewModelScope.launch {
+            repo.deleteUsage(id)
+            toast("Usage entry deleted.")
+        }
     }
 
     // Reserve readings ---------------------------------------------------
@@ -633,6 +1006,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("A reserve reading for this vehicle, date and odometer already exists.")
             return false
         }
+        if (!requireVehicleLogWrite(event.vehicleId)) return false
+        if (current.reserveEvents.any { it.id == event.id } &&
+            !requireRecordModify(SyncEntityTypes.RESERVE, event.id)
+        ) return false
         viewModelScope.launch {
             repo.saveReserveEvent(event.copy(isSample = false, createdAt = System.currentTimeMillis()))
             toast("Reserve reading saved for ${vehicle.name}.")
@@ -640,9 +1017,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return true
     }
 
-    fun deleteReserveEvent(id: String, vehicleName: String) = viewModelScope.launch {
-        repo.deleteReserveEvent(id)
-        toast("Reserve reading removed for $vehicleName.")
+    fun deleteReserveEvent(id: String, vehicleName: String) {
+        if (!requireRecordModify(SyncEntityTypes.RESERVE, id)) return
+        viewModelScope.launch {
+            repo.deleteReserveEvent(id)
+            toast("Reserve reading removed for $vehicleName.")
+        }
     }
 
     // Usage import -------------------------------------------------------
@@ -671,6 +1051,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("Nothing to import — no valid rows.")
             return
         }
+        // Import is a bulk write path: apply the same per-vehicle policy as
+        // manual entry so a viewer or revoked member cannot bypass the UI.
+        val blocked = entries.map { it.vehicleId }.distinct().filterNot(::canWriteVehicleLogs)
+        if (blocked.isNotEmpty()) {
+            toast(
+                if (blocked.size == 1 && sharingForVehicle(blocked.first())?.isRevoked == true) {
+                    "Access to that shared vehicle ended. Imported rows were not saved."
+                } else {
+                    "Import includes vehicles you cannot add entries to. Ask the owner for editor access."
+                },
+            )
+            return
+        }
         val skipped = preview.totalCount - entries.size
         viewModelScope.launch {
             repo.appendUsage(entries)
@@ -687,6 +1080,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Maintenance -------------------------------------------------------
     fun saveMaintenance(entry: MaintenanceEntry, isNew: Boolean) {
+        if (!requireVehicleLogWrite(entry.vehicleId)) return
+        if (!isNew && !requireRecordModify(SyncEntityTypes.MAINTENANCE, entry.id)) return
         viewModelScope.launch {
             repo.saveMaintenance(
                 entry.copy(isSample = false, createdAt = if (isNew) System.currentTimeMillis() else entry.createdAt),
@@ -695,19 +1090,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteMaintenance(id: String) = viewModelScope.launch {
-        repo.deleteMaintenance(id)
-        toast("Maintenance record deleted.")
+    fun deleteMaintenance(id: String) {
+        if (!requireRecordModify(SyncEntityTypes.MAINTENANCE, id)) return
+        viewModelScope.launch {
+            repo.deleteMaintenance(id)
+            toast("Maintenance record deleted.")
+        }
     }
 
-    fun saveMaintenanceSchedule(schedule: MaintenanceSchedule) = viewModelScope.launch {
-        repo.saveMaintenanceSchedule(schedule)
-        toast("Service schedule saved for this vehicle.")
+    fun saveMaintenanceSchedule(schedule: MaintenanceSchedule) {
+        if (!requireVehicleOwnerWrite(schedule.vehicleId, "change the service schedule")) return
+        viewModelScope.launch {
+            repo.saveMaintenanceSchedule(schedule)
+            toast("Service schedule saved for this vehicle.")
+        }
     }
 
-    fun deleteMaintenanceSchedule(vehicleId: String) = viewModelScope.launch {
-        repo.deleteMaintenanceSchedule(vehicleId)
-        toast("Using the reference service interval again.")
+    fun deleteMaintenanceSchedule(vehicleId: String) {
+        if (!requireVehicleOwnerWrite(vehicleId, "change the service schedule")) return
+        viewModelScope.launch {
+            repo.deleteMaintenanceSchedule(vehicleId)
+            toast("Using the reference service interval again.")
+        }
     }
 
     // Prices ------------------------------------------------------------
@@ -722,20 +1126,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Calibration -------------------------------------------------------
-    fun saveCalibration(point: CalibrationPoint) = viewModelScope.launch {
-        repo.saveCalibration(
-            point.copy(isSample = false, recordedAt = System.currentTimeMillis()),
-        )
-        toast("Calibration point saved.")
+    fun saveCalibration(point: CalibrationPoint) {
+        if (!requireVehicleOwnerWrite(point.vehicleId, "change calibration points")) return
+        viewModelScope.launch {
+            repo.saveCalibration(
+                point.copy(isSample = false, recordedAt = System.currentTimeMillis()),
+            )
+            toast("Calibration point saved.")
+        }
     }
 
-    fun deleteCalibration(id: String) = viewModelScope.launch {
-        repo.deleteCalibration(id)
-        toast("Calibration point removed.")
+    fun deleteCalibration(id: String) {
+        val vehicleId = rawState.value?.calibration?.firstOrNull { it.id == id }?.vehicleId
+        if (vehicleId != null && !requireVehicleOwnerWrite(vehicleId, "change calibration points")) return
+        viewModelScope.launch {
+            repo.deleteCalibration(id)
+            toast("Calibration point removed.")
+        }
     }
 
     /** Replaces the selected vehicle's curve with a standard template. */
-    fun applyCalibrationTemplate(vehicleId: String, points: List<CalibrationPoint>) =
+    fun applyCalibrationTemplate(vehicleId: String, points: List<CalibrationPoint>) {
+        if (!requireVehicleOwnerWrite(vehicleId, "change calibration points")) return
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             repo.replaceCalibration(
@@ -744,9 +1156,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             toast("Applied the ${points.size}-point template to ${vehicleName(vehicleId)}.")
         }
+    }
 
     /** Replaces the selected vehicle's curve with a pasted/imported curve. */
-    fun importCalibrationCurve(vehicleId: String, points: List<CalibrationPoint>) =
+    fun importCalibrationCurve(vehicleId: String, points: List<CalibrationPoint>) {
+        if (!requireVehicleOwnerWrite(vehicleId, "change calibration points")) return
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             repo.replaceCalibration(
@@ -755,10 +1169,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             toast("Imported ${points.size} calibration points for ${vehicleName(vehicleId)}.")
         }
+    }
 
-    fun clearCalibrationCurve(vehicleId: String) = viewModelScope.launch {
-        repo.clearCalibration(vehicleId)
-        toast("Calibration curve cleared for ${vehicleName(vehicleId)}.")
+    fun clearCalibrationCurve(vehicleId: String) {
+        if (!requireVehicleOwnerWrite(vehicleId, "change calibration points")) return
+        viewModelScope.launch {
+            repo.clearCalibration(vehicleId)
+            toast("Calibration curve cleared for ${vehicleName(vehicleId)}.")
+        }
     }
 
     private fun vehicleName(vehicleId: String): String =
@@ -808,26 +1226,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return parsed
     }
 
-    fun confirmImport(payload: BackupPayload) = viewModelScope.launch {
-        runCatching {
-            repo.restoreAll(
-                vehicles = payload.vehicles,
-                usage = payload.usage,
-                maintenance = payload.maintenance,
-                prices = payload.prices,
-                calibration = payload.calibration,
-                reserveEvents = payload.reserveEvents,
-                maintenanceSchedules = payload.maintenanceSchedules,
-                settings = payload.settings,
-                syncRecords = payload.syncRecords,
+    fun confirmImport(payload: BackupPayload) {
+        // Restoring replaces every local table (including shared-vehicle rows),
+        // so it must not run while sharing metadata still governs this device.
+        val activeSharing = sharingState.value.vehicles.values.any { it.isShared || it.isRevoked }
+        if (activeSharing) {
+            toast(
+                "Restoring a backup isn't available while a shared vehicle is on this device. " +
+                    "Stop sharing first so shared history isn't overwritten.",
             )
-        }.onSuccess {
-            _lastImportPreview.value = null
-            filter.value = filter.value.copy(vehicleId = "ALL")
-            toast("Backup restored: ${payload.vehicles.size} vehicles, ${payload.usage.size} usage entries.")
-        }.onFailure {
-            DiagnosticsLogger.logError("BackupRestore", it)
-            toast("Restore failed: ${it.message ?: "unknown error"}")
+            return
+        }
+        viewModelScope.launch {
+            runCatching {
+                repo.restoreAll(
+                    vehicles = payload.vehicles,
+                    usage = payload.usage,
+                    maintenance = payload.maintenance,
+                    prices = payload.prices,
+                    calibration = payload.calibration,
+                    reserveEvents = payload.reserveEvents,
+                    maintenanceSchedules = payload.maintenanceSchedules,
+                    settings = payload.settings,
+                    syncRecords = payload.syncRecords,
+                )
+            }.onSuccess {
+                _lastImportPreview.value = null
+                filter.value = filter.value.copy(vehicleId = "ALL")
+                toast("Backup restored: ${payload.vehicles.size} vehicles, ${payload.usage.size} usage entries.")
+            }.onFailure {
+                DiagnosticsLogger.logError("BackupRestore", it)
+                toast("Restore failed: ${it.message ?: "unknown error"}")
+            }
         }
     }
 
@@ -875,4 +1305,148 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             .maxByOrNull { it.date }
     }
+}
+
+/**
+ * Pure projection of shared-vehicle metadata for the UI. Attribution labels
+ * use cached display names only; unknown actors fall back safely and raw UIDs
+ * or invitation tokens never become labels.
+ */
+private fun buildSharingState(
+    sharedVehicles: List<SharedVehicleEntity>,
+    members: List<SharedMemberEntity>,
+    invitations: List<SharedInvitationEntity>,
+    records: List<SyncRecord>,
+    sync: SyncUiState,
+): SharingUiState {
+    val currentUid = sync.accountUid
+    // Shared metadata is per member account. Keep rows for other accounts and
+    // guests out of the UI even before a cloud refresh.
+    val visibleVehicles = if (currentUid == null) {
+        emptyList()
+    } else {
+        sharedVehicles.filter { it.memberUid == currentUid }
+    }
+    val visibleIds = visibleVehicles.map { it.vehicleSyncId }.toSet()
+    val visibleMembers = members.filter { it.vehicleSyncId in visibleIds }
+    val visibleInvitations = invitations.filter { it.vehicleSyncId in visibleIds }
+    val membersByVehicle = visibleMembers.groupBy { it.vehicleSyncId }
+    val invitationsByVehicle = visibleInvitations.groupBy { it.vehicleSyncId }
+    // The stable sync ID survives stopping/re-sharing, so an owner's stopped
+    // metadata still resolves its local vehicle row and explains the state.
+    val vehicleRecordBySyncId = records.asSequence()
+        .filter {
+            it.entityType == SyncEntityTypes.VEHICLE &&
+                !it.deleted &&
+                currentUid != null &&
+                it.ownerUid == currentUid
+        }
+        .associateBy { it.syncId }
+
+    val vehiclesByLocal = linkedMapOf<String, VehicleSharingUi>()
+    val vehiclesBySync = linkedMapOf<String, VehicleSharingUi>()
+    for (sv in visibleVehicles) {
+        val vehicleRecord = vehicleRecordBySyncId[sv.vehicleSyncId] ?: continue
+        val vehicleMembers = membersByVehicle[sv.vehicleSyncId].orEmpty().filter { it.active }
+        val vehicleInvitations = invitationsByVehicle[sv.vehicleSyncId].orEmpty()
+        val ownRecords = records.filter {
+            it.sharedVehicleId == sv.vehicleSyncId && it.ownerUid == sv.memberUid
+        }
+        val failed = ownRecords.count { it.syncState == SyncStates.FAILED }
+        val pending = ownRecords.count { it.syncState == SyncStates.PENDING }
+        val lastError = ownRecords.asSequence()
+            .filter { it.syncState == SyncStates.FAILED && !it.lastError.isNullOrBlank() }
+            .mapNotNull { it.lastError }
+            .lastOrNull()
+            ?: sv.lastError
+        val ui = VehicleSharingUi(
+            vehicleLocalId = vehicleRecord.localId,
+            vehicleSyncId = sv.vehicleSyncId,
+            ownerUid = sv.ownerUid,
+            ownerDisplayName = sv.ownerDisplayName,
+            role = sv.role,
+            status = sv.status,
+            sharingActive = sv.sharingActive,
+            members = vehicleMembers.sortedWith(
+                compareBy(
+                    { it.uid != sv.ownerUid },
+                    {
+                        when (it.role) {
+                            SharedRoles.OWNER -> 0
+                            SharedRoles.EDITOR -> 1
+                            else -> 2
+                        }
+                    },
+                    { it.displayName.lowercase() },
+                ),
+            ),
+            invitations = vehicleInvitations.sortedByDescending { it.createdAt },
+            pendingCount = pending,
+            failedCount = failed,
+            lastError = lastError,
+        )
+        vehiclesByLocal[vehicleRecord.localId] = ui
+        vehiclesBySync[sv.vehicleSyncId] = ui
+    }
+
+    val namesByVehicle = linkedMapOf<String, MutableMap<String, String>>()
+    for (sv in visibleVehicles) {
+        val names = namesByVehicle.getOrPut(sv.vehicleSyncId) { linkedMapOf() }
+        if (sv.ownerUid.isNotBlank() && sv.ownerDisplayName.isNotBlank()) {
+            names[sv.ownerUid] = sv.ownerDisplayName.trim().take(80)
+        }
+        for (member in membersByVehicle[sv.vehicleSyncId].orEmpty()) {
+            if (member.uid.isNotBlank() && member.displayName.isNotBlank()) {
+                names[member.uid] = member.displayName.trim().take(80)
+            }
+        }
+    }
+
+    val usageAttribution = linkedMapOf<String, RecordAttribution>()
+    val maintenanceAttribution = linkedMapOf<String, RecordAttribution>()
+    val recordMeta = linkedMapOf<String, SharedRecordMeta>()
+    for (record in records) {
+        val sharedId = record.sharedVehicleId ?: continue
+        if (record.deleted) continue
+        if (sharedId !in visibleIds) continue
+        if (currentUid == null || record.ownerUid != currentUid) continue
+        recordMeta["${record.entityType}:${record.localId}"] = SharedRecordMeta(
+            sharedVehicleSyncId = sharedId,
+            createdBy = record.createdBy,
+            lastModifiedBy = record.lastModifiedBy,
+        )
+        when (record.entityType) {
+            SyncEntityTypes.USAGE -> {
+                usageAttribution[record.localId] = RecordAttribution(
+                    SharedAttribution.rowLabel(
+                        record.createdBy,
+                        record.lastModifiedBy,
+                        currentUid,
+                        namesByVehicle[sharedId].orEmpty(),
+                    ),
+                )
+            }
+            SyncEntityTypes.MAINTENANCE -> {
+                maintenanceAttribution[record.localId] = RecordAttribution(
+                    SharedAttribution.rowLabel(
+                        record.createdBy,
+                        record.lastModifiedBy,
+                        currentUid,
+                        namesByVehicle[sharedId].orEmpty(),
+                    ),
+                )
+            }
+        }
+    }
+
+    return SharingUiState(
+        configured = sync.configured,
+        signedInUid = currentUid,
+        syncEnabled = sync.enabled,
+        vehicles = vehiclesByLocal,
+        vehiclesBySyncId = vehiclesBySync,
+        usageAttribution = usageAttribution,
+        maintenanceAttribution = maintenanceAttribution,
+        recordMeta = recordMeta,
+    )
 }

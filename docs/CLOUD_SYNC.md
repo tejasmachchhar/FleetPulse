@@ -5,10 +5,14 @@ FleetPulse's optional personal Firebase Cloud Firestore synchronization. It
 covers the cloud data model, Room mapping, sync flow, offline queue, conflict
 policies, account isolation, deletions/restore, Security Rules, schema
 migration, performance/cost expectations, and what remains to be configured in
-a real Firebase project.
+a real Firebase project. **Release 3 multi-user vehicle sharing** adds the
+separate `/sharedVehicles/{vehicleId}` tree, invitation/member/role rules, and
+shared sync routing documented in [SHARING.md](SHARING.md); the personal paths
+below remain per-account and unchanged.
 
 Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
-[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [FIREBASE_SETUP.md](FIREBASE_SETUP.md) ·
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [SHARING.md](SHARING.md) ·
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md) ·
 [PRIVACY.md](../PRIVACY.md) · [SECURITY.md](../SECURITY.md) ·
 [VERIFICATION.md](VERIFICATION.md).
 
@@ -23,8 +27,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 - **Local saves never wait on the network.** Entity write + pending metadata
   are committed in one Room transaction; background work is scheduled
   separately and coalesced by WorkManager.
-- **Only personal data is synchronised.** No multi-user vehicle sharing, no
-  shared garages, no email/password sign-in.
+- **This personal path syncs only the signed-in account's own data.**
+  Release 3 shared vehicles use the separate canonical
+  `/sharedVehicles/{vehicleId}/...` paths and rules described in
+  [SHARING.md](SHARING.md); they are never copied to another member's personal
+  path.
 - **Bundled reference data is excluded.** The vehicle reference database and
   `isSample` demo rows are never uploaded. `app_meta` is local-only.
 - **No fabricated Firebase configuration.** Real cloud execution requires the
@@ -375,9 +382,10 @@ newer cloud revision.
 
 - Backup JSON format is **v8** (`BackupManager.VERSION = 8`), adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
-  timestamps/authors, schema version, remote revision, base payload JSON, and
-  payload hash. Tombstones are not exported. The reader still accepts v1–v8 and
-  legacy v4 web-state; missing `syncRecords` is valid and yields empty metadata.
+  timestamps/authors, schema version, remote revision, base payload JSON,
+  payload hash, and (Release 3) optional `sharedVehicleId`. Tombstones are not
+  exported. The reader still accepts v1–v8 and legacy v4 web-state; missing
+  `syncRecords` is valid and yields empty metadata.
 - Duplicate or malformed sync metadata in a backup is ignored safely.
 - Restore (`FleetRepository.restoreAll` + `SyncRestorePlanner`) runs in one
   Room transaction:
@@ -394,6 +402,9 @@ newer cloud revision.
     is never queued for upload by the currently active account.
   - Supplied sync IDs are reserved against tombstones to avoid deleting a
     document the restore is keeping.
+  - Release 3: restore is blocked locally while any active or revoked shared
+    vehicle exists on the device, because restore replaces shared mirror rows
+    and sync metadata. Stop sharing/export first; see [SHARING.md](SHARING.md).
 - After restoring a backup on a signed-in device, sync reconciles restored
   records idempotently with cloud revisions; conflicts follow the policies in
   Section 5. Backups exported while Account B is signed in exclude Account A's
@@ -438,14 +449,21 @@ data is removed immediately. Export a JSON backup before destructive operations.
 - Direct hard `delete` is owner-only and exists for the explicit
   account-deletion cleaner; normal record deletion uses tombstones.
 - No permissive test-mode/public rules remain in `firestore.rules`.
+- **Release 3 sharing paths** (`/sharedVehicles/{vehicleId}` and its
+  `members`, `invitations`, `auditLog`, and shared child collections) are also
+  default-deny and member/role/invitation/attribution/revision validated. See
+  [SHARING.md](SHARING.md) §7 for the complete shared rule model.
 
 Rules are tested against the local Firestore emulator by
-[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (11 tests:
-static rule audit, unauthenticated denial, cross-account denial, unknown
-paths/IDs, valid document acceptance per collection, envelope/payload
-validation, revision/immutability updates, tombstones/settings exception, and
-owner hard delete). See [`firestore-tests/README.md`](../firestore-tests/README.md)
-for the exact commands. The suite does not require credentials or
+[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (22 tests:
+11 Release 2 personal-sync tests — static rule audit, unauthenticated denial,
+cross-account denial, unknown paths/IDs, valid document acceptance per
+collection, envelope/payload validation, revision/immutability updates,
+tombstones/settings exception, and owner hard delete — plus 11 Release 3 shared
+tests covering membership, invitations, roles, cross-vehicle denial, atomic
+transfer, stop sharing, audit log, and collection-group privacy). See
+[`firestore-tests/README.md`](../firestore-tests/README.md) for the exact
+commands. The suite does not require credentials or
 `google-services.json`; it proves the rules file only and does not replace
 deployment to the user's real project.
 
@@ -470,6 +488,9 @@ Exported schema:
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/9.json`. Instrumented
 tests (`MigrationTest`) cover v7→v8, v6→v8, v8→v9 backfill/sample exclusion/
 fixed settings, and v7→v9 chain validation against exported schemas.
+Release 3 adds `MIGRATION_9_10` (`sync_records.sharedVehicleId` + sharing
+tables), validated against exported `10.json`; see
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
 
@@ -511,10 +532,13 @@ Design keeps Firestore reads/writes incremental and bounded:
   decisions, sign-out, switching, deletion detach, disable, failure/retry,
   pending count), `SyncRestorePlannerTest` (6), `SyncEntityMapperTest` (5),
   `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (3).
-- Rules: 11 emulator tests in `firestore-tests/rules.test.js` via
-  `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1.
-- Instrumented: `MigrationTest` (4 tests) requires a connected device/emulator
-  and is not part of `scripts/verify.sh` or CI.
+- Release 3 sharing adds `SharingTest` (22 JVM tests with cloud/local doubles);
+  see [SHARING.md](SHARING.md) §10.
+- Rules: 22 emulator tests in `firestore-tests/rules.test.js` (11 Release 2 +
+  11 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
+  `firebase-tools` 13.35.1.
+- Instrumented: `MigrationTest` (5 tests) requires a connected device/emulator
+  and is not part of `scripts/verify.sh` or CI; latest run 5/5 on the POCO F5.
 - Full build/verification results for this change are recorded in
   [VERIFICATION.md](VERIFICATION.md) and the task ledger.
 
@@ -535,8 +559,11 @@ Known limitations:
   readable at OS level; UI visibility filtering hides another account's owned
   rows but is not encryption/per-account storage. The singleton `settings` row
   is shared device-level configuration.
-- No multi-user vehicle sharing or shared-fleet roles; sync is personal to one
-  UID only.
+- Release 3 multi-user sharing exists for opted-in configured builds and uses
+  `/sharedVehicles/...`; real cross-device sharing/invitation deployment remains
+  unverified here (no Firebase config). See [SHARING.md](SHARING.md). Personal
+  `priceHistory`/`settings` remain private to each account even for shared
+  vehicles.
 - Tombstones are retained indefinitely as identity reservations; there is no
   in-app cloud-trash restore/retention UI. JSON backup/restore is the recovery
   mechanism.

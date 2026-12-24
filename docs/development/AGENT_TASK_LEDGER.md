@@ -55,6 +55,55 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261223-SHARE-01 — Release 3 multi-user vehicle sharing
+- **Agent/session:** OpenCode Mobile session (Release 3 implementation)
+- **Status:** In progress
+- **Started:** 2026-12-23 (UTC)
+- **Branch:** `main`
+- **Files in scope:**
+  - New: `app/src/main/java/com/fleetpulse/app/data/db/SharingEntities.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/sync/SharingModels.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/sync/SharingStore.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/sync/SharingManager.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/SharingUiModels.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/SharingDialogs.kt`,
+    `app/src/test/java/com/fleetpulse/app/data/sync/SharingTest.kt`,
+    `docs/SHARING.md`, `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/10.json`
+  - Modified: `app/src/main/java/com/fleetpulse/app/data/sync/*`,
+    `app/src/main/java/com/fleetpulse/app/data/cloud/FirestoreSyncGateway.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/db/FleetDatabase.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/db/SyncEntities.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/repo/FleetRepository.kt`,
+    `app/src/main/java/com/fleetpulse/app/data/backup/BackupManager.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt`,
+    `app/src/main/java/com/fleetpulse/app/MainActivity.kt`,
+    `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/UsageLogScreen.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/MaintenanceScreen.kt`,
+    `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`,
+    `app/src/main/AndroidManifest.xml`, `firestore.rules`,
+    `firestore.indexes.json`, `firestore-tests/rules.test.js`,
+    `firestore-tests/README.md`,
+    `app/src/test/java/com/fleetpulse/app/data/sync/TestSyncDoubles.kt`,
+    `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`,
+    docs (`CLOUD_SYNC`, `ARCHITECTURE`, `DATABASE_SCHEMA`, `FEATURE_REGISTRY`,
+    `CODEBASE_INDEX`, `VERIFICATION`, `FIREBASE_SETUP`, `USER_GUIDE`,
+    `SECURITY`, `PRIVACY`, `CHANGELOG`, `README`, `DECISION_LOG`,
+    `DOCUMENTATION_MAP`, ledger)
+- **Objective:** implement Release 3 multi-user vehicle sharing and
+  collaborative logging on top of Release 2 sync with server-enforced
+  Firestore rules, invitation tokens, roles, attribution, offline/revocation
+  behavior, Room v10 migration and tests.
+- **Depends on:** Release 1 (`443c176`) and Release 2 (`0f27b82`).
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** rules-only membership enforcement (no Cloud
+  Functions); real Firebase multi-account runtime testing remains gated on
+  `app/google-services.json`; sharing UI is added to existing vehicle
+  cards/editor because there is no separate vehicle profile screen.
+
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)

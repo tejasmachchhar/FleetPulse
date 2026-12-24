@@ -23,8 +23,10 @@ import com.fleetpulse.app.data.prefs.AppPreferences
 import com.fleetpulse.app.data.repo.FleetRepository
 import com.fleetpulse.app.data.sync.CloudSyncGateway
 import com.fleetpulse.app.data.sync.PreferencesSyncSettings
+import com.fleetpulse.app.data.sync.RoomSharingStore
 import com.fleetpulse.app.data.sync.RoomSyncLocalStore
 import com.fleetpulse.app.data.sync.RoomSyncWriteHook
+import com.fleetpulse.app.data.sync.SharingManager
 import com.fleetpulse.app.data.sync.SyncEngine
 import com.fleetpulse.app.data.sync.SyncManager
 import com.fleetpulse.app.data.sync.SyncScheduler
@@ -52,6 +54,10 @@ class FleetPulseApp : Application() {
         private set
     lateinit var syncManager: SyncManager
         private set
+    lateinit var sharingStore: RoomSharingStore
+        private set
+    lateinit var sharingManager: SharingManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -66,6 +72,7 @@ class FleetPulseApp : Application() {
                 FleetDatabase.MIGRATION_6_7,
                 FleetDatabase.MIGRATION_7_8,
                 FleetDatabase.MIGRATION_8_9,
+                FleetDatabase.MIGRATION_9_10,
             )
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
@@ -73,6 +80,12 @@ class FleetPulseApp : Application() {
         val syncSettings = PreferencesSyncSettings(this)
         val syncSession = SyncSession()
         val syncStore = RoomSyncLocalStore(database)
+        sharingStore = RoomSharingStore(
+            vehicleDao = database.sharedVehicleDao(),
+            memberDao = database.sharedMemberDao(),
+            invitationDao = database.sharedInvitationDao(),
+            cursorDao = database.sharedSyncCursorDao(),
+        )
         repository = FleetRepository(
             db = database,
             syncHook = RoomSyncWriteHook(
@@ -96,10 +109,18 @@ class FleetPulseApp : Application() {
                     gateway = it,
                     settings = syncSettings,
                     deviceId = deviceId(),
+                    sharingStore = sharingStore,
                 )
             },
+            sharingStore = sharingStore,
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             scheduleBackground = { SyncScheduler.scheduleImmediate(this) },
+        )
+        sharingManager = SharingManager(
+            gateway = gateway,
+            syncStore = syncStore,
+            sharingStore = sharingStore,
+            deviceId = deviceId(),
         )
         authRepository = buildAuthRepository(firebase, gateway)
         syncManager.start(authRepository.session)

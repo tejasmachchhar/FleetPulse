@@ -26,6 +26,7 @@ data class LocalSyncRecord(
     val payloadHash: String?,
     val lastError: String?,
     val payloadJson: String?,
+    val sharedVehicleId: String? = null,
 ) {
     fun toSyncRecord(): SyncRecord = SyncRecord(
         syncId = syncId,
@@ -44,6 +45,7 @@ data class LocalSyncRecord(
         basePayloadJson = basePayloadJson,
         payloadHash = payloadHash,
         lastError = lastError,
+        sharedVehicleId = sharedVehicleId,
     )
 }
 

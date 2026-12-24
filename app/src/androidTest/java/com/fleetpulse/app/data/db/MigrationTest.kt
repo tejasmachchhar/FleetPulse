@@ -228,6 +228,70 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate9To10_preservesPersonalDataAndAddsSharingTables() {
+        helper.createDatabase(TEST_DB, 9).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample)
+                VALUES ('V1', 'Bike', 'Bike', 'Petrol', 'two_wheeler', 'motorcycle',
+                    'distance_km', '', '', 1000, '#2563EB', '', 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType, energyAdded,
+                    remarks, isSample, createdAt)
+                VALUES ('U1', '2026-01-10', 'V1', 1100, 'Full tank', 10, '', 0, 555)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO sync_records (syncId, entityType, localId, ownerUid, createdAt,
+                    updatedAt, createdBy, lastModifiedBy, syncState, deleted, deletedAt,
+                    schemaVersion, remoteRevision, basePayloadJson, payloadHash, lastError)
+                VALUES ('abcdef0123456789abcdef0123456789', 'vehicles', 'V1', 'user1', 100, 200,
+                    'user1', 'user1', 'SYNCED', 0, NULL, 1, 3, '{"name":"Bike"}', 'hash-1', NULL)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 10, true, FleetDatabase.MIGRATION_9_10).use { db ->
+            db.query(
+                "SELECT ownerUid, syncState, remoteRevision, payloadHash, sharedVehicleId " +
+                    "FROM sync_records WHERE syncId = 'abcdef0123456789abcdef0123456789'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("user1", cursor.getString(0))
+                assertEquals("SYNCED", cursor.getString(1))
+                assertEquals(3L, cursor.getLong(2))
+                assertEquals("hash-1", cursor.getString(3))
+                assertTrue(cursor.isNull(4))
+            }
+            db.query("SELECT name FROM vehicles WHERE id = 'V1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Bike", cursor.getString(0))
+            }
+            db.query("SELECT id FROM usage_entries WHERE id = 'U1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("U1", cursor.getString(0))
+            }
+            for (table in listOf(
+                "shared_vehicles",
+                "shared_members",
+                "shared_invitations",
+                "shared_sync_cursors",
+            )) {
+                db.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals(0, cursor.getInt(0))
+                }
+            }
+        }
+    }
+
+    @Test
     fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
         helper.createDatabase(TEST_DB, 7).use { db ->
             db.execSQL(

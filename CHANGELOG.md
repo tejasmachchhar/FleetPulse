@@ -8,6 +8,66 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Multi-user vehicle sharing & collaborative logging (Release 3, current `main`)
+
+- **One canonical shared vehicle per fleet.** An owner shares an existing
+  vehicle under a stable shared identity at `/sharedVehicles/{vehicleId}`;
+  members receive the same vehicle ID and shared history instead of a copied
+  cloud vehicle. Sharing an existing synced vehicle moves/copies the canonical
+  root and non-deleted shared children (usage/charging/fuel/ride-only,
+  maintenance, schedules, calibration, reserves) with the same `syncId`s and
+  replaces the owner's old `/users/{uid}` copies to avoid duplication; failures
+  leave the private vehicle/local data untouched. Private tariffs and settings
+  are never shared.
+- **Roles enforced server-side.** Owner (full control, manage members/roles,
+  schedule/calibration/vehicle config, invite/revoke, atomic ownership
+  transfer, owner-confirmed stop sharing), Editor (add shared entries and
+  edit/delete only own records via tombstones), Viewer (read-only). UI/ViewModel
+  guard actions and explain restrictions, while Firestore Rules enforce
+  membership/roles/revisions/immutable attribution/cross-vehicle bindings and
+  immediate access loss after removal/revocation/stop sharing.
+- **Practical invitation flow.** 256-bit unpredictable single-use tokens as
+  invitation document IDs with 7-day expiry; shareable link
+  `fleetpulse://invite?v={vehicleId}&t={token}`, manual code
+  `{vehicleId}:{token}`, Android share sheet, and manifest deep-link handling
+  (no deprecated Firebase Dynamic Links). Optional email is an acceptance
+  match only; email-free invitations work for existing/new Google accounts.
+  Preview/accept require signed-in cloud connectivity and explain offline
+  limits; expired/revoked/accepted tokens and duplicate memberships are
+  rejected; accepting consumes the token atomically and creates only the
+  invitee's membership.
+- **Shared logging, attribution and audit.** Room-first saves with
+  `sync_records.sharedVehicleId` route to shared collections through the
+  existing sync engine, retaining formulas/calculations and offline pending
+  queue/retry/idempotency. Immutable creator/timestamps plus last-modified
+  attribution drive safe “Added by …” labels (fallback member labels, never raw
+  UIDs/tokens). Append-only `/sharedVehicles/{vehicleId}/auditLog` records
+  share/stop/invite/member/role/ownership changes and shared record
+  updates/deletes.
+- **Offline/revocation and lifecycle safeguards.** Removed/revoked members'
+  pending local records are preserved as `FAILED` with an explanation and never
+  uploaded under another account; local shared-vehicle deletion and backup
+  restore are blocked while active/revoked shared vehicles exist to protect
+  history/audit. Targeted foreground listeners + debounced incremental sync +
+  Room updates refresh shared data without polling. Owner-confirmed atomic
+  ownership transfer updates root and both membership roles in one transaction;
+  stop sharing disables access, clears members/invitations, and returns owner
+  records to personal sync.
+- **Schema v10 + rules/indexes/tests.** Additive `MIGRATION_9_10` adds nullable
+  `sync_records.sharedVehicleId` (indexed) and four local-only sharing mirror
+  tables (`shared_vehicles`, `shared_members`, `shared_invitations`,
+  `shared_sync_cursors`) without changing existing rows; backup remains v8 with
+  optional `sharedVehicleId`. `firestore.rules` adds shared member/role/token/
+  audit enforcement and `firestore.indexes.json` adds the collection-group
+  `members.uid` index. Added 22 JVM sharing tests (`SharingTest`), 11 shared
+  rules-emulator tests (22/22 total), and the v9→v10 instrumented migration
+  test (5/5 total on POCO F5). `./scripts/verify.sh` green: **406 JVM tests in
+  43 files**, lint 0 errors, debug APK; guest-only device smoke opened Vehicles →
+  Join shared dialog with no crash/ANR. Real multi-account/multi-device
+  Firebase runtime and rules/index deployment remain unverified because
+  `app/google-services.json` is absent; see [docs/SHARING.md](docs/SHARING.md)
+  and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+
 ### Personal cloud sync, schema v9 & backup v8 (Release 2, current `main`)
 
 - **Optional personal Firestore synchronization.** In builds with
@@ -79,7 +139,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   ignored, so real Google sign-in, multi-device sync, conflict handling,
   account-deletion cleanup, and rules deployment have not been runtime-verified.
   Follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md); full design in
-  [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md). No multi-user vehicle sharing.
+  [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md). Multi-user sharing arrived separately
+  in Release 3 ([docs/SHARING.md](docs/SHARING.md)).
 
 ### Optional account foundation & Google sign-in (Release 1, current `main`)
 

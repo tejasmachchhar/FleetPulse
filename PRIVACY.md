@@ -10,6 +10,7 @@ FleetPulse is an offline-first Android application. This policy describes what t
 - Vehicle, usage, maintenance, tariff, calibration, settings, and backup data stay primarily in the app's private local storage, whether or not you sign in. Room remains the local source of truth.
 - If you choose **Sign in with Google**, Google and Firebase Authentication process your Google account identity. FleetPulse uses only your Firebase UID, display name, and email to show the signed-in account; it never sees or stores your Google password, and its own code does not log authentication tokens.
 - If you are signed in to a configured build, keep cloud sync enabled, and confirm the initial upload/download/merge decision, FleetPulse uploads selected personal records (vehicles, usage/charging/fuel entries, maintenance records/schedules, tariffs, calibration points, reserve readings, and settings) to Cloud Firestore under `/users/{your UID}/...`. Bundled vehicle reference data, sample demo rows, local diagnostics, backups/CSV files, and account tokens are never uploaded. Restrictive owner-only Security Rules protect the data.
+- If you explicitly share a vehicle (Release 3), that vehicle's configuration, shared usage/fuel/charging/ride-only, maintenance, expense/history, schedules, calibration points and reserve events are stored under `/sharedVehicles/{vehicleId}/...` and visible to its owner and accepted members, with immutable creator/timestamps, last-modifier attribution, member/invitation metadata (including optional invited email if you enter one), and an append-only audit trail of sharing and record changes. Account-level tariffs/settings, other personal vehicles, and backups are never shared. You can revoke invitations/remove members, transfer ownership, or stop sharing in the app.
 - Apart from optional Google sign-in and personal Firestore sync when you enable them in a configured build, FleetPulse's network uses are an optional, anonymous download of vehicle-reference database files and an optional check for the latest stable app release, both from this project's public GitHub repository.
 - Backups and CSV exports leave the app only when **you** choose a destination through Android's system file picker.
 - Feedback reports are prepared locally. The exact text is previewed, optional diagnostics can be removed, and nothing is sent until you choose GitHub, an email app, the Android share sheet, or copy and confirm consent.
@@ -28,7 +29,8 @@ The app stores the information you enter:
 - historical electricity and petrol tariffs;
 - calibration points and notes;
 - calculation/validation settings and maintenance categories;
-- theme, onboarding completion, and notification preference.
+- theme, onboarding completion, and notification preference;
+- if you use Release 3 sharing: shared-vehicle membership/roles, owner/member display names, invitations (random single-use token, role, optional email, timestamps, status), sharing status, and audit entries (actor UID, action, target ID, timestamps).
 
 The app does not ask for your name, email address, phone number, contacts, location, photos, microphone, camera, or advertising identifier for local use. Your name and email are received from Google only if you explicitly choose optional Google sign-in.
 
@@ -46,17 +48,17 @@ If Google sign-in is not configured in the build, no account information is coll
 
 ## Where data is stored
 
-- The main dataset is stored in a Room database named `fleetpulse.db` in the app's private internal storage. Release 2 adds a local `sync_records` table holding sync IDs, ownership UIDs, timestamps/authors, sync state, tombstones, revisions, and last-synced payload bases.
+- The main dataset is stored in a Room database named `fleetpulse.db` in the app's private internal storage. Release 2 adds a local `sync_records` table holding sync IDs, ownership UIDs, timestamps/authors, sync state, tombstones, revisions, and last-synced payload bases; Release 3 adds optional `sharedVehicleId` routing metadata and local sharing mirror tables (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`).
 - UI/onboarding/account-link/sync-cursor preferences are stored in AndroidX DataStore under the app's private files.
 - No FleetPulse server receives the vehicle dataset. The app has no FleetPulse backend.
-- In a configured build where you sign in and enable sync, selected personal records are uploaded to your own Firebase Cloud Firestore project under `/users/{your UID}/<collection>/<docId>`. The same records are downloaded to your other signed-in devices. Guest mode and unconfigured builds never read or write Firestore. Firebase/Google's privacy and security terms govern Firestore and Authentication.
+- In a configured build where you sign in and enable sync, selected personal records are uploaded to your own Firebase Cloud Firestore project under `/users/{your UID}/<collection>/<docId>`. The same records are downloaded to your other signed-in devices. If you opt into Release 3 sharing, the shared vehicle and its in-scope records are stored under `/sharedVehicles/{vehicleId}/...` and readable/writable only by the owner and accepted members according to their role; remove/revoke/stop-sharing changes are enforced server-side by Security Rules. Guest mode and unconfigured builds never read or write Firestore. Firebase/Google's privacy and security terms govern Firestore and Authentication.
 - Sync uses a stable random record ID (`syncId`) as the document ID; records carry owner UID, timestamps/authors, payload, schema version, revision, content hash, and a per-install random `deviceId` (not a hardware identifier). Deleted records leave a tombstone document with an empty payload and metadata. See [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
 
 The database is not encrypted with a separate app password. It relies on the Android app sandbox and the device's storage encryption. A rooted device or a full device backup could expose app-private data, as with most local Android apps. Room is one device-level database, not a per-account encrypted vault: after sign-out or account switching, local rows remain in app-private storage. While a different account is signed in, rows owned by another account are hidden from the UI, snapshots, and backups, and guest mode sees the device's local rows; the singleton settings row is shared device-wide. Clearing app storage or uninstalling deletes all local rows and sync metadata.
 
 ## Network access
 
-The Android app declares the `INTERNET` permission for optional purposes: vehicle-reference database updates, app-release checks, Google account sign-in when the build includes Firebase configuration and you choose to sign in, and personal Firestore sync when you are signed in with sync enabled.
+The Android app declares the `INTERNET` permission for optional purposes: vehicle-reference database updates, app-release checks, Google account sign-in when the build includes Firebase configuration and you choose to sign in, personal Firestore sync when you are signed in with sync enabled, and shared-vehicle Firestore access when you share a vehicle or accept an invitation.
 
 **Google sign-in (optional).** When configured and you tap **Sign in with Google**, Android Credential Manager and Google Play services obtain a Google ID token from Google, and Firebase Authentication verifies it with Google's servers. The request carries your selected Google account identity and authentication data to Google/Firebase; it does **not** carry your FleetPulse vehicle, usage, maintenance, calibration, or backup data. If you cancel, stay in guest mode, or use a build without Firebase configuration, no sign-in request is made. Signing out, signing in again, account session restoration/refresh, and the fresh verification required for account deletion also contact Google/Firebase Authentication. FleetPulse uses only the Google provider; it has no email/password sign-in.
 
@@ -73,11 +75,12 @@ The vehicle-reference and release-check requests:
 
 **Personal Firestore sync (Release 2).** In configured builds, after you sign in, keep sync enabled, and resolve the first local/cloud decision, the app reads and writes your own documents under `/users/{uid}/...` in your Firebase project's Cloud Firestore. It uploads only the selected personal records listed above and the sync envelope metadata; bundled reference data, sample rows, diagnostics, backups/CSV files, and account credentials are never sent. `firestore.rules` enforces default deny, owner-only authenticated paths, strict payload/envelope validation, revision increments, and tombstone rules; no collection is publicly writable. Sync status/errors appear on the Account screen; temporary failures retry with backoff through WorkManager, and foreground Firestore observers run only while the app UI is started. Guest mode performs no Firestore reads or writes. Account deletion hard-deletes the `/users/{uid}` document tree with the Firestore cleaner before deleting the Firebase user.
 
+**Shared vehicle Firestore access (Release 3).** When a configured signed-in user shares a vehicle, manages members/invitations, accepts an invitation, or writes shared records, the app reads/writes `/sharedVehicles/{vehicleId}/...` in the Firebase project's Cloud Firestore. Shared documents include the vehicle/records, member role/display name, invitation token/status/optional email, immutable creator and last-modifier UIDs, and append-only audit entries. Invitations are delivered only when the owner shares the link/code through another app; FleetPulse does not send email. `firestore.rules` enforces member-only reads, role-limited writes, single-use/expiring invitations, immutable attribution, and owner-only management/transfer/stop sharing. Removed members lose access server-side; pending local writes remain on-device for review/export and are never uploaded under another account. No FleetPulse server or Cloud Functions are involved.
+
 The app does not use:
 
 - analytics or crash reporting;
 - advertising or attribution SDKs;
-- multi-user/vehicle sharing or shared-fleet access;
 - remote push notifications (notifications are local WorkManager reminders);
 - location services;
 - remote logging.
@@ -191,7 +194,7 @@ Do not put personal data in a public issue, pull request, screenshot, log, or te
 
 ## Changes to this policy
 
-Material changes will be documented in the repository and, where appropriate, in `CHANGELOG.md`. The effective date above identifies the current version. FleetPulse has no mailing list, so there is no separate email notification; the optional Google sign-in account is not used to send marketing email. Personal sync in Release 2 is documented in [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
+Material changes will be documented in the repository and, where appropriate, in `CHANGELOG.md`. The effective date above identifies the current version. FleetPulse has no mailing list, so there is no separate email notification; the optional Google sign-in account is not used to send marketing email. Personal sync in Release 2 is documented in [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md); multi-user sharing in Release 3 is documented in [docs/SHARING.md](docs/SHARING.md).
 
 ## Contact
 

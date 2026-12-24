@@ -1,6 +1,7 @@
 package com.fleetpulse.app.data.sync
 
 import com.fleetpulse.app.auth.AuthSessionState
+import com.fleetpulse.app.data.db.SharedMembershipStatus
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -47,6 +49,7 @@ class SyncManager(
     private val session: SyncSession,
     private val engine: SyncEngine?,
     private val scope: CoroutineScope,
+    private val sharingStore: SharingStore? = null,
     private val now: () -> Long = { System.currentTimeMillis() },
     private val scheduleBackground: () -> Unit = {},
 ) {
@@ -101,6 +104,14 @@ class SyncManager(
         }
     }
 
+    /** Re-arms listeners after accepting, sharing or leaving a shared vehicle. */
+    fun restartForegroundListener() {
+        if (!foreground) return
+        foregroundJob?.cancel()
+        foregroundJob = null
+        refreshForegroundListener()
+    }
+
     private fun refreshForegroundListener() {
         // A listener started for this account already sees all future changes;
         // leave it running instead of cancelling a coroutine that may be the
@@ -112,7 +123,21 @@ class SyncManager(
         if (!_state.value.signedIn || !_state.value.enabled) return
         foregroundJob = scope.launch {
             val since = runCatching { foregroundSince(uid) }.getOrNull() ?: return@launch
-            val flow = remoteChanges(uid, since) ?: return@launch
+            val flows = mutableListOf<Flow<Unit>>()
+            remoteChanges(uid, since)?.let { flows += it }
+            flows += gateway.observeSharedMemberships(uid)
+            val sharedIds = runCatching {
+                sharingStore?.sharedVehiclesFor(uid)
+                    .orEmpty()
+                    .filter { it.status == SharedMembershipStatus.ACTIVE }
+                    .map { it.vehicleSyncId }
+                    .toSet()
+            }.getOrNull().orEmpty()
+            if (sharedIds.isNotEmpty()) {
+                flows += gateway.observeSharedChanges(uid, sharedIds, 1L)
+            }
+            if (flows.isEmpty()) return@launch
+            val flow = flows.reduce { acc, next -> merge(acc, next) }
             try {
                 flow.collect {
                     if (foreground && _state.value.accountUid == uid && _state.value.enabled) {

@@ -1,18 +1,18 @@
 # Database Schema
 
-FleetPulse stores its authoritative data in a local Room database named `fleetpulse.db`. Small UI/onboarding preferences are stored separately in DataStore Preferences. Room remains the local source of truth; the optional Release 2 personal Firestore sync layer mirrors selected user records to `/users/{uid}/...` and is documented in [CLOUD_SYNC.md](CLOUD_SYNC.md). There is no FleetPulse server database or automatic Android cloud backup.
+FleetPulse stores its authoritative data in a local Room database named `fleetpulse.db`. Small UI/onboarding preferences are stored separately in DataStore Preferences. Room remains the local source of truth; the optional Release 2 personal Firestore sync layer mirrors selected user records to `/users/{uid}/...` and is documented in [CLOUD_SYNC.md](CLOUD_SYNC.md), while Release 3 shared vehicles use the canonical `/sharedVehicles/{vehicleId}/...` route documented in [SHARING.md](SHARING.md). There is no FleetPulse server database or automatic Android cloud backup.
 
 ## Room database
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **9**
+- Current version: **10**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `9.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `10.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -37,7 +37,11 @@ vehicles (1) ──< usage_entries
 price_history       (independent, matched by energySource + date)
 app_settings        (single row, id = 1)
 app_meta            (independent key/value metadata)
-sync_records        (device-independent sync identity/tombstones; v9)
+sync_records        (device-independent sync identity/tombstones; v9, sharedVehicleId v10)
+shared_vehicles     (per-account shared vehicle mirror/cache; v10)
+shared_members      (cached active members per shared vehicle; v10)
+shared_invitations  (cached invitations for shared vehicles; v10)
+shared_sync_cursors (per shared vehicle/collection incremental cursors; v10)
 ```
 
 `usage_entries`, `maintenance_entries`, `calibration_points`, and
@@ -265,7 +269,7 @@ Currently used for:
 
 The table is not a general user-facing setting store. It is intentionally separate from `app_settings`. It is local-only and never synchronised.
 
-### `sync_records` (v9)
+### `sync_records` (v9; `sharedVehicleId` added v10)
 
 Local sync metadata for selected user records. The entity tables keep their existing primary keys and relationships; `syncId` is the stable, device-independent Firestore document ID. See [CLOUD_SYNC.md](CLOUD_SYNC.md) for mapping and lifecycle details.
 
@@ -287,10 +291,18 @@ Local sync metadata for selected user records. The entity tables keep their exis
 | `basePayloadJson` | `TEXT` | yes | Canonical last-synced payload used as the three-way merge base |
 | `payloadHash` | `TEXT` | yes | SHA-256 content hash for idempotent retries |
 | `lastError` | `TEXT` | yes | User-safe last error message for `FAILED` rows |
+| `sharedVehicleId` | `TEXT` | yes | Release 3: non-null when the record belongs to canonical shared vehicle `sharedVehicleId`; null for personal/private records |
 
-Indices: unique `(entityType, localId)`; `syncState`; `ownerUid`.
+Indices: unique `(entityType, localId)`; `syncState`; `ownerUid`; `sharedVehicleId` (v10). Sample rows (`isSample = 1`) are never given sync metadata. Deleting an owned record leaves a row here with `deleted = 1` so its cloud document can become a tombstone and stale devices cannot resurrect it; local-ID reuse moves that tombstone aside to a synthetic `localId` (`oldId#tombstone#syncId`) instead of reusing the cloud identity.
 
-Sample rows (`isSample = 1`) are never given sync metadata. Deleting an owned record leaves a row here with `deleted = 1` so its cloud document can become a tombstone and stale devices cannot resurrect it; local-ID reuse moves that tombstone aside to a synthetic `localId` (`oldId#tombstone#syncId`) instead of reusing the cloud identity.
+### Sharing mirror tables (v10)
+
+Room v10 adds four local-only sharing tables (`SharingEntities.kt`); they cache per-account sharing state and never upload as their own entity. See [SHARING.md](SHARING.md).
+
+- **`shared_vehicles`** — primary key `vehicleSyncId`; columns `memberUid` (indexed), `ownerUid`, `ownerDisplayName`, `role`, `status` (indexed; `ACTIVE`/`REVOKED`/`STOPPED`), `sharingActive`, `joinedAt`, `updatedAt`, `lastError`.
+- **`shared_members`** — composite primary key `(vehicleSyncId, uid)`; `role`, `displayName`, `active`, `joinedAt`, `updatedAt`, `invitedBy`; index on `vehicleSyncId`.
+- **`shared_invitations`** — primary key `token`; `vehicleSyncId` (indexed), `role`, `invitedEmail`, `createdBy`, `createdAt`, `expiresAt`, `status`, `acceptedBy`, `acceptedAt`.
+- **`shared_sync_cursors`** — composite primary key `(vehicleSyncId, entityType)`; incremental sync cursor value per shared collection.
 
 ## Migration history
 
@@ -397,6 +409,21 @@ Additive sync metadata for Release 2 personal Firestore synchronization:
 
 `MigrationTest` covers v8→v9 backfill/sample exclusion/fixed settings and the v7→v9 chain against SQLite and exported `9.json`.
 
+### Version 9 → 10
+
+Additive Release 3 sharing metadata:
+
+```sql
+ALTER TABLE sync_records ADD COLUMN sharedVehicleId TEXT;
+CREATE INDEX index_sync_records_sharedVehicleId ON sync_records(sharedVehicleId);
+CREATE TABLE shared_vehicles (...);      -- keyed by vehicleSyncId, indices on memberUid/status
+CREATE TABLE shared_members (...);       -- keyed by (vehicleSyncId, uid), index on vehicleSyncId
+CREATE TABLE shared_invitations (...);   -- keyed by token, index on vehicleSyncId
+CREATE TABLE shared_sync_cursors (...);  -- keyed by (vehicleSyncId, entityType)
+```
+
+No existing entity row or sync metadata value is changed; every existing personal row gets `sharedVehicleId = NULL` and stays on the personal route until its owner explicitly shares the vehicle. `MigrationTest` covers v9→v10 and validates exported `10.json`. See [SHARING.md](SHARING.md) for the sharing schema/flow.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -410,12 +437,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_6_7,
         FleetDatabase.MIGRATION_7_8,
         FleetDatabase.MIGRATION_8_9,
+        FleetDatabase.MIGRATION_9_10,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 4 tests covering v7→v8, v6→v8, v8→v9, and v7→v9, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 5 tests covering v7→v8, v6→v8, v8→v9, v7→v9, and v9→v10, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -470,7 +498,7 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, and the v8→v9/v7→v9 sync-metadata migrations against SQLite and exported schema JSON.
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, and v9→v10 sharing metadata against SQLite and exported schema JSON.
 
 ## Backup mapping
 
@@ -489,7 +517,7 @@ JSON v8 (`format: "fleetpulse-backup"`, `version: 8`) maps to the tables as foll
 | `data.settings` | `app_settings` |
 | `data.syncRecords` | `sync_records` (optional, v8; tombstones excluded) |
 
-`app_meta` is not exported. `syncRecords` carries `syncId`, `entityType`, `localId`, optional `ownerUid`, timestamps/authors, schema version, remote revision, base payload JSON, and payload hash. Missing `syncRecords` (v1–v7) yields no supplied sync metadata; restore still generates fresh sync IDs for rows and marks them pending for the active account. Duplicate/malformed sync metadata is filtered safely. See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
+`app_meta` and the four v10 sharing mirror tables (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`) are not exported; sharing mirrors are rebuilt from the server on next sync. `syncRecords` carries `syncId`, `entityType`, `localId`, optional `ownerUid`, timestamps/authors, schema version, remote revision, base payload JSON, payload hash, and optional `sharedVehicleId` (v8+ Release 3). Missing `syncRecords` (v1–v7) yields no supplied sync metadata; restore still generates fresh sync IDs for rows and marks them pending for the active account. Duplicate/malformed sync metadata is filtered safely. Restore is blocked locally while an active/revoked shared vehicle is on the device. See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
@@ -509,6 +537,6 @@ CSV exports are evaluated views, not backups. They contain computed fields and s
 - FleetPulse does **not** use SQLCipher or application-level database encryption. A rooted device or a backup of the app's private data can expose the database, as with most local Android databases.
 - Android auto-backup is disabled (`android:allowBackup="false"`), so the database is not copied to Google's auto-backup service.
 - Exported JSON and CSV files are outside the app's sandbox once the user chooses a destination. Their protection is the responsibility of the destination and the user.
-- The app declares `INTERNET` for optional documented uses: anonymous vehicle-reference updates and latest-stable-release metadata checks against this project's public GitHub repository, optional Google sign-in through Credential Manager/Firebase Authentication when the build includes `app/google-services.json` and the user chooses to sign in, and Release 2 personal Firestore sync of selected user records when signed in, enabled, and configured. The GitHub checks send no user data and the release check only shows a validated link (never downloads or installs an APK). See [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), and [CLOUD_SYNC.md](CLOUD_SYNC.md).
+- The app declares `INTERNET` for optional documented uses: anonymous vehicle-reference updates and latest-stable-release metadata checks against this project's public GitHub repository, optional Google sign-in through Credential Manager/Firebase Authentication when the build includes `app/google-services.json` and the user chooses to sign in, and Release 2 personal Firestore sync / Release 3 shared-vehicle Firestore sync of selected user records when signed in, enabled, and configured. The GitHub checks send no user data and the release check only shows a validated link (never downloads or installs an APK). See [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [SHARING.md](SHARING.md).
 - Room is a single device-level database. Sync ownership metadata lets the UI hide another signed-in account's owned rows, but local rows survive sign-out and are not separately encrypted per account; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §6.
 - Never commit a real `fleetpulse.db`, exported backup, CSV, or screenshot containing personal data.

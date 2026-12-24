@@ -1,4 +1,4 @@
-# Firebase Setup — Optional Google Sign-In and Personal Cloud Sync (Release 1 + Release 2)
+# Firebase Setup — Optional Google Sign-In, Cloud Sync & Vehicle Sharing (Release 1 + Release 2 + Release 3)
 
 **Status checked 2026-12-23:** `app/google-services.json` is **not present** in
 this repository or build workspace. No Firebase project ID, client ID, API key,
@@ -10,10 +10,13 @@ This guide lists exactly what is missing, where to obtain it from the Firebase
 Console, and which console steps are still required before real Google sign-in
 and personal cloud synchronization can be verified. Release 1 added optional
 sign-in/account deletion; Release 2 adds personal Firestore sync of selected
-user records for the signed-in account. Multi-user vehicle sharing is **not**
-part of either release. Without configuration the app performs **no Firestore
-reads or writes**. The full sync design, mapping, conflict policies, and
-limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md).
+user records for the signed-in account; Release 3 adds invitation-based
+multi-user vehicle sharing under `/sharedVehicles/{vehicleId}` with
+server-enforced roles/attribution/audit. Without configuration the app performs
+**no Firestore reads or writes**. The full sync design, mapping, conflict
+policies, and limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md); the sharing
+architecture, invitation workflow, roles, schema, rules, migrations and
+verification are in [SHARING.md](SHARING.md).
 
 > **Never share private credentials in chat, commits, logs, or screenshots.**
 > Nobody needs a Google account password, service-account private key, keystore
@@ -30,7 +33,7 @@ limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md).
 | Google sign-in provider | Not enabled in this workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
 | Firestore database and rules | Not created/deployed in this workspace | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
-| Real-device Google sign-in and sync verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
+| Real-device Google sign-in, sync, and sharing verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
 
 The repository **already contains** the app-side foundation:
 
@@ -42,13 +45,17 @@ The repository **already contains** the app-side foundation:
   and `default_web_client_id`; a partial or missing configuration falls back to
   guest mode rather than crashing.
 - Restrictive production [firestore.rules](../firestore.rules) and
-  [firestore.indexes.json](../firestore.indexes.json), validated against the
-  local Firestore emulator by [`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js).
+  [firestore.indexes.json](../firestore.indexes.json) (including the
+  collection-group `members.uid` index for shared membership discovery),
+  validated by **22** local Firestore emulator tests in
+  [`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js).
 - Optional **More → Account** UI, guest-mode option, sign-in, sign-out, account
   deletion with re-authentication, and the Release 2 sync controls (enable/disable,
   initial local/cloud decision, last sync, pending count, retry).
-- Room v9 `sync_records` metadata, Firestore sync gateway/cleaner, WorkManager
-  background sync, conflict policies, and JVM sync tests with test doubles.
+- Room v10 `sync_records` metadata (including `sharedVehicleId`) plus four
+  sharing mirror tables, Firestore sync gateway/cleaner, WorkManager background
+  sync, conflict policies, JVM sync/sharing tests with test doubles, and the
+  Release 3 sharing dialogs/deep-link handling.
 
 ## 2. Certificate fingerprints
 
@@ -146,9 +153,10 @@ owner's own login; this workspace cannot sign in for you.
 
 ### 3.5 Create Firestore in production mode and deploy restrictive rules
 
-Release 2 uses Cloud Firestore for personal cloud sync when configured, signed
-in, and enabled. Create the database in production mode and deploy the strict
-rules before enabling sync on a device.
+Release 2 uses Cloud Firestore for personal cloud sync and Release 3 adds
+shared-vehicle paths when configured, signed in, and enabled. Create the
+database in production mode and deploy the strict rules/indexes before enabling
+sync/sharing on a device.
 
 1. In the Firebase Console choose **Build → Firestore Database**.
 2. Choose **Create database**.
@@ -164,15 +172,22 @@ rules before enabling sync on a device.
    ```
 
    Or open **Firestore Database → Rules**, replace the default rules with the
-   contents of [firestore.rules](../firestore.rules), and publish. The rules
-   require default deny, authenticated owner-only
-   `/users/{uid}/{collection}/{docId}` paths (eight known collections), exact
-   envelope/payload validation, revision increments, immutable ownership and
-   creation fields, and tombstone finality (with the fixed `settings` singleton
-   exception). Unknown paths and unauthenticated requests are denied. No
-   collection is publicly writable. The repository already includes
-   `firestore-tests/` with 11 local-emulator rules tests; see
-   [`firestore-tests/README.md`](../firestore-tests/README.md).
+   contents of [firestore.rules](../firestore.rules), and publish; also create
+   the composite/collection-group indexes from
+   [firestore.indexes.json](../firestore.indexes.json) (the `members.uid`
+   collection-group index is required for shared membership discovery). The
+   rules require default deny, authenticated owner-only
+   `/users/{uid}/{collection}/{docId}` paths (eight known personal
+   collections), exact envelope/payload validation, revision increments,
+   immutable ownership and creation fields, tombstone finality (with the fixed
+   `settings` singleton exception), plus Release 3 shared rules for
+   `/sharedVehicles/{vehicleId}` (member reads, editor own-record writes,
+   owner-only management/schedules/calibration/transfer/stop, single-use
+   expiring invitations, immutable attribution, append-only actor-bound audit
+   log, and cross-vehicle payload binding). Unknown paths and unauthenticated
+   requests are denied. No collection is publicly writable. The repository
+   includes `firestore-tests/` with 22 local-emulator rules tests (11 Release 2
+   + 11 shared); see [`firestore-tests/README.md`](../firestore-tests/README.md).
 
 > `.firebaserc` is not committed. Do not commit service-account JSON files or
 > CI tokens used by the Firebase CLI.
@@ -233,9 +248,22 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
   user, then clears the local account link and detaches owned sync metadata
   from the deleted UID. Local vehicle data and the user's Google Account are
   never deleted by this action.
-- **Firestore:** Release 2 reads/writes only when a configured build has a
-  signed-in user with sync enabled. Guest and unconfigured builds never touch
-  Firestore.
+- **Firestore:** personal sync and sharing read/write only when a configured
+  build has a signed-in user with sync enabled (and, for shared vehicles, an
+  explicit membership or invitation token). Guest and unconfigured builds never
+  touch Firestore. Sharing uses `/sharedVehicles/{vehicleId}` roots, member/
+  invitation/audit subcollections, and shared child collections with the same
+  Room-first sync engine; private tariffs/settings are never shared. There are
+  no Cloud Functions to deploy.
+- **Sharing:** **Vehicles → Share/Manage** opens sharing dialogs; **Join
+  shared** or a `fleetpulse://invite?...` link opens acceptance. Invitations
+  are 7-day single-use tokens shared via link/code/Android share sheet; optional
+  email is only an acceptance match, not sent by the app. Owner-confirmed
+  actions cover role changes, removal, atomic ownership transfer, and stop
+  sharing; editors write own entries only; viewers are read-only. Removed
+  members lose server access immediately and pending local writes remain
+  failed/preserved, never uploaded under another account. See
+  [SHARING.md](SHARING.md).
 
 ## 5. Security and source-control rules
 
@@ -249,8 +277,8 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
   exception messages. The auth code maps failures to `AuthError` values and
   user-safe text.
 - Do not bump the release version or label a build as a production release
-  until the Firebase configuration and real sign-in/sync/account-deletion flows
-  have been verified on device.
+  until the Firebase configuration and real sign-in/sync/account-deletion and
+  multi-account sharing flows have been verified on device.
 
 ## 6. Verification checklist once config exists
 
@@ -301,8 +329,20 @@ verify:
     unchanged. Complete verification: Firestore `/users/{uid}` documents are
     deleted, the Firebase user is deleted, app returns to guest mode with local
     data intact, and the user can continue offline.
-15. Firestore Console shows the deployed restrictive rules; the user's Google
-    Account still exists after in-app account deletion.
+15. Firestore Console shows the deployed restrictive rules and indexes; the
+    user's Google Account still exists after in-app account deletion.
+16. **Multi-user sharing (Release 3):** with two real Google accounts (owner +
+    invitee; also test viewer/editor roles and a new Google account) share an
+    existing synced vehicle, verify its ID/history are preserved and personal
+    copies removed, accept the invitation via link/code/share sheet, and check
+    both accounts see shared history with attribution. Verify viewer write
+    denial, editor own-record policy, owner-only configuration/schedules/
+    calibration/member management, offline pending saves syncing later,
+    removed-member pending preservation, invitation expiry/revocation/email
+    mismatch/duplicate/reuse denial, atomic ownership transfer, stop sharing
+    returning owner data to personal sync, audit entries, and that backup
+    restore/shared-vehicle deletion are blocked as documented. Full checklist:
+    [SHARING.md](SHARING.md) §12 and [VERIFICATION.md](VERIFICATION.md).
 
 If any configured check fails, treat Firebase/Google sign-in as **not verified**
 and keep builds guest-only until fixed.

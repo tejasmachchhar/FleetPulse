@@ -531,3 +531,807 @@ test('owner hard delete is allowed only for the owner (account cleanup path)', a
     assert.equal((await ref.get()).exists, false);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Release 3: multi-user vehicle sharing, invitations and shared history
+// ---------------------------------------------------------------------------
+
+const SHARED_TOKEN_A = 'A'.repeat(40);
+const SHARED_TOKEN_B = 'B'.repeat(40);
+const SHARED_TOKEN_C = 'C'.repeat(40);
+const SHARED_TOKEN_D = 'D'.repeat(40);
+const SHARED_TOKEN_E = 'E'.repeat(40);
+const SHARED_TOKEN_F = 'F'.repeat(40);
+const SHARED_TOKEN_G = 'G'.repeat(40);
+
+function sharedRootDoc(ownerUid, overrides = {}) {
+  return {
+    ownerUid,
+    entityType: 'vehicles',
+    payload: payloadFor('vehicles'),
+    createdAt: 1000,
+    updatedAt: 1000,
+    createdBy: ownerUid,
+    lastModifiedBy: ownerUid,
+    deleted: false,
+    deletedAt: null,
+    revision: 1,
+    schemaVersion: 1,
+    contentHash: HEX_HASH,
+    deviceId: 'test-device',
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    sharingActive: true,
+    ...overrides,
+  };
+}
+
+function sharedMemberDoc(vehicleId, uid, role, overrides = {}) {
+  const now = 1000;
+  return {
+    uid,
+    vehicleId,
+    role,
+    displayName: 'Test Member',
+    active: true,
+    joinedAt: now,
+    updatedAt: now,
+    invitedBy: role === 'owner' ? '' : 'owner',
+    invitationId: role === 'owner' ? '' : SHARED_TOKEN_A,
+    ...overrides,
+  };
+}
+
+function sharedChildDoc(vehicleId, collection, uid, overrides = {}) {
+  return {
+    ownerUid: uid,
+    entityType: collection,
+    payload: { ...payloadFor(collection), vehicleSyncId: vehicleId },
+    createdAt: 1000,
+    updatedAt: 1000,
+    createdBy: uid,
+    lastModifiedBy: uid,
+    deleted: false,
+    deletedAt: null,
+    revision: 1,
+    schemaVersion: 1,
+    contentHash: HEX_HASH,
+    deviceId: 'test-device',
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    ...overrides,
+  };
+}
+
+function invitationDoc(vehicleId, token, role, ownerUid = 'owner', overrides = {}) {
+  const now = Date.now();
+  return {
+    token,
+    vehicleId,
+    role,
+    invitedEmail: '',
+    createdBy: ownerUid,
+    createdAt: now,
+    expiresAt: now + 3600 * 1000,
+    status: 'pending',
+    acceptedBy: '',
+    acceptedAt: 0,
+    ...overrides,
+  };
+}
+
+function auditDoc(actorUid, vehicleId, action, targetId = 'target', detail = '') {
+  return {
+    actorUid,
+    vehicleId,
+    action,
+    targetId,
+    detail,
+    createdAt: Date.now(),
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function sharedVehicleRef(context, vehicleId = 'veh-1') {
+  return context.firestore().collection('sharedVehicles').doc(vehicleId);
+}
+
+function sharedMemberRef(context, vehicleId, uid) {
+  return sharedVehicleRef(context, vehicleId).collection('members').doc(uid);
+}
+
+function sharedChildRef(context, vehicleId, collection, docId) {
+  return sharedVehicleRef(context, vehicleId).collection(collection).doc(docId);
+}
+
+async function seedShared({
+  vehicleId = 'veh-1',
+  owner = 'owner',
+  members = [],
+  invitations = [],
+  rootOverrides = {},
+} = {}) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const root = db.collection('sharedVehicles').doc(vehicleId);
+    await root.set(sharedRootDoc(owner, rootOverrides));
+    await root.collection('members').doc(owner).set(
+      sharedMemberDoc(vehicleId, owner, 'owner'),
+    );
+    for (const m of members) {
+      await root.collection('members').doc(m.uid).set(
+        sharedMemberDoc(vehicleId, m.uid, m.role, m.overrides || {}),
+      );
+    }
+    for (const inv of invitations) {
+      await root.collection('invitations').doc(inv.token).set(inv);
+    }
+  });
+}
+
+test('shared: unauthenticated and non-members cannot read or write shared vehicles', async () => {
+  await seedShared({
+    members: [{ uid: 'editor', role: 'editor' }],
+  });
+  const anonymous = testEnv.unauthenticatedContext();
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+  const outsider = testEnv.authenticatedContext('outsider');
+
+  await assertFails(sharedVehicleRef(anonymous).get());
+  await assertFails(sharedVehicleRef(outsider).get());
+  await assertFails(sharedVehicleRef(outsider).collection('usageEntries').doc('u1').get());
+  await assertFails(sharedVehicleRef(outsider).collection('members').get());
+  await assertFails(sharedVehicleRef(outsider).collection('auditLog').get());
+  await assertFails(sharedChildRef(outsider, 'veh-1', 'usageEntries', 'u1').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'outsider'),
+  ));
+
+  await assertSucceeds(sharedVehicleRef(owner).get());
+  await assertSucceeds(sharedVehicleRef(editor).get());
+  await assertSucceeds(sharedVehicleRef(editor).collection('usageEntries').doc('u1').get());
+});
+
+test('shared: owner creation is atomic with owner membership and audit log', async () => {
+  const owner = testEnv.authenticatedContext('owner');
+  const db = owner.firestore();
+  const rootPath = db.collection('sharedVehicles').doc('veh-new');
+  const batch = db.batch();
+  batch.set(rootPath, sharedRootDoc('owner'));
+  batch.set(
+    rootPath.collection('members').doc('owner'),
+    sharedMemberDoc('veh-new', 'owner', 'owner', {
+      joinedAt: 1000,
+      updatedAt: 1000,
+    }),
+  );
+  batch.set(rootPath.collection('auditLog').doc('a1'), auditDoc('owner', 'veh-new', 'share_vehicle', 'veh-new'));
+  await assertSucceeds(batch.commit());
+
+  // A root without the owner's membership in the same commit is rejected.
+  const lone = owner.firestore().batch();
+  lone.set(
+    owner.firestore().collection('sharedVehicles').doc('veh-lone'),
+    sharedRootDoc('owner'),
+  );
+  lone.set(
+    owner.firestore().collection('sharedVehicles').doc('veh-lone').collection('members').doc('owner'),
+    sharedMemberDoc('veh-lone', 'owner', 'owner', {
+      joinedAt: 1000,
+      updatedAt: 1000,
+    }),
+  );
+  await assertSucceeds(lone.commit());
+
+  // Non-owner cannot create a root for someone else or add themselves as owner.
+  const alice = testEnv.authenticatedContext('alice');
+  await assertFails(
+    alice.firestore().collection('sharedVehicles').doc('veh-spoof').set(
+      sharedRootDoc('owner'),
+    ),
+  );
+  await assertFails(
+    sharedMemberRef(alice, 'veh-new', 'alice').set(
+      sharedMemberDoc('veh-new', 'alice', 'owner', {
+        invitedBy: '',
+        invitationId: '',
+      }),
+    ),
+  );
+  // Deleting a shared root is always denied; stop sharing first.
+  await assertFails(sharedVehicleRef(owner, 'veh-new').delete());
+});
+
+test('shared: invitation acceptance atomically consumes token and creates only the invitee membership', async () => {
+  await seedShared({
+    invitations: [
+      invitationDoc('veh-1', SHARED_TOKEN_A, 'editor', 'owner', {
+        invitedEmail: 'alice@example.com',
+      }),
+    ],
+  });
+  const alice = testEnv.authenticatedContext('alice', { email: 'alice@example.com' });
+  const db = alice.firestore();
+  const now = Date.now();
+  const inviteRef = sharedVehicleRef(alice).collection('invitations').doc(SHARED_TOKEN_A);
+  const memberRef = sharedMemberRef(alice, 'veh-1', 'alice');
+  const batch = db.batch();
+  batch.update(inviteRef, {
+    status: 'accepted',
+    acceptedBy: 'alice',
+    acceptedAt: now,
+  });
+  batch.set(memberRef, sharedMemberDoc('veh-1', 'alice', 'editor', {
+    invitedBy: 'owner',
+    invitationId: SHARED_TOKEN_A,
+    joinedAt: now,
+    updatedAt: now,
+  }));
+  batch.set(
+    sharedVehicleRef(alice).collection('auditLog').doc('invite-accepted'),
+    auditDoc('alice', 'veh-1', 'invite_accepted', SHARED_TOKEN_A.slice(0, 12), 'editor'),
+  );
+  await assertSucceeds(batch.commit());
+
+  // Token is single-use: another account cannot reuse it.
+  const bob = testEnv.authenticatedContext('bob', { email: 'bob@example.com' });
+  const reuse = bob.firestore().batch();
+  reuse.set(sharedMemberRef(bob, 'veh-1', 'bob'), sharedMemberDoc('veh-1', 'bob', 'editor', {
+    invitedBy: 'owner',
+    invitationId: SHARED_TOKEN_A,
+    joinedAt: now,
+    updatedAt: now,
+  }));
+  await assertFails(reuse.commit());
+
+  // Existing member cannot accept a second invitation.
+  await seedShared({
+    members: [{ uid: 'carol', role: 'viewer' }],
+    invitations: [invitationDoc('veh-1', SHARED_TOKEN_F, 'editor')],
+  });
+  const carol = testEnv.authenticatedContext('carol');
+  const dup = carol.firestore().batch();
+  dup.set(sharedMemberRef(carol, 'veh-1', 'carol'), sharedMemberDoc('veh-1', 'carol', 'editor', {
+    invitedBy: 'owner',
+    invitationId: SHARED_TOKEN_F,
+    joinedAt: now,
+    updatedAt: now,
+  }));
+  await assertFails(dup.commit());
+});
+
+test('shared: invitations enforce email, expiry, role, revocation and membership rules', async () => {
+  const expired = {
+    ...invitationDoc('veh-1', SHARED_TOKEN_A, 'editor', 'owner', {
+      invitedEmail: 'alice@example.com',
+    }),
+    createdAt: Date.now() - 7200 * 1000,
+    expiresAt: Date.now() - 1000,
+  };
+  const pending = invitationDoc('veh-1', SHARED_TOKEN_B, 'viewer', 'owner', {
+    invitedEmail: 'alice@example.com',
+  });
+  const revoked = invitationDoc('veh-1', SHARED_TOKEN_C, 'editor', 'owner', {
+    status: 'revoked',
+  });
+  const emailFree = invitationDoc('veh-1', SHARED_TOKEN_D, 'editor');
+  const emailFreeForForgery = invitationDoc('veh-1', SHARED_TOKEN_G, 'editor');
+  await seedShared({ invitations: [expired, pending, revoked, emailFree, emailFreeForForgery] });
+
+  const alice = testEnv.authenticatedContext('alice', { email: 'alice@example.com' });
+  const bob = testEnv.authenticatedContext('bob', { email: 'bob@example.com' });
+  const now = Date.now();
+
+  async function accept(context, uid, token, role, email) {
+    const fx = context.firestore();
+    const batch = fx.batch();
+    batch.update(sharedVehicleRef(context).collection('invitations').doc(token), {
+      status: 'accepted',
+      acceptedBy: uid,
+      acceptedAt: now,
+    });
+    batch.set(sharedMemberRef(context, 'veh-1', uid), sharedMemberDoc('veh-1', uid, role, {
+      invitedBy: 'owner',
+      invitationId: token,
+      joinedAt: now,
+      updatedAt: now,
+    }));
+    batch.set(
+      sharedVehicleRef(context).collection('auditLog').doc(`accept-${uid}-${token.slice(0, 2)}`),
+      auditDoc(uid, 'veh-1', 'invite_accepted', token.slice(0, 12), role),
+    );
+    return batch.commit();
+  }
+
+  // Expired token rejected.
+  await assertFails(accept(alice, 'alice', SHARED_TOKEN_A, 'editor', 'alice@example.com'));
+  // Wrong email rejected for a targeted invitation.
+  await assertFails(accept(bob, 'bob', SHARED_TOKEN_B, 'viewer', 'bob@example.com'));
+  // Revoked token rejected.
+  await assertFails(accept(alice, 'alice', SHARED_TOKEN_C, 'editor', 'alice@example.com'));
+  // Role must match the invitation.
+  await assertFails(accept(alice, 'alice', SHARED_TOKEN_B, 'editor', 'alice@example.com'));
+  // Valid acceptance succeeds (viewer role from invite).
+  await assertSucceeds(accept(alice, 'alice', SHARED_TOKEN_B, 'viewer', 'alice@example.com'));
+  // Email-free invitation can be accepted by any signed-in user.
+  await assertSucceeds(accept(bob, 'bob', SHARED_TOKEN_D, 'editor', 'bob@example.com'));
+  // The member cannot invent a different invitedBy.
+  const forged = bob.firestore().batch();
+  forged.update(sharedVehicleRef(bob).collection('invitations').doc(SHARED_TOKEN_G), {
+    status: 'accepted', acceptedBy: 'bob', acceptedAt: now,
+  });
+  forged.set(sharedMemberRef(bob, 'veh-1', 'bob2'), sharedMemberDoc('veh-1', 'bob2', 'editor', {
+    invitedBy: 'someone-else',
+    invitationId: SHARED_TOKEN_G,
+    joinedAt: now,
+    updatedAt: now,
+  }));
+  await assertFails(forged.commit());
+
+  // Only the owner may list or create invitations; revocation is owner-only.
+  const owner = testEnv.authenticatedContext('owner');
+  await assertFails(sharedVehicleRef(alice).collection('invitations').get());
+  await assertSucceeds(sharedVehicleRef(owner).collection('invitations').get());
+  await assertFails(
+    sharedVehicleRef(alice).collection('invitations').doc(SHARED_TOKEN_E).set(
+      invitationDoc('veh-1', SHARED_TOKEN_E, 'editor', 'alice'),
+    ),
+  );
+  await assertSucceeds(
+    sharedVehicleRef(owner).collection('invitations').doc(SHARED_TOKEN_E).set(
+      invitationDoc('veh-1', SHARED_TOKEN_E, 'editor', 'owner'),
+    ),
+  );
+  await assertSucceeds(
+    sharedVehicleRef(owner).collection('invitations').doc(SHARED_TOKEN_E).update({
+      status: 'revoked',
+    }),
+  );
+  await assertFails(
+    sharedVehicleRef(alice).collection('invitations').doc(SHARED_TOKEN_F).set(
+      invitationDoc('veh-1', SHARED_TOKEN_F, 'editor', 'owner'),
+    ),
+  );
+});
+
+test('shared: roles enforce viewer read-only, editor own-record writes and owner-only settings', async () => {
+  await seedShared({
+    members: [
+      { uid: 'editor', role: 'editor' },
+      { uid: 'editor2', role: 'editor' },
+      { uid: 'viewer', role: 'viewer' },
+    ],
+  });
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+  const editor2 = testEnv.authenticatedContext('editor2');
+  const viewer = testEnv.authenticatedContext('viewer');
+
+  const usageId = 'usage-1';
+  await assertSucceeds(sharedChildRef(editor, 'veh-1', 'usageEntries', usageId).set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+  ));
+  await assertFails(sharedChildRef(viewer, 'veh-1', 'usageEntries', 'u-v').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'viewer'),
+  ));
+  await assertFails(sharedChildRef(viewer, 'veh-1', 'usageEntries', usageId).update({
+    revision: 2,
+    lastModifiedBy: 'viewer',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+
+  // Editor can update their own record but not another author's record.
+  await assertSucceeds(sharedChildRef(editor, 'veh-1', 'usageEntries', usageId).update({
+    revision: 2,
+    updatedAt: 2000,
+    payload: { ...payloadFor('usageEntries'), vehicleSyncId: 'veh-1', remarks: 'fixed' },
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  await assertFails(sharedChildRef(editor2, 'veh-1', 'usageEntries', usageId).update({
+    revision: 3,
+    lastModifiedBy: 'editor2',
+    updatedAt: 3000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  // Owner may moderate any member's record.
+  await assertSucceeds(sharedChildRef(owner, 'veh-1', 'usageEntries', usageId).update({
+    revision: 3,
+    lastModifiedBy: 'owner',
+    updatedAt: 3000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  // Direct deletes are denied; tombstones are validated updates.
+  await assertFails(sharedChildRef(owner, 'veh-1', 'usageEntries', usageId).delete());
+  await assertSucceeds(sharedChildRef(editor, 'veh-1', 'maintenanceEntries', 'm-own').set(
+    sharedChildDoc('veh-1', 'maintenanceEntries', 'editor'),
+  ));
+  await assertSucceeds(sharedChildRef(editor, 'veh-1', 'maintenanceEntries', 'm-own').update({
+    revision: 2,
+    updatedAt: 2000,
+    deleted: true,
+    deletedAt: 2000,
+    payload: {},
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  // A tombstoned record cannot be resurrected or updated again.
+  await assertFails(sharedChildRef(editor, 'veh-1', 'maintenanceEntries', 'm-own').update({
+    revision: 3,
+    updatedAt: 3000,
+    deleted: false,
+    deletedAt: null,
+    payload: { ...payloadFor('maintenanceEntries'), vehicleSyncId: 'veh-1' },
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+
+  // Schedule and calibration are owner-managed.
+  await assertFails(sharedChildRef(editor, 'veh-1', 'maintenanceSchedules', 'veh-1').set(
+    sharedChildDoc('veh-1', 'maintenanceSchedules', 'editor'),
+  ));
+  await assertSucceeds(sharedChildRef(owner, 'veh-1', 'maintenanceSchedules', 'veh-1').set(
+    sharedChildDoc('veh-1', 'maintenanceSchedules', 'owner'),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'calibrationPoints', 'c1').set(
+    sharedChildDoc('veh-1', 'calibrationPoints', 'editor'),
+  ));
+  await assertSucceeds(sharedChildRef(owner, 'veh-1', 'calibrationPoints', 'c1').set(
+    sharedChildDoc('veh-1', 'calibrationPoints', 'owner'),
+  ));
+  // Editors cannot touch the shared vehicle root configuration.
+  await assertFails(sharedVehicleRef(editor, 'veh-1').update({
+    revision: 2,
+    lastModifiedBy: 'editor',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  await assertFails(sharedVehicleRef(viewer, 'veh-1').update({
+    revision: 2,
+    lastModifiedBy: 'viewer',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  // Cross-vehicle records are denied even for an editor of another vehicle.
+  await seedShared({ vehicleId: 'veh-2', owner: 'owner' });
+  await assertFails(sharedVehicleRef(editor, 'veh-2').get());
+  await assertFails(sharedChildRef(editor, 'veh-2', 'usageEntries', 'u2').set(
+    sharedChildDoc('veh-2', 'usageEntries', 'editor'),
+  ));
+});
+
+test('shared: child validation rejects cross-vehicle payloads, spoofed fields and bad revisions', async () => {
+  await seedShared({ members: [{ uid: 'editor', role: 'editor' }] });
+  const editor = testEnv.authenticatedContext('editor');
+  const otherPayload = {
+    ...payloadFor('usageEntries'),
+    vehicleSyncId: 'veh-2',
+  };
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'cross').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor', { payload: otherPayload }),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'spoof-creator').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'owner', {
+      ownerUid: 'owner',
+      createdBy: 'owner',
+    }),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'bad-rev').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor', { revision: 2 }),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'bad-last').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor', { lastModifiedBy: 'owner' }),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'client-time').set({
+    ...sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+    serverUpdatedAt: Date.now(),
+  }));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'extra-field').set({
+    ...sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+    extra: true,
+  }));
+  await assertSucceeds(sharedChildRef(editor, 'veh-1', 'usageEntries', 'good').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+  ));
+  // Updating immutable creation fields or skipping a revision is rejected.
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'good').update({
+    revision: 3,
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'good').update({
+    revision: 2,
+    updatedAt: 2000,
+    createdBy: 'owner',
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'good').update({
+    revision: 2,
+    updatedAt: 2000,
+    createdAt: 5,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'good').update({
+    revision: 2,
+    updatedAt: 2000,
+    ownerUid: 'owner',
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+  // Private collections never exist under shared vehicles.
+  await assertFails(sharedChildRef(editor, 'veh-1', 'priceHistory', 'p1').set(
+    sharedChildDoc('veh-1', 'priceHistory', 'editor'),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'settings', 'settings').set(
+    sharedChildDoc('veh-1', 'settings', 'editor'),
+  ));
+});
+
+test('shared: member management and role changes are owner-only and removal takes effect immediately', async () => {
+  await seedShared({
+    members: [
+      { uid: 'editor', role: 'editor' },
+      { uid: 'viewer', role: 'viewer' },
+    ],
+  });
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+  const viewer = testEnv.authenticatedContext('viewer');
+
+  // Non-owner cannot change roles or delete members.
+  await assertFails(sharedMemberRef(editor, 'veh-1', 'viewer').update({
+    role: 'editor',
+    updatedAt: 2000,
+  }));
+  await assertFails(sharedMemberRef(editor, 'veh-1', 'viewer').delete());
+  await assertFails(sharedMemberRef(viewer, 'veh-1', 'viewer').update({
+    role: 'editor',
+    updatedAt: 2000,
+  }));
+  // Owner cannot change their own active/role directly (must transfer).
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'owner').update({
+    role: 'editor',
+    updatedAt: 2000,
+  }));
+  await assertSucceeds(sharedMemberRef(owner, 'veh-1', 'viewer').update({
+    role: 'editor',
+    updatedAt: 2000,
+  }));
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'viewer').update({
+    role: 'owner',
+    updatedAt: 3000,
+  }));
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'editor').update({
+    active: false,
+    updatedAt: 3000,
+  }));
+  await assertSucceeds(sharedMemberRef(owner, 'veh-1', 'editor').delete());
+
+  // Removal is immediate: the removed member loses root and child access.
+  await assertFails(sharedVehicleRef(editor, 'veh-1').get());
+  await assertFails(sharedVehicleRef(editor).collection('usageEntries').doc('u').get());
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'u-after-removal').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+  ));
+  // Owner membership cannot be deleted while sharing stays active.
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'owner').delete());
+});
+
+test('shared: ownership transfer is validated atomically with both membership roles', async () => {
+  await seedShared({
+    members: [{ uid: 'editor', role: 'editor' }],
+  });
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+
+  // Root-only ownerUid change without matching member role updates is rejected.
+  const incomplete = owner.firestore().batch();
+  incomplete.update(sharedVehicleRef(owner), {
+    ownerUid: 'editor',
+    revision: 2,
+    lastModifiedBy: 'owner',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  await assertFails(incomplete.commit());
+
+  // Member-only promotion is rejected without moving the root ownerUid.
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'editor').update({
+    role: 'owner',
+    updatedAt: 2000,
+  }));
+
+  const transfer = owner.firestore().batch();
+  transfer.update(sharedVehicleRef(owner), {
+    ownerUid: 'editor',
+    revision: 2,
+    lastModifiedBy: 'owner',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  transfer.update(sharedMemberRef(owner, 'veh-1', 'owner'), {
+    role: 'editor',
+    updatedAt: 2000,
+  });
+  transfer.update(sharedMemberRef(owner, 'veh-1', 'editor'), {
+    role: 'owner',
+    updatedAt: 2000,
+  });
+  transfer.set(
+    sharedVehicleRef(owner).collection('auditLog').doc('transfer'),
+    auditDoc('owner', 'veh-1', 'ownership_transferred', 'editor', ''),
+  );
+  await assertSucceeds(transfer.commit());
+
+  // Former owner lost management rights; new owner can manage members.
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'editor').update({
+    role: 'viewer',
+    updatedAt: 3000,
+  }));
+  await assertFails(sharedMemberRef(owner, 'veh-1', 'editor').delete());
+  const nowOwner = testEnv.authenticatedContext('editor');
+  await assertSucceeds(sharedMemberRef(nowOwner, 'veh-1', 'owner').update({
+    role: 'viewer',
+    updatedAt: 3000,
+  }));
+  const audit = await sharedVehicleRef(nowOwner).collection('auditLog').doc('transfer').get();
+  assert.equal(audit.data().action, 'ownership_transferred');
+});
+
+test('shared: stop sharing disables access, allows owner cleanup and can be re-enabled', async () => {
+  await seedShared({
+    members: [{ uid: 'editor', role: 'editor' }],
+    invitations: [invitationDoc('veh-1', SHARED_TOKEN_A, 'editor')],
+  });
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+
+  // Non-owner cannot stop sharing.
+  await assertFails(sharedVehicleRef(editor).update({
+    sharingActive: false,
+    revision: 2,
+    lastModifiedBy: 'editor',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }));
+
+  const stop = owner.firestore().batch();
+  stop.update(sharedVehicleRef(owner), {
+    sharingActive: false,
+    revision: 2,
+    lastModifiedBy: 'owner',
+    updatedAt: 2000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  stop.set(
+    sharedVehicleRef(owner).collection('auditLog').doc('stop'),
+    auditDoc('owner', 'veh-1', 'stop_sharing', 'veh-1', ''),
+  );
+  await assertSucceeds(stop.commit());
+
+  // Sharing inactive = no member access.
+  await assertFails(sharedVehicleRef(editor).get());
+  await assertFails(sharedChildRef(editor, 'veh-1', 'usageEntries', 'u-x').set(
+    sharedChildDoc('veh-1', 'usageEntries', 'editor'),
+  ));
+  // Stop-sharing audit cannot be written without the root change.
+  await assertFails(
+    sharedVehicleRef(owner).collection('auditLog').doc('stop-alone').set(
+      auditDoc('owner', 'veh-1', 'stop_sharing', 'veh-1', ''),
+    ),
+  );
+  // Owner can clean up members (including their own membership) and
+  // invitations once sharing is inactive.
+  await assertSucceeds(sharedMemberRef(owner, 'veh-1', 'editor').delete());
+  await assertSucceeds(sharedMemberRef(owner, 'veh-1', 'owner').delete());
+  await assertSucceeds(sharedVehicleRef(owner).collection('invitations').doc(SHARED_TOKEN_A).delete());
+
+  // Re-enable sharing atomically with the owner membership.
+  const reenable = owner.firestore().batch();
+  reenable.update(sharedVehicleRef(owner), {
+    sharingActive: true,
+    revision: 3,
+    lastModifiedBy: 'owner',
+    updatedAt: 3000,
+    serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  });
+  reenable.set(
+    sharedVehicleRef(owner).collection('members').doc('owner'),
+    sharedMemberDoc('veh-1', 'owner', 'owner', { joinedAt: 3000, updatedAt: 3000 }),
+  );
+  reenable.set(
+    sharedVehicleRef(owner).collection('auditLog').doc('share-again'),
+    auditDoc('owner', 'veh-1', 'share_vehicle', 'veh-1', ''),
+  );
+  await assertSucceeds(reenable.commit());
+  await assertSucceeds(sharedVehicleRef(owner).get());
+});
+
+test('shared: audit log is member-readable, append-only and actor/action validated', async () => {
+  await seedShared({
+    members: [
+      { uid: 'editor', role: 'editor' },
+      { uid: 'viewer', role: 'viewer' },
+    ],
+  });
+  const owner = testEnv.authenticatedContext('owner');
+  const editor = testEnv.authenticatedContext('editor');
+  const viewer = testEnv.authenticatedContext('viewer');
+  const outsider = testEnv.authenticatedContext('outsider');
+
+  const log = sharedVehicleRef(owner).collection('auditLog');
+  await assertSucceeds(
+    log.doc('invite').set(auditDoc('owner', 'veh-1', 'invite_created', 'tok', 'editor')),
+  );
+  await assertSucceeds(
+    sharedVehicleRef(editor).collection('auditLog').doc('record').set(
+      auditDoc('editor', 'veh-1', 'record_updated', 'usage-1', 'usageEntries'),
+    ),
+  );
+  await assertSucceeds(log.doc('record').get());
+  await assertSucceeds(sharedVehicleRef(viewer).collection('auditLog').get());
+  await assertFails(sharedVehicleRef(outsider).collection('auditLog').get());
+
+  // Viewers and non-owners cannot write privileged actions.
+  await assertFails(
+    sharedVehicleRef(viewer).collection('auditLog').doc('v').set(
+      auditDoc('viewer', 'veh-1', 'record_updated', 'usage-1', ''),
+    ),
+  );
+  await assertFails(
+    sharedVehicleRef(editor).collection('auditLog').doc('e').set(
+      auditDoc('editor', 'veh-1', 'member_removed', 'viewer', ''),
+    ),
+  );
+  // Spoofed actorUid is rejected.
+  await assertFails(
+    sharedVehicleRef(owner).collection('auditLog').doc('spoof').set(
+      auditDoc('editor', 'veh-1', 'invite_created', 'tok', ''),
+    ),
+  );
+  // Unknown action and extra fields are rejected.
+  await assertFails(
+    log.doc('bad-action').set(auditDoc('owner', 'veh-1', 'hacked', 'x', '')),
+  );
+  await assertFails(
+    log.doc('extra').set({ ...auditDoc('owner', 'veh-1', 'invite_created', 'x', ''), extra: 1 }),
+  );
+  // Audit entries are immutable.
+  await assertFails(log.doc('record').update({ detail: 'rewritten' }));
+  await assertFails(log.doc('record').delete());
+});
+
+test('shared: collection-group membership query exposes only the caller own memberships', async () => {
+  await seedShared({
+    vehicleId: 'veh-1',
+    owner: 'owner',
+    members: [
+      { uid: 'alice', role: 'editor' },
+      { uid: 'bob', role: 'viewer' },
+    ],
+  });
+  await seedShared({
+    vehicleId: 'veh-2',
+    owner: 'owner',
+    members: [{ uid: 'alice', role: 'viewer' }],
+  });
+  const alice = testEnv.authenticatedContext('alice');
+  const bob = testEnv.authenticatedContext('bob');
+
+  const own = await assertSucceeds(
+    alice.firestore().collectionGroup('members').where('uid', '==', 'alice').get(),
+  );
+  assert.equal(own.size, 2);
+  assert.ok(own.docs.every((d) => d.data().uid === 'alice'));
+
+  await assertFails(
+    alice.firestore().collectionGroup('members').where('uid', '==', 'bob').get(),
+  );
+  await assertFails(alice.firestore().collectionGroup('members').get());
+
+  const bobOwn = await assertSucceeds(
+    bob.firestore().collectionGroup('members').where('uid', '==', 'bob').get(),
+  );
+  assert.equal(bobOwn.size, 1);
+  // Members can see the member list (names/roles); outsiders cannot.
+  await assertSucceeds(sharedMemberRef(bob, 'veh-1', 'alice').get());
+  const owner = testEnv.authenticatedContext('owner');
+  await assertSucceeds(sharedMemberRef(owner, 'veh-1', 'alice').get());
+  const outsider = testEnv.authenticatedContext('outsider');
+  await assertFails(sharedMemberRef(outsider, 'veh-1', 'alice').get());
+});

@@ -6,6 +6,12 @@ import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
+import com.fleetpulse.app.data.db.SharedInvitationEntity
+import com.fleetpulse.app.data.db.SharedInvitationStatus
+import com.fleetpulse.app.data.db.SharedMemberEntity
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.SharedVehicleEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.SyncStates
@@ -14,6 +20,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
@@ -70,6 +77,8 @@ class InMemorySyncStore : SyncLocalStore {
         state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
         remoteRevision: Long = 0L,
         basePayloadJson: String? = null,
+        sharedVehicleId: String? = null,
+        createdBy: String? = owner,
     ): SyncRecord {
         vehicles[vehicle.id] = vehicle
         val now = tick()
@@ -80,12 +89,13 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
             syncState = state,
             remoteRevision = remoteRevision,
             basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
@@ -98,6 +108,8 @@ class InMemorySyncStore : SyncLocalStore {
         state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
         remoteRevision: Long = 0L,
         basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(usage.vehicleId),
+        createdBy: String? = owner,
     ): SyncRecord {
         usages[usage.id] = usage
         val now = tick()
@@ -108,21 +120,30 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
             syncState = state,
             remoteRevision = remoteRevision,
             basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
     }
 
+    private fun resolveSharedId(vehicleLocalId: String): String? =
+        metaFor(SyncEntityTypes.VEHICLE, vehicleLocalId)?.sharedVehicleId
+
     fun addMaintenance(
         entry: MaintenanceEntry,
         syncId: String = UUID.randomUUID().toString(),
         owner: String? = null,
+        state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
+        remoteRevision: Long = 0L,
+        basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(entry.vehicleId),
+        createdBy: String? = owner,
     ): SyncRecord {
         maintenance[entry.id] = entry
         val now = tick()
@@ -133,10 +154,13 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
-            syncState = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
+            syncState = state,
+            remoteRevision = remoteRevision,
+            basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
@@ -177,6 +201,8 @@ class InMemorySyncStore : SyncLocalStore {
         state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
         remoteRevision: Long = 0L,
         basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(point.vehicleId),
+        createdBy: String? = owner,
     ): SyncRecord {
         calibrations[point.id] = point
         val now = tick()
@@ -187,12 +213,13 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
             syncState = state,
             remoteRevision = remoteRevision,
             basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
@@ -205,6 +232,8 @@ class InMemorySyncStore : SyncLocalStore {
         state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
         remoteRevision: Long = 0L,
         basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(event.vehicleId),
+        createdBy: String? = owner,
     ): SyncRecord {
         reserves[event.id] = event
         val now = tick()
@@ -215,12 +244,13 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
             syncState = state,
             remoteRevision = remoteRevision,
             basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
@@ -233,6 +263,8 @@ class InMemorySyncStore : SyncLocalStore {
         state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
         remoteRevision: Long = 0L,
         basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(schedule.vehicleId),
+        createdBy: String? = owner,
     ): SyncRecord {
         schedules[schedule.vehicleId] = schedule
         val now = tick()
@@ -243,12 +275,13 @@ class InMemorySyncStore : SyncLocalStore {
             ownerUid = owner,
             createdAt = now,
             updatedAt = now,
-            createdBy = owner,
+            createdBy = createdBy,
             lastModifiedBy = owner,
             syncState = state,
             remoteRevision = remoteRevision,
             basePayloadJson = basePayloadJson,
             schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
         )
         upsertMeta(record)
         return record
@@ -434,10 +467,15 @@ class InMemorySyncStore : SyncLocalStore {
         allRecords().firstOrNull { it.entityType == entityType && it.localId == localId }
 
     override suspend fun countEligibleLocal(uid: String): Int =
-        allRecords().count { !it.deleted && it.payloadJson != null && (it.ownerUid == null || it.ownerUid == uid) }
+        allRecords().count {
+            it.sharedVehicleId == null && !it.deleted && it.payloadJson != null &&
+                (it.ownerUid == null || it.ownerUid == uid)
+        }
 
     override suspend fun unownedLocalRecords(): List<LocalSyncRecord> =
-        allRecords().filter { it.ownerUid == null && !it.deleted && it.payloadJson != null }
+        allRecords().filter {
+            it.ownerUid == null && it.sharedVehicleId == null && !it.deleted && it.payloadJson != null
+        }
 
     override suspend fun saveMetadata(record: SyncRecord) {
         upsertMeta(record)
@@ -557,9 +595,13 @@ class InMemorySyncStore : SyncLocalStore {
     }
 
     override suspend fun detachOwner(uid: String) {
-        val toRemove = metadata.values.filter { it.ownerUid == uid && it.deleted }.map { it.syncId }
+        val toRemove = metadata.values
+            .filter { it.ownerUid == uid && it.deleted && it.sharedVehicleId == null }
+            .map { it.syncId }
         toRemove.forEach { metadata.remove(it) }
-        metadata.values.filter { it.ownerUid == uid && !it.deleted }.forEach { record ->
+        metadata.values
+            .filter { it.ownerUid == uid && !it.deleted && it.sharedVehicleId == null }
+            .forEach { record ->
             metadata[record.syncId] = record.copy(
                 ownerUid = null,
                 syncState = SyncStates.LOCAL,
@@ -601,6 +643,7 @@ class InMemorySyncStore : SyncLocalStore {
         payloadHash = payloadHash,
         lastError = lastError,
         payloadJson = payload,
+        sharedVehicleId = sharedVehicleId,
     )
 }
 
@@ -616,6 +659,592 @@ class InMemoryCloudGateway : CloudSyncGateway {
     var permanentFailureFor: ((RemoteWriteRequest) -> Boolean)? = null
     var applyThenThrowTransientOnce: Boolean = false
     var writeCalls: Int = 0
+
+    // Release 3 shared-vehicle state --------------------------------------
+    private data class SharedRootState(
+        val ownerUid: String,
+        var sharingActive: Boolean,
+        var doc: RemoteSyncDocument,
+    )
+
+    private val sharedRoots = LinkedHashMap<String, SharedRootState>()
+    private val sharedChildren =
+        LinkedHashMap<String, LinkedHashMap<String, LinkedHashMap<String, RemoteSyncDocument>>>()
+    private val sharedMembers = LinkedHashMap<String, LinkedHashMap<String, RemoteMembership>>()
+    private val sharedInvitations = LinkedHashMap<String, LinkedHashMap<String, RemoteInvitation>>()
+    val sharedAudit = mutableListOf<Triple<String, String, String>>()
+
+    fun sharedChildrenSnapshot(vehicleId: String, entityType: String): List<RemoteSyncDocument> =
+        sharedChildren[vehicleId]?.get(entityType)?.values?.toList().orEmpty()
+
+    fun sharedChild(vehicleId: String, entityType: String, syncId: String): RemoteSyncDocument? =
+        sharedChildren[vehicleId]?.get(entityType)?.get(syncId)
+
+    fun sharedMembersSnapshot(vehicleId: String): List<RemoteMembership> =
+        sharedMembers[vehicleId]?.values?.toList().orEmpty()
+
+    fun sharedInvitation(vehicleId: String, token: String): RemoteInvitation? =
+        sharedInvitations[vehicleId]?.get(token)
+
+    fun rootSharingActive(vehicleId: String): Boolean? = sharedRoots[vehicleId]?.sharingActive
+
+    fun rootOwner(vehicleId: String): String? = sharedRoots[vehicleId]?.ownerUid
+
+    private fun requireSharedActiveMember(uid: String, vehicleId: String): RemoteMembership {
+        val root = sharedRoots[vehicleId]
+        if (root == null || !root.sharingActive) {
+            throw CloudAccessRevokedException("This shared vehicle is no longer available.")
+        }
+        val member = sharedMembers[vehicleId]?.get(uid)
+        if (member == null || !member.active) {
+            throw CloudAccessRevokedException("You no longer have access to this shared vehicle.")
+        }
+        return member
+    }
+
+    private fun requireSharedOwner(uid: String, vehicleId: String): SharedRootState {
+        val root = sharedRoots[vehicleId]
+            ?: throw CloudPermanentException("Shared vehicle not found.")
+        if (root.ownerUid != uid) {
+            throw CloudPermanentException("Only the vehicle owner can do that.")
+        }
+        return root
+    }
+
+    private fun sharedChildMutable(
+        vehicleId: String,
+        entityType: String,
+    ): LinkedHashMap<String, RemoteSyncDocument> =
+        sharedChildren.getOrPut(vehicleId) { LinkedHashMap() }
+            .getOrPut(entityType) { LinkedHashMap() }
+
+    private fun sharedRootMap(
+        uid: String,
+        request: RemoteWriteRequest,
+        revision: Long,
+        existing: SharedRootState?,
+        sharingActive: Boolean,
+    ): RemoteSyncDocument {
+        val canonical = if (request.deleted) "{}" else SyncEntityMapper.canonicalJsonFromJson(request.payloadJson)
+        return RemoteSyncDocument(
+            id = request.syncId,
+            entityType = SyncEntityTypes.VEHICLE,
+            ownerUid = existing?.ownerUid ?: uid,
+            payloadJson = canonical,
+            createdAtMillis = existing?.doc?.createdAtMillis ?: request.createdAtMillis,
+            updatedAtMillis = request.updatedAtMillis,
+            createdBy = existing?.doc?.createdBy ?: uid,
+            lastModifiedBy = uid,
+            deleted = false,
+            deletedAtMillis = null,
+            revision = revision,
+            serverUpdatedAtMs = nextServerTime(),
+            contentHash = request.contentHash,
+            schemaVersion = request.schemaVersion,
+            deviceId = request.deviceId,
+            sharedVehicleId = request.syncId,
+            sharingActive = sharingActive,
+        )
+    }
+
+    override suspend fun writeSharedDocument(
+        uid: String,
+        vehicleId: String,
+        request: RemoteWriteRequest,
+    ): RemoteWriteResult {
+        writeCalls++
+        permanentFailure?.let { throw it }
+        if (transientFailures > 0) {
+            transientFailures--
+            throw CloudTransientException("Simulated offline")
+        }
+        if (fetchFailures > 0) {
+            // Shared writes consult the network too; tests may simulate a
+            // dropped connection at the start of a shared operation.
+        }
+        if (request.entityType == SyncEntityTypes.VEHICLE) {
+            val existing = sharedRoots[vehicleId]
+            if (request.deleted) {
+                throw CloudPermanentException(
+                    "Shared vehicles cannot be deleted while shared. Stop sharing first.",
+                )
+            }
+            if (existing == null) {
+                if (request.expectedRemoteRevision != 0L) {
+                    throw CloudPermanentException("Shared vehicle missing.")
+                }
+                val doc = sharedRootMap(uid, request, 1L, null, sharingActive = true)
+                sharedRoots[vehicleId] = SharedRootState(uid, true, doc)
+                sharedMembers.getOrPut(vehicleId) { LinkedHashMap() }[uid] = RemoteMembership(
+                    vehicleId = vehicleId,
+                    uid = uid,
+                    role = SharedRoles.OWNER,
+                    displayName = "Owner",
+                    active = true,
+                    joinedAt = request.createdAtMillis,
+                    updatedAt = request.createdAtMillis,
+                )
+                return RemoteWriteResult.Applied(doc)
+            }
+            if (existing.ownerUid != uid) {
+                throw CloudPermanentException("Only the vehicle owner can edit its configuration.")
+            }
+            if (existing.doc.contentHash == request.contentHash && !existing.doc.deleted) {
+                return RemoteWriteResult.Applied(existing.doc)
+            }
+            if (existing.doc.revision != request.expectedRemoteRevision) {
+                return RemoteWriteResult.Conflict(existing.doc)
+            }
+            val doc = sharedRootMap(
+                uid, request, existing.doc.revision + 1L, existing, existing.sharingActive,
+            )
+            existing.doc = doc
+            return RemoteWriteResult.Applied(doc)
+        }
+        val member = requireSharedActiveMember(uid, vehicleId)
+        if (!SharedEntityTypes.isShared(request.entityType)) {
+            throw CloudPermanentException("This record type is private and cannot be shared.")
+        }
+        if (member.role == SharedRoles.VIEWER) {
+            throw CloudPermanentException("Viewers have read-only access.")
+        }
+        if (request.entityType in listOf(SyncEntityTypes.SCHEDULE, SyncEntityTypes.CALIBRATION) &&
+            member.role != SharedRoles.OWNER
+        ) {
+            throw CloudPermanentException("Only the owner can change shared vehicle settings.")
+        }
+        val bucket = sharedChildMutable(vehicleId, request.entityType)
+        val existing = bucket[request.syncId]
+        if (existing == null) {
+            if (request.deleted) return RemoteWriteResult.Applied(null)
+            if (request.expectedRemoteRevision != 0L) {
+                return RemoteWriteResult.Conflict(
+                    RemoteSyncDocument(
+                        id = request.syncId,
+                        entityType = request.entityType,
+                        ownerUid = uid,
+                        payloadJson = "{}",
+                        createdAtMillis = request.createdAtMillis,
+                        updatedAtMillis = request.updatedAtMillis,
+                        createdBy = request.createdBy,
+                        lastModifiedBy = request.lastModifiedBy,
+                        deleted = true,
+                        deletedAtMillis = request.updatedAtMillis,
+                        revision = request.expectedRemoteRevision + 1,
+                        serverUpdatedAtMs = nextServerTime(),
+                        contentHash = SyncEntityMapper.contentHash(true, "{}"),
+                        schemaVersion = request.schemaVersion,
+                        deviceId = request.deviceId,
+                        sharedVehicleId = vehicleId,
+                    ),
+                )
+            }
+            if (request.createdBy != uid) {
+                throw CloudPermanentException("New shared records must be created by their author.")
+            }
+            val canonical = SyncEntityMapper.canonicalJsonFromJson(request.payloadJson)
+            val doc = RemoteSyncDocument(
+                id = request.syncId,
+                entityType = request.entityType,
+                ownerUid = request.createdBy,
+                payloadJson = canonical,
+                createdAtMillis = request.createdAtMillis,
+                updatedAtMillis = request.updatedAtMillis,
+                createdBy = request.createdBy,
+                lastModifiedBy = uid,
+                deleted = false,
+                deletedAtMillis = null,
+                revision = 1L,
+                serverUpdatedAtMs = nextServerTime(),
+                contentHash = request.contentHash,
+                schemaVersion = request.schemaVersion,
+                deviceId = request.deviceId,
+                sharedVehicleId = vehicleId,
+            )
+            bucket[request.syncId] = doc
+            return RemoteWriteResult.Applied(doc)
+        }
+        if (member.role != SharedRoles.OWNER && existing.createdBy != uid) {
+            throw CloudPermanentException("Editors can only edit or delete entries they added.")
+        }
+        if (existing.contentHash == request.contentHash && existing.deleted == request.deleted) {
+            return RemoteWriteResult.Applied(existing)
+        }
+        if (existing.revision != request.expectedRemoteRevision) {
+            return RemoteWriteResult.Conflict(existing)
+        }
+        val canonical = if (request.deleted) "{}" else {
+            SyncEntityMapper.canonicalJsonFromJson(request.payloadJson)
+        }
+        val doc = existing.copy(
+            ownerUid = existing.ownerUid,
+            payloadJson = canonical,
+            createdAtMillis = existing.createdAtMillis,
+            updatedAtMillis = request.updatedAtMillis,
+            createdBy = existing.createdBy,
+            lastModifiedBy = uid,
+            deleted = request.deleted,
+            deletedAtMillis = if (request.deleted) request.updatedAtMillis else null,
+            revision = existing.revision + 1L,
+            serverUpdatedAtMs = nextServerTime(),
+            contentHash = request.contentHash,
+            schemaVersion = request.schemaVersion,
+            deviceId = request.deviceId,
+            sharedVehicleId = vehicleId,
+        )
+        bucket[request.syncId] = doc
+        sharedAudit += Triple(
+            vehicleId,
+            if (request.deleted) SharedAuditActions.RECORD_DELETED else SharedAuditActions.RECORD_UPDATED,
+            uid,
+        )
+        return RemoteWriteResult.Applied(doc)
+    }
+
+    override suspend fun fetchSharedVehicle(uid: String, vehicleId: String): RemoteSyncDocument? {
+        val root = sharedRoots[vehicleId] ?: return null
+        val isOwner = root.ownerUid == uid
+        val member = sharedMembers[vehicleId]?.get(uid)
+        if (!isOwner && (member == null || !member.active)) {
+            throw CloudAccessRevokedException("You no longer have access to this shared vehicle.")
+        }
+        return root.doc.copy(sharingActive = root.sharingActive)
+    }
+
+    override suspend fun fetchSharedAll(
+        uid: String,
+        vehicleId: String,
+        entityType: String,
+    ): List<RemoteSyncDocument> {
+        requireSharedActiveMember(uid, vehicleId)
+        if (!SharedEntityTypes.isShared(entityType) || entityType == SyncEntityTypes.VEHICLE) {
+            throw CloudPermanentException("This record type is private and cannot be shared.")
+        }
+        return sharedChildren[vehicleId]?.get(entityType)?.values?.toList().orEmpty()
+    }
+
+    override suspend fun fetchSharedChangesSince(
+        uid: String,
+        vehicleId: String,
+        entityType: String,
+        sinceServerMs: Long,
+    ): List<RemoteSyncDocument> {
+        requireSharedActiveMember(uid, vehicleId)
+        return sharedChildren[vehicleId]?.get(entityType)?.values
+            ?.filter { it.serverUpdatedAtMs > sinceServerMs }
+            ?.toList()
+            .orEmpty()
+    }
+
+    override suspend fun fetchMemberships(uid: String): List<RemoteMembership> =
+        sharedMembers.values.mapNotNull { it[uid] }
+
+    override suspend fun fetchSharedVehicleInfo(
+        uid: String,
+        vehicleId: String,
+    ): RemoteSharedVehicleInfo? {
+        val root = sharedRoots[vehicleId] ?: return null
+        val member = sharedMembers[vehicleId]?.get(uid)
+        if (root.ownerUid != uid && (member == null || !member.active)) {
+            throw CloudAccessRevokedException("You no longer have access to this shared vehicle.")
+        }
+        return RemoteSharedVehicleInfo(
+            vehicleId = vehicleId,
+            ownerUid = root.ownerUid,
+            sharingActive = root.sharingActive,
+            deleted = root.doc.deleted,
+        )
+    }
+
+    override suspend fun fetchMembers(uid: String, vehicleId: String): List<RemoteMembership> {
+        requireSharedActiveMember(uid, vehicleId)
+        return sharedMembers[vehicleId]?.values?.toList().orEmpty()
+    }
+
+    override suspend fun fetchInvitations(uid: String, vehicleId: String): List<RemoteInvitation> {
+        requireSharedActiveMember(uid, vehicleId)
+        if (sharedRoots[vehicleId]?.ownerUid != uid) {
+            throw CloudPermanentException("Only the owner can list invitations.")
+        }
+        return sharedInvitations[vehicleId]?.values?.toList().orEmpty()
+    }
+
+    override suspend fun fetchInvitation(
+        uid: String,
+        vehicleId: String,
+        token: String,
+    ): RemoteInvitation? = sharedInvitations[vehicleId]?.get(token)
+
+    override suspend fun shareVehicle(uid: String, request: ShareVehicleRequest) {
+        val existing = sharedRoots[request.vehicleId]
+        if (existing != null && existing.ownerUid != uid) {
+            throw CloudPermanentException("Only the owner can share this vehicle.")
+        }
+        val rootDoc = RemoteSyncDocument(
+            id = request.vehicleId,
+            entityType = SyncEntityTypes.VEHICLE,
+            ownerUid = existing?.ownerUid ?: uid,
+            payloadJson = SyncEntityMapper.canonicalJsonFromJson(request.vehiclePayloadJson),
+            createdAtMillis = existing?.doc?.createdAtMillis ?: request.now,
+            updatedAtMillis = request.now,
+            createdBy = existing?.doc?.createdBy ?: uid,
+            lastModifiedBy = uid,
+            deleted = false,
+            deletedAtMillis = null,
+            revision = (existing?.doc?.revision ?: 0L) + 1L,
+            serverUpdatedAtMs = nextServerTime(),
+            contentHash = SyncEntityMapper.contentHash(
+                false, SyncEntityMapper.canonicalJsonFromJson(request.vehiclePayloadJson),
+            ),
+            schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            deviceId = request.deviceId,
+            sharedVehicleId = request.vehicleId,
+            sharingActive = true,
+        )
+        sharedRoots[request.vehicleId] = SharedRootState(uid, true, rootDoc)
+        val members = sharedMembers.getOrPut(request.vehicleId) { LinkedHashMap() }
+        val ownerMember = members[uid]
+        if (ownerMember == null || ownerMember.role != SharedRoles.OWNER || !ownerMember.active) {
+            members[uid] = RemoteMembership(
+                vehicleId = request.vehicleId,
+                uid = uid,
+                role = SharedRoles.OWNER,
+                displayName = request.displayName.ifBlank { "Owner" }.take(80),
+                active = true,
+                joinedAt = ownerMember?.joinedAt ?: request.now,
+                updatedAt = request.now,
+            )
+        }
+        sharedAudit += Triple(request.vehicleId, SharedAuditActions.SHARE_VEHICLE, uid)
+        for (child in request.children) {
+            val bucket = sharedChildMutable(request.vehicleId, child.entityType)
+            val prev = bucket[child.syncId]
+            if (prev != null && prev.contentHash == child.contentHash && !prev.deleted) continue
+            val canonical = SyncEntityMapper.canonicalJsonFromJson(child.payloadJson)
+            bucket[child.syncId] = RemoteSyncDocument(
+                id = child.syncId,
+                entityType = child.entityType,
+                ownerUid = prev?.createdBy ?: child.createdBy,
+                payloadJson = canonical,
+                createdAtMillis = prev?.createdAtMillis ?: child.createdAtMillis,
+                updatedAtMillis = child.updatedAtMillis,
+                createdBy = prev?.createdBy ?: child.createdBy,
+                lastModifiedBy = uid,
+                deleted = false,
+                deletedAtMillis = null,
+                revision = (prev?.revision ?: 0L) + 1L,
+                serverUpdatedAtMs = nextServerTime(),
+                contentHash = child.contentHash,
+                schemaVersion = child.schemaVersion,
+                deviceId = child.deviceId,
+                sharedVehicleId = request.vehicleId,
+            )
+        }
+        for ((type, ids) in request.personalChildIdsByType) {
+            val typeMap = docs[uid]?.get(type) ?: continue
+            ids.forEach { typeMap.remove(it) }
+        }
+    }
+
+    override suspend fun stopSharing(uid: String, vehicleId: String) {
+        val root = requireSharedOwner(uid, vehicleId)
+        if (root.sharingActive) {
+            root.sharingActive = false
+            root.doc = root.doc.copy(
+                revision = root.doc.revision + 1L,
+                serverUpdatedAtMs = nextServerTime(),
+                lastModifiedBy = uid,
+                sharingActive = false,
+            )
+        }
+        sharedAudit += Triple(vehicleId, SharedAuditActions.STOP_SHARING, uid)
+        sharedMembers[vehicleId] = LinkedHashMap()
+        sharedInvitations[vehicleId] = LinkedHashMap()
+    }
+
+    override suspend fun createInvitation(
+        uid: String,
+        vehicleId: String,
+        token: String,
+        role: String,
+        invitedEmail: String,
+        expiresAtMillis: Long,
+        nowMillis: Long,
+    ) {
+        val root = requireSharedOwner(uid, vehicleId)
+        if (!root.sharingActive) throw CloudPermanentException("Sharing is not active.")
+        if (role != SharedRoles.EDITOR && role != SharedRoles.VIEWER) {
+            throw CloudPermanentException("Invalid invitation role.")
+        }
+        val invites = sharedInvitations.getOrPut(vehicleId) { LinkedHashMap() }
+        if (!invites.containsKey(token)) {
+            invites[token] = RemoteInvitation(
+                token = token,
+                vehicleId = vehicleId,
+                role = role,
+                invitedEmail = invitedEmail.trim().lowercase(),
+                createdBy = uid,
+                createdAt = nowMillis,
+                expiresAt = expiresAtMillis,
+                status = "pending",
+                acceptedBy = "",
+                acceptedAt = 0L,
+            )
+        }
+        sharedAudit += Triple(vehicleId, SharedAuditActions.INVITE_CREATED, uid)
+    }
+
+    override suspend fun revokeInvitation(uid: String, vehicleId: String, token: String) {
+        requireSharedOwner(uid, vehicleId)
+        val invites = sharedInvitations[vehicleId] ?: return
+        val invite = invites[token] ?: return
+        if (invite.status != "pending") {
+            throw CloudPermanentException("This invitation is no longer pending.")
+        }
+        invites[token] = invite.copy(status = "revoked", acceptedBy = "", acceptedAt = 0L)
+        sharedAudit += Triple(vehicleId, SharedAuditActions.INVITE_REVOKED, uid)
+    }
+
+    override suspend fun acceptInvitation(
+        uid: String,
+        vehicleId: String,
+        token: String,
+        displayName: String,
+        email: String,
+        nowMillis: Long,
+    ): RemoteMembership {
+        val root = sharedRoots[vehicleId]
+        if (root == null || !root.sharingActive) {
+            throw CloudPermanentException("Sharing has been stopped for this vehicle.")
+        }
+        val invites = sharedInvitations[vehicleId]
+        val invite = invites?.get(token)
+            ?: throw CloudPermanentException("This invitation code is not valid.")
+        if (invite.status != "pending") {
+            throw CloudPermanentException(
+                if (invite.status == "accepted") "This invitation has already been used."
+                else "This invitation was revoked.",
+            )
+        }
+        if (invite.expiresAt <= nowMillis) {
+            throw CloudPermanentException("This invitation has expired. Ask the owner for a new one.")
+        }
+        if (invite.invitedEmail.isNotBlank() &&
+            !invite.invitedEmail.equals(email.trim(), ignoreCase = true)
+        ) {
+            throw CloudPermanentException("This invitation was sent to a different email address.")
+        }
+        val members = sharedMembers.getOrPut(vehicleId) { LinkedHashMap() }
+        if (members.containsKey(uid)) {
+            throw CloudPermanentException("You are already a member of this shared vehicle.")
+        }
+        if (invite.role != SharedRoles.EDITOR && invite.role != SharedRoles.VIEWER) {
+            throw CloudPermanentException("This invitation has an invalid role.")
+        }
+        invites[token] = invite.copy(status = "accepted", acceptedBy = uid, acceptedAt = nowMillis)
+        val member = RemoteMembership(
+            vehicleId = vehicleId,
+            uid = uid,
+            role = invite.role,
+            displayName = displayName.trim().ifBlank { "Member" }.take(80),
+            active = true,
+            joinedAt = nowMillis,
+            updatedAt = nowMillis,
+            invitedBy = invite.createdBy,
+            invitationId = token,
+        )
+        members[uid] = member
+        sharedAudit += Triple(vehicleId, SharedAuditActions.INVITE_ACCEPTED, uid)
+        return member
+    }
+
+    override suspend fun removeMember(uid: String, vehicleId: String, memberUid: String) {
+        requireSharedOwner(uid, vehicleId)
+        if (memberUid == uid) {
+            throw CloudPermanentException("Use Stop sharing to leave your own vehicle.")
+        }
+        val members = sharedMembers[vehicleId] ?: return
+        val existing = members[memberUid]
+        if (existing != null && existing.role == SharedRoles.OWNER) {
+            throw CloudPermanentException("Transfer ownership before removing this member.")
+        }
+        if (existing != null) {
+            members.remove(memberUid)
+            sharedAudit += Triple(vehicleId, SharedAuditActions.MEMBER_REMOVED, uid)
+        }
+    }
+
+    override suspend fun updateMemberRole(
+        uid: String,
+        vehicleId: String,
+        memberUid: String,
+        role: String,
+    ) {
+        if (role != SharedRoles.EDITOR && role != SharedRoles.VIEWER) {
+            throw CloudPermanentException("Only editor or viewer roles can be assigned.")
+        }
+        requireSharedOwner(uid, vehicleId)
+        if (memberUid == uid) throw CloudPermanentException("Owner role cannot be changed.")
+        val members = sharedMembers[vehicleId] ?: throw CloudPermanentException("Member not found.")
+        val member = members[memberUid]
+        if (member == null || !member.active) throw CloudPermanentException("Member not active.")
+        if (member.role == SharedRoles.OWNER) {
+            throw CloudPermanentException("Use Transfer ownership to change the owner.")
+        }
+        members[memberUid] = member.copy(role = role, updatedAt = nextServerTime())
+        sharedAudit += Triple(vehicleId, SharedAuditActions.ROLE_CHANGED, uid)
+    }
+
+    override suspend fun transferOwnership(uid: String, vehicleId: String, newOwnerUid: String) {
+        if (newOwnerUid == uid) return
+        val root = requireSharedOwner(uid, vehicleId)
+        if (!root.sharingActive) throw CloudPermanentException("Sharing is not active.")
+        val members = sharedMembers[vehicleId] ?: throw CloudPermanentException("Members missing.")
+        val oldMember = members[uid]
+        val newMember = members[newOwnerUid]
+        if (oldMember == null || oldMember.role != SharedRoles.OWNER) {
+            throw CloudPermanentException("Owner membership record is missing.")
+        }
+        if (newMember == null || !newMember.active) {
+            throw CloudPermanentException("Choose an active member to become the new owner.")
+        }
+        if (newMember.role == SharedRoles.OWNER) {
+            throw CloudPermanentException("This member is already the owner.")
+        }
+        val now = nextServerTime()
+        sharedRoots[vehicleId] = SharedRootState(
+            ownerUid = newOwnerUid,
+            sharingActive = true,
+            doc = root.doc.copy(
+                ownerUid = newOwnerUid,
+                lastModifiedBy = uid,
+                updatedAtMillis = now,
+                revision = root.doc.revision + 1L,
+                serverUpdatedAtMs = now,
+            ),
+        )
+        members[uid] = oldMember.copy(role = SharedRoles.EDITOR, updatedAt = now)
+        members[newOwnerUid] = newMember.copy(role = SharedRoles.OWNER, updatedAt = now)
+        sharedAudit += Triple(vehicleId, SharedAuditActions.OWNERSHIP_TRANSFERRED, uid)
+    }
+
+    override suspend fun writeAuditLog(
+        uid: String,
+        vehicleId: String,
+        action: String,
+        targetId: String,
+        detail: String,
+    ) {
+        sharedAudit += Triple(vehicleId, action, uid)
+    }
+
+    override fun observeSharedMemberships(uid: String): Flow<Unit> = changeEvents.map { }
+
+    override fun observeSharedChanges(
+        uid: String,
+        vehicleIds: Set<String>,
+        sinceServerMs: Long,
+    ): Flow<Unit> = changeEvents.map { }
 
     private fun nextServerTime(): Long {
         clock += 1_000L
@@ -663,6 +1292,16 @@ class InMemoryCloudGateway : CloudSyncGateway {
 
     fun document(uid: String, entityType: String, id: String): RemoteSyncDocument? =
         typeMap(uid, entityType)[id]
+
+    fun removeDocument(uid: String, entityType: String, id: String) {
+        typeMap(uid, entityType).remove(id)
+        changeEvents.tryEmit(Unit)
+    }
+
+    fun putDocument(uid: String, doc: RemoteSyncDocument) {
+        typeMap(uid, doc.entityType)[doc.id] = doc
+        changeEvents.tryEmit(Unit)
+    }
 
     fun documentCount(uid: String, entityType: String, includeDeleted: Boolean = false): Int =
         documents(uid, entityType, includeDeleted).size
@@ -797,6 +1436,87 @@ class InMemoryCloudGateway : CloudSyncGateway {
 
     override fun observeChanges(uid: String, sinceServerMs: Long): Flow<Unit> =
         if (sinceServerMs <= 0L) emptyFlow() else changeEvents
+}
+
+class InMemorySharingStore : SharingStore {
+    private val vehicles = LinkedHashMap<String, SharedVehicleEntity>()
+    private val members = LinkedHashMap<String, LinkedHashMap<String, SharedMemberEntity>>()
+    private val invitations = LinkedHashMap<String, LinkedHashMap<String, SharedInvitationEntity>>()
+    private val cursors = LinkedHashMap<Pair<String, String>, Pair<Long, String?>>()
+
+    private val vehiclesFlow = MutableStateFlow<List<SharedVehicleEntity>>(emptyList())
+    private val membersFlow = MutableStateFlow<List<SharedMemberEntity>>(emptyList())
+    private val invitationsFlow = MutableStateFlow<List<SharedInvitationEntity>>(emptyList())
+
+    private fun refresh() {
+        vehiclesFlow.value = vehicles.values.toList()
+        membersFlow.value = members.values.flatMap { it.values }
+        invitationsFlow.value = invitations.values.flatMap { it.values }
+    }
+
+    override fun observeSharedVehicles(): Flow<List<SharedVehicleEntity>> = vehiclesFlow
+    override fun observeMembers(): Flow<List<SharedMemberEntity>> = membersFlow
+    override fun observeInvitations(): Flow<List<SharedInvitationEntity>> = invitationsFlow
+
+    override suspend fun sharedVehiclesFor(uid: String): List<SharedVehicleEntity> =
+        vehicles.values.filter { it.memberUid == uid }
+
+    override suspend fun sharedVehicle(vehicleSyncId: String): SharedVehicleEntity? =
+        vehicles[vehicleSyncId]
+
+    override suspend fun saveSharedVehicle(vehicle: SharedVehicleEntity) {
+        vehicles[vehicle.vehicleSyncId] = vehicle
+        refresh()
+    }
+
+    override suspend fun deleteSharedVehicle(vehicleSyncId: String) {
+        vehicles.remove(vehicleSyncId)
+        refresh()
+    }
+
+    override suspend fun members(vehicleSyncId: String): List<SharedMemberEntity> =
+        members[vehicleSyncId]?.values?.toList().orEmpty()
+
+    override suspend fun replaceMembers(vehicleSyncId: String, members: List<SharedMemberEntity>) {
+        this.members[vehicleSyncId] = LinkedHashMap<String, SharedMemberEntity>().also { map ->
+            members.forEach { map[it.uid] = it }
+        }
+        refresh()
+    }
+
+    override suspend fun invitations(vehicleSyncId: String): List<SharedInvitationEntity> =
+        invitations[vehicleSyncId]?.values?.toList().orEmpty()
+
+    override suspend fun replaceInvitations(
+        vehicleSyncId: String,
+        invitations: List<SharedInvitationEntity>,
+    ) {
+        this.invitations[vehicleSyncId] = LinkedHashMap<String, SharedInvitationEntity>().also { map ->
+            invitations.forEach { map[it.token] = it }
+        }
+        refresh()
+    }
+
+    override suspend fun saveInvitation(invitation: SharedInvitationEntity) {
+        invitations.getOrPut(invitation.vehicleSyncId) { LinkedHashMap() }[invitation.token] = invitation
+        refresh()
+    }
+
+    override suspend fun cursor(vehicleSyncId: String, entityType: String): Long =
+        cursors[vehicleSyncId to entityType]?.first ?: 0L
+
+    override suspend fun setCursor(
+        vehicleSyncId: String,
+        entityType: String,
+        millis: Long,
+        error: String?,
+    ) {
+        cursors[vehicleSyncId to entityType] = millis to error
+    }
+
+    override suspend fun clearCursors(vehicleSyncId: String) {
+        cursors.keys.removeAll { it.first == vehicleSyncId }
+    }
 }
 
 class FakeSyncSettings : SyncSettingsStore {

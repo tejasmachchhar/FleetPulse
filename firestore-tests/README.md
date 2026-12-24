@@ -1,7 +1,7 @@
 # Firestore Security Rules tests
 
-This directory contains the Release 2 rules test suite for
-[`firestore.rules`](../firestore.rules). The tests run the repository's real
+This directory contains the Release 2 + Release 3 rules test suite (22 tests)
+for [`firestore.rules`](../firestore.rules). The tests run the repository's real
 rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
 project and require no credentials or `google-services.json`.
@@ -36,6 +36,8 @@ firebase emulators:exec --only firestore --project demo-fleetpulse \
 
 ## Coverage
 
+Release 2 personal sync rules (11 tests):
+
 - unauthenticated requests denied
 - cross-account reads, writes, updates and deletes denied
 - unknown collections, root documents, deeper subcollections and malformed
@@ -52,8 +54,27 @@ firebase emulators:exec --only firestore --project demo-fleetpulse \
 - owner-only hard delete used by the account-deletion cleaner
 - static checks that no permissive public/test rules are present
 
+Release 3 shared-vehicle rules (11 tests):
+
+- non-members denied shared vehicle/member/record reads and invitations preview
+  requires a signed-in user with the exact token
+- atomic owner share of an existing vehicle preserving identity/history
+- invitation acceptance single-use/expiry/email/role checks, revocation and
+  duplicate-membership denial
+- viewer read-only, editor own-record writes, owner-only vehicle/schedule/
+  calibration configuration, and shared record revision/creator immutability
+- cross-vehicle payload binding, spoofed creator/owner fields and stale
+  revisions rejected
+- owner-only member/role management, immediate access loss after removal,
+  atomic ownership transfer, and stop sharing/re-enable cleanup
+- member-readable append-only actor/action-bound audit log
+- collection-group membership discovery privacy (`members.uid` index)
+
 ## Real project deployment
 
 These tests only prove the rules file. A real Firebase project still needs
-`app/google-services.json`, Firestore creation, rule deployment and configured
-device verification as described in [`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md).
+`app/google-services.json`, Firestore creation, deployment of `firestore.rules`
+and `firestore.indexes.json` (including the collection-group `members.uid`
+index), and configured device verification as described in
+[`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md) and
+[`../docs/SHARING.md`](../docs/SHARING.md).

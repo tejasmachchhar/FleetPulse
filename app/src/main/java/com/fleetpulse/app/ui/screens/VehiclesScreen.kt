@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -65,6 +66,7 @@ import com.fleetpulse.app.data.db.SOURCE_LPG
 import com.fleetpulse.app.data.db.SOURCE_HYBRID
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.data.sync.ShareInvite
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.domain.ReferenceSpecs
@@ -78,6 +80,8 @@ import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.MainViewModel
+import com.fleetpulse.app.ui.SharingUiState
+import com.fleetpulse.app.ui.VehicleSharingUi
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
@@ -95,6 +99,7 @@ import java.time.LocalDate
 fun VehiclesScreen(
     vm: MainViewModel,
     vehicles: List<Vehicle>,
+    sharing: SharingUiState,
     focusVehicleId: String? = null,
     evaluation: EvalResult,
     nextId: () -> String,
@@ -102,6 +107,15 @@ fun VehiclesScreen(
     onArchive: (String, Boolean) -> Unit,
     onDelete: (String, String) -> Unit,
     onAddEntry: (String) -> Unit,
+    onShareVehicle: (String, String) -> Unit,
+    onRefreshSharing: (String) -> Unit,
+    onCreateInvitation: (String, String, String, (ShareInvite) -> Unit) -> Unit,
+    onRevokeInvitation: (String, String) -> Unit,
+    onRemoveMember: (String, String, String) -> Unit,
+    onChangeRole: (String, String, String, String) -> Unit,
+    onTransferOwnership: (String, String, String) -> Unit,
+    onStopSharing: (String, String) -> Unit,
+    onOpenInvitation: (String) -> Unit,
 ) {
     var editing by remember { mutableStateOf<Vehicle?>(null) }
     var archiveTarget by remember { mutableStateOf<Vehicle?>(null) }
@@ -110,6 +124,8 @@ fun VehiclesScreen(
     var showArchiveInfo by remember { mutableStateOf(false) }
     var specsTarget by remember { mutableStateOf<Vehicle?>(null) }
     var relinkTarget by remember { mutableStateOf<Vehicle?>(null) }
+    var manageTarget by remember { mutableStateOf<Vehicle?>(null) }
+    var joinShared by remember { mutableStateOf(false) }
 
     val active = vehicles.filter { !it.archived }
     val archived = vehicles.filter { it.archived }
@@ -136,6 +152,9 @@ fun VehiclesScreen(
                 title = stringResource(R.string.vehicles_title),
                 subtitle = stringResource(R.string.vehicles_count, active.size, archived.size),
                 actions = {
+                    TextButton(onClick = { joinShared = true }) {
+                        Text("Join shared")
+                    }
                     // One primary add affordance per screen: the header button is
                     // the only one here (the global quick-entry FAB is hidden on
                     // this destination).
@@ -168,12 +187,16 @@ fun VehiclesScreen(
         items(active, key = { it.id }) { v ->
             VehicleCard(
                 vehicle = v,
+                sharing = sharing.vehicles[v.id],
+                canWriteLogs = vm.canWriteVehicleLogs(v.id),
+                canEditSetup = vm.canEditVehicleSetup(v.id),
                 evaluation = evaluation,
                 onEdit = { editing = v },
                 onAddEntry = { onAddEntry(v.id) },
                 onArchive = { archiveTarget = v },
                 onSpecs = { specsTarget = v },
                 onRelink = { relinkTarget = v },
+                onManageSharing = { manageTarget = v },
             )
         }
 
@@ -187,6 +210,8 @@ fun VehiclesScreen(
                 items(archived, key = { "arch-" + it.id }) { v ->
                     ArchivedVehicleCard(
                         vehicle = v,
+                        canRestore = vm.canEditVehicleSetup(v.id),
+                        canDelete = vm.canDeleteVehicle(v.id),
                         onRestore = { onArchive(v.id, false) },
                         onDelete = { deleteTarget = v },
                     )
@@ -205,10 +230,12 @@ fun VehiclesScreen(
 
     if (editing != null) {
         val target = editing
+        val targetSharing = target?.let { sharing.vehicles[it.id] }
         VehicleEditorDialog(
             existing = target,
             suggestedId = remember { nextId() },
-            canDelete = vehicles.size > 1,
+            canDelete = vehicles.size > 1 &&
+                (targetSharing == null || (!targetSharing.isShared && !targetSharing.isRevoked)),
             onDismiss = {
                 editing = null
             },
@@ -258,11 +285,19 @@ fun VehiclesScreen(
     }
 
     deleteTarget?.let { v ->
+        val endedSharing = sharing.vehicles[v.id]?.isRevoked == true
         ConfirmDialog(
             title = "Delete ${v.name} permanently?",
-            message = "This deletes the vehicle AND its ${evaluation.evaluatedUsage.count { it.entry.vehicleId == v.id }} usage entries, " +
-                "${evaluation.evaluatedMaintenance.count { it.entry.vehicleId == v.id }} service records and calibration points. " +
-                "This cannot be undone. Export a backup first if you need the history.",
+            message = if (endedSharing) {
+                "Access to this shared vehicle ended. Any changes saved on this device that were " +
+                    "not uploaded will be lost permanently. Export a backup from Data management " +
+                    "first if you need them. Deleting also removes this vehicle's local usage, " +
+                    "service and calibration history."
+            } else {
+                "This deletes the vehicle AND its ${evaluation.evaluatedUsage.count { it.entry.vehicleId == v.id }} usage entries, " +
+                    "${evaluation.evaluatedMaintenance.count { it.entry.vehicleId == v.id }} service records and calibration points. " +
+                    "This cannot be undone. Export a backup first if you need the history."
+            },
             confirmLabel = "Delete permanently",
             destructive = true,
             onConfirm = {
@@ -270,6 +305,62 @@ fun VehiclesScreen(
                 deleteTarget = null
             },
             onDismiss = { deleteTarget = null },
+        )
+    }
+
+    manageTarget?.let { vehicle ->
+        VehicleSharingDialog(
+            vehicle = vehicle,
+            sharing = sharing.vehicles[vehicle.id],
+            state = sharing,
+            onDismiss = { manageTarget = null },
+            onShareVehicle = onShareVehicle,
+            onRefresh = onRefreshSharing,
+            onCreateInvitation = onCreateInvitation,
+            onRevokeInvitation = onRevokeInvitation,
+            onRemoveMember = onRemoveMember,
+            onChangeRole = onChangeRole,
+            onTransferOwnership = onTransferOwnership,
+            onStopSharing = onStopSharing,
+        )
+    }
+
+    if (joinShared) {
+        var code by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { joinShared = false },
+            title = { Text("Join a shared vehicle") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Paste the invitation link or code the owner sent you. " +
+                            "You need to be signed in with cloud sync enabled.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = code,
+                        onValueChange = { code = it },
+                        label = { Text("Invitation link or code") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val raw = code.trim()
+                        joinShared = false
+                        onOpenInvitation(raw)
+                    },
+                    enabled = code.isNotBlank(),
+                    shape = RoundedCornerShape(12.dp),
+                ) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { joinShared = false }) { Text("Cancel") }
+            },
         )
     }
 
@@ -288,12 +379,16 @@ fun VehiclesScreen(
 @Composable
 private fun VehicleCard(
     vehicle: Vehicle,
+    sharing: VehicleSharingUi?,
+    canWriteLogs: Boolean,
+    canEditSetup: Boolean,
     evaluation: EvalResult,
     onEdit: () -> Unit,
     onAddEntry: () -> Unit,
     onArchive: () -> Unit,
     onSpecs: () -> Unit,
     onRelink: () -> Unit,
+    onManageSharing: () -> Unit,
 ) {
     val allTime = evaluation.vehicleAllTimeStats[vehicle.id]
     val period = evaluation.periodStatsByVehicle[vehicle.id]
@@ -332,9 +427,46 @@ private fun VehicleCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (sharing != null && sharing.isShared) {
+                        Text(
+                            "Shared · " + if (sharing.isOwner) {
+                                "owner · ${sharing.members.size} member(s)"
+                            } else {
+                                "${roleLabel(sharing.role)} · shared by ${sharing.ownerLabel} · " +
+                                    "${sharing.members.size} member(s)"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FleetBlue,
+                        )
+                    } else if (sharing != null && sharing.isRevoked) {
+                        Text(
+                            "Shared access ended · local copy preserved for review/export",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FleetAmber,
+                        )
+                    }
+                    if (sharing != null && sharing.hasUnsyncedChanges) {
+                        val pending = sharing.pendingCount
+                        val failed = sharing.failedCount
+                        Text(
+                            buildString {
+                                if (pending > 0) append("$pending waiting to sync")
+                                if (failed > 0) {
+                                    if (isNotEmpty()) append(" · ")
+                                    append("$failed couldn't upload")
+                                }
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (failed > 0) FleetRed else FleetAmber,
+                        )
+                    }
                 }
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Edit ${vehicle.name}") }
-                IconButton(onClick = onArchive) { Icon(Icons.Default.Archive, "Archive ${vehicle.name}") }
+                IconButton(onClick = onEdit, enabled = canEditSetup) {
+                    Icon(Icons.Default.Edit, "Edit ${vehicle.name}")
+                }
+                IconButton(onClick = onArchive, enabled = canEditSetup) {
+                    Icon(Icons.Default.Archive, "Archive ${vehicle.name}")
+                }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -403,20 +535,57 @@ private fun VehicleCard(
                 LabelValueRow("Reference", specs)
             }
 
+            if (sharing?.isViewer == true) {
+                Text(
+                    "Viewer access · read-only. Ask the owner for editor access to log entries.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (sharing?.isShared == true && !sharing.isOwner) {
+                Text(
+                    "Editor access · you can add entries and edit or delete your own entries.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAddEntry, shape = RoundedCornerShape(12.dp)) {
+                Button(
+                    onClick = onAddEntry,
+                    enabled = canWriteLogs,
+                    shape = RoundedCornerShape(12.dp),
+                ) {
                     Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Log usage")
                 }
-                OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(
+                    onClick = onEdit,
+                    enabled = canEditSetup,
+                    shape = RoundedCornerShape(12.dp),
+                ) {
                     Text("Edit setup")
                 }
                 OutlinedButton(onClick = onSpecs, shape = RoundedCornerShape(12.dp)) {
                     Text("Specs")
                 }
-                OutlinedButton(onClick = onRelink, shape = RoundedCornerShape(12.dp)) {
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onRelink,
+                    enabled = canEditSetup,
+                    shape = RoundedCornerShape(12.dp),
+                ) {
                     Text("Reference")
+                }
+                OutlinedButton(onClick = onManageSharing, shape = RoundedCornerShape(12.dp)) {
+                    Text(
+                        when {
+                            sharing == null || sharing.isStopped -> "Share vehicle"
+                            sharing.isShared -> "Manage sharing"
+                            else -> "Sharing details"
+                        },
+                    )
                 }
             }
         }
@@ -432,7 +601,13 @@ private fun MiniMetric(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun ArchivedVehicleCard(vehicle: Vehicle, onRestore: () -> Unit, onDelete: () -> Unit) {
+private fun ArchivedVehicleCard(
+    vehicle: Vehicle,
+    canRestore: Boolean,
+    canDelete: Boolean,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -453,8 +628,10 @@ private fun ArchivedVehicleCard(vehicle: Vehicle, onRestore: () -> Unit, onDelet
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onRestore) { Icon(Icons.Default.Unarchive, "Restore ${vehicle.name}") }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onRestore, enabled = canRestore) {
+                Icon(Icons.Default.Unarchive, "Restore ${vehicle.name}")
+            }
+            IconButton(onClick = onDelete, enabled = canDelete) {
                 Icon(Icons.Default.Delete, "Delete ${vehicle.name}", tint = FleetRed)
             }
         }

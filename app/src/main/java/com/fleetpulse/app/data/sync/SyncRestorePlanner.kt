@@ -156,6 +156,9 @@ object SyncRestorePlanner {
                 basePayloadJson = basePayload,
                 payloadHash = null,
                 lastError = null,
+                // Shared records remain routed to their shared vehicle on restore;
+                // a pre-Release-3 backup simply has no shared rows.
+                sharedVehicleId = supplied?.sharedVehicleId,
             )
         }
         return SyncRestorePlan(

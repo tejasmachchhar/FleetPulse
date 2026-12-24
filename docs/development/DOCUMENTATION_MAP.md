@@ -4,10 +4,11 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-23** (Release 2 personal cloud sync
-`AGENT-20261223-SYNC-01`, after Release 1 optional account/Firebase
-foundation `AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
-`AGENT-20261222-CHUNK6`, both in
+Last structural review: **2026-12-23** (Release 3 multi-user vehicle sharing
+`AGENT-20261223-SHARE-01`, after Release 2 personal cloud sync
+`AGENT-20261223-SYNC-01` and Release 1 optional account/Firebase foundation
+`AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
+`AGENT-20261222-CHUNK6`, all in
 [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against current `main` after
 Chunk 5 / stable v5.6.0.
 
@@ -30,6 +31,7 @@ Chunk 5 / stable v5.6.0.
 | Privacy behaviour | [../../PRIVACY.md](../../PRIVACY.md) | Must match `AndroidManifest.xml` and merged manifests exactly |
 | Optional Google account / Firebase setup, fingerprints, console steps, verification gate | [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) | Required configuration (`app/google-services.json` missing/ignored), console actions, test checklist; never stores credentials |
 | Personal cloud sync design: cloud data model, Room↔Firestore mapping, architecture, offline queue, conflict policies, account isolation/cache, backup/restore/retention, rules, migration, cost, testing, remaining Firebase steps | [../CLOUD_SYNC.md](../CLOUD_SYNC.md) | Release 2 authoritative sync reference; links to schema/rules/privacy rather than duplicating |
+| Multi-user vehicle sharing: canonical `/sharedVehicles`, invitation flow, role matrix, shared record scope, attribution/audit, offline/revocation, Firestore schema/rules/indexes, Room v10, tests, deployment, limitations | [../SHARING.md](../SHARING.md) | Release 3 authoritative sharing reference; links to schema/rules/privacy rather than duplicating |
 | Pre-implementation Release 1 architecture analysis | [development/RELEASE1_ARCHITECTURE_REPORT.md](RELEASE1_ARCHITECTURE_REPORT.md) | Historical architecture report written before code changes |
 | Established technical decisions | [development/DECISION_LOG.md](DECISION_LOG.md) | Architectural/data-semantics choices only |
 | User-facing how-to | [../USER_GUIDE.md](../USER_GUIDE.md) | Shipped behaviour only |
@@ -42,6 +44,7 @@ Chunk 5 / stable v5.6.0.
 
 ## 2. Documents audited / restructured
 
+- **Updated for Release 3 multi-user vehicle sharing (2026-12-23):** created SHARING.md (architecture, invitation workflow, role matrix, shared record scope, attribution/audit, offline/conflict/revocation, Firestore schema/rules/indexes, Room v10 migration, files, test scenarios/results, remaining deployment steps, limitations); updated CLOUD_SYNC (shared path pointer, v10/backup field, 22 rules tests, sharing limitation), ARCHITECTURE (sharing layer/mirrors, network scope, counts), DATABASE_SCHEMA (schema v10, `sharedVehicleId`, four sharing tables, `MIGRATION_9_10`, backup note), FEATURE_REGISTRY (Release 3 rows, 406/43, gaps), CODEBASE_INDEX (sharing files/DAOs/routes/tests, 406/43, schema v10), VERIFICATION (406/43, Release 3 checklist/rules 22/22/MigrationTest 5/5/smoke, limitations), FIREBASE_SETUP (shared rules/index deployment and multi-account checklist), USER_GUIDE (sharing workflow and FAQ), DEVELOPMENT (schema v10/sharing modules/tests/network scope), PRIVACY (shared data/processing/network/cache), SECURITY (shared rules/model/limitations), CHANGELOG (Release 3 section), README (sharing overview/status/counts), DECISION_LOG (D-017), this map, and the task ledger.
 - **Updated for Release 2 personal cloud sync (2026-12-23):** created
   CLOUD_SYNC.md (cloud data model, Room↔Firestore mapping, sync architecture,
   offline behavior, conflict policies, account isolation/cache, backup/restore/

@@ -80,6 +80,7 @@ import androidx.navigation.navArgument
 import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.ui.MainViewModel
+import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.screens.AccountScreen
 import com.fleetpulse.app.ui.screens.AnalysisScreen
@@ -92,6 +93,7 @@ import com.fleetpulse.app.ui.screens.EmailFeedbackScreen
 import com.fleetpulse.app.ui.screens.FeatureRequestScreen
 import com.fleetpulse.app.ui.screens.FeedbackHubScreen
 import com.fleetpulse.app.ui.screens.GeneralFeedbackScreen
+import com.fleetpulse.app.ui.screens.InvitationAcceptDialog
 import com.fleetpulse.app.ui.screens.MaintenanceScreen
 import com.fleetpulse.app.ui.screens.MoreScreen
 import com.fleetpulse.app.ui.screens.OnboardingFloatingCompanion
@@ -123,6 +125,7 @@ class MainActivity : ComponentActivity() {
 
     private val pendingRoute = mutableStateOf<String?>(null)
     private val pendingCompletion = mutableStateOf<PendingCompletion?>(null)
+    private val pendingInvitation = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -133,8 +136,10 @@ class MainActivity : ComponentActivity() {
             AppRoot(
                 pendingRoute = pendingRoute.value,
                 pendingCompletion = pendingCompletion.value,
+                pendingInvitation = pendingInvitation.value,
                 onPendingRouteConsumed = { pendingRoute.value = null },
                 onPendingCompletionConsumed = { pendingCompletion.value = null },
+                onPendingInvitationConsumed = { pendingInvitation.value = null },
             )
         }
     }
@@ -154,6 +159,13 @@ class MainActivity : ComponentActivity() {
         } else {
             null
         }
+        val data = intent?.data
+        pendingInvitation.value = data
+            ?.takeIf {
+                it.scheme.equals("fleetpulse", ignoreCase = true) &&
+                    it.host.equals("invite", ignoreCase = true)
+            }
+            ?.toString()
     }
 }
 
@@ -181,16 +193,27 @@ private val bottomDestinations = listOf(
 private fun AppRoot(
     pendingRoute: String?,
     pendingCompletion: PendingCompletion?,
+    pendingInvitation: String?,
     onPendingRouteConsumed: () -> Unit,
     onPendingCompletionConsumed: () -> Unit,
+    onPendingInvitationConsumed: () -> Unit,
     vm: MainViewModel = viewModel(),
 ) {
     val prefs by vm.preferences.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
+    val sharing by vm.sharingState.collectAsStateWithLifecycle()
     val isCreating by vm.creating.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var invitationRequest by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(pendingInvitation) {
+        if (!pendingInvitation.isNullOrBlank()) {
+            invitationRequest = pendingInvitation
+            onPendingInvitationConsumed()
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -254,6 +277,7 @@ private fun AppRoot(
                                 vm = vm,
                                 snapshot = snap,
                                 prefs = prefs,
+                                sharing = sharing,
                                 pendingRoute = pendingRoute ?: onboardingPendingRoute,
                                 pendingCompletion = pendingCompletion,
                                 onPendingRouteConsumed = {
@@ -264,6 +288,7 @@ private fun AppRoot(
                                 onVehicleAdded = {
                                     onboardingState = onboardingState.copy(vehicleAdded = true)
                                 },
+                                onOpenInvitation = { invitationRequest = it },
                             )
                         }
                         if (!prefs.onboardingChipDismissed) {
@@ -308,6 +333,7 @@ private fun AppRoot(
                             vm = vm,
                             snapshot = snap,
                             prefs = prefs,
+                            sharing = sharing,
                             pendingRoute = pendingRoute ?: onboardingPendingRoute,
                             pendingCompletion = pendingCompletion,
                             onPendingRouteConsumed = {
@@ -318,11 +344,19 @@ private fun AppRoot(
                             onVehicleAdded = {
                                 onboardingState = onboardingState.copy(vehicleAdded = true)
                             },
+                            onOpenInvitation = { invitationRequest = it },
                             isCreating = isCreating,
                         )
                     }
                 }
                 }
+            }
+            invitationRequest?.let { raw ->
+                InvitationAcceptDialog(
+                    raw = raw,
+                    vm = vm,
+                    onDismiss = { invitationRequest = null },
+                )
             }
         }
     }
@@ -361,11 +395,13 @@ private fun MainScaffold(
     vm: MainViewModel,
     snapshot: UiSnapshot,
     prefs: AppPreferencesState,
+    sharing: SharingUiState,
     pendingRoute: String?,
     pendingCompletion: PendingCompletion?,
     onPendingRouteConsumed: () -> Unit,
     onPendingCompletionConsumed: () -> Unit,
     onVehicleAdded: () -> Unit = {},
+    onOpenInvitation: (String) -> Unit = {},
     isCreating: Boolean = false,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -536,6 +572,7 @@ private fun MainScaffold(
                 VehiclesScreen(
                     vm = vm,
                     vehicles = state.vehicles,
+                    sharing = sharing,
                     focusVehicleId = entry.arguments?.getString("focus").orEmpty().ifBlank { null },
                     evaluation = snapshot.evaluation,
                     nextId = vm::nextVehicleId,
@@ -551,17 +588,30 @@ private fun MainScaffold(
                         val mode = if (vehicle?.energySource == "Electricity") "ev_charge" else "petrol_fill"
                         openEntry(mode, vehicleId)
                     },
+                    onShareVehicle = vm::shareVehicle,
+                    onRefreshSharing = vm::refreshSharing,
+                    onCreateInvitation = { syncId, role, email, onCreated ->
+                        vm.createSharingInvitation(syncId, role, email, onCreated)
+                    },
+                    onRevokeInvitation = vm::revokeSharingInvitation,
+                    onRemoveMember = vm::removeSharingMember,
+                    onChangeRole = vm::changeSharingRole,
+                    onTransferOwnership = vm::transferSharingOwnership,
+                    onStopSharing = vm::stopSharing,
+                    onOpenInvitation = onOpenInvitation,
                 )
             }
             composable("usage") {
                 UsageLogScreen(
                     vehicles = state.vehicles,
                     evaluated = snapshot.evaluation.evaluatedUsage,
+                    sharing = sharing,
                     selectedVehicle = snapshot.filter.vehicleId,
                     onVehicleFilter = vm::setVehicleFilter,
                     onAdd = { vehicleId -> openEntry("quick", vehicleId) },
                     onEditEntry = { id -> openEntry("quick", null, id) },
                     onDeleteEntry = vm::deleteUsage,
+                    canModifyUsage = vm::canModifyUsage,
                     onReportProblem = { openFeedbackDetail("bug", "Usage log") },
                     onPreviewImport = vm::previewUsageImport,
                     onCommitImport = vm::commitUsageImport,
@@ -588,6 +638,7 @@ private fun MainScaffold(
                     vehicles = state.vehicles.filter { !it.archived },
                     items = snapshot.evaluation.evaluatedMaintenance,
                     settings = state.settings,
+                    sharing = sharing,
                     selectedVehicle = snapshot.filter.vehicleId,
                     onVehicleFilter = vm::setVehicleFilter,
                     currentOdometer = vm::currentOdometer,
@@ -601,6 +652,7 @@ private fun MainScaffold(
                     onDeleteSchedule = vm::deleteMaintenanceSchedule,
                     onSave = vm::saveMaintenance,
                     onDelete = vm::deleteMaintenance,
+                    canModifyMaintenance = vm::canModifyMaintenance,
                     onReportProblem = { openFeedbackDetail("bug", "Maintenance") },
                 )
             }

@@ -66,12 +66,14 @@ class RoomSyncLocalStore(
 
     override suspend fun countEligibleLocal(uid: String): Int =
         allRecords().count { record ->
-            !record.deleted && record.payloadJson != null &&
+            record.sharedVehicleId == null && !record.deleted && record.payloadJson != null &&
                 (record.ownerUid == null || record.ownerUid == uid)
         }
 
     override suspend fun unownedLocalRecords(): List<LocalSyncRecord> =
-        allRecords().filter { it.ownerUid == null && !it.deleted && it.payloadJson != null }
+        allRecords().filter {
+            it.ownerUid == null && it.sharedVehicleId == null && !it.deleted && it.payloadJson != null
+        }
 
     override suspend fun saveMetadata(record: SyncRecord) {
         db.syncDao().upsert(record)
@@ -287,5 +289,6 @@ class RoomSyncLocalStore(
         payloadHash = payloadHash,
         lastError = lastError,
         payloadJson = payload,
+        sharedVehicleId = sharedVehicleId,
     )
 }

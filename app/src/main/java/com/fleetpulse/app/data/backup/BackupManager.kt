@@ -339,6 +339,8 @@ object BackupManager {
                     .takeIf { it.isNotBlank() && it != "null" },
                 payloadHash = o.optString("payloadHash").takeIf { it.isNotBlank() && it != "null" },
                 lastError = null,
+                sharedVehicleId = o.optString("sharedVehicleId")
+                    .takeIf { it.isNotBlank() && it != "null" },
             )
         }.let { list ->
             // Keep the first record per entity/local ID and per sync ID.
@@ -560,6 +562,7 @@ object BackupManager {
         put("remoteRevision", r.remoteRevision)
         put("basePayloadJson", r.basePayloadJson ?: JSONObject.NULL)
         put("payloadHash", r.payloadHash ?: JSONObject.NULL)
+        r.sharedVehicleId?.let { put("sharedVehicleId", it) }
     }
 
     private fun settingsJson(s: SettingsEntity) = JSONObject().apply {

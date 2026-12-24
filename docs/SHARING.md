@@ -1,0 +1,449 @@
+# Multi-User Vehicle Sharing & Collaborative Logging (Release 3)
+
+This document is the authoritative reference for FleetPulse's optional
+multi-user vehicle sharing: architecture, invitation flow, roles/permissions,
+record scope, attribution/audit, offline and conflict behaviour, Firestore and
+Room schemas, Security Rules, migrations, verification, deployment, and known
+limitations. Release 2 personal sync remains the base; see
+[CLOUD_SYNC.md](CLOUD_SYNC.md).
+
+Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [CLOUD_SYNC.md](CLOUD_SYNC.md) ·
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md) · [SECURITY.md](../SECURITY.md) ·
+[PRIVACY.md](../PRIVACY.md) · [VERIFICATION.md](VERIFICATION.md) ·
+[USER_GUIDE.md](USER_GUIDE.md).
+
+## Status and verification boundary
+
+- **Implemented on current `main`:** Room schema **v10**, backup format **v8**
+  (optional `sharedVehicleId` metadata field), sharing gateway/engine/routing,
+  invitation links/codes and Android share sheet, sharing UI/dialogs, attribution
+  labels, Firestore rules, indexes, emulator rules tests, JVM tests, and Room
+  migration test.
+- **Verified 2026-12-23:** `./scripts/verify.sh` green with **406 JVM tests in
+  43 files** (including `SharingTest`, 22 tests), lint 0 errors, debug APK
+  built; `firestore-tests` **22/22** passing against the local Firestore
+  emulator; `MigrationTest` **5/5** passing on the connected POCO F5 Android 17
+  device (including the new v9→v10 migration); guest-only device smoke opened
+  the Vehicles screen and the **Join shared vehicle** dialog with no
+  `FATAL EXCEPTION`/ANR.
+- **Not verified against a real Firebase project:** `app/google-services.json`
+  is absent and no credentials/test Firebase project exist in this repository.
+  Real multi-account sign-in, two-device live listener refresh, real deployed
+  rules/indexes, and real invitation link hand-off across apps/accounts remain
+  deployment-gated. Do not describe multi-user sharing as production-ready until
+  those are exercised against a configured Firebase project.
+
+## 1. Architecture
+
+- **One canonical shared vehicle per `vehicleId`.** The owner shares an existing
+  local vehicle; its stable sync ID (`syncId`, UUID assigned by Release 2)
+  becomes the shared root document ID `/sharedVehicles/{vehicleId}`. Members
+  never receive a copied cloud vehicle with a new identity and every member's
+  local Room rows refer to that same canonical shared vehicle.
+- **Room stays local-first and authoritative for UI/calculations.** Shared
+  records are written to Room first with `sync_records.sharedVehicleId` routing
+  metadata, then pushed by `SyncEngine` through `CloudSyncGateway` →
+  `FirestoreSyncGateway` under `/sharedVehicles/{vehicleId}/...`. All existing
+  calculation formulas and the local engine are unchanged.
+- **Rules-only trust model (no Cloud Functions).** `firestore.rules` is the
+  server-side authority for membership, roles, invitation single-use/expiry,
+  immutable attribution fields, revision checks, and cross-vehicle payload
+  binding. The client performs the same checks for immediate UX and offline
+  feedback but never substitutes client checks for server enforcement. There
+  are no deployed backend functions.
+- **Shared route routing:** `SyncWriteHook` resolves a local write's
+  `sharedVehicleId` from the parent vehicle sync record (or existing metadata)
+  for shared-scope entity types. `SyncEngine` handles shared memberships,
+  typed shared listeners, pull/push per shared root, conflict merging,
+  revocation, and stop-sharing. Personal `/users/{uid}/...` push/pull ignores
+  shared rows (`sharedVehicleId != null`).
+- **Membership metadata mirror:** Room tables cache the current member's shared
+  vehicle/members/invitations/cursors for UI and offline state. Every active
+  member has a local mirror of the canonical vehicle and shared history; owner
+  and editor writes are attributed and synchronized to all active members.
+- **Targeted real-time refresh:** while the UI is started, foreground listeners
+  observe the current member's membership documents (collection group `members`
+  where `uid == auth.uid`) and targeted paths for active shared vehicles (root
+  plus shared child collections). Initial snapshots are skipped and events are
+  debounced (1.5 s) before triggering an incremental sync; there is no polling
+  and no global Firestore collection listener. Listeners are removed on
+  stop/sign-out via `callbackFlow` cleanup, and Room updates trigger
+  recomputation automatically.
+- **Failures are safe:** sharing/re-share/stop-sharing/transfer operations use
+  server transactions and leave local state/metadata intact if the server call
+  fails; invitation acceptance creates metadata only after the server
+  transaction succeeds.
+
+### Existing-vehicle migration onto sharing
+
+1. Owner selects **Share** on an existing private vehicle that is synced to the
+   owner's personal path.
+2. `SharingManager.shareExistingVehicle` reads the local vehicle and its
+   non-deleted in-scope child records, computes canonical payloads/hashes, and
+   calls `FirestoreSyncGateway.shareVehicle`.
+3. In one server transaction the gateway creates/updates the canonical shared
+   root (preserving stable ID; revision 1 on first share), the owner's
+   membership document, all shared child documents with the **same `syncId`s**,
+   and an audit entry; after shared copies are durable it removes the owner's
+   old personal copies (`/users/{uid}/...`) so history/vehicle aren't
+   duplicated.
+4. The client then stamps local `sync_records` with
+   `sharedVehicleId = vehicleId`, `syncState = SYNCED`, remote revision, canonical
+   base payload/hash, and records owner membership/cursors. A pre-existing
+   personal cloud copy is replaced, not duplicated; subsequent syncs are
+   idempotent.
+5. Re-sharing after **Stop sharing** updates the existing shared root with the
+   same ID, recreates the owner membership, and keeps all existing shared
+   historical records; local owner rows route back to `/sharedVehicles/...`.
+   Failure before the server transaction leaves the vehicle private and local
+   data untouched.
+
+## 2. Invitation workflow
+
+- **Where:** Vehicles → vehicle card **Share/Manage** opens the share/manage
+  dialog. **Invite member** asks for editor/viewer role and an optional email
+  (email-free link invitations are supported). **Join shared** on Vehicles,
+  plus `fleetpulse://invite?...` deep links handled by `MainActivity`, open the
+  invitation accept dialog.
+- **Token/link:** `SharingManager.generateToken()` creates a 256-bit URL-safe
+  random token (43 characters, `SecureRandom`, never derived from vehicle/user
+  IDs). Invitation document ID is the token under
+  `/sharedVehicles/{vehicleId}/invitations/{token}`. Link format is
+  `fleetpulse://invite?v={vehicleId}&t={token}`; manual code format is
+  `{vehicleId}:{token}` (`InvitationCodec` parses both). No Firebase Dynamic
+  Links are used. The app's manifest intent filter handles `fleetpulse://invite`,
+  and the link/code can be shared via Android's share sheet or copied.
+- **Expiry:** invitations expire after **7 days** (`INVITATION_TTL_MS`); rules
+  require `expiresAt > request.time.toMillis()` at acceptance.
+- **Preview and acceptance:** the invitee must be signed in with cloud sync
+  enabled. `previewInvitation` fetches the invitation (signed-in `get` requires
+  the exact token path; listing is owner-only) and rejects accepted/revoked/
+  expired invitations or an email mismatch. `acceptInvitation` runs a server
+  transaction that validates the root is active, the invitation is `pending`
+  and unexpired, checks optional intended email against the Google account
+  email, rejects duplicate membership, consumes the token (`status=accepted`,
+  `acceptedBy`, `acceptedAt` once), creates only the invitee's membership
+  document with role/`invitedBy`/`invitationId`, and appends an audit entry.
+  Reuse of an accepted/revoked token is rejected.
+- **Offline registration/acceptance:** preview and acceptance require
+  connectivity and explain that cloud connectivity is needed (`CloudTransientException`
+  → user-safe "Connect to the internet…" message); the link is never accepted
+  locally offline, so a token cannot be consumed without the server transaction.
+  A signed-out or sync-disabled invitee gets a direct prompt to sign in/enable
+  sync first. Email-free invitations work for both existing and new Google
+  accounts (Firebase Auth creates the new account on sign-in); no vehicle-ID-only
+  link grants access.
+- **Revocation/removal:** owner can revoke a pending invitation (status becomes
+  `revoked`, enforced by rules) or remove an active member. Removal disables the
+  member immediately server-side (membership deleted; rules check membership on
+  every read/write).
+
+## 3. Roles and permission matrix
+
+| Capability | Owner | Editor | Viewer |
+|---|---|---|---|
+| Read shared vehicle + shared history | Yes | Yes | Yes |
+| Change vehicle configuration/setup | Yes | No | No |
+| Change service schedule (`maintenanceSchedules`) | Yes | No | No |
+| Change calibration points (`calibrationPoints`) | Yes | No | No |
+| Add usage/fuel/charging/ride-only, maintenance, reserve entries | Yes | Yes | No |
+| Edit/delete own shared records | Yes | Yes | No |
+| Edit/delete another member's shared records | Yes | No | No |
+| Create/revoke invitations | Yes | No | No |
+| Remove members / change roles (editor↔viewer) | Yes | No | No |
+| Transfer ownership (owner-confirmed atomic swap) | Yes | No | No |
+| Stop sharing (owner-confirmed) | Yes | No | No |
+| Manage tariffs/settings (private, not shared) | Personal only | Personal only | Personal only |
+
+- **Editor deletion/update policy:** editors may edit/delete only records whose
+  immutable `createdBy` equals their UID (and only via tombstone revision
+  updates, never hard deletes). The owner may edit/delete any shared record.
+  This policy is enforced both in UI/menu visibility/view-model guards and in
+  Firestore rules.
+- **Viewers are read-only:** UI hides/disables write actions with an explanatory
+  hint, view-model guards reject writes/imports, and rules deny all shared
+  writes.
+- **Removed/revoked members:** server rules deny access immediately. Local
+  pending/failed shared writes are preserved for review/export, marked
+  `FAILED` with a message, and are never retried under another account; reads
+  become read-only. Deletion of a vehicle that is shared or revoked is blocked
+  locally to preserve auditability; owners stop sharing first.
+- **Stop sharing (owner-confirmed):** server transaction sets
+  `sharingActive=false`, removes all member documents and pending invitations,
+  and writes an audit entry. Rules then deny members; the owner's local rows
+  return to personal sync as `PENDING` under the personal path, and members'
+  pending edits are marked failed/preserved locally.
+- **Ownership transfer (owner-confirmed):** server transaction atomically moves
+  `ownerUid` on the root, promotes the chosen active member to `owner`, and
+  demotes the outgoing owner to `editor` (and updates owner name metadata). Rules
+  require all three changes in the same commit; failure rolls back.
+
+## 4. Shared record types and data scope
+
+Included in the canonical shared vehicle:
+
+| Entity/collection | Shared location | Notes |
+|---|---|---|
+| Vehicle setup/specs | `/sharedVehicles/{vehicleId}` (root payload) | Owner-managed; same vehicle ID/history |
+| Fuel/charging/ride-only/odometer entries | `/sharedVehicles/{vehicleId}/usageEntries/{syncId}` | Includes EV/fuel formulas, attribution |
+| Maintenance entries | `/sharedVehicles/{vehicleId}/maintenanceEntries/{syncId}` | Includes parts/remarks/cost |
+| Maintenance schedules | `/sharedVehicles/{vehicleId}/maintenanceSchedules/{syncId}` | Owner-managed; one per vehicle |
+| Calibration points | `/sharedVehicles/{vehicleId}/calibrationPoints/{syncId}` | Owner-managed |
+| Reserve odometer events | `/sharedVehicles/{vehicleId}/reserveEvents/{syncId}` | Shared history |
+
+Excluded from sharing (stay private/account-level or local-only):
+
+- `/users/{uid}/priceHistory` (tariffs) and `/users/{uid}/settings` (calculation
+  settings), and any other personal vehicles/collections. `SharedEntityTypes`
+  excludes them and `RoomSyncWriteHook` never routes them to a shared path.
+- Bundled vehicle reference data, `app_meta`, demo/sample rows, diagnostics,
+  backups/CSV files, account credentials/tokens, and unrelated local data.
+- Invitation emails are stored only on the invitation document for optional
+  address matching and are not displayed in shared history/member labels.
+
+## 5. Attribution and audit trail
+
+- Every shared document keeps the Release 2 envelope plus sharing metadata:
+  `createdBy` (immutable creator UID; also equals child `ownerUid`), `createdAt`
+  (immutable), `lastModifiedBy` (must equal the authenticated UID each write),
+  `updatedAt`, `serverUpdatedAt`, `revision`, `contentHash`, etc. Rules reject
+  spoofing `createdBy`/`lastModifiedBy` or cross-vehicle payloads.
+- UI attribution (`SharedAttribution` + `buildSharingState`) shows simple labels
+  such as **Added by Rahul** or **Edited by you**, with safe fallbacks
+  (**a member** / **Added by a member**) when a display name isn't cached; raw
+  UIDs and invitation tokens are never shown. Display names come from member
+  profiles capped at 80 chars; last-editor labels show only when different from
+  creator. Attribution is shown on shared usage/maintenance rows and shared
+  badges/indicators on vehicle cards without cluttering Home.
+- **Append-only audit log:** `/sharedVehicles/{vehicleId}/auditLog/{id}` stores
+  `actorUid`, `vehicleId`, `action`, `targetId`, `detail`, `createdAt`,
+  `serverUpdatedAt`. Actions: `share_vehicle`, `stop_sharing`,
+  `invite_created`, `invite_revoked`, `invite_accepted`, `member_removed`,
+  `role_changed`, `ownership_transferred`, `record_deleted`, `record_updated`.
+  Server transactions write an audit entry for share/stop/invite/member/role/
+  ownership changes, and shared child updates/deletions append `record_updated`/
+  `record_deleted` entries (`targetId = syncId`, `detail = entityType`).
+  Rules allow reads to active members/owner, allow only authenticated,
+  actor-bound creates with action/role/root-transition constraints, and deny all
+  audit updates/deletes.
+
+## 6. Offline and conflict behaviour
+
+- **Offline saves:** Room write + pending `sync_records` row (with
+  `sharedVehicleId`) happen in one local transaction; the UI updates
+  immediately. `SyncEngine` uploads when connectivity returns using
+  WorkManager/foreground-triggered sync. Offline shared edits remain pending
+  until reconnect or revocation.
+- **Conflicts:** shared documents use the same optimistic `revision`/content-hash
+  protocol and three-way merge policy as Release 2: non-overlapping edits merge,
+  genuine same-field conflicts keep the cloud revision canonical and preserve
+  the local edited version as a new record with a new sync ID so history isn't
+  silently lost; deletes are tombstones with finality (no direct deletes);
+  retrying identical content is idempotent (no duplicate rows/documents).
+  Concurrent member entries converge through Room and recalculate consistently
+  via the existing pure engine.
+- **Revocation while offline/online:** every sync first refreshes membership
+  from the server when possible. If access ended (removed/revoked/stopped), the
+  local shared vehicle is marked `REVOKED`/`STOPPED`, pending/failed shared
+  records are kept locally as `FAILED` with "not uploaded" explanation for
+  review/export, and local revalidation refuses further writes. A rules denial
+  during push (`PERMISSION_DENIED`) marks the record failed and never uploads it
+  under another account. Owner stop-sharing converts owner rows back to the
+  personal path as pending; after stop, re-sync rebuilds status.
+- **Foreground listener cleanup:** observers are registered only for active
+  shared vehicles and the member collection-group query, skip initial snapshots,
+  debounce, and are removed on stop/sign-out; targeted Room updates drive
+  calculation refresh without duplicate manual refresh actions.
+
+## 7. Firestore schema and Security Rules
+
+### Paths
+
+```text
+/sharedVehicles/{vehicleId}                       canonical shared vehicle root (envelope + sharingActive)
+/sharedVehicles/{vehicleId}/members/{uid}         uid, vehicleId, role, displayName, active, joinedAt,
+                                                   updatedAt, invitedBy, invitationId
+/sharedVehicles/{vehicleId}/invitations/{token}   token, vehicleId, role, invitedEmail, createdBy,
+                                                   createdAt, expiresAt, status, acceptedBy, acceptedAt
+/sharedVehicles/{vehicleId}/auditLog/{entryId}    actorUid, vehicleId, action, targetId, detail,
+                                                   createdAt, serverUpdatedAt
+/sharedVehicles/{vehicleId}/usageEntries/{syncId}
+/sharedVehicles/{vehicleId}/maintenanceEntries/{syncId}
+/sharedVehicles/{vehicleId}/maintenanceSchedules/{syncId}
+/sharedVehicles/{vehicleId}/calibrationPoints/{syncId}
+/sharedVehicles/{vehicleId}/reserveEvents/{syncId}
+```
+
+- Root uses the vehicle envelope plus `sharingActive`; `validSharedRootData`
+  validates payload/envelope fields and restricts deletes (`allow delete` absent
+  on root/children so deletion is unsupported; `writeSharedVehicleRoot` rejects
+  deletes client-side). Shared child documents have envelope with
+  `ownerUid == createdBy`, `deletedAt == null` for active rows, payload
+  `vehicleSyncId == vehicleId` (cross-vehicle denial), and payload validation
+  per collection using the existing payload validators.
+- `firestore.indexes.json` defines a collection-group field override for
+  `members.uid` (ascending, collection + collection group) for the sign-in
+  membership discovery query. Deploy with
+  `firebase deploy --only firestore:rules,firestore:indexes` once project config
+  exists.
+- Shared rules enforce: authenticated only; member-only read of root/children;
+  owner-only create/update/root stop/transfer; editor own-record create/update
+  or owner update; owner-only schedules/calibration writes; viewer read-only;
+  invitation create/revoke/accept constraints (256-bit token ID pattern,
+  pending, expiry via `request.time`, optional email match, role editor/viewer,
+  single-use transition, duplicate membership denial); immutable
+  `ownerUid`/`createdBy`/`createdAt`/`entityType` on updates; revision +
+  `lastModifiedBy = auth.uid`; audit append-only/actor/action scoping; no direct
+  child deletes and no root deletion. Collection-group membership query returns
+  only the caller's own member document (`resource.data.uid == auth.uid`).
+- **No backend functions:** all authorization is declarative Security Rules plus
+  client-run Firestore transactions; nothing requires deploying Cloud Functions.
+
+## 8. Room schema, migration, and backup
+
+Room schema **v10** adds `sync_records.sharedVehicleId` (nullable, indexed) and
+four new tables: `shared_vehicles` (per-account shared vehicle mirror/owner
+name/role/status/counters), `shared_members` (cached active members by
+vehicle+uid), `shared_invitations` (owner/account invitation cache by token),
+and `shared_sync_cursors` (per shared vehicle+entity type sync cursors).
+`MIGRATION_9_10` is additive: `ALTER TABLE sync_records ADD COLUMN
+sharedVehicleId TEXT`, creates its index, and creates the four new tables and
+indexes without touching existing entity rows (`vehicles`, `usage_entries`,
+etc.) or existing sync metadata. Existing personal rows keep
+`sharedVehicleId = null` and therefore remain personal until the owner shares
+the vehicle. Backup format stays **v8** with optional `sharedVehicleId` in
+optional `syncRecords` metadata; backup restore is blocked locally while any
+active/revoked shared vehicle exists on the device so shared history/metadata is
+not overwritten (documented limitation/guard). `MigrationTest` now covers
+v9→v10 in addition to v7→v8, v6→v8, v8→v9, and v7→v9.
+
+## 9. Files changed (Release 3)
+
+- New: `data/db/SharingEntities.kt`, `data/sync/SharingModels.kt`,
+  `data/sync/SharingStore.kt`, `data/sync/SharingManager.kt`,
+  `ui/SharingUiModels.kt`, `ui/screens/SharingDialogs.kt`,
+  `app/schemas/.../10.json`, `app/src/test/.../SharingTest.kt`,
+  `docs/SHARING.md`.
+- Modified: `FirestoreSyncGateway.kt`, `CloudSyncGateway.kt`, `SyncEngine.kt`,
+  `SyncManager.kt`, `SyncWriteHook.kt`, `SyncLocalStore.kt`,
+  `RoomSyncLocalStore.kt`, `SyncRestorePlanner.kt`, `SyncEntities.kt`,
+  `FleetDatabase.kt`, `FleetPulseApp.kt`, `FleetRepository.kt`,
+  `BackupManager.kt`, `MainActivity.kt`, `MainViewModel.kt`,
+  `VehiclesScreen.kt`, `UsageLogScreen.kt`, `MaintenanceScreen.kt`,
+  `AndroidManifest.xml`, `firestore.rules`, `firestore.indexes.json`,
+  `firestore-tests/rules.test.js`, `MigrationTest.kt`,
+  `TestSyncDoubles.kt`, and docs listed in [DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md).
+
+## 10. Test accounts and scenarios (no credentials)
+
+Tests use synthetic UIDs/accounts through in-memory test doubles and the
+Firebase Auth/Firestore emulators; no real credentials or Firebase config are
+stored. Scenarios exercised:
+
+- **SharingTest (22 JVM tests):** owner shares existing petrol vehicle preserving
+  identity/history; second member accepts invitation and receives vehicle +
+  history; second member refuels with attribution; owner entry received by
+  member; simultaneous multi-member entries converge with consistent
+  calculations; removed member loses access with local pending edits preserved;
+  viewer writes rejected locally/by backend; editor cannot change owner-only
+  config or another member's entry; offline entry syncs later; revocation while
+  edit pending never uploads; expired invitation rejected; reused/revoked
+  invitation rejected; duplicate membership rejected; owner-confirmed atomic
+  ownership transfer; existing history shared without duplication/repeated sync
+  idempotent; private account data stays private; restart during pending sync
+  uploads exactly once; one member sign-out doesn't affect others; owner stop
+  sharing returns data to private sync/revokes members; editor/owner policies;
+  invitation codec; attribution safe fallback.
+- **Rules emulator (22/22)** covers Release 2 rules plus shared scenarios:
+  unauthenticated/non-member denial; owner atomic creation with membership/audit;
+  invitation acceptance single-use/duplicate-membership denial; invitation
+  email/expiry/role/revocation; viewer read-only/editor own-record/owner-only
+  settings; cross-vehicle payload/spoofed field/revision rejection; owner-only
+  member management/role changes/immediate removal; atomic ownership transfer;
+  stop sharing/re-enable cleanup; audit append-only/actor/action validation;
+  collection-group membership privacy. Run with:
+
+```bash
+cd firestore-tests
+./node_modules/.bin/firebase emulators:exec --only firestore \
+  --project demo-fleetpulse "node --test rules.test.js"
+```
+
+- **MigrationTest (5 instrumented tests)** includes
+  `migrate9To10_preservesPersonalDataAndAddsSharingTables` on a real SQLite
+  database, validating `10.json` and preserving existing vehicle/usage/sync rows.
+
+## 11. Build and test results (2026-12-23)
+
+| Check | Result |
+|---|---|
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green; **406 tests / 43 files, 0 failures**; lint 0 errors; debug APK built |
+| Firestore rules emulator (`firestore-tests`) | **22/22 pass** |
+| Device instrumented `MigrationTest` (POCO F5, `127.0.0.1:5555`) | **5/5 pass** including v9→v10 |
+| Device smoke (debug APK install -r, launch, Garage → Join shared) | Guest-only UI opened Join shared dialog; no crash/ANR in `AndroidRuntime` logcat |
+| Real Firebase multi-account runtime | **Not run** — no `app/google-services.json`/project credentials |
+
+## 12. Remaining deployment steps
+
+1. Create/choose the Firebase project and add the Android app; place the real
+   `app/google-services.json` locally (ignored by git; never commit it).
+2. Enable Google provider in Firebase Authentication and add the debug/release
+   signing SHA-1/SHA-256 fingerprints as described in
+   [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+3. Deploy rules and the `members.uid` collection-group index:
+   `firebase deploy --only firestore:rules,firestore:indexes`.
+   No Cloud Functions deployment is required.
+4. Build/install a configured debug build preserving existing data; verify
+   sign-in on at least two real Google accounts/devices (owner + editor/viewer),
+   share an existing vehicle with history, accept an invitation via the share
+   link and manual code, confirm both see shared history, add/edit/delete rows
+   with attribution, verify viewer restrictions, offline queue/retry, revocation
+   while offline with preserved failed rows, atomic ownership transfer, stop
+   sharing, and real invitation expiry/revocation/email mismatch.
+5. Confirm deployed rules deny unauthorized/cross-vehicle/mutated-identity
+   writes and that Firestore indexes build successfully; record results in the
+   ledger/VERIFICATION.
+6. Only then release/tag a version including Release 3.
+
+## 13. Known limitations
+
+- Real multi-account Firebase runtime, deployed rules/indexes, live listener
+  refresh across devices, and invitation link hand-off across apps/accounts
+  remain unverified here (no Firebase config/credentials).
+- **Rules-only authorization with client transactions:** there are no Cloud
+  Functions for invitation email delivery, server-side role-aware field
+  projection, or server timestamps beyond `request.time` checks; an invitation
+  is delivered manually via share sheet/code (optional email is only an
+  acceptance match, not sent by the app).
+- Audit entries are client-written within the same transaction and rules-validated;
+  there is no server-side append-only log service or admin retention policy.
+  Record creates are not audited separately (creation attribution is
+  `createdBy`); updates/deletes are audited. Audit log viewer/export UI is not
+  implemented beyond storing/reading through rules/backend paths.
+- Shared sync uses `revision`/three-way merge; a true same-field conflict
+  preserves the local edited version as a new shared record (new sync ID) so
+  both versions may appear until a member removes the duplicate.
+- Deleting a shared vehicle is not supported while sharing exists; owner must
+  stop sharing first. Backup restore is blocked while shared/revoked vehicles
+  exist on the device; leave/stop sharing first. Export remains available.
+- Shared artifact calculations use the local device's private tariff/settings
+  values (`priceHistory`/`settings` are deliberately not shared), so two members
+  can see different costs for the same shared entries unless they maintain
+  matching local tariffs/settings.
+- Local cache is one device-level Room database with account-visibility
+  filtering (same platform limitation as Release 2); shared metadata is
+  filtered to the signed-in UID in UI state.
+- **Account deletion does not clean shared paths:** `FirestoreCloudDataCleaner`
+  deletes only `/users/{uid}` and `SyncManager.detachDeletedAccount` detaches
+  local sync metadata. Shared root ownership/member/invitation/audit documents
+  under `/sharedVehicles/...` are not automatically transferred or removed. An
+  owner should transfer ownership or stop sharing before deleting an account;
+  remaining member documents can be removed by the new owner. This needs
+  explicit handling before a production multi-user rollout.
+- Invitation TTL is 7 days fixed; no owner-configurable expiry, reminder, or
+  in-app QR code. Token preview fetch is intentionally available to any
+  signed-in user with the exact token path (subject to rules path/format),
+  while acceptance still requires the intended account/email/expiry/status.
+- Only Cloud Firestore and Google sign-in are supported; no email/password auth
+  or iOS/web client is part of this repository.

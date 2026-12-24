@@ -261,11 +261,11 @@ interface SyncDao {
     @Query(
         "UPDATE sync_records SET ownerUid = NULL, syncState = 'LOCAL', remoteRevision = 0, " +
             "basePayloadJson = NULL, payloadHash = NULL, lastError = NULL, deleted = 0, deletedAt = NULL " +
-            "WHERE ownerUid = :uid AND deleted = 0",
+            "WHERE ownerUid = :uid AND deleted = 0 AND sharedVehicleId IS NULL",
     )
     suspend fun detachActiveOwner(uid: String)
 
-    @Query("DELETE FROM sync_records WHERE ownerUid = :uid AND deleted = 1")
+    @Query("DELETE FROM sync_records WHERE ownerUid = :uid AND deleted = 1 AND sharedVehicleId IS NULL")
     suspend fun deleteTombstonesForOwner(uid: String)
 }
 
@@ -281,8 +281,12 @@ interface SyncDao {
         SettingsEntity::class,
         MetaEntity::class,
         SyncRecord::class,
+        SharedVehicleEntity::class,
+        SharedMemberEntity::class,
+        SharedInvitationEntity::class,
+        SharedSyncCursorEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -296,6 +300,10 @@ abstract class FleetDatabase : RoomDatabase() {
     abstract fun settingsDao(): SettingsDao
     abstract fun metaDao(): MetaDao
     abstract fun syncDao(): SyncDao
+    abstract fun sharedVehicleDao(): SharedVehicleDao
+    abstract fun sharedMemberDao(): SharedMemberDao
+    abstract fun sharedInvitationDao(): SharedInvitationDao
+    abstract fun sharedSyncCursorDao(): SharedSyncCursorDao
 
     companion object {
         const val NAME = "fleetpulse.db"
@@ -563,6 +571,99 @@ abstract class FleetDatabase : RoomDatabase() {
                     SELECT 'settings', 'settings', CAST(id AS TEXT), NULL, 0, 0, NULL, NULL,
                         'LOCAL', 0, NULL, 1, 0, NULL, NULL, NULL
                     FROM app_settings WHERE id = 1
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        /**
+         * v10 adds Release 3 sharing metadata. Existing personal sync records
+         * are untouched and get `sharedVehicleId = NULL`; no vehicle or history
+         * row is copied or rewritten. Shared-vehicle membership, member,
+         * invitation and cursor tables start empty and are populated only after
+         * an explicit share/accept action.
+         */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE sync_records ADD COLUMN sharedVehicleId TEXT")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_sync_records_sharedVehicleId` " +
+                        "ON `sync_records` (`sharedVehicleId`)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `shared_vehicles` (
+                        `vehicleSyncId` TEXT NOT NULL,
+                        `memberUid` TEXT NOT NULL,
+                        `ownerUid` TEXT NOT NULL,
+                        `ownerDisplayName` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `sharingActive` INTEGER NOT NULL,
+                        `joinedAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `lastError` TEXT,
+                        PRIMARY KEY(`vehicleSyncId`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_vehicles_memberUid` " +
+                        "ON `shared_vehicles` (`memberUid`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_vehicles_status` " +
+                        "ON `shared_vehicles` (`status`)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `shared_members` (
+                        `vehicleSyncId` TEXT NOT NULL,
+                        `uid` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `displayName` TEXT NOT NULL,
+                        `active` INTEGER NOT NULL,
+                        `joinedAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `invitedBy` TEXT NOT NULL,
+                        PRIMARY KEY(`vehicleSyncId`, `uid`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_members_vehicleSyncId` " +
+                        "ON `shared_members` (`vehicleSyncId`)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `shared_invitations` (
+                        `token` TEXT NOT NULL,
+                        `vehicleSyncId` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `invitedEmail` TEXT NOT NULL,
+                        `createdBy` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `expiresAt` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `acceptedBy` TEXT NOT NULL,
+                        `acceptedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`token`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_invitations_vehicleSyncId` " +
+                        "ON `shared_invitations` (`vehicleSyncId`)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `shared_sync_cursors` (
+                        `vehicleSyncId` TEXT NOT NULL,
+                        `entityType` TEXT NOT NULL,
+                        `cursorMs` INTEGER NOT NULL,
+                        `lastError` TEXT,
+                        PRIMARY KEY(`vehicleSyncId`, `entityType`)
+                    )
                     """.trimIndent(),
                 )
             }

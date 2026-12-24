@@ -84,6 +84,7 @@ object SyncStates {
         Index(value = ["entityType", "localId"], unique = true),
         Index(value = ["syncState"]),
         Index(value = ["ownerUid"]),
+        Index(value = ["sharedVehicleId"]),
     ],
 )
 data class SyncRecord(
@@ -103,4 +104,6 @@ data class SyncRecord(
     val basePayloadJson: String? = null,
     val payloadHash: String? = null,
     val lastError: String? = null,
+    /** Non-null when this record belongs to the canonical shared vehicle [sharedVehicleId]. */
+    val sharedVehicleId: String? = null,
 )
