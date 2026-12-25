@@ -30,6 +30,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.4.0 | `v5.4.0` | `7beb90f` | 2026-11-30 | [CHANGELOG](../../CHANGELOG.md) | Wizard step tabs, sticky headers and save summary |
 | 5.5.0 | `v5.5.0` | `5213643` | 2026-12-02 | [CHANGELOG](../../CHANGELOG.md) | Trip estimate, AI calibration prompt, Quick Entry defaults, wizard summary/category guard, star/share, app update check |
 | 5.6.0 | `v5.6.0` | `5abbd6a` | 2026-12-12 | [CHANGELOG](../../CHANGELOG.md) | Guided Home redesign (attention list, honest empty states, charts and SoH moved to Analysis), usage/calculation integrity (battery % on charges, ride-only exclusion, tariff prefill, vehicle-specific plausible distance, JSON import), schema v7 / backup v6 |
+| 5.7.0 | `v5.7.0` | `7efab06` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Release 1 optional account/Firebase foundation, Release 2 personal sync, Release 3 shared vehicles/roles/invitations; service schedules/specs/relink, AI-first vehicle setup, pinned More bars, Quick Entry speed dial; schema v11 / backup v8 |
 
 ## Facts agents frequently need
 
@@ -46,6 +47,27 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   bundleRelease` green with the release keystore. Published 2026-12-12 as a
   signed APK (2,690,261 bytes), AAB and `SHA256SUMS`; APK signer
   `CN=FleetPulse Release` (`SHA-256 eb501a2d…b9bb1`), the same key as 5.5.0.
+- Pre-release verification for 5.7.0: `./scripts/verify.sh` green with 408 JVM
+  tests across 43 files, 0 failures, lint 0 errors (29 warnings), debug APK;
+  local `:app:lintRelease :app:assembleRelease :app:bundleRelease` green (8m46s);
+  Android CI run `51718245751` green on `main` at `7efab06`. The first
+  tag-triggered Release run `51718249529` failed before publication at
+  `:app:compileReleaseKotlin` because the committed phone-tuned 1 GB Kotlin
+  daemon heap hit `OutOfMemoryError` on a clean runner. CI-only 4 GB
+  Gradle/Kotlin daemon overrides and a release-notes source-commit fix were
+  committed on `main` (`eb0706b`); `workflow_dispatch` run `51718958893`
+  (workflow from `main`, checkout `v5.7.0`) succeeded and published the signed
+  stable release on 2026-12-25 (non-draft, non-prerelease, `latest`).
+- Published `v5.7.0` assets: `FleetPulse-5.7.0-release.apk` (4,412,816 bytes,
+  SHA-256 `d7e4c044e7385e18e8854b07e9880a42c83efb807cf76ee1e0a9108707e7e4f3`),
+  `FleetPulse-5.7.0-release.aab` (8,521,082 bytes, SHA-256
+  `55fcc1f2e397486488b9bb5e8a498305f72a8f1c88e37d9cd46747c9f0ab3a6e`) and
+  `SHA256SUMS`; `sha256sum -c SHA256SUMS` passed after download. APK verifies
+  with APK Signature Scheme v2, signer `CN=FleetPulse Release`
+  (`SHA-256 eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`),
+  the same key as 5.5.0/5.6.0. Release body records the built tag commit
+  `7efab068cf29e6ee7be5442b05067d2e738d0746` (corrected from the dispatch
+  branch's `GITHUB_SHA`; future runs use the checked-out tag commit).
 
 ## How to add an entry
 

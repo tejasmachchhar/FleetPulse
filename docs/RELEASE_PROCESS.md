@@ -159,7 +159,7 @@ git push origin v4.3.0
 
 The tag push starts the release workflow. Do not force-push. If the workflow fails before publishing, fix the cause and push a new tag only if the old tag was never published. Once a GitHub Release exists, publish a patch version instead.
 
-Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version. `workflow_dispatch` runs the workflow definition from the selected ref (normally `main`) while checking out the requested tag, so a CI-only workflow fix can be shipped on `main` and re-run against an existing unpublished tag without moving that tag.
+Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version. `workflow_dispatch` runs the workflow definition from the selected ref (normally `main`) while checking out the requested tag, so a CI-only workflow fix can be shipped on `main` and re-run against an existing unpublished tag without moving that tag. The generated release notes record the checked-out tag commit (`git rev-parse HEAD`), not the dispatch branch's `GITHUB_SHA`.
 
 ## Post-release verification
 

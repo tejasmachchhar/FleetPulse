@@ -153,6 +153,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           set -euo pipefail
+          source_commit="$(git rev-parse HEAD)"
           {
             echo "## FleetPulse $VERSION"
             echo
@@ -173,7 +174,7 @@ jobs:
             fi
             echo "- \`SHA256SUMS\` — SHA-256 checksums for every asset"
             echo
-            echo "Built from commit \`${GITHUB_SHA}\` by GitHub Actions."
+            echo "Built from commit \`${source_commit}\` by GitHub Actions."
           } > release-notes.md
           cat release-notes.md
 

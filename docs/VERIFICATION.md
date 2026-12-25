@@ -7,7 +7,7 @@ formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 **Scope check (2026-12-25, `v5.7.0`):** the current release is **v5.7.0**
-(prepared 2026-12-25), verified with **408 JVM tests across 43 files**, Room
+(published 2026-12-25), verified with **408 JVM tests across 43 files**, Room
 schema **v11** and backup v8. It includes work developed after v5.6.0
 (Chunks 3–5: derived service schedules/specs/relinking, AI-first vehicle setup,
 pinned More bars, Quick Entry speed dial; the Release 1 optional account/
@@ -47,8 +47,8 @@ Jump to: [Verification levels](#verification-levels) ·
 | 2. JVM unit tests | Pure-Kotlin engine, backup/reference parsing, update/support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, and Release 3 sharing/invitation/role/offline/same-device-account flows with test doubles | `./gradlew :app:testDebugUnitTest` | 408 tests in 43 files, 0 failures on v5.7.0 (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
 | 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on v5.7.0 release prep (0 errors, 29 warnings non-blocking); release path uses `lintRelease` |
 | 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 6/6 passed on 2026-12-24 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11); **not** in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Workflow defined; v5.7.0 local equivalent recorded green (408 tests, lint, debug APK). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
-| 6. Release workflow | Tag/version validation, signing gate, release build, signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | `v5.6.0` signed stable published 2026-12-12; `v5.7.0` released 2026-12-25 with signed APK/AAB and `SHA256SUMS` (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger for the workflow run) |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.0 local equivalent recorded green (408 tests, lint, debug APK). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
+| 6. Release workflow | Tag/version validation, signing gate, release build, signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | First tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12 |
 | 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; **full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role and account deletion still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
@@ -226,7 +226,15 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
 - **Signed path:** runs `:app:testDebugUnitTest`, `:app:lintRelease`,
   `:app:assembleRelease`, `:app:bundleRelease`, verifies the release APK with
   `apksigner`, prepares `FleetPulse-<version>-release.apk` and `.aab` plus
-  `SHA256SUMS`, and publishes the GitHub Release with `--latest`.
+  `SHA256SUMS`, and publishes the GitHub Release with `--latest`. Because the
+  committed `gradle.properties` is tuned for phone-hosted builds, both CI build
+  paths override the runner heaps with
+  `-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"` and
+  `-Pkotlin.daemon.jvmargs=-Xmx4g`; the committed local defaults stay unchanged.
+- **Manual dispatch semantics:** `workflow_dispatch` runs the workflow file from
+  the selected ref (normally `main`) and checks out the requested tag. The
+  generated release notes use `git rev-parse HEAD` so they record the tag
+  commit rather than the dispatch branch's `GITHUB_SHA`.
 - **Unsigned/fallback path:** runs `:app:testDebugUnitTest`, `:app:lintDebug`,
   `:app:assembleDebug`, verifies the debug APK with `apksigner`, publishes
   `FleetPulse-<version>-debug.apk` + `SHA256SUMS` as a clearly labelled
@@ -234,6 +242,30 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
   production-signed and is not selected as `latest`.
 - Existing releases are not recreated if the tag's release already exists.
   The workflow uses the default `GITHUB_TOKEN` with `contents: write`.
+
+### Current stable release verification (v5.7.0, checked 2026-12-25)
+
+- GitHub Releases API `latest` at the post-release check: `v5.7.0`, draft
+  `false`, prerelease `false`, published `2026-12-25T03:47:56Z`.
+- Release page:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.7.0>
+- Direct APK:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.7.0/FleetPulse-5.7.0-release.apk>
+  — 4,412,816 bytes; AAB 8,521,082 bytes.
+- Published assets: `FleetPulse-5.7.0-release.apk`,
+  `FleetPulse-5.7.0-release.aab`, `SHA256SUMS`.
+- Downloaded all assets to `/tmp/fleetpulse-release`; `sha256sum -c SHA256SUMS`
+  passed for both files. `apksigner verify --verbose --print-certs` passed with
+  APK Signature Scheme v2 and signer `CN=FleetPulse Release` (certificate
+  SHA-256 `eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`),
+  the same signing key as 5.5.0/5.6.0.
+- Tag `v5.7.0` stays at release-prep commit `7efab06`. The tag-push workflow run
+  `51718249529` failed before publication at `compileReleaseKotlin` with the
+  1 GB phone-tuned Kotlin daemon heap (`OutOfMemoryError`). CI-only 4 GB
+  Gradle/Kotlin daemon overrides and a release-notes source-commit fix were
+  pushed to `main` as `eb0706b`; `workflow_dispatch` run `51718958893` (workflow
+  from `main`, checkout `v5.7.0`) succeeded in 5m 0s. The release body's built
+  commit line was corrected to `7efab068cf29e6ee7be5442b05067d2e738d0746`.
 
 ### Previous stable release verification (v5.6.0, checked 2026-12-22)
 
@@ -280,7 +312,7 @@ changes the evidence.
 | App update check & About/links | Stable-only metadata, URL allow-list, throttling, offline/error states, external link hand-offs | JVM verified (`AppUpdate*`, `UpdateMetadataParserTest`, `FeedbackSupportTest`); v5.5.0 device smoke checked update state + share sheet. Signed releases are not installed over the debug build (signature mismatch would require data-deleting uninstall), so signed-install update check remains outstanding |
 | Feedback, diagnostics & support | Preview/consent, opt-outs, redaction, 2×64 KiB log cap, GitHub/email/share/clipboard/UPI hand-offs | JVM verified (`FeedbackSupportTest`); UI flows and external app hand-offs have no instrumented tests and require manual verification |
 | Screenshots | 16 genuine app captures, provenance, dimensions/size | Complete: 16 PNGs in `docs/screenshots/`, verified 540×1200; see [Screenshots and capture procedure](#screenshots-and-capture-procedure) |
-| Release artifact | Signed APK/AAB + checksums published for stable tag | `v5.6.0` published 2026-12-12 with signed APK/AAB/`SHA256SUMS`; `v5.7.0` tag/release workflow run 2026-12-25 recorded in [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) |
+| Release artifact | Signed APK/AAB + checksums published for stable tag | `v5.7.0` published 2026-12-25 (run `51718958893`) with signed APK (4,412,816 bytes), AAB (8,521,082 bytes) and `SHA256SUMS`; checksums and APK signer verified on 2026-12-25, same key as 5.5.0/5.6.0; `v5.6.0` published 2026-12-12. Details in [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) |
 | Accessibility, localization, IME, themes | TalkBack labels, large font, RTL/localization, keyboard-open forms, light/dark themes | No automated coverage; manual acceptance pass still pending |
 
 ## Device and manual testing

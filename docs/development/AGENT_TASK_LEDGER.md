@@ -55,60 +55,6 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
-### AGENT-20261225-REL-570 — Release FleetPulse 5.7.0
-- **Agent/session:** OpenCode Mobile session (release of Release 3 sharing,
-  Release 2 personal sync, Release 1 optional account, and Chunks 3–5)
-- **Status:** In progress
-- **Started:** 2026-12-25 03:09 (UTC)
-- **Branch:** `main`
-- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
-  `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
-  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`,
-  `docs/FEATURE_REGISTRY.md`, `docs/SHARING.md`, `docs/VERIFICATION.md`,
-  `docs/RELEASE_PROCESS.md`, `.github/workflows/release.yml`,
-  `docs/development/DOCUMENTATION_MAP.md`,
-  `docs/development/RELEASE_HISTORY.md`, this ledger
-- **Objective:** bump to 5.7.0 (versionCode 18), date the 5.7.0 changelog,
-  reconcile release-status docs, run verification, push `main` and `v5.7.0`,
-  and confirm the tag-triggered signed release workflow publishes the APK/AAB
-  and checksums.
-- **Depends on:** `AGENT-20261224-FIREBASE-VERIFY-01`
-- **Latest commit:** `pending` — recorded with tag/workflow/artifact results in
-  the follow-up ledger/release-history commit after publication.
-- **Tests/verification (2026-12-25):**
-  - `./scripts/verify.sh` — BUILD SUCCESSFUL in 5m 16s: 408 JVM tests across 43
-    files, 0 failures/errors/skipped; lint 0 errors (29 warnings); debug APK
-    built.
-  - `./gradlew --no-daemon :app:lintRelease :app:assembleRelease
-    :app:bundleRelease` — BUILD SUCCESSFUL in 8m 46s (local build unsigned
-    because signing secrets are only in GitHub Actions); `lintRelease` clean,
-    R8/minified release APK and AAB produced.
-  - `scripts/release-notes.sh 5.7.0` extracts the dated 5.7.0 changelog section.
-  - Android CI run `51718245751` on `main` at `7efab06` — success (unit tests,
-    lint, debug APK, artifact uploads).
-  - Tag `v5.7.0` pushed at `7efab06`; first Release workflow run `51718249529`
-    failed before publication at `:app:compileReleaseKotlin` with Kotlin daemon
-    `OutOfMemoryError: GC overhead limit exceeded` under the committed 1 GB
-    phone-tuned heap. CI-only 4 GB Gradle/Kotlin daemon overrides added on
-    `main`; release re-run via `workflow_dispatch` for tag `v5.7.0` without
-    moving the tag. Publication results recorded below after completion.
-- **Docs updated:** `CHANGELOG.md` (dated 5.7.0 section covering Release 3,
-  Release 2, Release 1, Chunks 3–5; milestone caveats made historical),
-  `README.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/SHARING.md`,
-  `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
-  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`,
-  `docs/DEVELOPMENT.md` (including stale schema-v9/1–9 text corrected to
-  v11/1–11), `docs/FEATURE_REGISTRY.md`, `SECURITY.md`,
-  `docs/development/DOCUMENTATION_MAP.md`,
-  `docs/development/RELEASE_HISTORY.md` (facts updated; 5.7.0 tag row added
-  post-publication), this ledger.
-- **Outstanding risks / notes:** release remains honest about unverified
-  two-device live refresh, cross-app deep-link/share-sheet hand-off, runtime
-  viewer role, configured account deletion, and full multi-device
-  personal-sync/conflict flows. `app/google-services.json` remains gitignored
-  and must not be committed; GitHub release builds are guest-only. Tag
-  `v5.7.0` is immutable once pushed.
-
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)
@@ -454,6 +400,79 @@ its files — coordinate via a new note in your own entry or ask the user.
 ## Completed / Archived
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
+
+### AGENT-20261225-REL-570 — Release FleetPulse 5.7.0
+- **Agent/session:** OpenCode Mobile session (release of Release 3 sharing,
+  Release 2 personal sync, Release 1 optional account, and Chunks 3–5)
+- **Status:** Completed
+- **Started:** 2026-12-25 03:09 (UTC)
+- **Completed:** 2026-12-25 03:48 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/SHARING.md`, `docs/VERIFICATION.md`,
+  `docs/RELEASE_PROCESS.md`, `.github/workflows/release.yml`,
+  `docs/development/DOCUMENTATION_MAP.md`,
+  `docs/development/RELEASE_HISTORY.md`, this ledger
+- **Objective:** bump to 5.7.0 (versionCode 18), date the 5.7.0 changelog,
+  reconcile release-status docs, run verification, push `main` and `v5.7.0`,
+  and confirm the signed release workflow publishes the APK/AAB and checksums.
+- **Depends on:** `AGENT-20261224-FIREBASE-VERIFY-01`
+- **Latest commit:** `7efab06` — chore(release): version 5.7.0; tag `v5.7.0`
+  points at `7efab068cf29e6ee7be5442b05067d2e738d0746`. Follow-up CI fix
+  `eb0706b` — ci(release): raise Gradle and Kotlin daemon memory; docs/ledger
+  update committed separately.
+- **Tests/verification (2026-12-25):**
+  - `./scripts/verify.sh` — BUILD SUCCESSFUL in 5m 16s: 408 JVM tests across 43
+    files, 0 failures/errors/skipped; lint 0 errors (29 warnings); debug APK
+    built.
+  - `./gradlew --no-daemon :app:lintRelease :app:assembleRelease
+    :app:bundleRelease` — BUILD SUCCESSFUL in 8m 46s (local build unsigned
+    because signing secrets are only in GitHub Actions); `lintRelease` clean,
+    R8/minified release APK and AAB produced.
+  - `scripts/release-notes.sh 5.7.0` extracts the dated 5.7.0 changelog section.
+  - Android CI run `51718245751` on `main` at `7efab06` — success (asset
+    validation, unit tests, lint, debug APK, artifact uploads).
+  - Tag `v5.7.0` pushed at `7efab06`. First tag-triggered Release workflow run
+    `51718249529` failed before publication at `:app:compileReleaseKotlin` with
+    Kotlin daemon `OutOfMemoryError: GC overhead limit exceeded` under the
+    committed 1 GB phone-tuned heap.
+  - CI-only fix on `main` (`eb0706b`): 4 GB Gradle/Kotlin daemon overrides
+    (`-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"`,
+    `-Pkotlin.daemon.jvmargs=-Xmx4g`) in the release workflow, plus release
+    notes now record the checked-out tag commit rather than `GITHUB_SHA`.
+    `workflow_dispatch` run `51718958893` (workflow from `main`, checkout
+    `v5.7.0`) — success in 5m 0s; tag not moved.
+  - GitHub Release `v5.7.0` published 2026-12-25T03:47:56Z: non-draft,
+    non-prerelease, `latest=true`. Assets:
+    `FleetPulse-5.7.0-release.apk` (4,412,816 bytes, SHA-256
+    `d7e4c044e7385e18e8854b07e9880a42c83efb807cf76ee1e0a9108707e7e4f3`),
+    `FleetPulse-5.7.0-release.aab` (8,521,082 bytes, SHA-256
+    `55fcc1f2e397486488b9bb5e8a498305f72a8f1c88e37d9cd46747c9f0ab3a6e`) and
+    `SHA256SUMS`. Downloaded all assets to `/tmp/fleetpulse-release`;
+    `sha256sum -c SHA256SUMS` passed. `apksigner verify --verbose --print-certs`
+    passed (v2 scheme; `CN=FleetPulse Release`, cert SHA-256
+    `eb501a2d…b9bb1`, same key as 5.5.0/5.6.0). Release body's built-commit
+    line corrected to `7efab06`.
+- **Docs updated:** `CHANGELOG.md` (dated 5.7.0 section covering Release 3,
+  Release 2, Release 1, Chunks 3–5; milestone caveats made historical),
+  `README.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/SHARING.md`,
+  `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`,
+  `docs/DEVELOPMENT.md` (including stale schema-v9/1–9 text corrected to
+  v11/1–11), `docs/FEATURE_REGISTRY.md`, `SECURITY.md`,
+  `docs/RELEASE_PROCESS.md` (manual-dispatch/CI memory/source-commit notes),
+  `docs/development/DOCUMENTATION_MAP.md`,
+  `docs/development/RELEASE_HISTORY.md`, this ledger.
+- **Outstanding risks / notes:** release remains honest about unverified
+  two-device live refresh, cross-app deep-link/share-sheet hand-off, runtime
+  viewer role, configured account deletion, and full multi-device
+  personal-sync/conflict flows. `app/google-services.json` remains gitignored
+  and must not be committed; GitHub release builds are guest-only. Tag
+  `v5.7.0` is immutable; the signed APK was not installed over the phone's
+  debug build (signature mismatch would require a data-deleting uninstall), so
+  post-release signed-install update/upgrade check remains outstanding.
 
 ### AGENT-20261224-FIREBASE-VERIFY-01 — Configured Firebase verification, rules fixes + same-device multi-account v11
 - **Agent/session:** OpenCode Mobile session (Release 3 deployment verification)
