@@ -7,7 +7,7 @@ formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 **Scope check (2026-12-25, `v5.7.1`):** the current release is **v5.7.1**
-(prepared 2026-12-25), a patch rebuild of **v5.7.0** with the same features,
+(published 2026-12-25), a patch rebuild of **v5.7.0** with the same features,
 **408 JVM tests across 43 files**, Room schema **v11** and backup v8. It
 includes the work developed after v5.6.0 (Chunks 3–5: derived service
 schedules/specs/relinking, AI-first vehicle setup, pinned More bars, Quick
@@ -26,8 +26,11 @@ project `fleetpulse-b9735`) covering real Google sign-in and same-device
 two-account owner/editor sharing, and a configured release-signed v5.7.0 pass
 (2026-12-25) where the release SHA-1/SHA-256 were registered in Firebase, a
 locally built configured release APK was installed with `install -r` over the
-public release APK (data preserved), and real Google sign-in completed; it is
-not a complete manual acceptance pass. Two separate physical devices, cross-app
+public release APK (data preserved), and real Google sign-in completed. The
+published v5.7.1 APK was then installed with `install -r` over that configured
+release-signed v5.7.0 build (data and signed-in session preserved; the pending
+initial sync/merge choice was not applied). This is not a complete manual
+acceptance pass. Two separate physical devices, cross-app
 deep-link/share-sheet hand-off, real-backend viewer role, configured account
 deletion, and full multi-device personal-sync/conflict flows remain
 **unverified**. The repository does not commit `app/google-services.json`, so
@@ -264,6 +267,53 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
 - Existing releases are not recreated if the tag's release already exists.
   The workflow uses the default `GITHUB_TOKEN` with `contents: write`.
 
+### Current stable release verification (v5.7.1, checked 2026-12-25)
+
+- GitHub Releases API `latest` at the post-release check: `v5.7.1`, draft
+  `false`, prerelease `false`, published `2026-12-25T15:30:13Z`.
+- Release page:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.7.1>
+- Direct APK:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.7.1/FleetPulse-5.7.1-release.apk>
+  — 4,862,773 bytes; AAB 9,670,754 bytes.
+- Published assets: `FleetPulse-5.7.1-release.apk` (SHA-256
+  `af91674b9e25ed4fa3e44daf9277c65c342bb62a4f16cc1c2e00145e88bfb652`),
+  `FleetPulse-5.7.1-release.aab` (SHA-256
+  `07257515e2f4a7a2bc56f7ad3a6926b2eb572fc625d703d4f32abfd32d24340d`) and
+  `SHA256SUMS` (SHA-256
+  `f390c70c2c352c441ba8dcb63efce05363e7ced33a1f8eba82f6d4c7f86d738b`).
+- Downloaded all assets to `/tmp/opencode/fleetpulse-release-571`;
+  `sha256sum -c SHA256SUMS` passed for both files. `apksigner verify --verbose
+  --print-certs` passed with APK Signature Scheme v2 and signer
+  `CN=FleetPulse Release` (`SHA-1 aeabbd97…5a8b94`, `SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  signing key as 5.5.0/5.6.0/5.7.0. `aapt2 dump resources` confirmed the
+  published APK contains `string/google_app_id` and
+  `string/default_web_client_id`.
+- Tag `v5.7.1` is annotated and points at release-prep commit
+  `816f2c96494c6cce90f8763297f579ff3678417e`. Android CI run `51806690332`
+  (push `main`) succeeded; Release workflow run `51806695357` (push tag) took
+  5m 44s and succeeded: `Require Firebase configuration`, `Configure optional
+  release signing`, and `Build and verify signed release` all passed, the debug
+  fallback was skipped, and the signed stable release was published with
+  `--latest`. The release body records built commit
+  `816f2c96494c6cce90f8763297f579ff3678417e`.
+- Device update check on the POCO F5 (`127.0.0.1:5555`): `adb install -r` of
+  the published APK over the configured release-signed v5.7.0 build succeeded
+  without uninstalling; package reports `versionName=5.7.1`,
+  `versionCode=19`, `firstInstallTime` preserved at `2026-12-25 20:26:58`
+  (`lastUpdateTime 21:01:58`). Cold launch showed no `AndroidRuntime`
+  `FATAL EXCEPTION`/ANR, Home preserved the existing vehicle/empty state, and
+  **More → Account** showed **Signed in** with **Cloud sync enabled** and the
+  pre-existing local/cloud merge prompt still pending; no upload or merge was
+  performed. This verifies the published asset's configured resources and
+  signed-in session restore over update; a fresh sign-in on the published
+  asset was not separately repeated and configured account deletion remains
+  unverified. Focus was returned to OpenCode Mobile after testing.
+- Historical `v5.7.0` remains untouched: its tag object (`00b6f44`) still points
+  at `7efab06`, and its published asset sizes/digests are unchanged
+  (guest-only).
+
 ### Previous stable release verification (v5.7.0, checked 2026-12-25)
 
 - GitHub Releases API `latest` at the post-release check: `v5.7.0`, draft
@@ -317,7 +367,7 @@ changes the evidence.
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
 | Build, JVM, lint (v5.7.1) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-24 on the Release 3 code and re-run for v5.7.1 release prep 2026-12-25: 408 tests / 43 files, 0 failures; lint 0 errors (29 warnings allowed); assembleDebug green |
-| Optional account / Firebase foundation (Release 1) | Guest fallback without config, Google sign-in success/cancel/failures, session restore/reuse, duplicate prevention, sign-out, deletion reauth/cloud cleanup, local data preservation, restrictive rules | JVM verified: `AuthFoundationTest` (5), `FirebaseAuthRepositoryTest` (15) with test doubles. Guest-only Account smoke on POCO F5 (unconfigured build), including the public v5.7.0 APK showing *sign-in not configured*; the historical v5.7.0 release remains guest-only, while v5.7.1+ release artifacts are built with the injected Firebase config secret. **Configured real Google sign-in and personal-path writes/sync verified** on configured debug build (2026-12-24, `fleetpulse-b9735`). On 2026-12-25 the release SHA-1/SHA-256 were added to Firebase and a locally built configured release-signed v5.7.0 APK installed with `install -r` over the public release completed real Google sign-in on the POCO F5 (initial sync/merge decision left pending; no upload/merge performed). Configured session persistence/account deletion remain unverified; checklist in [FIREBASE_SETUP.md](FIREBASE_SETUP.md) §6 |
+| Optional account / Firebase foundation (Release 1) | Guest fallback without config, Google sign-in success/cancel/failures, session restore/reuse, duplicate prevention, sign-out, deletion reauth/cloud cleanup, local data preservation, restrictive rules | JVM verified: `AuthFoundationTest` (5), `FirebaseAuthRepositoryTest` (15) with test doubles. Guest-only Account smoke on POCO F5 (unconfigured build), including the public v5.7.0 APK showing *sign-in not configured*; the historical v5.7.0 release remains guest-only, while v5.7.1+ release artifacts are built with the injected Firebase config secret. **Configured real Google sign-in and personal-path writes/sync verified** on configured debug build (2026-12-24, `fleetpulse-b9735`). On 2026-12-25 the release SHA-1/SHA-256 were added to Firebase and a locally built configured release-signed v5.7.0 APK installed with `install -r` over the public release completed real Google sign-in on the POCO F5 (initial sync/merge decision left pending; no upload/merge performed). The published v5.7.1 APK then installed with `install -r` over that configured release-signed v5.7.0 build preserved data and the signed-in session (Account showed Signed in / Cloud sync enabled; no merge/upload performed). Configured session persistence across force-stop and configured account deletion remain unverified; checklist in [FIREBASE_SETUP.md](FIREBASE_SETUP.md) §6 |
 | Personal cloud sync (Release 2) | First guest/cloud decision, merge/duplicates, offline queue/retry, WorkManager recovery, conflicts, deletions/tombstones, account switching/sign-out, backup/restore with sync metadata, Firestore rules | JVM verified with test doubles: `SyncEngineTest` (14), `SyncManagerTest` (9), `SyncEntityMapperTest` (5), `SyncRestorePlannerTest` (6), `SyncVisibilityTest` (2), `BackupV8SyncTest` (3). Rules verified 24/24 against local Firestore emulator (11 Release 2 + 13 Release 3 shared) and deployed byte-identical. **Same-device personal-path writes/sync verified** against real Firestore; **multi-device/conflict and configured account deletion remain unverified** |
 | Multi-user vehicle sharing (Release 3) | Canonical shared vehicle, invitation link/code single-use/expiry/accept flow, owner/editor/viewer permissions, shared logging/attribution, offline pending/retry, removed-member revocation preservation, atomic ownership transfer, stop sharing, audit log, schema v11 | JVM verified: `SharingTest` (23) with cloud/local doubles; instrumented `MigrationTest` 6/6 including v9→v10/v10→v11 on `emulator-5554`; rules 24/24 total (13 shared scenarios). **Same-device two-account owner/editor lifecycle verified against real Firestore** (`fleetpulse-b9735`, 2026-12-24): same-vehicle share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal with preserved failed pending record, atomic transfer both ways, stop sharing → personal sync, re-share, restore/delete guards, audit actions. **Unverified:** two separate physical devices/live refresh, cross-app deep-link/share-sheet hand-off, runtime viewer role, configured account deletion; Compose UI flows remain manual |
 | Calculation engine & in-app parity | Full-to-full mileage, eligibility, wear, tariffs, periods, verification suite | JVM verified (`CalcEngineTest`, `VerificationSuiteTest`, related domain tests); in-app Verification screen passed 30/30 on device at v5.5.0; screenshot `16-verification.png` |
@@ -334,7 +384,7 @@ changes the evidence.
 | App update check & About/links | Stable-only metadata, URL allow-list, throttling, offline/error states, external link hand-offs | JVM verified (`AppUpdate*`, `UpdateMetadataParserTest`, `FeedbackSupportTest`); v5.5.0 device smoke checked update state + share sheet. Signed releases are not installed over the debug build (signature mismatch would require data-deleting uninstall), so signed-install update check remains outstanding |
 | Feedback, diagnostics & support | Preview/consent, opt-outs, redaction, 2×64 KiB log cap, GitHub/email/share/clipboard/UPI hand-offs | JVM verified (`FeedbackSupportTest`); UI flows and external app hand-offs have no instrumented tests and require manual verification |
 | Screenshots | 16 genuine app captures, provenance, dimensions/size | Complete: 16 PNGs in `docs/screenshots/`, verified 540×1200; see [Screenshots and capture procedure](#screenshots-and-capture-procedure) |
-| Release artifact | Signed APK/AAB + checksums published for stable tag | `v5.7.1` is prepared as a configured patch rebuild with the `FIREBASE_GOOGLE_SERVICES_JSON` gate; post-publication run/asset/signature checks are recorded below and in [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). `v5.7.0` was published 2026-12-25 (run `51718958893`) with signed APK (4,412,816 bytes), AAB (8,521,082 bytes) and `SHA256SUMS`; checksums and APK signer verified on 2026-12-25, same key as 5.5.0/5.6.0; `v5.6.0` published 2026-12-12 |
+| Release artifact | Signed APK/AAB + checksums published for stable tag | `v5.7.1` was published 2026-12-25 (Release run `51806695357`, Android CI `51806690332`) with configured signed APK (4,862,773 bytes), AAB (9,670,754 bytes) and `SHA256SUMS`; checksums, v2 signature (same release key), `google_app_id`/`default_web_client_id` resources, and `install -r` update over configured v5.7.0 verified. Details below and in [development/RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). `v5.7.0` was published 2026-12-25 (run `51718958893`) as guest-only with APK (4,412,816 bytes), AAB (8,521,082 bytes) and `SHA256SUMS`; `v5.6.0` published 2026-12-12 |
 | Accessibility, localization, IME, themes | TalkBack labels, large font, RTL/localization, keyboard-open forms, light/dark themes | No automated coverage; manual acceptance pass still pending |
 
 ## Device and manual testing

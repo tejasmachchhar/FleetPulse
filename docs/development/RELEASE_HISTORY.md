@@ -31,6 +31,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.5.0 | `v5.5.0` | `5213643` | 2026-12-02 | [CHANGELOG](../../CHANGELOG.md) | Trip estimate, AI calibration prompt, Quick Entry defaults, wizard summary/category guard, star/share, app update check |
 | 5.6.0 | `v5.6.0` | `5abbd6a` | 2026-12-12 | [CHANGELOG](../../CHANGELOG.md) | Guided Home redesign (attention list, honest empty states, charts and SoH moved to Analysis), usage/calculation integrity (battery % on charges, ride-only exclusion, tariff prefill, vehicle-specific plausible distance, JSON import), schema v7 / backup v6 |
 | 5.7.0 | `v5.7.0` | `7efab06` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Release 1 optional account/Firebase foundation, Release 2 personal sync, Release 3 shared vehicles/roles/invitations; service schedules/specs/relink, AI-first vehicle setup, pinned More bars, Quick Entry speed dial; schema v11 / backup v8 |
+| 5.7.1 | `v5.7.1` | `816f2c9` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Patch rebuild of 5.7.0 with the same behavior/schema v11/backup v8; Release workflow requires/injects encrypted `FIREBASE_GOOGLE_SERVICES_JSON` and verifies Firebase APK resources; configured public APK/AAB (historical 5.7.0 assets remain guest-only) |
 
 ## Facts agents frequently need
 
@@ -58,6 +59,29 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   committed on `main` (`eb0706b`); `workflow_dispatch` run `51718958893`
   (workflow from `main`, checkout `v5.7.0`) succeeded and published the signed
   stable release on 2026-12-25 (non-draft, non-prerelease, `latest`).
+- Pre-release verification for 5.7.1: `./scripts/verify.sh` green (7m18s)
+  with 408 JVM tests across 43 files, 0 failures, lint 0 errors (29 warnings),
+  debug APK built; workflow YAML parsed and extracted shell steps passed
+  `bash -n`; missing-secret simulation refused publication and the local
+  config validated. Secret `FIREBASE_GOOGLE_SERVICES_JSON` was set without
+  printing its contents.
+- Published `v5.7.1` assets: `FleetPulse-5.7.1-release.apk` (4,862,773 bytes,
+  SHA-256 `af91674b9e25ed4fa3e44daf9277c65c342bb62a4f16cc1c2e00145e88bfb652`),
+  `FleetPulse-5.7.1-release.aab` (9,670,754 bytes, SHA-256
+  `07257515e2f4a7a2bc56f7ad3a6926b2eb572fc625d703d4f32abfd32d24340d`) and
+  `SHA256SUMS`; `sha256sum -c SHA256SUMS` passed after download. APK verifies
+  with APK Signature Scheme v2, signer `CN=FleetPulse Release`
+  (`SHA-256 eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`),
+  the same key as 5.5.0/5.6.0/5.7.0. `aapt2` confirmed `string/google_app_id`
+  and `string/default_web_client_id` in the published APK. Release workflow
+  run `51806695357` and Android CI run `51806690332` both succeeded;
+  publication was `2026-12-25T15:30:13Z`, built from commit
+  `816f2c96494c6cce90f8763297f579ff3678417e`, non-draft/non-prerelease/`latest`.
+  Installed with `install -r` over the configured release-signed v5.7.0 on the
+  POCO F5: data and `firstInstallTime` preserved, version 5.7.1/19, no
+  FATAL/ANR, signed-in Account session persisted with sync enabled and merge
+  decision pending (no upload/merge performed). Historical v5.7.0 tag/assets
+  remain unchanged and guest-only.
 - Published `v5.7.0` assets: `FleetPulse-5.7.0-release.apk` (4,412,816 bytes,
   SHA-256 `d7e4c044e7385e18e8854b07e9880a42c83efb807cf76ee1e0a9108707e7e4f3`),
   `FleetPulse-5.7.0-release.aab` (8,521,082 bytes, SHA-256
