@@ -437,8 +437,7 @@ its files — coordinate via a new note in your own entry or ask the user.
   and reconcile docs/ledger; only consider a release/tag after verification
   gates pass.
 - **Depends on:** `AGENT-20261223-SHARE-01`, `AGENT-20261223-AUTH-01`
-- **Latest commit:** `pending` — recorded in the follow-up ledger commit after
-  the code/rules/schema/tests/docs commit on `main`.
+- **Latest commit:** `f464ddfadb510eefccd642f3d26bfc9dfc22a7ed` (`f464ddf`) — `fix(sharing): verify configured Firebase flows and isolate same-device accounts` (this ledger completion recorded in a follow-up docs commit).
 - **Tests/verification:**
   - `./scripts/verify.sh` (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) — BUILD SUCCESSFUL (2026-12-24, 4m14s): **408 JVM tests across 43 files**, 0 failures/errors/skipped (`SharingTest` 23, `SyncManagerTest` 9); lint 0 errors (29 warnings); debug APK built.
   - Firestore emulator rules suite (`firestore-tests`, `firebase-tools` 13.35.1, Java 17) — **24/24 passed** (11 Release 2 + 13 Release 3 shared, including new owner-share absent-root/own-membership read test and personal list/count rule split).
