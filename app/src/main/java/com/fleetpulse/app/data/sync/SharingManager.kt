@@ -49,11 +49,11 @@ class SharingManager(
         val record = syncStore.recordForEntity(SyncEntityTypes.VEHICLE, vehicleLocalId) ?: return null
         if (record.ownerUid != null && record.ownerUid != uid) return null
         val sharedId = record.sharedVehicleId ?: return null
-        return sharingStore.sharedVehicle(sharedId)
+        return sharingStore.sharedVehicle(sharedId, uid)
     }
 
-    suspend fun sharedVehicle(vehicleSyncId: String): SharedVehicleEntity? =
-        sharingStore.sharedVehicle(vehicleSyncId)
+    suspend fun sharedVehicle(vehicleSyncId: String, uid: String): SharedVehicleEntity? =
+        sharingStore.sharedVehicle(vehicleSyncId, uid)
 
     suspend fun pendingSharedCount(uid: String, vehicleSyncId: String): Int =
         syncStore.allRecords().count {
@@ -97,7 +97,7 @@ class SharingManager(
             error("Finish setting up cloud sync for this account before sharing this vehicle.")
         }
         if (vehicleRecord.sharedVehicleId != null) {
-            sharingStore.sharedVehicle(vehicleRecord.sharedVehicleId)?.let { existing ->
+            sharingStore.sharedVehicle(vehicleRecord.sharedVehicleId, uid)?.let { existing ->
                 if (existing.status == SharedMembershipStatus.ACTIVE) {
                     error("This vehicle is already shared.")
                 }
@@ -360,7 +360,7 @@ class SharingManager(
             )
         }
         val info = runCatching { gw.fetchSharedVehicleInfo(uid, vehicleId) }.getOrNull()
-        val existing = sharingStore.sharedVehicle(vehicleId)
+        val existing = sharingStore.sharedVehicle(vehicleId, uid)
         val entity = SharedVehicleEntity(
             vehicleSyncId = vehicleId,
             memberUid = uid,
@@ -437,7 +437,7 @@ class SharingManager(
     ): Result<Unit> = runCatching {
         if (newOwnerUid == uid) error("This member is already the owner.")
         val gw = gateway ?: error("Cloud sync isn't configured, so sharing isn't available.")
-        val existing = sharingStore.sharedVehicle(vehicleSyncId)
+        val existing = sharingStore.sharedVehicle(vehicleSyncId, uid)
         val members = sharingStore.members(vehicleSyncId)
         val newOwner = members.firstOrNull { it.uid == newOwnerUid && it.active }
             ?: error("Choose an active member to become the new owner.")
@@ -485,10 +485,12 @@ class SharingManager(
         }
         val timestamp = now()
         val records = syncStore.allRecords().filter {
-            it.ownerUid == uid && it.sharedVehicleId == vehicleSyncId
+            it.sharedVehicleId == vehicleSyncId &&
+                (it.ownerUid == uid || it.ownerUid == null || it.syncState == SyncStates.SYNCED)
         }
         for (record in records) {
             val personal = record.copy(
+                ownerUid = uid,
                 sharedVehicleId = null,
                 syncState = SyncStates.PENDING,
                 remoteRevision = 0L,
@@ -498,7 +500,7 @@ class SharingManager(
             ).toSyncRecord()
             syncStore.saveMetadata(personal)
         }
-        val existing = sharingStore.sharedVehicle(vehicleSyncId)
+        val existing = sharingStore.sharedVehicle(vehicleSyncId, uid)
         sharingStore.saveSharedVehicle(
             (existing ?: SharedVehicleEntity(
                 vehicleSyncId = vehicleSyncId,
@@ -523,7 +525,7 @@ class SharingManager(
         vehicleSyncId: String,
     ): Result<Unit> = runCatching {
         val gw = gateway ?: error("Cloud sync isn't configured, so sharing isn't available.")
-        val existing = sharingStore.sharedVehicle(vehicleSyncId)
+        val existing = sharingStore.sharedVehicle(vehicleSyncId, uid)
         try {
             val members = gw.fetchMembers(uid, vehicleSyncId)
             sharingStore.replaceMembers(

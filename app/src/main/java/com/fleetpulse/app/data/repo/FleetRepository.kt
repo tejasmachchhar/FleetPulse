@@ -36,19 +36,35 @@ class FleetRepository(
     private val visibleOwnerUid: StateFlow<String?> = MutableStateFlow(null),
 ) {
 
+    private fun visibleSharedIds(
+        ownerUid: String?,
+        memberships: List<com.fleetpulse.app.data.db.SharedVehicleEntity>,
+    ): Set<String> = if (ownerUid == null) {
+        emptySet()
+    } else {
+        memberships.asSequence()
+            .filter { it.memberUid == ownerUid }
+            .map { it.vehicleSyncId }
+            .toSet()
+    }
+
     private fun <T> Flow<List<T>>.visibleAs(
         entityType: String,
         localIdOf: (T) -> String,
     ): Flow<List<T>> = combine(
         this,
         db.syncDao().observeAll(),
+        db.sharedVehicleDao().observeAll(),
         visibleOwnerUid,
-    ) { rows, metadata, ownerUid ->
+    ) { rows, metadata, memberships, ownerUid ->
         if (ownerUid == null) return@combine rows
         val byLocalId = metadata.asSequence()
             .filter { it.entityType == entityType }
             .associateBy { it.localId }
-        rows.filter { row -> SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(row)]) }
+        val sharedIds = visibleSharedIds(ownerUid, memberships)
+        rows.filter { row ->
+            SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(row)], sharedIds)
+        }
     }
 
     val vehicles: Flow<List<Vehicle>> =
@@ -73,12 +89,18 @@ class FleetRepository(
      * another account's private rows remain hidden.
      */
     val syncRecords: Flow<List<SyncRecord>> =
-        combine(db.syncDao().observeAll(), visibleOwnerUid) { records, ownerUid ->
+        combine(
+            db.syncDao().observeAll(),
+            db.sharedVehicleDao().observeAll(),
+            visibleOwnerUid,
+        ) { records, memberships, ownerUid ->
             if (ownerUid == null) {
                 records
             } else {
+                val sharedIds = visibleSharedIds(ownerUid, memberships)
                 records.filter {
-                    it.entityType == SyncEntityTypes.SETTINGS || SyncVisibility.isVisible(ownerUid, it)
+                    it.entityType == SyncEntityTypes.SETTINGS ||
+                        SyncVisibility.isVisible(ownerUid, it, sharedIds)
                 }
             }
         }
@@ -154,10 +176,17 @@ class FleetRepository(
 
     suspend fun deleteVehicle(id: String) = db.withTransaction {
         val sharedId = db.syncDao().getForLocal(SyncEntityTypes.VEHICLE, id)?.sharedVehicleId
-        if (sharedId != null &&
-            db.sharedVehicleDao().getById(sharedId)?.status == SharedMembershipStatus.ACTIVE
-        ) {
-            throw IllegalStateException("Stop sharing this vehicle before deleting it.")
+        if (sharedId != null) {
+            val activeUid = visibleOwnerUid.value
+            val memberships = db.sharedVehicleDao().getForVehicle(sharedId)
+            val blocked = memberships.any {
+                it.status == SharedMembershipStatus.ACTIVE ||
+                    (it.status == SharedMembershipStatus.REVOKED &&
+                        (activeUid == null || it.memberUid == activeUid))
+            }
+            if (blocked) {
+                throw IllegalStateException("Stop sharing this vehicle before deleting it.")
+            }
         }
         val now = System.currentTimeMillis()
         syncHook?.onVehicleDeleting(id, now)
@@ -345,7 +374,10 @@ class FleetRepository(
         val byLocalId = db.syncDao().getAll()
             .filter { it.entityType == entityType }
             .associateBy { it.localId }
-        return rows.filter { SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(it)]) }
+        val sharedIds = visibleSharedIds(ownerUid, db.sharedVehicleDao().getForMember(ownerUid))
+        return rows.filter {
+            SyncVisibility.isVisible(ownerUid, byLocalId[localIdOf(it)], sharedIds)
+        }
     }
 
     suspend fun snapshotUsage(): List<UsageEntry> =
@@ -365,8 +397,10 @@ class FleetRepository(
     suspend fun snapshotSettings(): SettingsEntity = db.settingsDao().get() ?: SettingsEntity()
     suspend fun snapshotSyncRecords(): List<SyncRecord> {
         val ownerUid = visibleOwnerUid.value ?: return db.syncDao().getAll()
+        val sharedIds = visibleSharedIds(ownerUid, db.sharedVehicleDao().getForMember(ownerUid))
         return db.syncDao().getAll().filter {
-            it.entityType == SyncEntityTypes.SETTINGS || SyncVisibility.isVisible(ownerUid, it)
+            it.entityType == SyncEntityTypes.SETTINGS ||
+                SyncVisibility.isVisible(ownerUid, it, sharedIds)
         }
     }
 

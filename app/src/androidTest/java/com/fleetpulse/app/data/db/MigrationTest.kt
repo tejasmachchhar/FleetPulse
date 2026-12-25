@@ -292,6 +292,67 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate10To11_preservesSharedMembershipAndAllowsPerAccountRows() {
+        helper.createDatabase(TEST_DB, 10).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO shared_vehicles (vehicleSyncId, memberUid, ownerUid,
+                    ownerDisplayName, role, status, sharingActive, joinedAt, updatedAt, lastError)
+                VALUES ('veh-1', 'owner-uid', 'owner-uid', 'Owner A', 'owner', 'ACTIVE', 1,
+                    100, 200, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO sync_records (syncId, entityType, localId, ownerUid, createdAt,
+                    updatedAt, createdBy, lastModifiedBy, syncState, deleted, deletedAt,
+                    schemaVersion, remoteRevision, basePayloadJson, payloadHash, lastError,
+                    sharedVehicleId)
+                VALUES ('veh-1', 'vehicles', 'Vh1', 'owner-uid', 100, 200, 'owner-uid',
+                    'owner-uid', 'SYNCED', 0, NULL, 1, 1, '{"name":"Bike"}', 'hash-1',
+                    NULL, 'veh-1')
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 11, true, FleetDatabase.MIGRATION_10_11).use { db ->
+            db.query(
+                "SELECT vehicleSyncId, memberUid, ownerUid, role, status, sharingActive " +
+                    "FROM shared_vehicles",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("veh-1", cursor.getString(0))
+                assertEquals("owner-uid", cursor.getString(1))
+                assertEquals("owner-uid", cursor.getString(2))
+                assertEquals("owner", cursor.getString(3))
+                assertEquals("ACTIVE", cursor.getString(4))
+                assertEquals(1, cursor.getInt(5))
+            }
+            // The composite primary key allows a second account row for the same vehicle.
+            db.execSQL(
+                """
+                INSERT INTO shared_vehicles (vehicleSyncId, memberUid, ownerUid,
+                    ownerDisplayName, role, status, sharingActive, joinedAt, updatedAt, lastError)
+                VALUES ('veh-1', 'editor-uid', 'owner-uid', 'Owner A', 'editor', 'ACTIVE', 1,
+                    300, 400, NULL)
+                """.trimIndent(),
+            )
+            db.query(
+                "SELECT COUNT(*) FROM shared_vehicles WHERE vehicleSyncId = 'veh-1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(2, cursor.getInt(0))
+            }
+            db.query(
+                "SELECT sharedVehicleId FROM sync_records WHERE syncId = 'veh-1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("veh-1", cursor.getString(0))
+            }
+        }
+    }
+
+    @Test
     fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
         helper.createDatabase(TEST_DB, 7).use { db ->
             db.execSQL(

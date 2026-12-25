@@ -55,4 +55,6 @@ data class SharingUiState(
     val usageAttribution: Map<String, RecordAttribution> = emptyMap(),
     val maintenanceAttribution: Map<String, RecordAttribution> = emptyMap(),
     val recordMeta: Map<String, SharedRecordMeta> = emptyMap(),
+    /** True when any account row on this device is actively shared or revoked. */
+    val hasBlockingSharing: Boolean = false,
 )

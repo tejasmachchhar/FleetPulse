@@ -4,9 +4,11 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-23** (Release 3 multi-user vehicle sharing
-`AGENT-20261223-SHARE-01`, after Release 2 personal cloud sync
-`AGENT-20261223-SYNC-01` and Release 1 optional account/Firebase foundation
+Last structural review: **2026-12-24** (configured Firebase verification and
+same-device multi-account schema v11
+`AGENT-20261224-FIREBASE-VERIFY-01`, after Release 3 multi-user vehicle sharing
+`AGENT-20261223-SHARE-01`, Release 2 personal cloud sync
+`AGENT-20261223-SYNC-01`, and Release 1 optional account/Firebase foundation
 `AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
 `AGENT-20261222-CHUNK6`, all in
 [AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against current `main` after
@@ -29,9 +31,9 @@ Chunk 5 / stable v5.6.0.
 | Which releases exist | [development/RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Index only; notes live in CHANGELOG |
 | What changed per version | [../../CHANGELOG.md](../../CHANGELOG.md) | Keep-a-Changelog; the only release-notes source |
 | Privacy behaviour | [../../PRIVACY.md](../../PRIVACY.md) | Must match `AndroidManifest.xml` and merged manifests exactly |
-| Optional Google account / Firebase setup, fingerprints, console steps, verification gate | [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) | Required configuration (`app/google-services.json` missing/ignored), console actions, test checklist; never stores credentials |
+| Optional Google account / Firebase setup, fingerprints, console steps, verification gate | [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md) | Required configuration (`app/google-services.json` not committed/gitignored; locally supplied for `fleetpulse-b9735` during verification), console actions, test checklist; never stores credentials |
 | Personal cloud sync design: cloud data model, Room↔Firestore mapping, architecture, offline queue, conflict policies, account isolation/cache, backup/restore/retention, rules, migration, cost, testing, remaining Firebase steps | [../CLOUD_SYNC.md](../CLOUD_SYNC.md) | Release 2 authoritative sync reference; links to schema/rules/privacy rather than duplicating |
-| Multi-user vehicle sharing: canonical `/sharedVehicles`, invitation flow, role matrix, shared record scope, attribution/audit, offline/revocation, Firestore schema/rules/indexes, Room v10, tests, deployment, limitations | [../SHARING.md](../SHARING.md) | Release 3 authoritative sharing reference; links to schema/rules/privacy rather than duplicating |
+| Multi-user vehicle sharing: canonical `/sharedVehicles`, invitation flow, role matrix, shared record scope, attribution/audit, offline/revocation, Firestore schema/rules/indexes, Room v11 per-account mirrors, tests, deployment, limitations | [../SHARING.md](../SHARING.md) | Release 3 authoritative sharing reference; links to schema/rules/privacy rather than duplicating |
 | Pre-implementation Release 1 architecture analysis | [development/RELEASE1_ARCHITECTURE_REPORT.md](RELEASE1_ARCHITECTURE_REPORT.md) | Historical architecture report written before code changes |
 | Established technical decisions | [development/DECISION_LOG.md](DECISION_LOG.md) | Architectural/data-semantics choices only |
 | User-facing how-to | [../USER_GUIDE.md](../USER_GUIDE.md) | Shipped behaviour only |
@@ -44,6 +46,7 @@ Chunk 5 / stable v5.6.0.
 
 ## 2. Documents audited / restructured
 
+- **Reconciled configured verification + same-device multi-account v11 (2026-12-24, `AGENT-20261224-FIREBASE-VERIFY-01`):** updated SHARING (status boundary, real `fleetpulse-b9735` same-device owner/editor run, Room v11 composite key, rules 24/24 = 11 Release 2 + 13 shared with transaction-read allowances, tests 408/43, sharing-test 23, migration 6/6, remaining unverified gates/limitations), FIREBASE_SETUP (fresh-clone/CI guest-only vs configured local workspace status, deployed rules/indexes + metadata, verification run/checklist), CLOUD_SYNC (same-device visibility/write-ownership/empty-account first sync, rules 24/24, schema v11, MigrationTest 6, remaining verification limits), VERIFICATION (scope 408/43 schema v11, levels/checklist/rules 24/24/MigrationTest 6/6 on `emulator-5554`, configured same-device evidence and open gates, emulator caveat), FEATURE_REGISTRY (counts, schema v11/migrations/rules/deployment/runtime status, gaps), DATABASE_SCHEMA (schema 1–11, v11 composite PK, `MIGRATION_10_11`, MigrationTest 6, backup guard), ARCHITECTURE (schema v11, counts, sharing layer/runtime wording), DEVELOPMENT (schema v11/exports, migrations, 408/43, SharingTest 23, SyncManagerTest 9, MigrationTest 6, runtime note, emulator test command caveat), CODEBASE_INDEX (schemas v1–v11, test counts, configured rules), README (release status, counts, config/verification wording), CHANGELOG (Release 3 schema v11/same-device fixes and real configured verification block; historical Release 1–2 caveats preserved), USER_GUIDE (config-gated version note, backup v8/restore guard), SECURITY (rules 24 tests/deployed/verification boundary, v11 per-account cache), PRIVACY (v11 per-account mirrors), firestore-tests/README (24 tests/13 shared, added cases, deployed note), DECISION_LOG (D-017 updated evidence/verified scope; new D-018 for v11 same-device multi-account), this map, and the task ledger.
 - **Updated for Release 3 multi-user vehicle sharing (2026-12-23):** created SHARING.md (architecture, invitation workflow, role matrix, shared record scope, attribution/audit, offline/conflict/revocation, Firestore schema/rules/indexes, Room v10 migration, files, test scenarios/results, remaining deployment steps, limitations); updated CLOUD_SYNC (shared path pointer, v10/backup field, 22 rules tests, sharing limitation), ARCHITECTURE (sharing layer/mirrors, network scope, counts), DATABASE_SCHEMA (schema v10, `sharedVehicleId`, four sharing tables, `MIGRATION_9_10`, backup note), FEATURE_REGISTRY (Release 3 rows, 406/43, gaps), CODEBASE_INDEX (sharing files/DAOs/routes/tests, 406/43, schema v10), VERIFICATION (406/43, Release 3 checklist/rules 22/22/MigrationTest 5/5/smoke, limitations), FIREBASE_SETUP (shared rules/index deployment and multi-account checklist), USER_GUIDE (sharing workflow and FAQ), DEVELOPMENT (schema v10/sharing modules/tests/network scope), PRIVACY (shared data/processing/network/cache), SECURITY (shared rules/model/limitations), CHANGELOG (Release 3 section), README (sharing overview/status/counts), DECISION_LOG (D-017), this map, and the task ledger.
 - **Updated for Release 2 personal cloud sync (2026-12-23):** created
   CLOUD_SYNC.md (cloud data model, Room↔Firestore mapping, sync architecture,

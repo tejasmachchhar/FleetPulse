@@ -2,6 +2,8 @@ package com.fleetpulse.app.data.sync
 
 import com.fleetpulse.app.auth.AccountIdentity
 import com.fleetpulse.app.auth.AuthSessionState
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncStates
 import com.fleetpulse.app.data.db.UsageEntry
@@ -179,6 +181,69 @@ class SyncManagerTest {
         assertEquals("Bike", h.store.vehicles["Vh1"]?.name)
         assertTrue(h.settings.isReady("uid-a"))
         assertTrue(h.settings.isReady("uid-b"))
+    }
+
+    @Test
+    fun `empty personal account discovers shared memberships during first sync`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val now = { 1_700_000_000_000L }
+
+        // Owner shares an existing vehicle and invites B; B's membership
+        // exists in Firestore, but B has no personal documents on either side.
+        val ownerStore = InMemorySyncStore()
+        val ownerSharing = InMemorySharingStore()
+        val ownerSettings = FakeSyncSettings()
+        val ownerEngine = SyncEngine(ownerStore, cloud, ownerSettings, "owner-device", now = now)
+        val ownerManager = SharingManager(
+            gateway = cloud,
+            syncStore = ownerStore,
+            sharingStore = ownerSharing,
+            deviceId = "owner-device",
+            now = now,
+            randomToken = { "TOKEN_OWNER_DEVICE_0123456789abcdef" },
+        )
+        ownerStore.addVehicle(vehicle(), syncId = "owner-vehicle-1", owner = "uid-a")
+        ownerEngine.syncIncremental("uid-a")
+        val shared = ownerManager.shareExistingVehicle("uid-a", "Vh1", "Owner A").getOrThrow()
+        val invite = ownerManager.createInvitation(
+            "uid-a", shared.vehicleSyncId, SharedRoles.EDITOR, "",
+        ).getOrThrow()
+        cloud.acceptInvitation("uid-b", invite.vehicleId, invite.token, "Rahul", "", now())
+
+        val bStore = InMemorySyncStore()
+        val bSharing = InMemorySharingStore()
+        val bSettings = FakeSyncSettings()
+        val session = SyncSession()
+        val bEngine = SyncEngine(
+            store = bStore,
+            gateway = cloud,
+            settings = bSettings,
+            deviceId = "device-b",
+            now = now,
+            sharingStore = bSharing,
+        )
+        val manager = SyncManager(
+            gateway = cloud,
+            store = bStore,
+            settings = bSettings,
+            session = session,
+            engine = bEngine,
+            scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler)),
+            now = now,
+            sharingStore = bSharing,
+        )
+        manager.start(MutableStateFlow(accountB))
+        advanceUntilIdle()
+
+        assertEquals(SyncPhase.SYNCED, manager.state.value.phase)
+        assertEquals("uid-b", session.activeOwnerUid.value)
+        assertTrue(bSettings.isReady("uid-b"))
+        val membership = bSharing.sharedVehicle(shared.vehicleSyncId, "uid-b")
+        assertEquals(SharedMembershipStatus.ACTIVE, membership?.status)
+        assertEquals(SharedRoles.EDITOR, membership?.role)
+        assertEquals("uid-a", membership?.ownerUid)
+        assertEquals(1, bStore.vehicles.size)
+        assertEquals("Bike", bStore.vehicles.values.single().name)
     }
 
     @Test

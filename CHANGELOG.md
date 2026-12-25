@@ -53,20 +53,45 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   ownership transfer updates root and both membership roles in one transaction;
   stop sharing disables access, clears members/invitations, and returns owner
   records to personal sync.
-- **Schema v10 + rules/indexes/tests.** Additive `MIGRATION_9_10` adds nullable
+- **Schema v11 + rules/indexes/tests.** Additive `MIGRATION_9_10` adds nullable
   `sync_records.sharedVehicleId` (indexed) and four local-only sharing mirror
   tables (`shared_vehicles`, `shared_members`, `shared_invitations`,
   `shared_sync_cursors`) without changing existing rows; backup remains v8 with
-  optional `sharedVehicleId`. `firestore.rules` adds shared member/role/token/
-  audit enforcement and `firestore.indexes.json` adds the collection-group
-  `members.uid` index. Added 22 JVM sharing tests (`SharingTest`), 11 shared
-  rules-emulator tests (22/22 total), and the v9→v10 instrumented migration
-  test (5/5 total on POCO F5). `./scripts/verify.sh` green: **406 JVM tests in
-  43 files**, lint 0 errors, debug APK; guest-only device smoke opened Vehicles →
-  Join shared dialog with no crash/ANR. Real multi-account/multi-device
-  Firebase runtime and rules/index deployment remain unverified because
-  `app/google-services.json` is absent; see [docs/SHARING.md](docs/SHARING.md)
-  and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+  optional `sharedVehicleId`. Schema v11 (`MIGRATION_10_11`) rebuilds
+  `shared_vehicles` with composite primary key `(vehicleSyncId, memberUid)`
+  (copying existing rows unchanged) so same-device accounts keep independent
+  roles/statuses for one shared vehicle; shared visibility/write ownership keeps
+  another account's private and pending/failed shared rows isolated, and an
+  empty personal account runs a first merge pull to discover shared
+  memberships/history. `firestore.rules` adds shared member/role/token/audit
+  enforcement (plus separate personal `get`/`list` rules and transaction read
+  allowances for absent root/member reads) and `firestore.indexes.json` adds the
+  collection-group `members.uid` index. Added `SharingTest` (23 JVM tests) and
+  `SyncManagerTest` (9, incl. empty-account discovery), 13 shared
+  rules-emulator tests (24/24 total), and the v9→v10/v10→v11 instrumented
+  migration tests (6/6 on `emulator-5554`). `./scripts/verify.sh` green:
+  **408 JVM tests in 43 files**, lint 0 errors (29 warnings), debug APK.
+- **Configured real-project verification (2026-12-24, `fleetpulse-b9735`).**
+  With a local (gitignored) `app/google-services.json`, registered debug SHA-1,
+  and deployed rules/indexes (deployed ruleset verified byte-identical to local
+  `firestore.rules`, 40,825 bytes, ruleset
+  `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`), a configured debug build on the POCO
+  F5 verified real Google sign-in and same-device two-account owner/editor
+  sharing against production Firestore: sharing an existing vehicle preserving
+  ID/history, editor offline add/edit/delete of own entries, no edit/delete on
+  another member's entry, invitation creation via UI and acceptance via the
+  `{vehicleId}:{token}` code plus email-mismatch/revoked/reused denials, owner
+  removal with server membership deletion and preserved failed local pending
+  record never uploaded, atomic ownership transfer both directions, stop sharing
+  returning owner data to personal sync, re-sharing, and backup-restore/
+  shared-vehicle delete guards. **Still unverified:** two separate physical
+  devices (live refresh/concurrent conflict convergence), cross-app
+  `fleetpulse://invite` deep-link/share-sheet hand-off (acceptance used **Join
+  shared** code), runtime viewer role, configured account deletion, and full
+  multi-device personal-sync/conflict flows. No Release 3 tag/release has been
+  created; `app/google-services.json` remains uncommitted so fresh clones/CI
+  are guest-only. See [docs/SHARING.md](docs/SHARING.md) and
+  [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ### Personal cloud sync, schema v9 & backup v8 (Release 2, current `main`)
 

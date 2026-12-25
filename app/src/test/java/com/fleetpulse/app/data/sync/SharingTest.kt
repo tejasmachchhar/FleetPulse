@@ -197,7 +197,7 @@ class SharingTest {
         val meta = a.store.metaFor(SyncEntityTypes.VEHICLE, localVehicleId)!!
         assertEquals(vehicleSyncId, meta.sharedVehicleId)
         assertEquals(SyncStates.SYNCED, meta.syncState)
-        assertEquals(SharedRoles.OWNER, a.sharing.sharedVehicle(vehicleSyncId)!!.role)
+        assertEquals(SharedRoles.OWNER, a.sharing.sharedVehicle(vehicleSyncId, uidA)!!.role)
     }
 
     @Test
@@ -222,8 +222,8 @@ class SharingTest {
         val bMeta = b.store.metaBySyncId("usage-1")!!
         assertEquals(uidA, bMeta.createdBy)
         assertEquals(vehicleSyncId, bMeta.sharedVehicleId)
-        assertEquals(SharedRoles.EDITOR, b.sharing.sharedVehicle(vehicleSyncId)!!.role)
-        assertEquals(uidA, b.sharing.sharedVehicle(vehicleSyncId)!!.ownerUid)
+        assertEquals(SharedRoles.EDITOR, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.role)
+        assertEquals(uidA, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.ownerUid)
     }
 
     @Test
@@ -342,7 +342,7 @@ class SharingTest {
         assertEquals(1, cloud.sharedMembersSnapshot(vehicleSyncId).size)
 
         b.sync()
-        val membership = b.sharing.sharedVehicle(vehicleSyncId)!!
+        val membership = b.sharing.sharedVehicle(vehicleSyncId, uidB)!!
         assertEquals(SharedMembershipStatus.REVOKED, membership.status)
         assertFalse(membership.sharingActive)
         val meta = b.store.metaBySyncId("usage-offline-b")!!
@@ -367,7 +367,7 @@ class SharingTest {
         val a = seedOwner(cloud, clock)
         val invite = shareWithInvite(a, role = SharedRoles.VIEWER)
         val c = joinAs(cloud, clock, uidC, invite, "Viewer C")
-        assertEquals(SharedRoles.VIEWER, c.sharing.sharedVehicle(vehicleSyncId)!!.role)
+        assertEquals(SharedRoles.VIEWER, c.sharing.sharedVehicle(vehicleSyncId, uidC)!!.role)
 
         val record = c.store.addUsage(
             usage("Uv", vehicleId = vehicleSyncId, date = "2026-01-22", odometer = 2_000.0, energyAdded = 6.0),
@@ -512,7 +512,7 @@ class SharingTest {
         assertEquals(SyncStates.FAILED, meta.syncState)
         assertTrue(meta.lastError!!.contains("no longer"))
         assertTrue(b.store.usages.containsKey("Upending"))
-        assertEquals(SharedMembershipStatus.REVOKED, b.sharing.sharedVehicle(vehicleSyncId)!!.status)
+        assertEquals(SharedMembershipStatus.REVOKED, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.status)
     }
 
     @Test
@@ -526,7 +526,7 @@ class SharingTest {
         val result = b.manager.acceptInvitation(uidB, invite.vehicleId, invite.token, "Rahul", "b@example.com")
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull()!!.message!!.contains("expired"))
-        assertNull(b.sharing.sharedVehicle(vehicleSyncId))
+        assertNull(b.sharing.sharedVehicle(vehicleSyncId, uidB))
     }
 
     @Test
@@ -585,19 +585,19 @@ class SharingTest {
         assertEquals(uidB, cloud.rootOwner(vehicleSyncId))
         assertEquals(SharedRoles.OWNER, cloud.sharedMembersSnapshot(vehicleSyncId).first { it.uid == uidB }.role)
         assertEquals(SharedRoles.EDITOR, cloud.sharedMembersSnapshot(vehicleSyncId).first { it.uid == uidA }.role)
-        assertEquals(uidB, a.sharing.sharedVehicle(vehicleSyncId)!!.ownerUid)
-        assertEquals(SharedRoles.EDITOR, a.sharing.sharedVehicle(vehicleSyncId)!!.role)
+        assertEquals(uidB, a.sharing.sharedVehicle(vehicleSyncId, uidA)!!.ownerUid)
+        assertEquals(SharedRoles.EDITOR, a.sharing.sharedVehicle(vehicleSyncId, uidA)!!.role)
 
         b.sync()
-        assertEquals(SharedRoles.OWNER, b.sharing.sharedVehicle(vehicleSyncId)!!.role)
-        assertEquals(uidB, b.sharing.sharedVehicle(vehicleSyncId)!!.ownerUid)
+        assertEquals(SharedRoles.OWNER, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.role)
+        assertEquals(uidB, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.ownerUid)
 
         // Former owner can no longer stop sharing or remove members.
         assertTrue(a.manager.stopSharing(uidA, vehicleSyncId).isFailure)
         assertTrue(a.manager.removeMember(uidA, vehicleSyncId, uidB).isFailure)
         // New owner can manage members.
         a.sync()
-        a.sharing.sharedVehicle(vehicleSyncId)
+        a.sharing.sharedVehicle(vehicleSyncId, uidA)
         b.manager.updateMemberRole(uidB, vehicleSyncId, uidA, SharedRoles.VIEWER).getOrThrow()
         assertEquals("viewer", cloud.sharedMembersSnapshot(vehicleSyncId).first { it.uid == uidA }.role)
         assertTrue(cloud.sharedAudit.any { it.second == SharedAuditActions.OWNERSHIP_TRANSFERRED && it.third == uidA })
@@ -723,14 +723,14 @@ class SharingTest {
         )
         b.sync()
         assertNotNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-after-signout"))
-        assertEquals(SharedMembershipStatus.ACTIVE, b.sharing.sharedVehicle(vehicleSyncId)!!.status)
+        assertEquals(SharedMembershipStatus.ACTIVE, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.status)
         assertEquals(0, cloud.documentCount(uidA, SyncEntityTypes.USAGE))
         assertEquals(uidA, cloud.rootOwner(vehicleSyncId))
 
         // Owner returns; all data is still intact and B's new entry arrives.
         a.sync()
         assertTrue(a.store.usages.containsKey("usage-after-signout"))
-        assertEquals(SharedRoles.OWNER, a.sharing.sharedVehicle(vehicleSyncId)!!.role)
+        assertEquals(SharedRoles.OWNER, a.sharing.sharedVehicle(vehicleSyncId, uidA)!!.role)
     }
 
     @Test
@@ -748,7 +748,7 @@ class SharingTest {
         val ownerMeta = a.store.metaFor(SyncEntityTypes.VEHICLE, localVehicleId)!!
         assertNull(ownerMeta.sharedVehicleId)
         assertEquals(SyncStates.PENDING, ownerMeta.syncState)
-        assertEquals(SharedMembershipStatus.STOPPED, a.sharing.sharedVehicle(vehicleSyncId)!!.status)
+        assertEquals(SharedMembershipStatus.STOPPED, a.sharing.sharedVehicle(vehicleSyncId, uidA)!!.status)
 
         a.sync()
         assertEquals(1, cloud.documentCount(uidA, SyncEntityTypes.VEHICLE))
@@ -756,7 +756,7 @@ class SharingTest {
         assertEquals("Street Bike", a.store.vehicles[localVehicleId]?.name)
 
         b.sync()
-        assertEquals(SharedMembershipStatus.REVOKED, b.sharing.sharedVehicle(vehicleSyncId)!!.status)
+        assertEquals(SharedMembershipStatus.REVOKED, b.sharing.sharedVehicle(vehicleSyncId, uidB)!!.status)
         assertTrue("Bye".isNotEmpty())
     }
 
@@ -799,6 +799,125 @@ class SharingTest {
         assertTrue(deleted.deleted)
         assertTrue(cloud.sharedAudit.any {
             it.first == vehicleSyncId && it.second == SharedAuditActions.RECORD_DELETED
+        })
+    }
+
+    @Test
+    fun `same-device multi-account sharing preserves visibility and account isolation`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val store = InMemorySyncStore()
+        val sharing = InMemorySharingStore()
+        val a = Device(
+            uid = uidA,
+            cloud = cloud,
+            clock = clock,
+            deviceId = "device-shared",
+            store = store,
+            sharing = sharing,
+        )
+        store.addVehicle(vehicle(), syncId = vehicleSyncId, owner = uidA)
+        store.addUsage(usage("U1"), syncId = "usage-1", owner = uidA)
+        a.sync()
+        a.manager.shareExistingVehicle(uidA, localVehicleId, "Owner A").getOrThrow()
+        val invite = a.manager.createInvitation(uidA, vehicleSyncId, SharedRoles.EDITOR).getOrThrow()
+
+        val b = Device(
+            uid = uidB,
+            cloud = cloud,
+            clock = clock,
+            deviceId = "device-shared",
+            store = store,
+            sharing = sharing,
+        )
+        b.manager.acceptInvitation(uidB, invite.vehicleId, invite.token, "Rahul", "").getOrThrow()
+        // Both per-account membership rows coexist on the same Room database.
+        assertEquals(SharedRoles.OWNER, sharing.sharedVehicle(vehicleSyncId, uidA)!!.role)
+        assertEquals(SharedRoles.EDITOR, sharing.sharedVehicle(vehicleSyncId, uidB)!!.role)
+        assertEquals(SharedMembershipStatus.ACTIVE, sharing.sharedVehicle(vehicleSyncId, uidA)!!.status)
+        assertEquals(SharedMembershipStatus.ACTIVE, sharing.sharedVehicle(vehicleSyncId, uidB)!!.status)
+
+        b.sync()
+        val sharedIdsForB = sharing.sharedVehiclesFor(uidB).map { it.vehicleSyncId }.toSet()
+        val visibleToB = store.metadataSnapshot().filter {
+            SyncVisibility.isVisible(uidB, it, sharedIdsForB)
+        }
+        assertTrue(visibleToB.any {
+            it.entityType == SyncEntityTypes.VEHICLE && it.localId == localVehicleId && !it.deleted
+        })
+        assertTrue(visibleToB.any {
+            it.entityType == SyncEntityTypes.USAGE && it.localId == "U1" && !it.deleted
+        })
+        val sharedIdsForA = sharing.sharedVehiclesFor(uidA).map { it.vehicleSyncId }.toSet()
+        val visibleToA = store.metadataSnapshot().filter {
+            SyncVisibility.isVisible(uidA, it, sharedIdsForA)
+        }
+        assertTrue(visibleToA.any {
+            it.entityType == SyncEntityTypes.VEHICLE && it.localId == localVehicleId && !it.deleted
+        })
+        assertTrue(visibleToA.any {
+            it.entityType == SyncEntityTypes.USAGE && it.localId == "U1" && !it.deleted
+        })
+
+        // Editor adds their own entry, syncs, and the owner syncs the same
+        // canonical local row. Switching back to the editor transfers pending
+        // ownership so the subsequent edit uploads with editor attribution.
+        b.store.addUsage(
+            usage("Ub", vehicleId = localVehicleId, date = "2026-01-28", odometer = 2_500.0, energyAdded = 10.0),
+            syncId = "usage-b",
+            owner = uidB,
+        )
+        b.sync()
+        assertNotNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-b"))
+        // Owner edits the editor's record: the same canonical local row is
+        // now owned by the owner account.
+        store.activeUid = uidA
+        a.store.updateUsage(a.store.usages["Ub"]!!.copy(remarks = "owner note"))
+        a.sync()
+        assertEquals(uidA, store.metaBySyncId("usage-b")!!.ownerUid)
+        assertEquals(uidA, cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-b")!!.lastModifiedBy)
+
+        store.activeUid = uidB
+        b.store.updateUsage(
+            b.store.usages["Ub"]!!.copy(remarks = "edited on same device"),
+        )
+        val pendingEdit = store.metaBySyncId("usage-b")!!
+        assertEquals(uidB, pendingEdit.ownerUid)
+        assertEquals(SyncStates.PENDING, pendingEdit.syncState)
+        b.sync()
+        val edited = cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-b")!!
+        assertEquals(uidB, edited.createdBy)
+        assertEquals(uidB, edited.lastModifiedBy)
+        assertEquals(
+            "edited on same device",
+            SyncEntityMapper.payloadObject(edited.payloadJson).optString("remarks"),
+        )
+        store.activeUid = uidA
+        a.sync()
+        assertEquals("edited on same device", store.usages["Ub"]?.remarks)
+
+        // Editor is removed while a further edit/new entry is pending.
+        a.manager.removeMember(uidA, vehicleSyncId, uidB).getOrThrow()
+        b.store.addUsage(
+            usage("UbPending", vehicleId = localVehicleId, date = "2026-01-29", odometer = 2_600.0, energyAdded = 11.0),
+            syncId = "usage-b-pending",
+            owner = uidB,
+        )
+        b.sync()
+
+        assertNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-b-pending"))
+        assertEquals(SharedMembershipStatus.ACTIVE, sharing.sharedVehicle(vehicleSyncId, uidA)!!.status)
+        assertEquals(SharedMembershipStatus.REVOKED, sharing.sharedVehicle(vehicleSyncId, uidB)!!.status)
+        val failed = store.metaBySyncId("usage-b-pending")!!
+        assertEquals(SyncStates.FAILED, failed.syncState)
+        assertEquals(uidB, failed.ownerUid)
+        assertTrue(store.usages.containsKey("UbPending"))
+        val refreshedSharedIdsForA = sharing.sharedVehiclesFor(uidA).map { it.vehicleSyncId }.toSet()
+        assertFalse(SyncVisibility.isVisible(uidA, failed, refreshedSharedIdsForA))
+        val refreshedSharedIdsForB = sharing.sharedVehiclesFor(uidB).map { it.vehicleSyncId }.toSet()
+        assertTrue(SyncVisibility.isVisible(uidB, failed, refreshedSharedIdsForB))
+        assertTrue(visibleToA.any {
+            it.entityType == SyncEntityTypes.VEHICLE && it.localId == localVehicleId
         })
     }
 

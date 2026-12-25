@@ -484,7 +484,13 @@ service cloud.firestore {
     }
 
     match /sharedVehicles/{vehicleId} {
-      allow get: if signedIn() && (isSharedOwner(vehicleId) || isActiveMember(vehicleId));
+      // The owner's share transaction reads the root before creating it.
+      // Existing roots remain readable only by the owner or an active member.
+      allow get: if signedIn() && (
+        resource == null ||
+        isSharedOwner(vehicleId) ||
+        isActiveMember(vehicleId)
+      );
 
       allow create: if signedIn() &&
         vehicleId.matches('^[A-Za-z0-9_-]{1,80}$') &&
@@ -535,7 +541,11 @@ service cloud.firestore {
     }
 
     match /sharedVehicles/{vehicleId}/members/{memberUid} {
-      allow get, list: if isSharedOwner(vehicleId) || isActiveMember(vehicleId);
+      // Members can read the member list; a signed-in user may also probe their
+      // own absent membership during invitation acceptance or sharing setup.
+      allow get: if isSharedOwner(vehicleId) || isActiveMember(vehicleId) ||
+        (signedIn() && memberUid == request.auth.uid && resource == null);
+      allow list: if isSharedOwner(vehicleId) || isActiveMember(vehicleId);
 
       allow create: if signedIn() &&
         validMemberData(vehicleId, memberUid, request.resource.data) &&
@@ -735,7 +745,10 @@ service cloud.firestore {
 
     // Only explicit sync document paths under /users/{ownerUid} are reachable.
     match /users/{userId}/{collection}/{docId} {
-      allow read: if isOwner(userId) && knownCollection(collection) && validDocId(collection, docId);
+      // Document gets validate the docId; list/count queries run without a
+      // bound {docId} wildcard, so their collection path is validated instead.
+      allow get: if isOwner(userId) && knownCollection(collection) && validDocId(collection, docId);
+      allow list: if isOwner(userId) && knownCollection(collection);
 
       allow create: if isOwner(userId) &&
         knownCollection(collection) &&

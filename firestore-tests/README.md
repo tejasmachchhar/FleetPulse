@@ -1,10 +1,13 @@
 # Firestore Security Rules tests
 
-This directory contains the Release 2 + Release 3 rules test suite (22 tests)
-for [`firestore.rules`](../firestore.rules). The tests run the repository's real
-rules against the **local Firestore emulator** using
+This directory contains the Release 2 + Release 3 rules test suite (**24
+tests**) for [`firestore.rules`](../firestore.rules). The tests run the
+repository's real rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
-project and require no credentials or `google-services.json`.
+project and require no credentials or `google-services.json`. The repository's
+rules were also deployed to the configured local test project
+`fleetpulse-b9735` on 2026-12-24 and the deployed ruleset verified
+byte-identical (ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`, 40,825 bytes).
 
 ## Requirements
 
@@ -52,13 +55,19 @@ Release 2 personal sync rules (11 tests):
 - tombstone validation and finality (the singleton `settings` document is the
   only explicit exception)
 - owner-only hard delete used by the account-deletion cleaner
+- personal collection `get`/`list` split allows owner list/count queries while
+  denying malformed/other-account document reads
 - static checks that no permissive public/test rules are present
 
-Release 3 shared-vehicle rules (11 tests):
+Release 3 shared-vehicle rules (13 tests):
 
 - non-members denied shared vehicle/member/record reads and invitations preview
   requires a signed-in user with the exact token
 - atomic owner share of an existing vehicle preserving identity/history
+- owner share transaction may read the absent shared root and its own absent
+  membership before creation (rules validation still enforces the write)
+- invitation acceptance transaction reads only the invitation and the invitee's
+  own absent membership (not the shared root)
 - invitation acceptance single-use/expiry/email/role checks, revocation and
   duplicate-membership denial
 - viewer read-only, editor own-record writes, owner-only vehicle/schedule/
@@ -72,9 +81,15 @@ Release 3 shared-vehicle rules (11 tests):
 
 ## Real project deployment
 
-These tests only prove the rules file. A real Firebase project still needs
-`app/google-services.json`, Firestore creation, deployment of `firestore.rules`
-and `firestore.indexes.json` (including the collection-group `members.uid`
-index), and configured device verification as described in
+These tests prove the rules file against the local emulator. In the local test
+workspace (2026-12-24) `firestore.rules` and `firestore.indexes.json` (including
+the collection-group `members.uid` index) were deployed to `fleetpulse-b9735`
+and the remote ruleset verified byte-identical to the local file; a configured
+debug build then verified real Google sign-in and same-device two-account
+owner/editor sharing flows. A fresh clone/CI still needs `app/google-services.json`,
+Firestore creation, deployment of `firestore.rules`/`firestore.indexes.json`,
+and configured device verification as described in
 [`../docs/FIREBASE_SETUP.md`](../docs/FIREBASE_SETUP.md) and
-[`../docs/SHARING.md`](../docs/SHARING.md).
+[`../docs/SHARING.md`](../docs/SHARING.md). Two-device live refresh, cross-app
+deep-link/share-sheet hand-off, runtime viewer role, and configured account
+deletion remain unverified.

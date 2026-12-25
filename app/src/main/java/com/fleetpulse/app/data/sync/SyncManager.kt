@@ -384,6 +384,23 @@ class SyncManager(
                     else -> InitialSyncSituation.BOTH_LOCAL_AND_CLOUD
                 }
                 if (situation == InitialSyncSituation.NONE) {
+                    // "No personal local or cloud rows" is not the same as
+                    // "nothing to sync": this account may be an active member
+                    // of shared vehicles owned by someone else. Run the normal
+                    // initial pull so shared memberships/roots/history are
+                    // discovered before marking the account ready.
+                    val result = engine?.initialSync(uid, InitialSyncChoice.MERGE)
+                    if (result != null && !result.completed) {
+                        _state.update {
+                            it.copy(
+                                phase = SyncPhase.FAILED,
+                                progressMessage = null,
+                                errorMessage = result.lastError
+                                    ?: "Initial sync did not finish. Your local data is safe; try again.",
+                            )
+                        }
+                        return@withLock
+                    }
                     val successAt = now()
                     settings.setReady(uid, true)
                     settings.setLastSyncAt(uid, successAt)
@@ -391,7 +408,7 @@ class SyncManager(
                     refreshForegroundListener()
                     _state.update {
                         it.copy(
-                            phase = SyncPhase.SYNCED,
+                            phase = if (it.pendingCount > 0) SyncPhase.WAITING else SyncPhase.SYNCED,
                             lastSuccessAt = successAt,
                             localEligibleCount = local,
                             cloudCount = cloud,

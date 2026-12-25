@@ -168,21 +168,35 @@ class SyncEngine(
     ) {
         if (doc.entityType.isNotBlank() && !SyncEntityTypes.isKnown(doc.entityType)) return
         val existing = store.recordBySyncId(doc.id)
-        if (existing != null && existing.ownerUid != null && existing.ownerUid != uid) {
-            // Strict account isolation: never let another account's tree touch
-            // a locally owned record.
-            return
-        }
-        if (sharedVehicleId == null && existing?.sharedVehicleId != null) {
-            // A shared record must never be overwritten by a stale personal
-            // cloud copy (for example an old personal copy left after sharing).
-            return
-        }
-        if (sharedVehicleId != null && existing?.sharedVehicleId != null &&
-            existing.sharedVehicleId != sharedVehicleId
-        ) {
-            // Cross-vehicle isolation: a syncId belongs to exactly one vehicle.
-            return
+        if (existing != null) {
+            val existingShared = existing.sharedVehicleId
+            val otherAccount = existing.ownerUid != null && existing.ownerUid != uid
+            if (otherAccount && existingShared == null) {
+                // Strict account isolation: a private record owned by another
+                // account is never touched or adopted by this account.
+                return
+            }
+            if (sharedVehicleId == null && existingShared != null) {
+                // A shared record must never be overwritten by a stale personal
+                // cloud copy (for example an old personal copy left after sharing).
+                return
+            }
+            if (sharedVehicleId != null && existingShared != null &&
+                existingShared != sharedVehicleId
+            ) {
+                // Cross-vehicle isolation: a syncId belongs to exactly one vehicle.
+                return
+            }
+            if (sharedVehicleId != null && otherAccount &&
+                existingShared == sharedVehicleId &&
+                existing.syncState != SyncStates.SYNCED
+            ) {
+                // Same-device multi-account sharing keeps one canonical local
+                // row, but another account's pending/failed shared edit is
+                // isolated until that account syncs it. Never overwrite or
+                // upload it under the current account.
+                return
+            }
         }
         val shared = sharedVehicleId ?: existing?.sharedVehicleId
         val remoteCanonical = if (doc.deleted) "{}" else runCatching {
@@ -606,7 +620,7 @@ class SyncEngine(
             }
             val role = m.role
             val active = root.sharingActive && !root.deleted
-            val existing = sharing.sharedVehicle(m.vehicleId)
+            val existing = sharing.sharedVehicle(m.vehicleId, uid)
             val status = when {
                 active -> SharedMembershipStatus.ACTIVE
                 role == SharedRoles.OWNER -> SharedMembershipStatus.STOPPED
@@ -734,7 +748,7 @@ class SyncEngine(
         } else {
             "You no longer have access to this shared vehicle. Changes saved on this device were not uploaded."
         }
-        sharing.sharedVehicle(vehicleId)?.let { existing ->
+        sharing.sharedVehicle(vehicleId, uid)?.let { existing ->
             sharing.saveSharedVehicle(
                 existing.copy(
                     status = if (wasOwner) SharedMembershipStatus.STOPPED else SharedMembershipStatus.REVOKED,
@@ -757,11 +771,13 @@ class SyncEngine(
         sharing: SharingStore,
     ) {
         val records = store.allRecords().filter {
-            it.ownerUid == uid && it.sharedVehicleId == vehicleId
+            it.sharedVehicleId == vehicleId &&
+                (it.ownerUid == uid || it.ownerUid == null || it.syncState == SyncStates.SYNCED)
         }
         for (record in records) {
             store.saveMetadata(
                 record.copy(
+                    ownerUid = uid,
                     sharedVehicleId = null,
                     syncState = SyncStates.PENDING,
                     remoteRevision = 0L,
@@ -796,7 +812,7 @@ class SyncEngine(
      */
     private suspend fun markSharedRevoked(uid: String, vehicleId: String, message: String) {
         val sharing = sharingStore ?: return
-        val existing = sharing.sharedVehicle(vehicleId) ?: return
+        val existing = sharing.sharedVehicle(vehicleId, uid) ?: return
         sharing.saveSharedVehicle(existing.copy(updatedAt = now(), lastError = message))
         failPendingSharedRecords(uid, vehicleId, message)
     }
@@ -832,7 +848,7 @@ class SyncEngine(
             if (sharedId != null) {
                 // Shared writes are re-checked locally before touching the
                 // network. The same rules are enforced server-side.
-                val membership = sharingStore?.sharedVehicle(sharedId)
+                val membership = sharingStore?.sharedVehicle(sharedId, uid)
                 if (membership == null) {
                     store.saveMetadata(
                         record.copy(

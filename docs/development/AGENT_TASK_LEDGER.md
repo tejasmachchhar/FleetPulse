@@ -401,6 +401,71 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261224-FIREBASE-VERIFY-01 — Configured Firebase verification, rules fixes + same-device multi-account v11
+- **Agent/session:** OpenCode Mobile session (Release 3 deployment verification)
+- **Status:** Completed
+- **Started:** 2026-12-24 (UTC)
+- **Completed:** 2026-12-24 (UTC)
+- **Branch:** `main`
+- **Base commit:** `1c5a4a35f0335a6e642303c55e1c8343120976b6`
+- **Files in scope:**
+  - code/schema: `app/src/main/java/com/fleetpulse/app/FleetPulseApp.kt`,
+    `data/cloud/FirestoreSyncGateway.kt`,
+    `data/db/FleetDatabase.kt`, `data/db/SharingEntities.kt`,
+    `data/repo/FleetRepository.kt`, `data/sync/SharingManager.kt`,
+    `data/sync/SharingStore.kt`, `data/sync/SyncEngine.kt`,
+    `data/sync/SyncManager.kt`, `data/sync/SyncVisibility.kt`,
+    `data/sync/SyncWriteHook.kt`, `ui/MainViewModel.kt`,
+    `ui/SharingUiModels.kt`,
+    `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/11.json` (new)
+  - rules/tests: `firestore.rules`, `firestore-tests/rules.test.js`,
+    `firestore-tests/README.md`,
+    `app/src/test/java/com/fleetpulse/app/data/sync/SharingTest.kt`,
+    `app/src/test/java/com/fleetpulse/app/data/sync/SyncManagerTest.kt`,
+    `app/src/test/java/com/fleetpulse/app/data/sync/TestSyncDoubles.kt`,
+    `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
+  - docs: `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`, `docs/CLOUD_SYNC.md`,
+    `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`,
+    `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`,
+    `docs/CODEBASE_INDEX.md`, `docs/USER_GUIDE.md`,
+    `docs/development/DECISION_LOG.md`,
+    `docs/development/DOCUMENTATION_MAP.md`,
+    `docs/development/FILE_OWNERSHIP.md`, `README.md`, `CHANGELOG.md`,
+    `SECURITY.md`, `PRIVACY.md`, this ledger
+- **Objective:** complete configured Firebase deployment verification on
+  `fleetpulse-b9735`, fix runtime/rules/same-device multi-account bugs found,
+  and reconcile docs/ledger; only consider a release/tag after verification
+  gates pass.
+- **Depends on:** `AGENT-20261223-SHARE-01`, `AGENT-20261223-AUTH-01`
+- **Latest commit:** `pending` — recorded in the follow-up ledger commit after
+  the code/rules/schema/tests/docs commit on `main`.
+- **Tests/verification:**
+  - `./scripts/verify.sh` (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) — BUILD SUCCESSFUL (2026-12-24, 4m14s): **408 JVM tests across 43 files**, 0 failures/errors/skipped (`SharingTest` 23, `SyncManagerTest` 9); lint 0 errors (29 warnings); debug APK built.
+  - Firestore emulator rules suite (`firestore-tests`, `firebase-tools` 13.35.1, Java 17) — **24/24 passed** (11 Release 2 + 13 Release 3 shared, including new owner-share absent-root/own-membership read test and personal list/count rule split).
+  - `MigrationTest` on `emulator-5554` — **6/6 passed** (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11 `migrate10To11_preservesSharedMembershipAndAllowsPerAccountRows`; XML `TEST-emulator-5554 - 17-_app-.xml tests="6" failures="0"`). Note: overall Gradle connected task failed later while installing to POCO F5 (`INSTALL_FAILED_DUPLICATE_PACKAGE`) and its cleanup uninstalled the phone app (local data reset; cloud intact); the same debug APK was reinstalled with `adb install -r`. Use the emulator for connected tests; never uninstall/clear app data without confirming.
+  - Production rules/indexes on `fleetpulse-b9735`: `firestore.rules` and `firestore.indexes.json` (`members.uid` collection-group index) deployed; remote ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` updated `2026-12-24T05:15:47Z` verified byte-identical to local `firestore.rules` (40,825 bytes).
+  - Configured debug build on POCO F5 (`127.0.0.1:5555`, gitignored `app/google-services.json`): real Google sign-in; same-device two-account owner/editor flows against production Firestore — share existing vehicle preserving ID/history, editor own-record offline add/edit/delete, no edit/delete on another member's entry, editor/owner role policy + attribution, invitation create via UI and accept via `{vehicleId}:{token}` **Join shared**, email-mismatch/revoked/reused denials, offline pending record preserved and skipped by other account, owner removal deleting server membership + audit `member_removed`, removed member pending row `FAILED` with access-ended explanation and server count unchanged (never uploaded), re-invite/re-accept uploading the queued record with original `createdBy`, atomic ownership transfer A→B→A with role swap and `ownership_transferred` audit, owner stop sharing clearing members/invitations and returning data to personal `/users/<uid>`, re-share/re-accept, backup-restore guard toast with DB unchanged (`.opencode/screenshots/restore-guard.png`), shared-vehicle delete guard/blocked cascade, and observed audit actions `share_vehicle`, `invite_created`, `invite_accepted`, `record_updated`, `role_changed`, `invite_revoked`, `member_removed`, `ownership_transferred`, `stop_sharing`.
+  - Project left with one active shared vehicle (`sharedVehicles/1e98c92a-5482-4963-baef-05466defb962`, owner A + editor B, shared usage 6 docs incl. tombstone, odometer 180 km); no personal emails/tokens recorded in docs.
+- **Docs updated:** `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`,
+  `docs/CLOUD_SYNC.md`, `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`,
+  `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/USER_GUIDE.md`, `README.md`, `CHANGELOG.md`,
+  `SECURITY.md`, `PRIVACY.md`, `firestore-tests/README.md`,
+  `docs/development/DECISION_LOG.md` (D-017 updated, D-018 added),
+  `docs/development/DOCUMENTATION_MAP.md`,
+  `docs/development/FILE_OWNERSHIP.md`, this ledger.
+- **Outstanding risks / notes:** multi-device real verification is not possible
+  with one physical phone; two-device live listener refresh/concurrent conflict
+  convergence, cross-app `fleetpulse://invite` deep-link/share-sheet hand-off,
+  runtime viewer role, configured account deletion, and full multi-device
+  personal-sync/conflict flows remain unverified and must not be claimed as
+  production-ready. `app/google-services.json` stays gitignored/uncommitted so
+  fresh clones/CI remain guest-only. No release/tag, push, or force-push was
+  performed; no tag should be cut without explicit user authorization. Rules-only
+  limitations remain (manual invite delivery, client-transaction audit, fixed
+  7-day TTL, no shared tariffs/settings, account deletion does not clean
+  `/sharedVehicles`).
+
 ### AGENT-20261223-SHARE-01 — Release 3: Multi-user vehicle sharing & collaborative logging
 - **Agent/session:** OpenCode Mobile session (Release 3 sharing implementation)
 - **Status:** Completed

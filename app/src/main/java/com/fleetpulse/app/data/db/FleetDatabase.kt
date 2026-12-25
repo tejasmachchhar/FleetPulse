@@ -286,7 +286,7 @@ interface SyncDao {
         SharedInvitationEntity::class,
         SharedSyncCursorEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -665,6 +665,55 @@ abstract class FleetDatabase : RoomDatabase() {
                         PRIMARY KEY(`vehicleSyncId`, `entityType`)
                     )
                     """.trimIndent(),
+                )
+            }
+        }
+
+        /**
+         * v11 makes shared membership metadata per-account so two signed-in
+         * accounts on the same device (for example an owner and a member they
+         * invited) keep independent role/status rows for the same canonical
+         * vehicle instead of overwriting each other. Existing rows are copied
+         * unchanged; no entity/history rows are touched.
+         */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `shared_vehicles_v11` (
+                        `vehicleSyncId` TEXT NOT NULL,
+                        `memberUid` TEXT NOT NULL,
+                        `ownerUid` TEXT NOT NULL,
+                        `ownerDisplayName` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `sharingActive` INTEGER NOT NULL,
+                        `joinedAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `lastError` TEXT,
+                        PRIMARY KEY(`vehicleSyncId`, `memberUid`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    INSERT OR REPLACE INTO `shared_vehicles_v11`
+                        (`vehicleSyncId`, `memberUid`, `ownerUid`, `ownerDisplayName`,
+                         `role`, `status`, `sharingActive`, `joinedAt`, `updatedAt`, `lastError`)
+                    SELECT `vehicleSyncId`, `memberUid`, `ownerUid`, `ownerDisplayName`,
+                           `role`, `status`, `sharingActive`, `joinedAt`, `updatedAt`, `lastError`
+                    FROM `shared_vehicles`
+                    """.trimIndent(),
+                )
+                db.execSQL("DROP TABLE `shared_vehicles`")
+                db.execSQL("ALTER TABLE `shared_vehicles_v11` RENAME TO `shared_vehicles`")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_vehicles_memberUid` " +
+                        "ON `shared_vehicles` (`memberUid`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_shared_vehicles_status` " +
+                        "ON `shared_vehicles` (`status`)",
                 )
             }
         }

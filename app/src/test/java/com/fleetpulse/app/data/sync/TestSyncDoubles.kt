@@ -44,6 +44,8 @@ class InMemorySyncStore : SyncLocalStore {
     var settings: SettingsEntity? = SettingsEntity()
 
     private val metadata = LinkedHashMap<String, SyncRecord>()
+    /** Mirrors RoomSyncWriteHook's active signed-in account for local edits. */
+    var activeUid: String? = null
     private val version = MutableStateFlow(0)
     private var localClock = 1_000L
 
@@ -317,10 +319,19 @@ class InMemorySyncStore : SyncLocalStore {
 
     private fun markPending(entityType: String, localId: String) {
         val existing = metaFor(entityType, localId) ?: return
+        val active = activeUid
+        val owner = if (existing.sharedVehicleId != null && active != null) {
+            active
+        } else {
+            existing.ownerUid
+        }
         upsertMeta(
             existing.copy(
+                ownerUid = owner,
                 updatedAt = tick(),
-                syncState = if (existing.ownerUid != null) SyncStates.PENDING else SyncStates.LOCAL,
+                createdBy = existing.createdBy ?: owner,
+                lastModifiedBy = active ?: existing.lastModifiedBy,
+                syncState = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
                 deleted = false,
                 deletedAt = null,
                 lastError = null,
@@ -386,15 +397,21 @@ class InMemorySyncStore : SyncLocalStore {
     }
 
     private fun markDeleted(existing: SyncRecord, now: Long) {
-        val owner = existing.ownerUid
+        val active = activeUid
+        val owner = if (existing.sharedVehicleId != null && active != null) {
+            active
+        } else {
+            existing.ownerUid
+        }
         if (owner == null) {
             metadata.remove(existing.syncId)
             changed()
         } else {
             upsertMeta(
                 existing.copy(
+                    ownerUid = owner,
                     updatedAt = now,
-                    lastModifiedBy = owner,
+                    lastModifiedBy = active ?: owner,
                     syncState = SyncStates.PENDING,
                     deleted = true,
                     deletedAt = now,
@@ -1439,7 +1456,7 @@ class InMemoryCloudGateway : CloudSyncGateway {
 }
 
 class InMemorySharingStore : SharingStore {
-    private val vehicles = LinkedHashMap<String, SharedVehicleEntity>()
+    private val vehicles = LinkedHashMap<Pair<String, String>, SharedVehicleEntity>()
     private val members = LinkedHashMap<String, LinkedHashMap<String, SharedMemberEntity>>()
     private val invitations = LinkedHashMap<String, LinkedHashMap<String, SharedInvitationEntity>>()
     private val cursors = LinkedHashMap<Pair<String, String>, Pair<Long, String?>>()
@@ -1461,16 +1478,16 @@ class InMemorySharingStore : SharingStore {
     override suspend fun sharedVehiclesFor(uid: String): List<SharedVehicleEntity> =
         vehicles.values.filter { it.memberUid == uid }
 
-    override suspend fun sharedVehicle(vehicleSyncId: String): SharedVehicleEntity? =
-        vehicles[vehicleSyncId]
+    override suspend fun sharedVehicle(vehicleSyncId: String, uid: String): SharedVehicleEntity? =
+        vehicles[vehicleSyncId to uid]
 
     override suspend fun saveSharedVehicle(vehicle: SharedVehicleEntity) {
-        vehicles[vehicle.vehicleSyncId] = vehicle
+        vehicles[vehicle.vehicleSyncId to vehicle.memberUid] = vehicle
         refresh()
     }
 
-    override suspend fun deleteSharedVehicle(vehicleSyncId: String) {
-        vehicles.remove(vehicleSyncId)
+    override suspend fun deleteSharedVehicle(vehicleSyncId: String, uid: String) {
+        vehicles.remove(vehicleSyncId to uid)
         refresh()
     }
 

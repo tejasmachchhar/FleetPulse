@@ -17,9 +17,9 @@ interface SharingStore {
     fun observeInvitations(): Flow<List<SharedInvitationEntity>>
 
     suspend fun sharedVehiclesFor(uid: String): List<SharedVehicleEntity>
-    suspend fun sharedVehicle(vehicleSyncId: String): SharedVehicleEntity?
+    suspend fun sharedVehicle(vehicleSyncId: String, uid: String): SharedVehicleEntity?
     suspend fun saveSharedVehicle(vehicle: SharedVehicleEntity)
-    suspend fun deleteSharedVehicle(vehicleSyncId: String)
+    suspend fun deleteSharedVehicle(vehicleSyncId: String, uid: String)
 
     suspend fun members(vehicleSyncId: String): List<SharedMemberEntity>
     suspend fun replaceMembers(vehicleSyncId: String, members: List<SharedMemberEntity>)
@@ -45,9 +45,11 @@ class RoomSharingStore(
     override fun observeInvitations(): Flow<List<SharedInvitationEntity>> = invitationDao.observeAll()
 
     override suspend fun sharedVehiclesFor(uid: String): List<SharedVehicleEntity> = vehicleDao.getForMember(uid)
-    override suspend fun sharedVehicle(vehicleSyncId: String): SharedVehicleEntity? = vehicleDao.getById(vehicleSyncId)
+    override suspend fun sharedVehicle(vehicleSyncId: String, uid: String): SharedVehicleEntity? =
+        vehicleDao.getForVehicleMember(vehicleSyncId, uid)
     override suspend fun saveSharedVehicle(vehicle: SharedVehicleEntity) = vehicleDao.upsert(vehicle)
-    override suspend fun deleteSharedVehicle(vehicleSyncId: String) = vehicleDao.deleteById(vehicleSyncId)
+    override suspend fun deleteSharedVehicle(vehicleSyncId: String, uid: String) =
+        vehicleDao.deleteForMember(vehicleSyncId, uid)
 
     override suspend fun members(vehicleSyncId: String): List<SharedMemberEntity> = memberDao.getForVehicle(vehicleSyncId)
     override suspend fun replaceMembers(vehicleSyncId: String, members: List<SharedMemberEntity>) {

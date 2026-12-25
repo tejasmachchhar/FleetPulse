@@ -821,13 +821,10 @@ class FirestoreSyncGateway(
         val inviteRef = rootRef.collection("invitations").document(token)
         val memberRef = rootRef.collection("members").document(uid)
         firestore.runTransaction { tx ->
-            val rootSnap = tx.get(rootRef)
-            if (!rootSnap.exists() || rootSnap.getBoolean("deleted") == true) {
-                throw CloudPermanentException("This shared vehicle is no longer available.")
-            }
-            if (rootSnap.getBoolean("sharingActive") != true) {
-                throw CloudPermanentException("Sharing has been stopped for this vehicle.")
-            }
+            // An invitee is not yet an active member, so the rules do not allow
+            // reading the shared root. The invitation and own (absent) member
+            // reads are allowed; rule validation on the writes enforces that
+            // the root still exists and sharing is active.
             val inviteSnap = tx.get(inviteRef)
             if (!inviteSnap.exists()) {
                 throw CloudPermanentException("This invitation code is not valid.")

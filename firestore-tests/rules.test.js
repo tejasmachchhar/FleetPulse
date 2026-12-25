@@ -264,6 +264,39 @@ test('valid documents are accepted in every synchronised collection', async () =
   }
 });
 
+test('owner can list every synchronised collection and other accounts cannot', async () => {
+  const alice = testEnv.authenticatedContext('alice');
+  const bob = testEnv.authenticatedContext('bob');
+
+  for (const collection of COLLECTIONS) {
+    await assertSucceeds(
+      documentRef(alice, 'alice', collection).set(validEnvelope('alice', collection)),
+    );
+  }
+
+  // List queries (including the aggregate count used by initial sync
+  // detection) do not bind {docId}; the rules must still allow them.
+  for (const collection of COLLECTIONS) {
+    const ownerQuery = alice
+      .firestore()
+      .collection('users')
+      .doc('alice')
+      .collection(collection)
+      .where('deleted', '==', false);
+    const snapshot = await assertSucceeds(ownerQuery.get());
+    assert.equal(snapshot.size, 1);
+    await assertFails(
+      bob
+        .firestore()
+        .collection('users')
+        .doc('alice')
+        .collection(collection)
+        .where('deleted', '==', false)
+        .get(),
+    );
+  }
+});
+
 test('document IDs must be safe and settings must use the fixed ID', async () => {
   const alice = testEnv.authenticatedContext('alice');
 
@@ -740,6 +773,40 @@ test('shared: owner creation is atomic with owner membership and audit log', asy
   await assertFails(sharedVehicleRef(owner, 'veh-new').delete());
 });
 
+test('shared: owner share transaction may read absent root and own membership before creation', async () => {
+  const owner = testEnv.authenticatedContext('owner');
+  const db = owner.firestore();
+  const rootRef = db.collection('sharedVehicles').doc('veh-tx');
+  const memberRef = rootRef.collection('members').doc('owner');
+
+  await assertSucceeds(
+    db.runTransaction(async (tx) => {
+      const rootSnap = await tx.get(rootRef);
+      const memberSnap = await tx.get(memberRef);
+      assert.equal(rootSnap.exists, false);
+      assert.equal(memberSnap.exists, false);
+      tx.set(rootRef, sharedRootDoc('owner'));
+      tx.set(
+        memberRef,
+        sharedMemberDoc('veh-tx', 'owner', 'owner', {
+          joinedAt: 1000,
+          updatedAt: 1000,
+        }),
+      );
+      tx.set(
+        rootRef.collection('auditLog').doc('tx-audit'),
+        auditDoc('owner', 'veh-tx', 'share_vehicle', 'veh-tx'),
+      );
+    }),
+  );
+
+  // Existing root/membership docs stay private to active members and owner.
+  const outsider = testEnv.authenticatedContext('outsider');
+  await assertFails(sharedVehicleRef(outsider, 'veh-tx').get());
+  await assertFails(sharedMemberRef(outsider, 'veh-tx', 'owner').get());
+  await assertSucceeds(sharedMemberRef(owner, 'veh-tx', 'owner').get());
+});
+
 test('shared: invitation acceptance atomically consumes token and creates only the invitee membership', async () => {
   await seedShared({
     invitations: [
@@ -753,23 +820,29 @@ test('shared: invitation acceptance atomically consumes token and creates only t
   const now = Date.now();
   const inviteRef = sharedVehicleRef(alice).collection('invitations').doc(SHARED_TOKEN_A);
   const memberRef = sharedMemberRef(alice, 'veh-1', 'alice');
-  const batch = db.batch();
-  batch.update(inviteRef, {
-    status: 'accepted',
-    acceptedBy: 'alice',
-    acceptedAt: now,
-  });
-  batch.set(memberRef, sharedMemberDoc('veh-1', 'alice', 'editor', {
-    invitedBy: 'owner',
-    invitationId: SHARED_TOKEN_A,
-    joinedAt: now,
-    updatedAt: now,
+  // The client uses a transaction and may read only the invitation plus its
+  // own absent membership (not the shared root) before accepting.
+  await assertSucceeds(db.runTransaction(async (tx) => {
+    const inviteSnap = await tx.get(inviteRef);
+    assert.equal(inviteSnap.exists, true);
+    const memberSnap = await tx.get(memberRef);
+    assert.equal(memberSnap.exists, false);
+    tx.update(inviteRef, {
+      status: 'accepted',
+      acceptedBy: 'alice',
+      acceptedAt: now,
+    });
+    tx.set(memberRef, sharedMemberDoc('veh-1', 'alice', 'editor', {
+      invitedBy: 'owner',
+      invitationId: SHARED_TOKEN_A,
+      joinedAt: now,
+      updatedAt: now,
+    }));
+    tx.set(
+      sharedVehicleRef(alice).collection('auditLog').doc('invite-accepted'),
+      auditDoc('alice', 'veh-1', 'invite_accepted', SHARED_TOKEN_A.slice(0, 12), 'editor'),
+    );
   }));
-  batch.set(
-    sharedVehicleRef(alice).collection('auditLog').doc('invite-accepted'),
-    auditDoc('alice', 'veh-1', 'invite_accepted', SHARED_TOKEN_A.slice(0, 12), 'editor'),
-  );
-  await assertSucceeds(batch.commit());
 
   // Token is single-use: another account cannot reuse it.
   const bob = testEnv.authenticatedContext('bob', { email: 'bob@example.com' });

@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **10**
+- Current version: **11**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `10.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `11.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -38,7 +38,7 @@ price_history       (independent, matched by energySource + date)
 app_settings        (single row, id = 1)
 app_meta            (independent key/value metadata)
 sync_records        (device-independent sync identity/tombstones; v9, sharedVehicleId v10)
-shared_vehicles     (per-account shared vehicle mirror/cache; v10)
+shared_vehicles     (per-account shared vehicle mirror/cache; v10, composite PK v11)
 shared_members      (cached active members per shared vehicle; v10)
 shared_invitations  (cached invitations for shared vehicles; v10)
 shared_sync_cursors (per shared vehicle/collection incremental cursors; v10)
@@ -295,11 +295,11 @@ Local sync metadata for selected user records. The entity tables keep their exis
 
 Indices: unique `(entityType, localId)`; `syncState`; `ownerUid`; `sharedVehicleId` (v10). Sample rows (`isSample = 1`) are never given sync metadata. Deleting an owned record leaves a row here with `deleted = 1` so its cloud document can become a tombstone and stale devices cannot resurrect it; local-ID reuse moves that tombstone aside to a synthetic `localId` (`oldId#tombstone#syncId`) instead of reusing the cloud identity.
 
-### Sharing mirror tables (v10)
+### Sharing mirror tables (v10; `shared_vehicles` composite PK v11)
 
 Room v10 adds four local-only sharing tables (`SharingEntities.kt`); they cache per-account sharing state and never upload as their own entity. See [SHARING.md](SHARING.md).
 
-- **`shared_vehicles`** — primary key `vehicleSyncId`; columns `memberUid` (indexed), `ownerUid`, `ownerDisplayName`, `role`, `status` (indexed; `ACTIVE`/`REVOKED`/`STOPPED`), `sharingActive`, `joinedAt`, `updatedAt`, `lastError`.
+- **`shared_vehicles`** — composite primary key `(vehicleSyncId, memberUid)` in schema v11 (v10 used `vehicleSyncId` alone); columns `ownerUid`, `ownerDisplayName`, `role`, `status` (indexed; `ACTIVE`/`REVOKED`/`STOPPED`), `sharingActive`, `joinedAt`, `updatedAt`, `lastError`; `memberUid` is indexed. The composite key keeps owner/editor/viewer rows separate when two accounts use the same device.
 - **`shared_members`** — composite primary key `(vehicleSyncId, uid)`; `role`, `displayName`, `active`, `joinedAt`, `updatedAt`, `invitedBy`; index on `vehicleSyncId`.
 - **`shared_invitations`** — primary key `token`; `vehicleSyncId` (indexed), `role`, `invitedEmail`, `createdBy`, `createdAt`, `expiresAt`, `status`, `acceptedBy`, `acceptedAt`.
 - **`shared_sync_cursors`** — composite primary key `(vehicleSyncId, entityType)`; incremental sync cursor value per shared collection.
@@ -424,6 +424,14 @@ CREATE TABLE shared_sync_cursors (...);  -- keyed by (vehicleSyncId, entityType)
 
 No existing entity row or sync metadata value is changed; every existing personal row gets `sharedVehicleId = NULL` and stays on the personal route until its owner explicitly shares the vehicle. `MigrationTest` covers v9→v10 and validates exported `10.json`. See [SHARING.md](SHARING.md) for the sharing schema/flow.
 
+### Version 10 → 11
+
+Per-account shared membership metadata:
+
+- Rebuilds `shared_vehicles` with composite primary key `(vehicleSyncId, memberUid)` instead of `vehicleSyncId` alone, copying existing rows unchanged and recreating the `memberUid` and `status` indices. Other sharing tables and all entity/sync rows are untouched.
+- Allows the same device to hold independent owner/editor/viewer rows for the same canonical shared vehicle when two accounts sign in, preventing one account's sync from overwriting the other's role/status.
+- `MigrationTest` covers v10→v11 (preserves existing shared membership rows and inserts a second account row for the same vehicle) and validates exported `11.json`. See [SHARING.md](SHARING.md).
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -438,12 +446,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_7_8,
         FleetDatabase.MIGRATION_8_9,
         FleetDatabase.MIGRATION_9_10,
+        FleetDatabase.MIGRATION_10_11,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 5 tests covering v7→v8, v6→v8, v8→v9, v7→v9, and v9→v10, run with `./gradlew :app:connectedDebugAndroidTest` on a connected device/emulator; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 6 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11; 6/6 passed on `emulator-5554` on 2026-12-24; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -498,7 +507,7 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, and v9→v10 sharing metadata against SQLite and exported schema JSON.
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, and v10→v11 per-account shared membership against SQLite and exported schema JSON (6/6 on `emulator-5554`, 2026-12-24).
 
 ## Backup mapping
 
@@ -538,5 +547,5 @@ CSV exports are evaluated views, not backups. They contain computed fields and s
 - Android auto-backup is disabled (`android:allowBackup="false"`), so the database is not copied to Google's auto-backup service.
 - Exported JSON and CSV files are outside the app's sandbox once the user chooses a destination. Their protection is the responsibility of the destination and the user.
 - The app declares `INTERNET` for optional documented uses: anonymous vehicle-reference updates and latest-stable-release metadata checks against this project's public GitHub repository, optional Google sign-in through Credential Manager/Firebase Authentication when the build includes `app/google-services.json` and the user chooses to sign in, and Release 2 personal Firestore sync / Release 3 shared-vehicle Firestore sync of selected user records when signed in, enabled, and configured. The GitHub checks send no user data and the release check only shows a validated link (never downloads or installs an APK). See [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [SHARING.md](SHARING.md).
-- Room is a single device-level database. Sync ownership metadata lets the UI hide another signed-in account's owned rows, but local rows survive sign-out and are not separately encrypted per account; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §6.
+- Room is a single device-level database. Sync ownership metadata and per-account shared membership rows (`shared_vehicles` composite key in v11) let the UI hide another signed-in account's private rows and isolate its pending/failed shared edits, but local rows survive sign-out and are not separately encrypted per account; see [CLOUD_SYNC.md](CLOUD_SYNC.md) §7.
 - Never commit a real `fleetpulse.db`, exported backup, CSV, or screenshot containing personal data.

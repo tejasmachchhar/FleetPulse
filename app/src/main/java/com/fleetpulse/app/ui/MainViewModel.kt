@@ -1227,10 +1227,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun confirmImport(payload: BackupPayload) {
-        // Restoring replaces every local table (including shared-vehicle rows),
-        // so it must not run while sharing metadata still governs this device.
-        val activeSharing = sharingState.value.vehicles.values.any { it.isShared || it.isRevoked }
-        if (activeSharing) {
+        // Restoring replaces local entity/sync tables while shared metadata may
+        // belong to another account on this device, so block while any account
+        // has active or revoked sharing state.
+        if (sharingState.value.hasBlockingSharing) {
             toast(
                 "Restoring a backup isn't available while a shared vehicle is on this device. " +
                     "Stop sharing first so shared history isn't overwritten.",
@@ -1322,6 +1322,10 @@ private fun buildSharingState(
     val currentUid = sync.accountUid
     // Shared metadata is per member account. Keep rows for other accounts and
     // guests out of the UI even before a cloud refresh.
+    val hasBlockingSharing = sharedVehicles.any {
+        it.status == SharedMembershipStatus.ACTIVE ||
+            it.status == SharedMembershipStatus.REVOKED
+    }
     val visibleVehicles = if (currentUid == null) {
         emptyList()
     } else {
@@ -1339,7 +1343,8 @@ private fun buildSharingState(
             it.entityType == SyncEntityTypes.VEHICLE &&
                 !it.deleted &&
                 currentUid != null &&
-                it.ownerUid == currentUid
+                ((it.sharedVehicleId != null && it.sharedVehicleId in visibleIds) ||
+                    (it.sharedVehicleId == null && it.ownerUid == currentUid))
         }
         .associateBy { it.syncId }
 
@@ -1409,7 +1414,6 @@ private fun buildSharingState(
         val sharedId = record.sharedVehicleId ?: continue
         if (record.deleted) continue
         if (sharedId !in visibleIds) continue
-        if (currentUid == null || record.ownerUid != currentUid) continue
         recordMeta["${record.entityType}:${record.localId}"] = SharedRecordMeta(
             sharedVehicleSyncId = sharedId,
             createdBy = record.createdBy,
@@ -1448,5 +1452,6 @@ private fun buildSharingState(
         usageAttribution = usageAttribution,
         maintenanceAttribution = maintenanceAttribution,
         recordMeta = recordMeta,
+        hasBlockingSharing = hasBlockingSharing,
     )
 }

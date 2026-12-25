@@ -34,16 +34,18 @@ object SharedInvitationStatus {
 }
 
 /**
- * Local membership pointer for one canonical shared vehicle. The canonical
- * vehicle payload lives in the same Room `vehicles` row as before; this table
- * adds only sharing metadata and is keyed by the stable vehicle sync ID.
+ * Local membership pointer for one canonical shared vehicle relative to one
+ * account (`memberUid`). The canonical vehicle payload lives in the same Room
+ * `vehicles` row as before; the composite key keeps owner/editor/viewer rows
+ * separate when two accounts are used on the same device.
  */
 @Entity(
     tableName = "shared_vehicles",
+    primaryKeys = ["vehicleSyncId", "memberUid"],
     indices = [Index(value = ["memberUid"]), Index(value = ["status"])],
 )
 data class SharedVehicleEntity(
-    @PrimaryKey val vehicleSyncId: String,
+    val vehicleSyncId: String,
     val memberUid: String,
     val ownerUid: String,
     val ownerDisplayName: String = "",
@@ -107,8 +109,11 @@ interface SharedVehicleDao {
     @Query("SELECT * FROM shared_vehicles ORDER BY updatedAt DESC")
     fun observeAll(): Flow<List<SharedVehicleEntity>>
 
-    @Query("SELECT * FROM shared_vehicles WHERE vehicleSyncId = :vehicleSyncId LIMIT 1")
-    suspend fun getById(vehicleSyncId: String): SharedVehicleEntity?
+    @Query("SELECT * FROM shared_vehicles WHERE vehicleSyncId = :vehicleSyncId AND memberUid = :uid LIMIT 1")
+    suspend fun getForVehicleMember(vehicleSyncId: String, uid: String): SharedVehicleEntity?
+
+    @Query("SELECT * FROM shared_vehicles WHERE vehicleSyncId = :vehicleSyncId ORDER BY memberUid")
+    suspend fun getForVehicle(vehicleSyncId: String): List<SharedVehicleEntity>
 
     @Query("SELECT * FROM shared_vehicles WHERE memberUid = :uid ORDER BY updatedAt DESC")
     suspend fun getForMember(uid: String): List<SharedVehicleEntity>
@@ -116,8 +121,8 @@ interface SharedVehicleDao {
     @Upsert
     suspend fun upsert(vehicle: SharedVehicleEntity)
 
-    @Query("DELETE FROM shared_vehicles WHERE vehicleSyncId = :vehicleSyncId")
-    suspend fun deleteById(vehicleSyncId: String)
+    @Query("DELETE FROM shared_vehicles WHERE vehicleSyncId = :vehicleSyncId AND memberUid = :uid")
+    suspend fun deleteForMember(vehicleSyncId: String, uid: String)
 
     @Query("DELETE FROM shared_vehicles")
     suspend fun deleteAll()

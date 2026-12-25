@@ -360,9 +360,14 @@ newer cloud revision.
 - **Visibility while signed in:** `SyncVisibility` filters `FleetRepository`
   flows and backup/CSV snapshots to hide rows owned by a different account.
   Owned rows from a previous account reappear when that account signs back in
-  or in guest mode. Unowned guest rows and sample/reference rows stay visible
-  to the signed-in account until claimed; `settings` remains one device-level
-  row (documented limitation below).
+  or in guest mode. Release 3 adds per-account shared membership visibility:
+  shared rows are visible through the active account's `shared_vehicles` row
+  (schema v11 composite key `(vehicleSyncId, memberUid)`); another account's
+  `SYNCED` shared row on the same device is adoptable/visible to members, while
+  that account's pending/failed shared edits remain hidden and are never
+  uploaded under the wrong account. Unowned guest rows and sample/reference
+  rows stay visible to the signed-in account until claimed; `settings` remains
+  one device-level row (documented limitation below).
 - **On-device cache semantics:** Room is a single device-level database, not a
   per-account encrypted vault. Local rows for multiple accounts can coexist on
   the device; the UI hides the other account's owned rows, but someone with
@@ -455,19 +460,57 @@ data is removed immediately. Export a JSON backup before destructive operations.
   [SHARING.md](SHARING.md) §7 for the complete shared rule model.
 
 Rules are tested against the local Firestore emulator by
-[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (22 tests:
-11 Release 2 personal-sync tests — static rule audit, unauthenticated denial,
-cross-account denial, unknown paths/IDs, valid document acceptance per
+[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (**24
+tests**: 11 Release 2 personal-sync tests — static rule audit, unauthenticated
+denial, cross-account denial, unknown paths/IDs, valid document acceptance per
 collection, envelope/payload validation, revision/immutability updates,
-tombstones/settings exception, and owner hard delete — plus 11 Release 3 shared
-tests covering membership, invitations, roles, cross-vehicle denial, atomic
-transfer, stop sharing, audit log, and collection-group privacy). See
+tombstones/settings exception, and owner hard delete — plus 13 Release 3 shared
+tests covering membership, owner share transaction reads, invitation acceptance
+reads, invitations, roles, cross-vehicle denial, atomic transfer, stop sharing,
+audit log, and collection-group privacy). See
 [`firestore-tests/README.md`](../firestore-tests/README.md) for the exact
-commands. The suite does not require credentials or
-`google-services.json`; it proves the rules file only and does not replace
-deployment to the user's real project.
+commands. The suite does not require credentials or `google-services.json`; it
+proves the rules file. The rules and indexes were also deployed to the
+configured test project `fleetpulse-b9735` on 2026-12-24 and the deployed
+ruleset was verified byte-identical to local `firestore.rules` (40,825 bytes).
 
-## 9. Schema migration (Room v8 → v9)
+Personal-path rule notes: `/users/{uid}/{collection}/{docId}` reads are split
+into `get` (validates the safe document ID) and `list`/count (validates the
+collection path only), fixing list/count denial during initial sync detection
+and pulls. The shared-owner share transaction may read an absent root and its
+own absent membership; invitation acceptance reads only the invitation and the
+invitee's own absent membership (rules validation on the writes enforces that
+the root exists and sharing is active).
+
+### Same-device multi-account sharing changes (Release 3)
+
+The personal cloud path and Release 2 behavior are unchanged. Changes made for
+Release 3 and same-device multi-account safety:
+
+- **Same-device multi-account visibility:** `SyncVisibility.isVisible` accepts
+  the active account's shared vehicle IDs. Shared rows are visible only when the
+  active account has a local `shared_vehicles` membership row for that vehicle;
+  shared rows owned by another account on the same device are visible only when
+  `SYNCED`; another account's pending/failed shared edit and all other-account
+  private rows stay hidden. `FleetRepository` combines sharing membership rows
+  with entity/sync metadata for flows and snapshots.
+- **Write ownership:** `RoomSyncWriteHook` assigns a shared local edit/delete to
+  the acting account as `ownerUid` while preserving `createdBy` and updating
+  `lastModifiedBy`. `SyncEngine` shared routing is per `(vehicleId, uid)`
+  membership; `applyRemoteDocument` may adopt a shared `SYNCED` row across
+  accounts, never overwrites a shared row with a stale personal copy, never
+  crosses shared vehicles, and skips another account's pending/failed shared
+  row.
+- **Empty-account first sync:** `SyncManager` no longer skips initial sync when
+  the personal local/cloud counts are both zero; it runs `initialSync(uid, MERGE)`
+  so existing shared memberships/roots/history are pulled before the account is
+  marked ready (the UI shows waiting if pending rows remain).
+- **Restore/delete guards across accounts:** backup restore is blocked while any
+  account on the device has an ACTIVE or REVOKED shared membership; shared or
+  revoked vehicle deletion is blocked for active memberships and the active
+  account's revoked membership.
+
+## 9. Schema migration (Room v8 → v11)
 
 `MIGRATION_8_9` is additive:
 
@@ -489,7 +532,9 @@ Exported schema:
 tests (`MigrationTest`) cover v7→v8, v6→v8, v8→v9 backfill/sample exclusion/
 fixed settings, and v7→v9 chain validation against exported schemas.
 Release 3 adds `MIGRATION_9_10` (`sync_records.sharedVehicleId` + sharing
-tables), validated against exported `10.json`; see
+tables, validated against exported `10.json`) and `MIGRATION_10_11` (per-account
+`shared_vehicles` composite primary key `(vehicleSyncId, memberUid)`, validated
+against exported `11.json`); see
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
@@ -528,47 +573,63 @@ Design keeps Firestore reads/writes incremental and bounded:
   `SyncEngineTest` (14: guest upload, cloud download, merge/duplicates, offline
   create/retry, lost-response idempotency, multi-device, log conflict copy,
   delete-vs-edit, local delete wins, structural merge, clock skew, interruption,
-  account isolation, orphan child deferral), `SyncManagerTest` (8: initial
-  decisions, sign-out, switching, deletion detach, disable, failure/retry,
-  pending count), `SyncRestorePlannerTest` (6), `SyncEntityMapperTest` (5),
+  account isolation, orphan child deferral), `SyncManagerTest` (9: initial
+  decisions including empty-account first-sync shared membership discovery,
+  sign-out, switching, deletion detach, disable, failure/retry, pending count),
+  `SyncRestorePlannerTest` (6), `SyncEntityMapperTest` (5),
   `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (3).
-- Release 3 sharing adds `SharingTest` (22 JVM tests with cloud/local doubles);
-  see [SHARING.md](SHARING.md) §10.
-- Rules: 22 emulator tests in `firestore-tests/rules.test.js` (11 Release 2 +
-  11 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1.
-- Instrumented: `MigrationTest` (5 tests) requires a connected device/emulator
-  and is not part of `scripts/verify.sh` or CI; latest run 5/5 on the POCO F5.
-- Full build/verification results for this change are recorded in
-  [VERIFICATION.md](VERIFICATION.md) and the task ledger.
+- Release 3 sharing adds `SharingTest` (23 JVM tests with cloud/local doubles,
+  including same-device multi-account role/visibility/isolation); see
+  [SHARING.md](SHARING.md) §10.
+- Rules: 24 emulator tests in `firestore-tests/rules.test.js` (11 Release 2 +
+  13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **408 JVM tests
+  / 43 files** and lint 0 errors (2026-12-24).
+- Instrumented: `MigrationTest` (6 tests) requires a connected device/emulator
+  and is not part of `scripts/verify.sh` or CI; latest run **6/6 on
+  `emulator-5554`** (2026-12-24) including v10→v11.
+- Full build/verification results and the configured real-project run are
+  recorded in [VERIFICATION.md](VERIFICATION.md), [SHARING.md](SHARING.md), and
+  the task ledger.
 
 ## 12. Remaining Firebase setup and limitations
 
-Real cloud sync cannot be exercised until the user completes
-[FIREBASE_SETUP.md](FIREBASE_SETUP.md) with their own Firebase project:
-download `app/google-services.json`, enable Google sign-in, create Firestore
-in production mode, deploy `firestore.rules`/indexes, rebuild, and run the
-configured-device checklist. `app/google-services.json` is absent and ignored
-in this repository; no credentials or project IDs were fabricated.
+In the local test workspace the Firebase configuration (`app/google-services.json`,
+gitignored, project `fleetpulse-b9735`), Google provider, debug SHA-1, and
+deployed Firestore rules/`members.uid` index were supplied and a configured
+debug build passed real Google sign-in, personal-path writes/sync, and
+same-device two-account owner/editor sharing flows on 2026-12-24. The repository
+still does not commit or include the config; a fresh clone/CI remains
+guest-only until the user supplies their own configuration from
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md), enables Google sign-in, creates
+Firestore in production mode, deploys `firestore.rules`/indexes, rebuilds, and
+runs the configured-device checklist.
 
 Known limitations:
 
-- Real Firestore sign-in/sync/multi-device/account-deletion behavior has not
-  been runtime-verified in this environment (no Firebase configuration).
+- **Not runtime-verified against a real project:** two separate physical
+  devices (live listener refresh/concurrent conflicts), cross-app
+  `fleetpulse://invite` deep-link/share-sheet hand-off, real-backend viewer
+  role, configured account deletion, and full multi-device personal-sync/
+  conflict flows. Same-device owner/editor runtime and deployed rules are
+  verified; see [SHARING.md](SHARING.md) §11–§13.
 - Room is one device-level database: local rows survive sign-out and remain
-  readable at OS level; UI visibility filtering hides another account's owned
-  rows but is not encryption/per-account storage. The singleton `settings` row
-  is shared device-level configuration.
+  readable at OS level; UI visibility filtering hides another account's private
+  rows and pending/failed shared rows but is not encryption/per-account storage.
+  Schema v11 keeps per-account `shared_vehicles` rows for same-device accounts.
+  The singleton `settings` row is shared device-level configuration.
 - Release 3 multi-user sharing exists for opted-in configured builds and uses
-  `/sharedVehicles/...`; real cross-device sharing/invitation deployment remains
-  unverified here (no Firebase config). See [SHARING.md](SHARING.md). Personal
-  `priceHistory`/`settings` remain private to each account even for shared
-  vehicles.
+  `/sharedVehicles/...`; same-device sharing/invitations/roles/transfer/stop
+  are verified against `fleetpulse-b9735`, while two-device live refresh and
+  cross-app invitation hand-off remain unverified. See [SHARING.md](SHARING.md).
+  Personal `priceHistory`/`settings` remain private to each account even for
+  shared vehicles.
 - Tombstones are retained indefinitely as identity reservations; there is no
   in-app cloud-trash restore/retention UI. JSON backup/restore is the recovery
   mechanism.
 - Schema evolution for future payload fields requires bumping
   `SyncEntityMapper.SCHEMA_VERSION`, updating rules, and compatible decoding;
   only schema version 1 is implemented and validated.
-- Firestore rules tests prove the rules file against the emulator, not a
-  deployed production project.
+- Firestore rules tests prove the rules file against the emulator; deployment
+  was additionally verified byte-identical against the configured project's
+  remote ruleset, and real UI denial flows were exercised same-device.

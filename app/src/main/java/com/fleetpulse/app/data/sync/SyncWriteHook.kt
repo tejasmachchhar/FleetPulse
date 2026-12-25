@@ -105,9 +105,17 @@ class RoomSyncWriteHook(
         }
 
         // A member editing a shared record keeps its shared routing and original
-        // creator; the current account becomes lastModifiedBy for attribution.
+        // creator; the current account becomes the local sync owner and
+        // lastModifiedBy for attribution. On a shared device, switching
+        // accounts transfers pending ownership to the acting account so the
+        // change uploads under the right identity (and is hidden from others
+        // until synced).
         val resolvedShared = existing.sharedVehicleId ?: sharedId
-        val owner = existing.ownerUid ?: activeUid
+        val owner = if (resolvedShared != null && activeUid != null) {
+            activeUid
+        } else {
+            existing.ownerUid ?: activeUid
+        }
         val actor = activeUid ?: owner
         val state = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL
         db.syncDao().upsert(
@@ -153,7 +161,13 @@ class RoomSyncWriteHook(
     override suspend fun onDeleted(entityType: String, localId: String, now: Long) {
         val existing = db.syncDao().getForLocal(entityType, localId) ?: return
         if (existing.deleted) return
-        val owner = existing.ownerUid ?: ownerUidProvider()
+        val activeUid = ownerUidProvider()
+        val shared = existing.sharedVehicleId != null
+        val owner = if (shared && activeUid != null) {
+            activeUid
+        } else {
+            existing.ownerUid ?: activeUid
+        }
         if (owner == null) {
             // Guest-only record that never reached the cloud: no tombstone needed.
             db.syncDao().deleteBySyncId(existing.syncId)
@@ -164,7 +178,7 @@ class RoomSyncWriteHook(
             existing.copy(
                 ownerUid = owner,
                 updatedAt = now,
-                lastModifiedBy = owner,
+                lastModifiedBy = activeUid ?: owner,
                 syncState = SyncStates.PENDING,
                 deleted = true,
                 deletedAt = now,

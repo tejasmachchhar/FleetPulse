@@ -1,21 +1,26 @@
 # Firebase Setup — Optional Google Sign-In, Cloud Sync & Vehicle Sharing (Release 1 + Release 2 + Release 3)
 
-**Status checked 2026-12-23:** `app/google-services.json` is **not present** in
-this repository or build workspace. No Firebase project ID, client ID, API key,
-or web client ID has been invented or committed. Without that file the app
-builds as a **guest-only** build: all local features work, and **More → Account**
-shows **Google sign-in not configured**.
+**Status checked 2026-12-24:** the repository does **not** commit or include
+`app/google-services.json` (it is gitignored), so a fresh clone and CI remain
+**guest-only** builds: all local features work, and **More → Account** shows
+**Google sign-in not configured**. On the test phone workspace the file was
+supplied locally for project `fleetpulse-b9735`, the debug SHA-1 was registered,
+Google sign-in was enabled, Firestore production rules/indexes were deployed,
+and a configured debug build passed real Google sign-in plus same-device
+two-account owner/editor sharing verification (see Section 6 and
+[SHARING.md](SHARING.md)); no credentials, tokens, or personal account emails
+are recorded here.
 
-This guide lists exactly what is missing, where to obtain it from the Firebase
-Console, and which console steps are still required before real Google sign-in
-and personal cloud synchronization can be verified. Release 1 added optional
-sign-in/account deletion; Release 2 adds personal Firestore sync of selected
-user records for the signed-in account; Release 3 adds invitation-based
-multi-user vehicle sharing under `/sharedVehicles/{vehicleId}` with
-server-enforced roles/attribution/audit. Without configuration the app performs
-**no Firestore reads or writes**. The full sync design, mapping, conflict
-policies, and limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md); the sharing
-architecture, invitation workflow, roles, schema, rules, migrations and
+This guide lists what is required in a fresh workspace, where to obtain it from
+the Firebase Console, and which console steps are needed before real Google
+sign-in and personal cloud synchronization can be verified. Release 1 added
+optional sign-in/account deletion; Release 2 adds personal Firestore sync of
+selected user records for the signed-in account; Release 3 adds
+invitation-based multi-user vehicle sharing under `/sharedVehicles/{vehicleId}`
+with server-enforced roles/attribution/audit. Without configuration the app
+performs **no Firestore reads or writes**. The full sync design, mapping,
+conflict policies, and limitations are in [CLOUD_SYNC.md](CLOUD_SYNC.md); the
+sharing architecture, invitation workflow, roles, schema, rules, migrations and
 verification are in [SHARING.md](SHARING.md).
 
 > **Never share private credentials in chat, commits, logs, or screenshots.**
@@ -23,17 +28,17 @@ verification are in [SHARING.md](SHARING.md).
 > password, or OAuth client secret to configure this app. Do not paste such
 > values into prompts or source files.
 
-## 1. What is missing right now
+## 1. What is missing right now (fresh clone / CI)
 
 | Item | Current state | Where to get it / what to do |
 |---|---|---|
-| `app/google-services.json` | **Missing**; ignored by `.gitignore` | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
-| Firebase Android app for `com.fleetpulse.app` | Not created/verified in this workspace | Register Android package `com.fleetpulse.app` in the Firebase project |
-| SHA-1 / SHA-256 fingerprints | Not added in this workspace (values below) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
-| Google sign-in provider | Not enabled in this workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
+| `app/google-services.json` | **Not committed**; ignored by `.gitignore` (supplied locally on the test phone workspace) | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
+| Firebase Android app for `com.fleetpulse.app` | Configured in the test workspace (not reproducible from Git) | Register Android package `com.fleetpulse.app` in the Firebase project |
+| SHA-1 / SHA-256 fingerprints | Debug SHA-1 registered for the configured debug build on the test phone; release fingerprint not yet registered | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
+| Google sign-in provider | Enabled in the test workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
-| Firestore database and rules | Not created/deployed in this workspace | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
-| Real-device Google sign-in, sync, and sharing verification | **Not run** because configuration is absent | Complete the steps below, rebuild, and verify the configured flows in Section 6 |
+| Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index) on 2026-12-24 | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
+| Real-device Google sign-in, sync, and sharing verification | **Partially run** 2026-12-24 on a configured debug build: real Google sign-in, personal-path writes, and same-device two-account owner/editor sharing/revocation/transfer/stop-sharing verified; two-device live refresh, deep-link hand-off, runtime viewer role, and configured account deletion remain unverified | Complete the remaining steps below and the checklist in Section 6 |
 
 The repository **already contains** the app-side foundation:
 
@@ -47,15 +52,16 @@ The repository **already contains** the app-side foundation:
 - Restrictive production [firestore.rules](../firestore.rules) and
   [firestore.indexes.json](../firestore.indexes.json) (including the
   collection-group `members.uid` index for shared membership discovery),
-  validated by **22** local Firestore emulator tests in
+  validated by **24** local Firestore emulator tests in
   [`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js).
 - Optional **More → Account** UI, guest-mode option, sign-in, sign-out, account
   deletion with re-authentication, and the Release 2 sync controls (enable/disable,
   initial local/cloud decision, last sync, pending count, retry).
-- Room v10 `sync_records` metadata (including `sharedVehicleId`) plus four
-  sharing mirror tables, Firestore sync gateway/cleaner, WorkManager background
-  sync, conflict policies, JVM sync/sharing tests with test doubles, and the
-  Release 3 sharing dialogs/deep-link handling.
+- Room v11 `sync_records` metadata (including `sharedVehicleId`) plus four
+  sharing mirror tables (with per-account `shared_vehicles` rows), Firestore
+  sync gateway/cleaner, WorkManager background sync, conflict policies, JVM
+  sync/sharing tests with test doubles, and the Release 3 sharing
+  dialogs/deep-link handling.
 
 ## 2. Certificate fingerprints
 
@@ -178,7 +184,8 @@ sync/sharing on a device.
    collection-group index is required for shared membership discovery). The
    rules require default deny, authenticated owner-only
    `/users/{uid}/{collection}/{docId}` paths (eight known personal
-   collections), exact envelope/payload validation, revision increments,
+   collections; separate `get`/`list` rules so list/count queries work without a
+   bound document ID), exact envelope/payload validation, revision increments,
    immutable ownership and creation fields, tombstone finality (with the fixed
    `settings` singleton exception), plus Release 3 shared rules for
    `/sharedVehicles/{vehicleId}` (member reads, editor own-record writes,
@@ -186,8 +193,11 @@ sync/sharing on a device.
    expiring invitations, immutable attribution, append-only actor-bound audit
    log, and cross-vehicle payload binding). Unknown paths and unauthenticated
    requests are denied. No collection is publicly writable. The repository
-   includes `firestore-tests/` with 22 local-emulator rules tests (11 Release 2
-   + 11 shared); see [`firestore-tests/README.md`](../firestore-tests/README.md).
+   includes `firestore-tests/` with **24** local-emulator rules tests
+   (11 Release 2 + 13 shared); see
+   [`firestore-tests/README.md`](../firestore-tests/README.md). In this test
+   workspace the rules and indexes were deployed to `fleetpulse-b9735` and the
+   deployed ruleset was verified byte-identical to local `firestore.rules`.
 
 > `.firebaserc` is not committed. Do not commit service-account JSON files or
 > CI tokens used by the Firebase CLI.
@@ -277,15 +287,32 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
   exception messages. The auth code maps failures to `AuthError` values and
   user-safe text.
 - Do not bump the release version or label a build as a production release
-  until the Firebase configuration and real sign-in/sync/account-deletion and
-  multi-account sharing flows have been verified on device.
+  until the Firebase configuration and configured-device sign-in/sync/account-
+  deletion and multi-account sharing checks are complete. Same-device
+  owner/editor sharing, rules/index deployment and real sign-in/sync are
+  verified in the test workspace (2026-12-24); two-device live refresh,
+  cross-app deep link/share sheet, runtime viewer role and account deletion are
+  still open gates before a production multi-user release.
 
-## 6. Verification checklist once config exists
+## 6. Verification checklist and current results
 
 Run `./scripts/verify.sh` plus the local rules tests
 (`cd firestore-tests && npm install --no-audit --no-fund && npm test`, using
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
+
+> **2026-12-24 configured debug-build run on the POCO F5 (`fleetpulse-b9735`):**
+> passed `./scripts/verify.sh` (408 JVM tests, lint, debug APK), 24/24 rules
+> emulator tests, deployed rules/indexes verified byte-identical, real Google
+> sign-in, same-device owner+editor sharing/attribution/offline queue/removal/
+> preserved failed pending row, invitation code accept plus email-mismatch/
+> revoked/reused denials, atomic ownership transfer both ways, stop sharing and
+> re-share, personal `/users/{uid}` sync on stop-sharing, and backup-restore/
+> shared-vehicle delete guards. **Not yet exercised:** two separate physical
+> devices/live second-device refresh, cross-app `fleetpulse://invite` deep-link
+> and share-sheet hand-off, runtime viewer role, real account deletion, and full
+> multi-device personal-sync conflict scenarios. Treat those as open gates for
+> a production multi-device release.
 
 1. `./scripts/verify.sh` passes; the generated debug APK includes Firebase
    resources and `BuildConfig.FIREBASE_CONFIGURED = true`.
@@ -345,7 +372,13 @@ verify:
     [SHARING.md](SHARING.md) §12 and [VERIFICATION.md](VERIFICATION.md).
 
 If any configured check fails, treat Firebase/Google sign-in as **not verified**
-and keep builds guest-only until fixed.
+and keep builds guest-only until fixed. Also keep the debug-Android-test caveat:
+do not run `connectedDebugAndroidTest` on the primary phone with existing local
+data unless you accept Gradle's cleanup can uninstall the app (on 2026-12-24 a
+connected run targeting POCO F5 failed with `INSTALL_FAILED_DUPLICATE_PACKAGE`
+and its cleanup removed the phone app's local database; cloud data was intact
+and the debug APK was reinstalled with `install -r`). Use the available
+emulator for instrumented tests.
 
 ## 7. Troubleshooting
 
