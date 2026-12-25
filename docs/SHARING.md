@@ -15,11 +15,12 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 
 ## Status and verification boundary
 
-- **Implemented in FleetPulse 5.7.0:** Room schema **v11** (v11 makes shared
-  membership rows per account), backup format **v8** (optional `sharedVehicleId`
-  metadata), sharing gateway/engine/routing, invitation links/codes and Android
-  share sheet, sharing UI/dialogs, attribution labels, Firestore rules, indexes,
-  emulator rules tests, JVM tests, and Room migration tests.
+- **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild:**
+  Room schema **v11** (v11 makes shared membership rows per account), backup
+  format **v8** (optional `sharedVehicleId` metadata), sharing
+  gateway/engine/routing, invitation links/codes and Android share sheet,
+  sharing UI/dialogs, attribution labels, Firestore rules, indexes, emulator
+  rules tests, JVM tests, and Room migration tests.
 - **Verified 2026-12-24:** `./scripts/verify.sh` green with **408 JVM tests in
   43 files** (including `SharingTest`, 23 tests, and `SyncManagerTest`, 9 tests),
   lint 0 errors, debug APK built; `firestore-tests` **24/24** passing against the
@@ -50,9 +51,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   multi-device personal-sync/conflict flows. These are covered by JVM/rules
   tests or remain deployment-gated. Do not describe Release 3 as
   production-ready for multi-device live-refresh use until those are exercised;
-  these gates remain open in v5.7.0. `app/google-services.json` is not committed
-  to the repository, so fresh clones, CI, and the public release builds remain
-  guest-only until configuration is supplied.
+  these gates remain open in v5.7.1. `app/google-services.json` is not committed
+  to the repository, so fresh clones and Android CI builds remain guest-only
+  until configuration is supplied; published v5.7.1+ release artifacts receive
+  the config from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret
+  at build time (the historical v5.7.0 public release was guest-only).
 
 ## 1. Architecture
 

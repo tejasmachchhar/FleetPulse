@@ -8,30 +8,34 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-25 (FleetPulse 5.7.0 release; 408 JVM tests).** Verification level per
+> **Last reviewed: 2026-12-25 (FleetPulse 5.7.1 release; 408 JVM tests).** Verification level per
 > feature is stated explicitly; "JVM-verified" means the JVM unit suite (408
-> tests after the 2026-12-24 Release 3/same-device work, re-run for v5.7.0
+> tests after the 2026-12-24 Release 3/same-device work, re-run for the v5.7.1
 > release prep; 384 after Release 2; 346 after Release 1; 254 in v5.6.0; 200
 > in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
-> the 5.5.0, 5.6.0, and v5.7.0 changes plus a configured debug-build
+> the 5.5.0, 5.6.0, and v5.7.x changes plus a configured debug-build
 > pass on 2026-12-24 (real Google sign-in and same-device two-account
-> owner/editor sharing on `fleetpulse-b9735`) — see "Known issues & gaps".
+> owner/editor sharing on `fleetpulse-b9735`) and configured release-signed
+> builds on 2026-12-25 — see "Known issues & gaps".
 > Verification levels, per-suite inventory and the device checklist live in
 > [VERIFICATION.md](VERIFICATION.md). Update this file whenever a
 > feature's behaviour or status changes.
 >
-> **Release scope:** the current stable release **v5.7.0** (2026-12-25)
-> includes the features through Chunks 3–5 (derived service schedules,
-> specs/relink, Oil Change, reminder planner/Done, AI-first vehicle config
-> import, pinned More bars, setup-chip dismissal, Quick Entry speed dial),
-> the Release 1 optional-account/Firebase foundation, Release 2 personal
-> cloud sync, and Release 3 multi-user vehicle sharing (schema v11, backup v8,
-> `/sharedVehicles`, invitations/roles/audit). Rows marked **post-5.6.0** were
-> added after the previous **v5.6.0** release (Chunk 1–2 + guided Home, schema
-> v7, backup v6). The repository does not commit `app/google-services.json`;
-> fresh clones, CI, and the public release build remain guest-only until
-> configuration is supplied from the Firebase Console (see
+> **Release scope:** the current stable release **v5.7.1** (2026-12-25)
+> is a patch rebuild of **v5.7.0** with the same features through Chunks 3–5
+> (derived service schedules, specs/relink, Oil Change, reminder planner/Done,
+> AI-first vehicle config import, pinned More bars, setup-chip dismissal, Quick
+> Entry speed dial), the Release 1 optional-account/Firebase foundation,
+> Release 2 personal cloud sync, and Release 3 multi-user vehicle sharing
+> (schema v11, backup v8, `/sharedVehicles`, invitations/roles/audit). Rows
+> marked **post-5.6.0** were added after **v5.6.0** (Chunk 1–2 + guided Home,
+> schema v7, backup v6). The repository does not commit
+> `app/google-services.json`, so fresh clones and CI remain guest-only until
+> configuration is supplied from the Firebase Console; published v5.7.1+
+> release artifacts receive the configuration from the encrypted
+> `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret at build time, while the
+> historical v5.7.0 public release remains guest-only (see
 > [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
 
 ## Status vocabulary
@@ -140,7 +144,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Optional Google sign-in & session management (Google provider only) | ☑️ | `auth/FirebaseAuthRepository.kt`, `CredentialManagerGoogleIdTokenProvider.kt`, `FirebaseAuthGateway.kt`, `AuthPresentation.kt`, `ui/MainViewModel.kt`, `AuthRepository.kt` | `FirebaseAuthRepositoryTest` (15) | Credential Manager ID token → Firebase `signInWithCredential`; handles success/cancel/missing account/network/invalid/expired/rate-limit/config with test doubles; existing-session reuse and mutex duplicate prevention; observes auth state for session restore; tokens never stored/logged; real Google sign-in verified on configured debug build (2026-12-24, `fleetpulse-b9735`); session persistence/account deletion on a configured build not yet fully exercised |
 | Account link metadata & local-data preservation | ☑️ | `auth/AccountLinkStore.kt` | `FirebaseAuthRepositoryTest` | Only optional DataStore keys `linked_account_uid` and generated `local_dataset_id`; no Room schema/DAO/entity/backup changes; sign-in/sign-out/delete never mutate vehicle IDs, records, backups |
 | Sign-out & reauth-aware account deletion with cloud cleanup ordering | ☑️ | `auth/FirebaseAuthRepository.kt`, `data/cloud/CloudDataCleaner.kt` | `FirebaseAuthRepositoryTest` | Sign-out clears link/session only; deletion confirms, requires fresh Google verification/reauthentication, calls `CloudDataCleaner` before Firebase user delete, then clears link; local data and Google Account preserved; configured account deletion remains unverified |
-| Firebase/Firestore foundation & restrictive rules | ☑️ | `build.gradle.kts`, `app/build.gradle.kts`, `firebase.json`, `firestore.rules`, `firestore.indexes.json` | build + `FirebaseAuthRepositoryTest` (config detection) | BoM 33.16.0 (Auth + Firestore), Credential Manager 1.5.0, Google Identity 1.1.1, Google Services 4.4.4 applied only when `app/google-services.json` exists; owner-only `/users/{userId}/{collection}/{docId}` rules (`get`/`list` split) and default deny elsewhere; rules/indexes deployed to configured local project `fleetpulse-b9735` and verified byte-identical (2026-12-24); repo/fresh clones/CI still guest-only |
+| Firebase/Firestore foundation & restrictive rules | ☑️ | `build.gradle.kts`, `app/build.gradle.kts`, `firebase.json`, `firestore.rules`, `firestore.indexes.json` | build + `FirebaseAuthRepositoryTest` (config detection) | BoM 33.16.0 (Auth + Firestore), Credential Manager 1.5.0, Google Identity 1.1.1, Google Services 4.4.4 applied only when `app/google-services.json` exists; owner-only `/users/{userId}/{collection}/{docId}` rules (`get`/`list` split) and default deny elsewhere; rules/indexes deployed to configured local project `fleetpulse-b9735` and verified byte-identical (2026-12-24); Release workflow injects the gitignored config from `FIREBASE_GOOGLE_SERVICES_JSON` for v5.7.1+, but repo/fresh clones/CI still build guest-only |
 
 ## Personal cloud sync (Release 2)
 
@@ -204,13 +208,13 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-25, FleetPulse 5.7.0)
+## Known issues & gaps (2026-12-25, FleetPulse 5.7.1)
 
-- ⚠️ `app/google-services.json` is not committed/ignored; fresh clones and CI remain guest-only, and unconfigured builds perform no Firestore I/O. In the local test workspace it was supplied for `fleetpulse-b9735`, rules/indexes were deployed, and a configured debug build verified real Google sign-in plus same-device two-account owner/editor sharing, offline queueing, removal/preservation, invitation denials, transfer both ways, stop/re-share, and restore/delete guards. **Still unverified against real Firebase:** two physically separate devices (live listener refresh/concurrent conflicts), cross-app `fleetpulse://invite` deep-link/share-sheet hand-off, runtime viewer role, configured account deletion, and full multi-device personal-sync/conflict flows. Never fabricate or commit config.
+- ⚠️ `app/google-services.json` is not committed/ignored; fresh clones and CI remain guest-only, and unconfigured builds perform no Firestore I/O. Published v5.7.1+ release artifacts are built with the config injected from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret (the historical v5.7.0 release is guest-only). In the local test workspace it was supplied for `fleetpulse-b9735`, rules/indexes were deployed, and a configured debug build verified real Google sign-in plus same-device two-account owner/editor sharing, offline queueing, removal/preservation, invitation denials, transfer both ways, stop/re-share, and restore/delete guards. **Still unverified against real Firebase:** two physically separate devices (live listener refresh/concurrent conflicts), cross-app `fleetpulse://invite` deep-link/share-sheet hand-off, runtime viewer role, configured account deletion, and full multi-device personal-sync/conflict flows. Never fabricate or commit config.
 - ⚠️ Multi-user sharing is rules-only (no Cloud Functions): invitation delivery is manual via link/code/share sheet (optional email is only an acceptance match, not sent), audit entries are transaction-written by clients under rules validation, the audit viewer is not implemented, and record creates are not separately audited. Shared calculations use each device's private tariffs/settings, so costs can differ across members. Backup restore is blocked while a shared/revoked vehicle exists; shared-vehicle deletion is blocked until stop sharing. Account deletion does not clean `/sharedVehicles` ownership/memberships. See [SHARING.md](SHARING.md).
 - ⚠️ Room is one device-level database and is not per-account encrypted. Schema v11 keys `shared_vehicles` by `(vehicleSyncId, memberUid)` and `SyncVisibility` hides another signed-in account's private rows and its pending/failed shared edits in UI/snapshots/backups, but local rows survive sign-out and could be read with OS-level access to app storage. The singleton `settings` row is shared device-wide. See [CLOUD_SYNC.md](CLOUD_SYNC.md) §7.
 - ⚠️ Tombstones are retained indefinitely as identity reservations; there is no in-app cloud-trash restore/retention UI (JSON backup/restore is the recovery path).
 - ⚠️ No full device acceptance pass: notification delivery/Done actions, SAF pickers, keyboard-open forms, TalkBack/accessibility, RTL/localization, themes, and visual review of every state remain manual (checklist in [VERIFICATION.md](VERIFICATION.md)).
 - ⚠️ Instrumented coverage is limited to `MigrationTest` (6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 on `emulator-5554`, 2026-12-24), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks. Sharing UI has no Compose/instrumented tests.
 - ⚠️ A signed release cannot be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior for v5.7.0 remains an outstanding manual check.
-- ⚠️ The public v5.7.0 release is guest-only because `app/google-services.json` is not committed; optional Google sign-in, personal sync, and sharing require building with a Firebase configuration. The remaining multi-device/viewer/deep-link/account-deletion gates above are still open.
+- ⚠️ The historical public v5.7.0 release is guest-only because `app/google-services.json` is not committed; v5.7.1+ public release artifacts include Firebase configuration injected from the repository secret at build time. Fresh clones and Android CI artifacts still require local configuration for sign-in/sync/sharing. The remaining multi-device/viewer/deep-link/account-deletion gates above are still open.

@@ -70,6 +70,48 @@ jobs:
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
         id: meta
 
+      - name: Require Firebase configuration
+        shell: bash
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${FIREBASE_GOOGLE_SERVICES_JSON:-}" ]]; then
+            echo "::error::Repository secret FIREBASE_GOOGLE_SERVICES_JSON is missing; refusing to publish a guest-only release."
+            exit 1
+          fi
+          if git ls-files --error-unmatch app/google-services.json >/dev/null 2>&1; then
+            echo "::error::app/google-services.json must not be tracked in Git."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > app/google-services.json
+          chmod 600 app/google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("app/google-services.json").read_text())
+          clients = [
+              c for c in data.get("client", [])
+              if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.fleetpulse.app"
+          ]
+          if len(clients) != 1:
+              raise SystemExit("Firebase configuration must contain exactly one com.fleetpulse.app client")
+          client = clients[0]
+          if not client.get("client_info", {}).get("mobilesdk_app_id"):
+              raise SystemExit("Firebase configuration is missing mobilesdk_app_id")
+          api_keys = client.get("api_key", [])
+          if not api_keys or not api_keys[0].get("current_key"):
+              raise SystemExit("Firebase configuration is missing an Android API key")
+          if not any(o.get("client_type") == 3 for o in client.get("oauth_client", [])):
+              raise SystemExit("Firebase configuration is missing the Web OAuth client (default_web_client_id)")
+          print("Firebase configuration validated for com.fleetpulse.app.")
+          PY
+          git check-ignore -q app/google-services.json || {
+            echo "::error::app/google-services.json is not ignored by Git."
+            exit 1
+          }
+
       - name: Configure optional release signing
         id: signing
         shell: bash
@@ -112,6 +154,15 @@ jobs:
           build_tools="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
           "$build_tools/apksigner" verify --verbose --print-certs \
             app/build/outputs/apk/release/app-release.apk
+          "$build_tools/aapt2" dump resources \
+            app/build/outputs/apk/release/app-release.apk > "$RUNNER_TEMP/release-resources.txt"
+          for resource in google_app_id default_web_client_id; do
+            if ! grep -q "string/${resource}" "$RUNNER_TEMP/release-resources.txt"; then
+              echo "::error::Release APK is missing Firebase resource string/${resource}."
+              exit 1
+            fi
+          done
+          echo "Release APK contains Firebase resources google_app_id and default_web_client_id."
 
       - name: Build and verify debug development artifact
         if: steps.signing.outputs.signed != 'true'
@@ -128,6 +179,15 @@ jobs:
           build_tools="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
           "$build_tools/apksigner" verify --verbose --print-certs \
             app/build/outputs/apk/debug/app-debug.apk
+          "$build_tools/aapt2" dump resources \
+            app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/debug-resources.txt"
+          for resource in google_app_id default_web_client_id; do
+            if ! grep -q "string/${resource}" "$RUNNER_TEMP/debug-resources.txt"; then
+              echo "::error::Debug APK is missing Firebase resource string/${resource}."
+              exit 1
+            fi
+          done
+          echo "Debug APK contains Firebase resources google_app_id and default_web_client_id."
 
       - name: Prepare release assets
         shell: bash
@@ -162,6 +222,8 @@ jobs:
             else
               echo "> **Development debug build.** No release signing credentials were configured, so this artifact is debug-signed and is not a production/Play Store release. Install it only for testing."
             fi
+            echo
+            echo "Firebase configuration for optional Google sign-in and cloud sync was injected at build time from repository secrets; no Firebase configuration is committed to Git."
             echo
             scripts/release-notes.sh "$VERSION"
             echo

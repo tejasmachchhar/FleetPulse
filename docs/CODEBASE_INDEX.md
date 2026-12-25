@@ -1,9 +1,9 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-25 against `v5.7.0` (Release 3 multi-user vehicle sharing, Release 2
-personal cloud sync, Release 1 optional account/Firebase foundation, and
-Chunks 3–5). If code moves,
+2026-12-25 against `v5.7.1` (same app source/features as `v5.7.0`: Release 3
+multi-user vehicle sharing, Release 2 personal cloud sync, Release 1 optional
+account/Firebase foundation, and Chunks 3–5). If code moves,
 update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -237,7 +237,7 @@ local Firestore emulator (24 tests; see `firestore-tests/README.md`). Rules/inde
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.7.0 / versionCode 18, minSdk 26,
+`app/build.gradle.kts` (versionName 5.7.1 / versionCode 19, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash
@@ -255,6 +255,9 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`. arm64 host notes and memory
 tuning: [DEVELOPMENT.md](DEVELOPMENT.md). Device deploy loop: root [AGENTS.md](../AGENTS.md).
 Optional Firebase configuration is local-only (`app/google-services.json` is
 gitignored); without it the build is guest-only and performs no Firestore I/O.
+The Release workflow injects the config from the encrypted
+`FIREBASE_GOOGLE_SERVICES_JSON` secret on the ephemeral runner for v5.7.1+
+release artifacts, while fresh clones and Android CI builds remain guest-only.
 For the Firebase Console steps, fingerprints, and verification checklist, see
 [FIREBASE_SETUP.md](FIREBASE_SETUP.md); sync architecture/conflicts/rules are in
 [CLOUD_SYNC.md](CLOUD_SYNC.md).

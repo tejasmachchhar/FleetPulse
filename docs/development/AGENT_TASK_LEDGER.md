@@ -55,6 +55,51 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261225-REL-571 — Publish configured FleetPulse 5.7.1 release
+- **Agent/session:** OpenCode Mobile session (follow-up to release 5.7.0 and sign-in restoration)
+- **Status:** In progress
+- **Started:** 2026-12-25 15:13 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `.github/workflows/release.yml`, `app/build.gradle.kts`,
+  `CHANGELOG.md`, `README.md`, `SECURITY.md`, `docs/FIREBASE_SETUP.md`,
+  `docs/RELEASE_PROCESS.md`, `docs/VERIFICATION.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
+  `docs/DEVELOPMENT.md`, `docs/CALCULATION_LOGIC.md`,
+  `docs/DATABASE_SCHEMA.md`, `docs/USER_GUIDE.md`, `docs/CLOUD_SYNC.md`,
+  `docs/SHARING.md`, `docs/development/RELEASE_HISTORY.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** add the gitignored Firebase Android config to GitHub Actions
+  as the encrypted repository secret `FIREBASE_GOOGLE_SERVICES_JSON`, make the
+  release workflow require and inject it securely (no config committed), bump
+  to 5.7.1 (versionCode 19), verify, commit/push `main` and tag `v5.7.1`,
+  publish the configured signed APK/AAB, and verify assets/checksums/signature
+  plus configured Firebase resources.
+- **Depends on:** `AGENT-20261225-SIGNIN-01`, `AGENT-20261225-REL-570`
+- **Latest commit:** release-prep commit pending (this entry updated before the
+  commit; tag/CI/publication details recorded in the follow-up docs commit)
+- **Tests/verification:** `./scripts/verify.sh` (2026-12-25, 7m18s) — BUILD
+  SUCCESSFUL: 408 tests across 43 files, 0 failures/errors/skipped; lint 0
+  errors (29 warnings); debug APK built. Release workflow YAML parsed and all
+  extracted shell steps passed `bash -n`; secret-missing simulation refused
+  publication, present local config validated for `com.fleetpulse.app`; local
+  release APK resources contain `string/google_app_id` and
+  `string/default_web_client_id`. GitHub secret `FIREBASE_GOOGLE_SERVICES_JSON`
+  set 2026-12-25T15:13:16Z (name only; contents never printed). CI run, tag,
+  publication, assets, and device update verification pending.
+- **Docs updated (prep):** `.github/workflows/release.yml`,
+  `app/build.gradle.kts` (5.7.1 / 19), `CHANGELOG.md`, `README.md`,
+  `SECURITY.md`, `docs/FIREBASE_SETUP.md`, `docs/RELEASE_PROCESS.md`,
+  `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`,
+  `docs/CALCULATION_LOGIC.md`, `docs/DATABASE_SCHEMA.md`,
+  `docs/USER_GUIDE.md`, `docs/CLOUD_SYNC.md`, `docs/SHARING.md`, this ledger
+- **Outstanding risks / notes:** never print or commit `app/google-services.json`,
+  keystore bytes, or passwords. Do not move tag `v5.7.0`. Keep the documented
+  scope boundary: same-device two-account sharing and real release/debug Google
+  sign-in are verified; multi-device live refresh, cross-app deep-link/sharing
+  hand-off, runtime viewer role, configured account deletion, and full
+  multi-device personal-sync/conflict flows remain unverified.
+
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)

@@ -1,20 +1,24 @@
 # Firebase Setup — Optional Google Sign-In, Cloud Sync & Vehicle Sharing (Release 1 + Release 2 + Release 3)
 
 **Status checked 2026-12-25:** the repository does **not** commit or include
-`app/google-services.json` (it is gitignored), so a fresh clone, CI, and the
-published GitHub release APK remain **guest-only** builds: all local features
-work, and **More → Account** shows **Google sign-in not configured**. On the
-test phone workspace the file was supplied locally for project
-`fleetpulse-b9735`; both debug and release SHA-1/SHA-256 fingerprints are
-registered, Google sign-in is enabled, and Firestore production rules/indexes
-are deployed. A configured debug build passed real Google sign-in plus
-same-device two-account owner/editor sharing verification (2026-12-24, see
-Section 6 and [SHARING.md](SHARING.md)). On 2026-12-25 a locally built
-configured **release-signed** v5.7.0 APK was installed with `install -r` over
-the public release APK and completed real Google sign-in after the release
-fingerprints were added and the local `google-services.json` was refreshed
-with the Android OAuth clients; no credentials, tokens, or personal account
-emails are recorded here.
+`app/google-services.json` (it is gitignored), so fresh clones and Android CI
+builds remain **guest-only**: all local features work, and **More → Account**
+shows **Google sign-in not configured**. Since v5.7.1 the release workflow
+injects the gitignored Firebase Android configuration from the encrypted
+GitHub Actions secret `FIREBASE_GOOGLE_SERVICES_JSON`, validates it, and fails
+rather than publishing if it is missing; published v5.7.1+ release APK/AAB
+artifacts therefore support optional Google sign-in/cloud sync (the historical
+v5.7.0 release remains guest-only). On the test phone workspace the file is
+supplied locally for project `fleetpulse-b9735`; both debug and release
+SHA-1/SHA-256 fingerprints are registered, Google sign-in is enabled, and
+Firestore production rules/indexes are deployed. A configured debug build
+passed real Google sign-in plus same-device two-account owner/editor sharing
+verification (2026-12-24, see Section 6 and [SHARING.md](SHARING.md)). On
+2026-12-25 a locally built configured **release-signed** v5.7.0 APK installed
+with `install -r` over the guest-only public release completed real Google
+sign-in after the release fingerprints were added and the local
+`google-services.json` was refreshed with the Android OAuth clients; no
+credentials, tokens, or personal account emails are recorded here.
 
 This guide lists what is required in a fresh workspace, where to obtain it from
 the Firebase Console, and which console steps are needed before real Google
@@ -37,13 +41,13 @@ verification are in [SHARING.md](SHARING.md).
 
 | Item | Current state | Where to get it / what to do |
 |---|---|---|
-| `app/google-services.json` | **Not committed**; ignored by `.gitignore` (supplied locally on the test phone workspace) | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
+| `app/google-services.json` | **Not committed**; ignored by `.gitignore` (supplied locally on the test phone workspace and injected into v5.7.1+ release builds from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret) | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
 | Firebase Android app for `com.fleetpulse.app` | Configured in the test workspace (not reproducible from Git) | Register Android package `com.fleetpulse.app` in the Firebase project |
 | SHA-1 / SHA-256 fingerprints | Debug and release SHA-1/SHA-256 registered for `com.fleetpulse.app` in `fleetpulse-b9735` (release fingerprints added 2026-12-25; local `google-services.json` refreshed with Android OAuth clients) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
 | Google sign-in provider | Enabled in the test workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
 | Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index) on 2026-12-24 | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
-| Real-device Google sign-in, sync, and sharing verification | **Partially run**: 2026-12-24 configured debug build verified real Google sign-in, personal-path writes, and same-device two-account owner/editor sharing/revocation/transfer/stop-sharing; 2026-12-25 configured release-signed v5.7.0 build verified real Google sign-in on the POCO F5 over `install -r`. Two-device live refresh, deep-link hand-off, runtime viewer role, and configured account deletion remain unverified | Complete the remaining steps below and the checklist in Section 6 |
+| Real-device Google sign-in, sync, and sharing verification | **Partially run**: 2026-12-24 configured debug build verified real Google sign-in, personal-path writes, and same-device two-account owner/editor sharing/revocation/transfer/stop-sharing; 2026-12-25 configured release-signed v5.7.0 build verified real Google sign-in on the POCO F5 over `install -r`, and published v5.7.1 verification is tracked in [VERIFICATION.md](VERIFICATION.md). Two-device live refresh, deep-link hand-off, runtime viewer role, and configured account deletion remain unverified | Complete the remaining steps below and the checklist in Section 6 |
 
 The repository **already contains** the app-side foundation:
 
@@ -161,6 +165,14 @@ owner's own login; this workspace cannot sign in for you.
    and do not share its contents unnecessarily. It is build-time client
    configuration, not a server secret, but this repository's policy keeps it
    out of source control.
+6. For GitHub release builds, store the same file as the encrypted repository
+   secret `FIREBASE_GOOGLE_SERVICES_JSON` (for example
+   `gh secret set FIREBASE_GOOGLE_SERVICES_JSON < app/google-services.json`).
+   The release workflow writes it only to the ephemeral runner's gitignored
+   `app/google-services.json`, validates package/IDs/Web client, and verifies
+   the built APK contains `google_app_id` and `default_web_client_id`. Refresh
+   the secret whenever the Firebase config is downloaded again. Do not print
+   the file contents or paste them into logs or chat.
 
 ### 3.5 Create Firestore in production mode and deploy restrictive rules
 
@@ -283,8 +295,9 @@ adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
 ## 5. Security and source-control rules
 
 - Keep `app/google-services.json` local or injected in a controlled CI build
-  environment; it is ignored by Git. Never commit keystores, passwords,
-  service-account keys, access tokens, or real backups.
+  environment from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` secret; it is
+  ignored by Git. Never commit keystores, passwords, service-account keys,
+  access tokens, or real backups.
 - Never ask the user for their Google password or paste a token into chat.
 - Do not weaken `firestore.rules` to public/test mode. There is no public
   writable collection; every read/write is owner-only and default deny.
@@ -319,10 +332,10 @@ verify:
 > multi-device personal-sync conflict scenarios. Treat those as open gates for
 > a production multi-device release.
 >
-> **2026-12-25 configured release-signed build run on the POCO F5
-> (`fleetpulse-b9735`):** the public GitHub release APK is guest-only, so after
-> it was installed, **More → Account** correctly showed *Google sign-in not
-> configured*. The release SHA-1/SHA-256 were added to the Firebase Android app
+> **2026-12-25 configured release-signed v5.7.0 build run on the POCO F5
+> (`fleetpulse-b9735`):** the public v5.7.0 GitHub release APK was guest-only,
+> so after it was installed, **More → Account** correctly showed *Google sign-in
+> not configured*. The release SHA-1/SHA-256 were added to the Firebase Android app
 > and `app/google-services.json` was refreshed (Android OAuth clients now
 > present alongside the Web client). A local `:app:assembleRelease` build with
 > that config and the release keystore was installed with `adb install -r`
@@ -403,7 +416,7 @@ emulator for instrumented tests.
 
 | Symptom | Likely cause / fix |
 |---|---|
-| **More → Account** says “Google sign-in not configured” | `app/google-services.json` is missing or build did not regenerate resources; ensure the file exists at `app/google-services.json`, re-sync Gradle, and check both `google_app_id` and `default_web_client_id` were generated. Installing the published GitHub release APK also produces this state because the workflow has no Firebase config; use a locally configured build or inject the config via a controlled CI secret |
+| **More → Account** says “Google sign-in not configured” | `app/google-services.json` is missing or the build did not regenerate resources; ensure the file exists at `app/google-services.json`, re-sync Gradle, and check both `google_app_id` and `default_web_client_id` were generated. Fresh-clone/Android-CI builds and the historical v5.7.0 GitHub release are guest-only; v5.7.1+ release builds require `FIREBASE_GOOGLE_SERVICES_JSON` and fail if it is missing |
 | Build fails or Firebase initialization fails | JSON package name does not match `com.fleetpulse.app`, malformed JSON, or download was from the wrong project; re-download the Android app config |
 | Sign-in fails with configuration error | Google provider not enabled, or `google-services.json` lacks the Web client (`client_type: 3`); enable Google sign-in and re-download |
 | Google sign-in returns `DEVELOPER_ERROR` / status 10 | SHA-1/SHA-256 of the installed signing key not registered for `com.fleetpulse.app`; add fingerprints from Section 2 and re-download config if needed |
@@ -414,15 +427,21 @@ emulator for instrumented tests.
 
 ## 8. CI and release note
 
-The current Android CI workflow builds without `google-services.json`, so CI
-artifacts are guest-only builds with optional sign-in and cloud sync
+The Android CI workflow builds without `google-services.json`, so its debug
+artifacts remain guest-only builds with optional sign-in and cloud sync
 unconfigured. The separate `firestore-tests/` suite runs against the local
-Firestore emulator and needs no project credentials. Supplying
-Firebase config to CI/release requires a controlled secret or build-time file
-injection by the maintainer (not committed to Git). Do not publish a production
-release that claims working Google sign-in until that configuration is present
-and the checklist in Section 6 has passed. The public v5.7.0 release APK is
-therefore still guest-only even though a locally configured release-signed
-v5.7.0 build has passed real Google sign-in on the test phone; making the
-public artifact sign-in-capable requires a future CI workflow/config-secret
-change and a new version (never modifying tag `v5.7.0`).
+Firestore emulator and needs no project credentials. The **Release** workflow
+requires the encrypted repository secret `FIREBASE_GOOGLE_SERVICES_JSON`,
+writes it only to the gitignored `app/google-services.json` on the ephemeral
+runner, validates the `com.fleetpulse.app` client plus Firebase app ID, API
+key, and Web OAuth client, and fails before building if the secret is missing.
+It also verifies the signed release APK (and, on the debug fallback path, the
+debug APK) contains `google_app_id` and `default_web_client_id` before
+publication. No Firebase configuration is
+committed to Git. The historical public **v5.7.0** release APK/AAB remain
+guest-only (tag `v5.7.0` is immutable); **v5.7.1+** public release artifacts
+are built from the configured secret and support optional Google sign-in,
+personal cloud sync, and vehicle sharing. Fresh clones and Android CI artifacts
+still require a locally supplied config. Do not publish a production release
+that claims working Google sign-in unless the release workflow passed with the
+secret present; see Section 6 for remaining runtime verification limits.

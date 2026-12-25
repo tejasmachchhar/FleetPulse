@@ -46,18 +46,19 @@ Triggers:
 
 It:
 
-1. Checks out the tagged revision.
+1. checks out the tagged revision;
 2. validates the tag shape and that it matches `app/build.gradle.kts` `versionName`;
-3. detects whether the four signing secrets are present;
-4. runs tests and lint;
-5. builds a signed release APK/AAB when signing is configured;
-6. otherwise builds the debug APK and labels the release as a **development debug build**;
-7. verifies the APK signature with `apksigner`;
-8. creates `SHA256SUMS`;
-9. extracts the matching `CHANGELOG.md` section;
-10. publishes the GitHub Release with `gh release create --verify-tag`.
+3. requires the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` secret, writes it only to the gitignored `app/google-services.json` on the ephemeral runner, validates the `com.fleetpulse.app` Firebase app ID/API key/Web OAuth client, and fails rather than publishing a guest-only release if the secret is missing or invalid;
+4. detects whether the four signing secrets are present;
+5. runs tests and lint;
+6. builds a signed release APK/AAB when signing is configured and confirms the APK contains `google_app_id` and `default_web_client_id`;
+7. otherwise builds the debug APK and labels the release as a **development debug build** (still with the injected Firebase config);
+8. verifies the APK signature with `apksigner`;
+9. creates `SHA256SUMS`;
+10. extracts the matching `CHANGELOG.md` section and adds a note that Firebase configuration was injected from repository secrets;
+11. publishes the GitHub Release with `gh release create --verify-tag`.
 
-A debug build is published as a prerelease and is never described as a signed production release.
+A debug build is published as a prerelease and is never described as a signed production release. No release (signed or debug) is published if the Firebase configuration secret is absent or invalid.
 
 ## Signing
 
@@ -69,10 +70,24 @@ Set these in **Settings → Secrets and variables → Actions**:
 
 | Secret | Value |
 |---|---|
+| `FIREBASE_GOOGLE_SERVICES_JSON` | Full `app/google-services.json` for Firebase project `fleetpulse-b9735` / `com.fleetpulse.app` (multiline JSON; set from the local file with stdin, never printed) |
 | `FLEETPULSE_KEYSTORE_BASE64` | Base64 of the release JKS/P12 keystore |
 | `FLEETPULSE_KEYSTORE_PASSWORD` | Keystore password |
 | `FLEETPULSE_KEY_ALIAS` | Key alias |
 | `FLEETPULSE_KEY_PASSWORD` | Key password |
+
+Set the Firebase config secret without echoing its contents:
+
+```bash
+gh secret set FIREBASE_GOOGLE_SERVICES_JSON < app/google-services.json
+gh secret list
+```
+
+Refresh that secret whenever the Firebase Console downloads a new config (for
+example after adding signing fingerprints). The workflow writes the secret to
+the gitignored `app/google-services.json` on the ephemeral runner only and
+validates the package, Firebase app ID, API key, and Web OAuth client before
+building. Never commit the file or print the secret in logs/chat.
 
 The workflow decodes the keystore to `$RUNNER_TEMP/fleetpulse-release.jks` and exports these environment variables for Gradle:
 
@@ -142,6 +157,8 @@ Do not echo passwords into shell history or CI logs.
 - [ ] Screenshots, if added, are genuine and sanitized.
 - [ ] Release notes describe only shipped changes.
 - [ ] Signing secrets are configured, or the release is intentionally a debug prerelease.
+- [ ] `FIREBASE_GOOGLE_SERVICES_JSON` secret is configured and current; the release workflow fails without it.
+- [ ] The locally installed/downloaded release APK contains Firebase resources (`google_app_id`, `default_web_client_id`) before claiming sign-in support.
 - [ ] Tag matches `versionName`.
 
 ## Publishing a release
@@ -192,7 +209,7 @@ FleetPulse-<version>-debug.apk
 SHA256SUMS
 ```
 
-It marks the GitHub Release as a prerelease and includes a prominent warning that the APK is debug-signed, not a production/Play Store build. This is an honest development artifact, not a fake signed release.
+It marks the GitHub Release as a prerelease and includes a prominent warning that the APK is debug-signed, not a production/Play Store build. This is an honest development artifact, not a fake signed release. The Firebase configuration secret is still required even for a debug prerelease; the workflow refuses to publish a guest-only release.
 
 ## Rollback policy
 
@@ -207,9 +224,20 @@ It marks the GitHub Release as a prerelease and includes a prominent warning tha
 
 Update `versionName` in `app/build.gradle.kts`, commit, and create the tag again only if it was never pushed. If the tag already exists, publish the next patch.
 
+### `FIREBASE_GOOGLE_SERVICES_JSON` missing or invalid
+
+The release workflow validates the secret before signing/building and fails with
+`Repository secret FIREBASE_GOOGLE_SERVICES_JSON is missing` or a specific
+package/ID/OAuth-client validation error. Set or refresh the secret from the
+current Firebase Console `google-services.json` with
+`gh secret set FIREBASE_GOOGLE_SERVICES_JSON < app/google-services.json` and
+check that the file contains `com.fleetpulse.app`, the Firebase app ID, the
+Android API key, and the Web OAuth client (`client_type: 3`). Do not paste or
+print the file; never fall back to publishing a guest-only release.
+
 ### `app-release.apk` missing
 
-The release variant may have failed to assemble. Check the Gradle log for minification/ProGuard errors. Do not silently fall back to a debug artifact in a signed release run.
+The release variant may have failed to assemble. Check the Gradle log for minification/ProGuard errors. Do not silently fall back to a debug artifact in a signed release run. If the build fails with `Release APK is missing Firebase resource string/...`, refresh `FIREBASE_GOOGLE_SERVICES_JSON` from the Firebase project with the registered release fingerprints and rebuild.
 
 ### `compileReleaseKotlin` fails with `OutOfMemoryError`
 

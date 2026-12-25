@@ -8,6 +8,38 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.7.1] - 2026-12-25
+
+### Configured public release builds
+
+- **The Release workflow now injects Firebase configuration from an encrypted
+  GitHub Actions secret.** `FIREBASE_GOOGLE_SERVICES_JSON` is written only to
+  the ephemeral runner's gitignored `app/google-services.json`; the workflow
+  validates the `com.fleetpulse.app` Firebase app ID, Android API key, and Web
+  OAuth client, fails instead of publishing a guest-only release when the
+  secret is missing or invalid, and confirms the built APK contains
+  `google_app_id` and `default_web_client_id` before publishing. No Firebase
+  configuration is committed to Git; fresh clones and Android CI artifacts
+  remain guest-only unless supplied locally.
+- **Public v5.7.1 release APK/AAB support optional Google sign-in, personal
+  cloud sync, and multi-user vehicle sharing.** App behavior, Room schema v11,
+  and backup format v8 are unchanged from 5.7.0; the release uses the same
+  package and release signing certificate, so a signed v5.7.0 install updates
+  in place with data preserved. The historical v5.7.0 GitHub release assets
+  remain unchanged and guest-only.
+- **Verification:** `./scripts/verify.sh` — 408 JVM tests across 43 files,
+  0 failures, lint 0 errors (non-blocking warnings only), debug APK built; the
+  Release workflow builds and verifies the signed configured APK/AAB with
+  `apksigner` plus Firebase resource checks. Published assets, checksums,
+  signature, and device/update evidence are recorded in
+  [docs/VERIFICATION.md](docs/VERIFICATION.md) and
+  [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md).
+  Verified real Google sign-in evidence remains the configured debug build
+  (2026-12-24) and configured release-signed builds on the POCO F5; two-device
+  live refresh, cross-app invitation deep-link/share-sheet hand-off, runtime
+  viewer role, configured account deletion, and full multi-device
+  personal-sync/conflict flows remain unverified and are not claimed.
+
 ## [5.7.0] - 2026-12-25
 
 ### Multi-user vehicle sharing & collaborative logging (Release 3)

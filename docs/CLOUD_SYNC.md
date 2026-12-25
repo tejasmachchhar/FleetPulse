@@ -595,15 +595,19 @@ Design keeps Firestore reads/writes incremental and bounded:
 ## 12. Remaining Firebase setup and limitations
 
 In the local test workspace the Firebase configuration (`app/google-services.json`,
-gitignored, project `fleetpulse-b9735`), Google provider, debug SHA-1, and
-deployed Firestore rules/`members.uid` index were supplied and a configured
-debug build passed real Google sign-in, personal-path writes/sync, and
-same-device two-account owner/editor sharing flows on 2026-12-24. The repository
-still does not commit or include the config; a fresh clone/CI remains
+gitignored, project `fleetpulse-b9735`), Google provider, debug/release
+fingerprints, and deployed Firestore rules/`members.uid` index were supplied
+and configured debug and release-signed builds passed real Google sign-in,
+personal-path writes/sync, and same-device two-account owner/editor sharing
+flows (2026-12-24 debug; 2026-12-25 release sign-in). The repository still does
+not commit or include the config; fresh clones and Android CI builds remain
 guest-only until the user supplies their own configuration from
 [FIREBASE_SETUP.md](FIREBASE_SETUP.md), enables Google sign-in, creates
 Firestore in production mode, deploys `firestore.rules`/indexes, rebuilds, and
-runs the configured-device checklist.
+runs the configured-device checklist. The Release workflow injects the
+gitignored config from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` secret
+for v5.7.1+ public release builds (the historical v5.7.0 release remains
+guest-only).
 
 Known limitations:
 
