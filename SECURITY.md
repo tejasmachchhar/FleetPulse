@@ -6,8 +6,8 @@ The latest published release and the current `main` branch receive security fixe
 
 | Version | Supported |
 |---|---|
-| 4.1.x | Yes |
-| Older private iterations | No public support |
+| 5.7.x (latest release) | Yes |
+| Older releases | No |
 
 FleetPulse is a local-first Android app. It does not provide a FleetPulse server or network API. Guest mode requires no account and works fully offline. Configured Firebase builds support optional Google sign-in, Release 2 personal Cloud Firestore sync of selected user records for the signed-in account when sync is enabled, and Release 3 invitation-based multi-user vehicle sharing under `/sharedVehicles/{vehicleId}` with server-enforced roles/attribution/audit; unconfigured/guest builds perform no Firestore I/O (see [PRIVACY.md](PRIVACY.md), [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md), [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md), and [docs/SHARING.md](docs/SHARING.md)).
 

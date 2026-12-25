@@ -15,7 +15,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 
 ## Status and verification boundary
 
-- **Implemented on current `main`:** Room schema **v11** (v11 makes shared
+- **Implemented in FleetPulse 5.7.0:** Room schema **v11** (v11 makes shared
   membership rows per account), backup format **v8** (optional `sharedVehicleId`
   metadata), sharing gateway/engine/routing, invitation links/codes and Android
   share sheet, sharing UI/dialogs, attribution labels, Firestore rules, indexes,
@@ -50,8 +50,8 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   multi-device personal-sync/conflict flows. These are covered by JVM/rules
   tests or remain deployment-gated. Do not describe Release 3 as
   production-ready for multi-device live-refresh use until those are exercised;
-  no Release 3 tag/release has been created yet. `app/google-services.json` is
-  not committed to the repository, so fresh clones and CI builds remain
+  these gates remain open in v5.7.0. `app/google-services.json` is not committed
+  to the repository, so fresh clones, CI, and the public release builds remain
   guest-only until configuration is supplied.
 
 ## 1. Architecture

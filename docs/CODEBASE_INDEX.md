@@ -1,9 +1,9 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-23 against `main` (after Release 3 multi-user vehicle sharing, Release 2
-personal cloud sync, and Release 1 optional account/Firebase foundation; Chunk 5
-features previously validated 2026-12-22). If code moves,
+2026-12-25 against `v5.7.0` (Release 3 multi-user vehicle sharing, Release 2
+personal cloud sync, Release 1 optional account/Firebase foundation, and
+Chunks 3–5). If code moves,
 update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -237,7 +237,7 @@ local Firestore emulator (24 tests; see `firestore-tests/README.md`). Rules/inde
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.6.0 / versionCode 17, minSdk 26,
+`app/build.gradle.kts` (versionName 5.7.0 / versionCode 18, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

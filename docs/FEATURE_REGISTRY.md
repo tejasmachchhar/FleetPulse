@@ -8,29 +8,31 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-24 (Release 3: multi-user vehicle sharing; 408 JVM tests).** Verification level per
+> **Last reviewed: 2026-12-25 (FleetPulse 5.7.0 release; 408 JVM tests).** Verification level per
 > feature is stated explicitly; "JVM-verified" means the JVM unit suite (408
-> tests after the 2026-12-24 Release 3/same-device work; 384 after Release 2; 346 after Release 1; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
+> tests after the 2026-12-24 Release 3/same-device work, re-run for v5.7.0
+> release prep; 384 after Release 2; 346 after Release 1; 254 in v5.6.0; 200
+> in 5.5.0; 141 at the v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
-> the 5.5.0, 5.6.0, and current-`main` changes plus a configured debug-build
+> the 5.5.0, 5.6.0, and v5.7.0 changes plus a configured debug-build
 > pass on 2026-12-24 (real Google sign-in and same-device two-account
 > owner/editor sharing on `fleetpulse-b9735`) — see "Known issues & gaps".
 > Verification levels, per-suite inventory and the device checklist live in
 > [VERIFICATION.md](VERIFICATION.md). Update this file whenever a
 > feature's behaviour or status changes.
 >
-> **Release scope:** the latest stable release **v5.6.0** shipped the features
-> through Chunk 1–2 and the guided Home redesign (schema v7, backup v6). Rows
-> marked **post-5.6.0** (Chunks 3–5: derived service schedules, specs/relink,
-> Oil Change, reminder planner/Done, AI-first vehicle config import, pinned
-> More bars, setup-chip dismissal, Quick Entry speed dial, schema v8, backup v7)
-> plus the Release 1 optional-account/Firebase foundation, Release 2 personal
-> cloud sync (schema v9, backup v8), and Release 3 multi-user vehicle sharing
-> (schema v11, `/sharedVehicles`, invitations/roles/audit) exist on current `main`
-> but are **not** in the v5.6.0 APK; they need a newer tagged release before
-> public release claims include them. The repository does not commit
-> `app/google-services.json`; fresh clones/CI remain guest-only until supplied
-> from the Firebase Console (see [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
+> **Release scope:** the current stable release **v5.7.0** (2026-12-25)
+> includes the features through Chunks 3–5 (derived service schedules,
+> specs/relink, Oil Change, reminder planner/Done, AI-first vehicle config
+> import, pinned More bars, setup-chip dismissal, Quick Entry speed dial),
+> the Release 1 optional-account/Firebase foundation, Release 2 personal
+> cloud sync, and Release 3 multi-user vehicle sharing (schema v11, backup v8,
+> `/sharedVehicles`, invitations/roles/audit). Rows marked **post-5.6.0** were
+> added after the previous **v5.6.0** release (Chunk 1–2 + guided Home, schema
+> v7, backup v6). The repository does not commit `app/google-services.json`;
+> fresh clones, CI, and the public release build remain guest-only until
+> configuration is supplied from the Firebase Console (see
+> [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
 
 ## Status vocabulary
 
@@ -202,7 +204,7 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-24, current `main` after Release 3 multi-user sharing)
+## Known issues & gaps (2026-12-25, FleetPulse 5.7.0)
 
 - ⚠️ `app/google-services.json` is not committed/ignored; fresh clones and CI remain guest-only, and unconfigured builds perform no Firestore I/O. In the local test workspace it was supplied for `fleetpulse-b9735`, rules/indexes were deployed, and a configured debug build verified real Google sign-in plus same-device two-account owner/editor sharing, offline queueing, removal/preservation, invitation denials, transfer both ways, stop/re-share, and restore/delete guards. **Still unverified against real Firebase:** two physically separate devices (live listener refresh/concurrent conflicts), cross-app `fleetpulse://invite` deep-link/share-sheet hand-off, runtime viewer role, configured account deletion, and full multi-device personal-sync/conflict flows. Never fabricate or commit config.
 - ⚠️ Multi-user sharing is rules-only (no Cloud Functions): invitation delivery is manual via link/code/share sheet (optional email is only an acceptance match, not sent), audit entries are transaction-written by clients under rules validation, the audit viewer is not implemented, and record creates are not separately audited. Shared calculations use each device's private tariffs/settings, so costs can differ across members. Backup restore is blocked while a shared/revoked vehicle exists; shared-vehicle deletion is blocked until stop sharing. Account deletion does not clean `/sharedVehicles` ownership/memberships. See [SHARING.md](SHARING.md).
@@ -210,5 +212,5 @@ invariants agents most often break:
 - ⚠️ Tombstones are retained indefinitely as identity reservations; there is no in-app cloud-trash restore/retention UI (JSON backup/restore is the recovery path).
 - ⚠️ No full device acceptance pass: notification delivery/Done actions, SAF pickers, keyboard-open forms, TalkBack/accessibility, RTL/localization, themes, and visual review of every state remain manual (checklist in [VERIFICATION.md](VERIFICATION.md)).
 - ⚠️ Instrumented coverage is limited to `MigrationTest` (6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 on `emulator-5554`, 2026-12-24), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks. Sharing UI has no Compose/instrumented tests.
-- ⚠️ The v5.6.0 signed release could not be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior remains an outstanding manual check.
-- ⚠️ Post-5.6.0 features (Chunks 3–5) are on `main` only; the stable v5.6.0 APK does not include them until a newer release is tagged and published.
+- ⚠️ A signed release cannot be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior for v5.7.0 remains an outstanding manual check.
+- ⚠️ The public v5.7.0 release is guest-only because `app/google-services.json` is not committed; optional Google sign-in, personal sync, and sharing require building with a Firebase configuration. The remaining multi-device/viewer/deep-link/account-deletion gates above are still open.

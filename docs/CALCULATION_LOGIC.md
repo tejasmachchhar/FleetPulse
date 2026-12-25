@@ -2,7 +2,7 @@
 
 This document describes the behaviour implemented by `domain/CalcEngine.kt`, `domain/PetrolPricing.kt`, `domain/NumberText.kt`, and the pure sibling modules (`TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, and `VerificationSuite`). It is intentionally more precise than the summary in [README.md](../README.md). Companion documents: [DEVELOPMENT.md](DEVELOPMENT.md) (build/toolchain), [VERIFICATION.md](VERIFICATION.md) (what is tested and what remains device-only), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md).
 
-**Release scope (2026-12-22):** the formulas below cover current `main`. The latest stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign; derived reference-driven service schedules (Chunk 3) and other post-5.6.0 additions on `main` are not in that APK. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
+**Release scope (2026-12-25):** the formulas below cover FleetPulse **v5.7.0**, which includes the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign; v5.7.0 supersedes it. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
 
 The engine is pure Kotlin. It has no Android dependencies and is exercised by JVM tests and by the in-app Calculation Verification screen.
 
@@ -608,7 +608,7 @@ For the latest pending record:
 
 The nearest reminder per vehicle sorts pending records by status rank (Overdue, Due Soon, OK) and then by `daysLeft`, with date-less reminders after date-based ones. The worker only notifies for Overdue and Due Soon, and skips archived vehicles.
 
-### Derived service schedules (Chunk 3, current `main`, post-v5.6.0)
+### Derived service schedules (Chunk 3, v5.7.0)
 
 A vehicle without a manual next-due value can still have a reminder derived from its own reference record:
 

@@ -8,7 +8,9 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
-### Multi-user vehicle sharing & collaborative logging (Release 3, current `main`)
+## [5.7.0] - 2026-12-25
+
+### Multi-user vehicle sharing & collaborative logging (Release 3)
 
 - **One canonical shared vehicle per fleet.** An owner shares an existing
   vehicle under a stable shared identity at `/sharedVehicles/{vehicleId}`;
@@ -88,12 +90,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   devices (live refresh/concurrent conflict convergence), cross-app
   `fleetpulse://invite` deep-link/share-sheet hand-off (acceptance used **Join
   shared** code), runtime viewer role, configured account deletion, and full
-  multi-device personal-sync/conflict flows. No Release 3 tag/release has been
-  created; `app/google-services.json` remains uncommitted so fresh clones/CI
-  are guest-only. See [docs/SHARING.md](docs/SHARING.md) and
+  multi-device personal-sync/conflict flows. `app/google-services.json`
+  remains uncommitted/gitignored so fresh clones and CI are guest-only. See
+  [docs/SHARING.md](docs/SHARING.md) and
   [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
-### Personal cloud sync, schema v9 & backup v8 (Release 2, current `main`)
+### Personal cloud sync, schema v9 & backup v8 (Release 2)
 
 - **Optional personal Firestore synchronization.** In builds with
   `app/google-services.json`, a signed-in Google account can sync selected
@@ -156,18 +158,21 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   `@firebase/rules-unit-testing` and Java-17-compatible `firebase-tools`
   13.35.1; all 11 pass. No permissive test rules remain.
 - **Tests/build:** 38 new JVM tests (sync engine/manager/mapper/restore
-  planner/visibility and backup v8) bring current `main` to **384 JVM tests
-  across 42 files, 0 failures**; `./scripts/verify.sh` passes (lint 0 errors,
-  debug APK built). Instrumented `MigrationTest` now has 4 tests (including
-  v8→v9 and v7→v9); local-emulator Firestore rules suite 11/11.
-- **Remaining Firebase steps:** `app/google-services.json` is still absent and
-  ignored, so real Google sign-in, multi-device sync, conflict handling,
-  account-deletion cleanup, and rules deployment have not been runtime-verified.
-  Follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md); full design in
-  [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md). Multi-user sharing arrived separately
-  in Release 3 ([docs/SHARING.md](docs/SHARING.md)).
+  planner/visibility and backup v8) brought the Release 2 milestone to
+  **384 JVM tests across 42 files, 0 failures**; `./scripts/verify.sh` passes
+  (lint 0 errors, debug APK built). Instrumented `MigrationTest` then had 4
+  tests (including v8→v9 and v7→v9); local-emulator Firestore rules suite
+  11/11.
+- **Firebase configuration at the Release 2 milestone:** `app/google-services.json`
+  was still absent and ignored, so real Google sign-in, multi-device sync,
+  conflict handling, account-deletion cleanup, and rules deployment had not yet
+  been runtime-verified. Release 3 adds deployment and configured same-device
+  verification; follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) for
+  setup and full design in [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
+  Multi-user sharing arrived separately in Release 3
+  ([docs/SHARING.md](docs/SHARING.md)).
 
-### Optional account foundation & Google sign-in (Release 1, current `main`)
+### Optional account foundation & Google sign-in (Release 1)
 
 - **Guest mode remains the default.** Added an optional Account screen
   (**More → Account**) and a guest-only fallback; onboarding, tracking,
@@ -200,19 +205,20 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - **Tests:** 20 new JVM tests with test doubles cover guest fallback, sign-in
   success/cancellation/network/invalid/expired failure paths, persisted-session
   reuse, concurrent duplicate prevention, sign-out preserving local data, and
-  account-deletion reauth/cloud-cleanup ordering. Current `main` has 346 JVM
-  tests across 36 files, 0 failures; lint 0 errors; debug APK builds.
+  account-deletion reauth/cloud-cleanup ordering. At the Release 1 milestone
+  there were 346 JVM tests across 36 files, 0 failures; lint 0 errors; debug APK
+  builds.
 - **Device smoke (guest build on POCO F5):** installed over existing data with
   `install -r`, verified More → Account / Continue without an account and the
   unconfigured guest state; no FATAL/ANR; local vehicle/usage/etc. counts and
-  vehicle IDs unchanged. Firestore rules were not deployed to a real project
-  and real Google sign-in is not yet runtime-verified because
-  `app/google-services.json` is absent — see
+  vehicle IDs unchanged. At the Release 1 milestone Firestore rules had not
+  been deployed to a real project and real Google sign-in was not yet
+  runtime-verified because `app/google-services.json` was absent (Release 3
+  later added deployment and configured verification) — see
   [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
-- **Not included:** cloud synchronization, Firestore runtime usage, multi-user
-  sharing, email/password sign-in, production release/version bump. A signed
-  release must not claim working Google sign-in until configuration and the
-  device checklist are completed.
+- **Not included in Release 1 itself:** cloud synchronization, Firestore
+  runtime usage, multi-user sharing, email/password sign-in. Those capabilities
+  arrived in Release 2 and Release 3.
 
 ### Navigation, onboarding chip & Quick Entry discoverability (Chunk 5)
 

@@ -55,6 +55,51 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261225-REL-570 — Release FleetPulse 5.7.0
+- **Agent/session:** OpenCode Mobile session (release of Release 3 sharing,
+  Release 2 personal sync, Release 1 optional account, and Chunks 3–5)
+- **Status:** In progress
+- **Started:** 2026-12-25 03:09 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/SHARING.md`, `docs/VERIFICATION.md`,
+  `docs/development/DOCUMENTATION_MAP.md`,
+  `docs/development/RELEASE_HISTORY.md`, this ledger
+- **Objective:** bump to 5.7.0 (versionCode 18), date the 5.7.0 changelog,
+  reconcile release-status docs, run verification, push `main` and `v5.7.0`,
+  and confirm the tag-triggered signed release workflow publishes the APK/AAB
+  and checksums.
+- **Depends on:** `AGENT-20261224-FIREBASE-VERIFY-01`
+- **Latest commit:** `pending` — recorded with tag/workflow/artifact results in
+  the follow-up ledger/release-history commit after publication.
+- **Tests/verification (2026-12-25):**
+  - `./scripts/verify.sh` — BUILD SUCCESSFUL in 5m 16s: 408 JVM tests across 43
+    files, 0 failures/errors/skipped; lint 0 errors (29 warnings); debug APK
+    built.
+  - `./gradlew --no-daemon :app:lintRelease :app:assembleRelease
+    :app:bundleRelease` — BUILD SUCCESSFUL in 8m 46s (local build unsigned
+    because signing secrets are only in GitHub Actions); `lintRelease` clean,
+    R8/minified release APK and AAB produced.
+  - `scripts/release-notes.sh 5.7.0` extracts the dated 5.7.0 changelog section.
+- **Docs updated:** `CHANGELOG.md` (dated 5.7.0 section covering Release 3,
+  Release 2, Release 1, Chunks 3–5; milestone caveats made historical),
+  `README.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/SHARING.md`,
+  `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
+  `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`,
+  `docs/DEVELOPMENT.md` (including stale schema-v9/1–9 text corrected to
+  v11/1–11), `docs/FEATURE_REGISTRY.md`, `SECURITY.md`,
+  `docs/development/DOCUMENTATION_MAP.md`,
+  `docs/development/RELEASE_HISTORY.md` (facts updated; 5.7.0 tag row added
+  post-publication), this ledger.
+- **Outstanding risks / notes:** release remains honest about unverified
+  two-device live refresh, cross-app deep-link/share-sheet hand-off, runtime
+  viewer role, configured account deletion, and full multi-device
+  personal-sync/conflict flows. `app/google-services.json` remains gitignored
+  and must not be committed; GitHub release builds are guest-only. Tag
+  `v5.7.0` is immutable once pushed.
+
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)

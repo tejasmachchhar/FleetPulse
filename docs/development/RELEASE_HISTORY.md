@@ -38,8 +38,8 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 - Schema version and backup format version are documented in
   [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) and defined in
   `data/db/FleetDatabase.kt` / `data/backup/BackupManager.kt`.
-- `BackupManager.VERSION` is currently **6** and imports versions 1–6.
-- Room schema version is currently **7** with migrations 1→2 … 6→7.
+- `BackupManager.VERSION` is currently **8** and imports versions 1–8 (plus legacy v4 web-state).
+- Room schema version is currently **11** with migrations 1→2 … 10→11.
 - Tags are immutable once published; ship a patch instead of moving a tag.
 - Pre-release verification for 5.6.0 (from CHANGELOG): 254 unit tests green;
   `verify.sh` and the tag workflow's `lintRelease assembleRelease

@@ -146,7 +146,7 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 │       │       ├── notifications/       ReminderWorker, channel setup, Done action
 │       │       ├── support/             SupportConfig links, diagnostics, redaction, intents
 │       │       └── ui/                  MainViewModel, sharing dialogs/models, components, theme, screens (incl. AccountScreen, SharingDialogs)
-│       ├── test/                        43 JVM test files (408 tests on current main)
+│       ├── test/                        43 JVM test files (408 tests on v5.7.0)
 │       └── androidTest/                 MigrationTest (6 instrumented Room tests)
 ├── docs/                                Architecture, formulas, schema, verification, cloud-sync guides
 ├── firebase.json, firestore.rules, firestore.indexes.json   Firestore rules/indexes for Release 2–3 sync + sharing
@@ -180,7 +180,7 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 
 - Room is the source of truth; DAO `Flow`s combine into `FleetRepository.state`, `MainViewModel` evaluates it with `CalcEngine.evaluate`, and screens render the resulting snapshot. Writes return to Room and re-render only from the next emission.
 - Backups are previewed before any write; confirmed restore replaces all tables in one `withTransaction`. Missing/null nullable fields restore as `null` (never `0.0`); see the null-semantics contract in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004 in [development/DECISION_LOG.md](development/DECISION_LOG.md).
-- **Current `main` storage:** Room schema **v11** with 14 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`, `sync_records` with nullable `sharedVehicleId`, plus sharing mirrors `shared_vehicles` keyed by `(vehicleSyncId, memberUid)`, `shared_members`, `shared_invitations`, `shared_sync_cursors`); backup JSON **v8** reading versions 1–8 plus legacy v4 web-state (optional `syncRecords.sharedVehicleId`). The published **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files). Post-5.6.0 features on `main` (reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial, Release 1 optional-account/Firebase foundation, Release 2 personal cloud sync, and Release 3 multi-user sharing) are not in the v5.6.0 APK.
+- **FleetPulse v5.7.0 storage:** Room schema **v11** with 14 entities (`vehicles`, `usage_entries`, `maintenance_entries`, `maintenance_schedules`, `price_history`, `calibration_points`, `reserve_events`, `app_settings`, `app_meta`, `sync_records` with nullable `sharedVehicleId`, plus sharing mirrors `shared_vehicles` keyed by `(vehicleSyncId, memberUid)`, `shared_members`, `shared_invitations`, `shared_sync_cursors`); backup JSON **v8** reading versions 1–8 plus legacy v4 web-state (optional `syncRecords.sharedVehicleId`). The previous **v5.6.0** release shipped schema **v7** and backup **v6** (254 JVM tests across 26 files); v5.7.0 adds reference-driven service schedules, vehicle configuration import, pinned More bars, setup-chip dismissal, Quick Entry speed dial, the optional-account/Firebase foundation, personal cloud sync, and multi-user sharing.
 - Optional account metadata lives in DataStore (`linked_account_uid`, generated `local_dataset_id`) via `auth/AccountLinkStore.kt`; sync settings/cursors are also per-UID in DataStore. Room v9 adds `sync_records`; v10 adds `sharedVehicleId` and the four sharing mirror tables; v11 keys `shared_vehicles` by `(vehicleSyncId, memberUid)` for same-device multi-account isolation; local entity primary keys/relationships stay stable. Sign-in/out never deletes local rows. Sync uploads selected user records only when configured, signed in, sync enabled, and the initial local/cloud decision is resolved; see [CLOUD_SYNC.md](CLOUD_SYNC.md). Release 3 shared vehicles use canonical `/sharedVehicles/{vehicleId}` roots and rules-only permissions/invitations/roles/audit; private tariffs/settings are never shared; see [SHARING.md](SHARING.md).
 - Network use is deliberately narrow and optional: vehicle-reference HTTPS GETs from `raw.githubusercontent.com`, latest-stable-release metadata GET from `api.github.com`, optional Google sign-in through Credential Manager/Firebase Authentication, optional personal Firestore sync when `app/google-services.json` is present, the user signs in, and sync is enabled, and optional shared-vehicle Firestore reads/writes for vehicles explicitly shared with the signed-in account. Guest/unconfigured builds never touch Firestore. The GitHub checks are anonymous/offline-safe and never carry user data. `PRIVACY.md` and `AndroidManifest.xml` must stay aligned.
 - WorkManager runs the daily reminder worker plus optional network-constrained sync recovery/one-time jobs. There is no FleetPulse backend, Cloud Functions, analytics, or automatic crash upload. Firestore is used only through `data/sync`/`data/cloud` behind `CloudSyncGateway`; rules/indexes live in `firestore.rules` and `firestore.indexes.json` with 24 emulator tests in `firestore-tests/` (deployed to the configured local test project `fleetpulse-b9735` and verified byte-identical). See [FIREBASE_SETUP.md](FIREBASE_SETUP.md), [CLOUD_SYNC.md](CLOUD_SYNC.md), and [SHARING.md](SHARING.md).
@@ -206,7 +206,7 @@ The JVM suite is the main safety net:
 ./gradlew :app:testDebugUnitTest
 ```
 
-Current `main` has **408 tests in 43 files** (verified 2026-12-24); the Release 2 baseline had 384 in 42 files, the Release 1 baseline 346 in 36, v5.6.0 had 254 in 26 files, 5.5.0 had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
+FleetPulse v5.7.0 has **408 tests in 43 files** (verified 2026-12-24, release prep 2026-12-25); the Release 2 baseline had 384 in 42 files, the Release 1 baseline 346 in 36, v5.6.0 had 254 in 26 files, 5.5.0 had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 
 Test areas:
 
@@ -235,7 +235,7 @@ When changing backup JSON, test both:
 
 ## Schema changes
 
-The database is at schema version 9 on current `main`; exported schemas under `app/schemas/` cover versions 1–9 and are tracked source. Never use destructive migration on upgrade; destructive fallback is configured only for downgrade.
+The database is at schema version 11 in FleetPulse 5.7.0; exported schemas under `app/schemas/` cover versions 1–11 and are tracked source. Never use destructive migration on upgrade; destructive fallback is configured only for downgrade.
 
 1. Change the entity/DAO.
 2. Increment `@Database(version = ...)` in `FleetDatabase`.
@@ -243,13 +243,13 @@ The database is at schema version 9 on current `main`; exported schemas under `a
 4. Register it in `FleetPulseApp` (`addMigrations(...)`).
 5. Run `./gradlew :app:kspDebugKotlin` or a normal build to export the new schema JSON.
 6. Commit the new `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/<version>.json`.
-7. Add/extend a migration test in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` using `MigrationTestHelper` (currently covers v7→v8, v6→v8, v8→v9, v7→v9, v9→v10).
+7. Add/extend a migration test in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` using `MigrationTestHelper` (currently covers v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11).
 8. Update [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md), [ARCHITECTURE.md](ARCHITECTURE.md), and backup notes if fields change.
 9. Verify exported schema identity and run `./gradlew :app:connectedDebugAndroidTest` on a device/emulator when available.
 
 ## Backup format changes
 
-Current `main` writes `"format": "fleetpulse-backup"`, `"version": 8` (`BackupManager.VERSION = 8`, optional `data.syncRecords`). The reader accepts native versions 1–8 plus the legacy FleetPulse v4 web-state JSON. The published v5.6.0 tag wrote version 6 and read versions 1–6. Format sections and null-semantics contract: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+FleetPulse 5.7.0 writes `"format": "fleetpulse-backup"`, `"version": 8` (`BackupManager.VERSION = 8`, optional `data.syncRecords`). The reader accepts native versions 1–8 plus the legacy FleetPulse v4 web-state JSON. The previous v5.6.0 tag wrote version 6 and read versions 1–6. Format sections and null-semantics contract: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 - Keep old files importable. If a field is optional, default it on import.
 - Preserve null semantics: absent/`null` restores as `null`, never `0.0` or `""`; new nullable fields need the same treatment and tests.
