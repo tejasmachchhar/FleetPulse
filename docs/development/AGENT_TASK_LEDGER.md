@@ -65,6 +65,7 @@ its files — coordinate via a new note in your own entry or ask the user.
   `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`,
   `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`,
   `docs/FEATURE_REGISTRY.md`, `docs/SHARING.md`, `docs/VERIFICATION.md`,
+  `docs/RELEASE_PROCESS.md`, `.github/workflows/release.yml`,
   `docs/development/DOCUMENTATION_MAP.md`,
   `docs/development/RELEASE_HISTORY.md`, this ledger
 - **Objective:** bump to 5.7.0 (versionCode 18), date the 5.7.0 changelog,
@@ -83,6 +84,14 @@ its files — coordinate via a new note in your own entry or ask the user.
     because signing secrets are only in GitHub Actions); `lintRelease` clean,
     R8/minified release APK and AAB produced.
   - `scripts/release-notes.sh 5.7.0` extracts the dated 5.7.0 changelog section.
+  - Android CI run `51718245751` on `main` at `7efab06` — success (unit tests,
+    lint, debug APK, artifact uploads).
+  - Tag `v5.7.0` pushed at `7efab06`; first Release workflow run `51718249529`
+    failed before publication at `:app:compileReleaseKotlin` with Kotlin daemon
+    `OutOfMemoryError: GC overhead limit exceeded` under the committed 1 GB
+    phone-tuned heap. CI-only 4 GB Gradle/Kotlin daemon overrides added on
+    `main`; release re-run via `workflow_dispatch` for tag `v5.7.0` without
+    moving the tag. Publication results recorded below after completion.
 - **Docs updated:** `CHANGELOG.md` (dated 5.7.0 section covering Release 3,
   Release 2, Release 1, Chunks 3–5; milestone caveats made historical),
   `README.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/SHARING.md`,

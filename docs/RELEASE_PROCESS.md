@@ -159,7 +159,7 @@ git push origin v4.3.0
 
 The tag push starts the release workflow. Do not force-push. If the workflow fails before publishing, fix the cause and push a new tag only if the old tag was never published. Once a GitHub Release exists, publish a patch version instead.
 
-Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version.
+Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version. `workflow_dispatch` runs the workflow definition from the selected ref (normally `main`) while checking out the requested tag, so a CI-only workflow fix can be shipped on `main` and re-run against an existing unpublished tag without moving that tag.
 
 ## Post-release verification
 
@@ -210,6 +210,17 @@ Update `versionName` in `app/build.gradle.kts`, commit, and create the tag again
 ### `app-release.apk` missing
 
 The release variant may have failed to assemble. Check the Gradle log for minification/ProGuard errors. Do not silently fall back to a debug artifact in a signed release run.
+
+### `compileReleaseKotlin` fails with `OutOfMemoryError`
+
+The project `gradle.properties` is tuned for phone-hosted builds
+(`kotlin.daemon.jvmargs=-Xmx1024m`), which can be tight for a clean CI release
+compile. The release workflow overrides both daemon heaps on the command line
+(`-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"` and
+`-Pkotlin.daemon.jvmargs=-Xmx4g`). Keep that override in the workflow rather
+than raising the committed defaults for local builds. If an unpublished tag run
+fails here, commit the CI fix to `main` and re-run via
+`gh workflow run release.yml --ref main -f tag=<tag>` without moving the tag.
 
 ### `apksigner` not found
 
