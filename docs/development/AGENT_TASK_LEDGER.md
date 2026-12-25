@@ -401,6 +401,63 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261225-SIGNIN-01 — Restore Google sign-in on release-signed build
+- **Agent/session:** OpenCode Mobile session (follow-up to v5.7.0 release)
+- **Status:** Completed
+- **Started:** 2026-12-25 15:05 (UTC)
+- **Completed:** 2026-12-25 15:09 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `docs/FIREBASE_SETUP.md`, `docs/VERIFICATION.md`, this ledger
+- **Objective:** diagnose why Google sign-in failed after the public v5.7.0
+  release APK was installed, register the release signing fingerprints in
+  Firebase project `fleetpulse-b9735`, build a configured release-signed APK
+  locally from the existing v5.7.0 commit with the local `google-services.json`
+  and release keystore, install it over the existing release with `install -r`
+  (same signature, data preserved), and verify sign-in. Do not move tag
+  `v5.7.0` or modify the published guest-only release assets.
+- **Depends on:** `AGENT-20261225-REL-570`
+- **Latest commit:** `0d7cc01` — docs(firebase): record release fingerprint
+  registration and sign-in verification; ledger update committed separately.
+- **Tests/verification (2026-12-25):**
+  - Diagnosed installed public v5.7.0 release (`versionName=5.7.0`,
+    `versionCode=18`, release signature `d9f7b203`) as guest-only: the APK had
+    zero Firebase string resources, and **More → Account** displayed
+    “Google sign-in not configured”.
+  - Firebase CLI (`fleetpulse-b9735`) showed only the debug SHA-1 registered.
+    Added release SHA-1 `aeabbd97…8b94` and SHA-256 `eb501a2d…9bb1` to Android
+    app `1:385865757474:android:e634a988af411557c7eb7b`; refreshed the local
+    gitignored `app/google-services.json` (now includes Android OAuth clients
+    alongside the Web client).
+  - Local `./gradlew --no-daemon :app:assembleRelease` with the release
+    keystore/env vars and refreshed config succeeded; APK contains
+    `google_app_id`, `default_web_client_id`, and `gcm_defaultSenderId`;
+    `apksigner` verified `CN=FleetPulse Release` (cert SHA-256
+    `eb501a2d…b9bb1`, same as the public release).
+  - `adb install -r app/build/outputs/apk/release/app-release.apk` succeeded
+    over the installed public release; `firstInstallTime` preserved
+    (2026-12-25 20:26:58), `lastUpdateTime` updated (20:37:25), no uninstall
+    or data clear.
+  - Relaunched fresh and navigated **More → Account**: showed “Guest mode ·
+    optional Google sign-in available”. Tapping “Sign in with Google”
+    completed real Credential Manager sign-in; Account showed the signed-in
+    state and initial sync/merge choice pending (no merge or upload performed).
+    `adb logcat -d -s AndroidRuntime:E '*:F'` was empty (no FATAL/ANR).
+    Screenshot captured at `.opencode/screenshots/latest.png` (gitignored).
+- **Docs updated:** `docs/FIREBASE_SETUP.md` (status, fingerprint table,
+  release verification note, troubleshooting, public-release guest-only
+  caveat), `docs/VERIFICATION.md` (runtime summary, verification levels,
+  feature status, caveats), this ledger.
+- **Outstanding risks / notes:** published GitHub v5.7.0 release assets are
+  unchanged and remain guest-only because `app/google-services.json`, the
+  keystore, and passwords remain local/gitignored and were never committed or
+  printed; tag `v5.7.0` was not moved. Making public release artifacts
+  sign-in-capable requires controlled CI config injection and a new version.
+  The local configured release-signed APK is installed on the phone with the
+  test account signed in and the sync decision pending; no data was uploaded
+  or merged. Configured session persistence across force-stop, account
+  deletion, two-device live refresh, deep-link/share-sheet hand-off, runtime
+  viewer role, and full multi-device conflict flows remain unverified.
+
 ### AGENT-20261225-REL-570 — Release FleetPulse 5.7.0
 - **Agent/session:** OpenCode Mobile session (release of Release 3 sharing,
   Release 2 personal sync, Release 1 optional account, and Chunks 3–5)
