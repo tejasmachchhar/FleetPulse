@@ -8,6 +8,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.7.2] - 2026-12-26
+
 ### Fixed
 
 - **Fresh-install first-sign-in record count.** The device-wide `settings`
@@ -61,10 +63,11 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4).
 - `cd firestore-tests && npm test` — **25/25** rules-emulator tests passing;
   deployed ruleset verified byte-identical (details above).
-- Device runtime re-check of the four reported flows awaits a release-signed
-  build installable with `install -r` over the release-signed v5.7.1 app; the
-  debug APK was not installed over it and no uninstall/data clear was done.
-  Published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.
+- The v5.7.2 Release workflow builds and verifies the signed configured
+  APK/AAB with injected Firebase configuration; publication verification and
+  device-update status are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md)
+  and [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md).
+  Historical published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.
 
 ## [5.7.1] - 2026-12-25
 

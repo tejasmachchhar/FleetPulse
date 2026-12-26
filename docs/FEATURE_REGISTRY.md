@@ -8,13 +8,13 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Last reviewed: 2026-12-26 (FleetPulse 5.7.1 published + post-v5.7.1 sync,
-> sharing, archive and restore fixes; 417 JVM tests).** Verification level per
+> **Last reviewed: 2026-12-26 (FleetPulse v5.7.2 release; 417 JVM tests).**
+> Verification level per
 > feature is stated explicitly; "JVM-verified" means the JVM unit suite (417
-> tests on the post-v5.7.1 working tree; 408 at the v5.7.1 release after the
-> 2026-12-24 Release 3/same-device work; 384 after Release 2; 346 after
-> Release 1; 254 in v5.6.0; 200 in 5.5.0; 141 at the v5.4.0 release) plus
-> compile/lint. A full runtime
+> tests at the v5.7.2 release after the 2026-12-26 sync/restore/archive fixes;
+> 408 at the v5.7.1 release after the 2026-12-24 Release 3/same-device work; 384
+> after Release 2; 346 after Release 1; 254 in v5.6.0; 200 in 5.5.0; 141 at the
+> v5.4.0 release) plus compile/lint. A full runtime
 > device pass has **not** been completed, although targeted smoke passes cover
 > the 5.5.0, 5.6.0, and v5.7.x changes plus a configured debug-build
 > pass on 2026-12-24 (real Google sign-in and same-device two-account
@@ -24,13 +24,16 @@ limitations. This is the authoritative answer to "what is implemented?".
 > [VERIFICATION.md](VERIFICATION.md). Update this file whenever a
 > feature's behaviour or status changes.
 >
-> **Release scope:** the current stable release **v5.7.1** (2026-12-25)
-> is a patch rebuild of **v5.7.0** with the same features through Chunks 3–5
-> (derived service schedules, specs/relink, Oil Change, reminder planner/Done,
+> **Release scope:** the current stable release **v5.7.2** (2026-12-26) is a
+> patch release on **v5.7.1**/**v5.7.0** with the same features through Chunks
+> 3–5 (derived service schedules, specs/relink, Oil Change, reminder planner/Done,
 > AI-first vehicle config import, pinned More bars, setup-chip dismissal, Quick
 > Entry speed dial), the Release 1 optional-account/Firebase foundation,
 > Release 2 personal cloud sync, and Release 3 multi-user vehicle sharing
-> (schema v11, backup v8, `/sharedVehicles`, invitations/roles/audit). Rows
+> (schema v11, backup v8, `/sharedVehicles`, invitations/roles/audit), plus fixes
+> for fresh-install sync record counts, vehicle archive/payload rules expression
+> budget, full-replacement v8 backup restore preserving shared and private
+> vehicles, and restored shared-row adoption/reconciliation on sync. Rows
 > marked **post-5.6.0** were added after **v5.6.0** (Chunk 1–2 + guided Home,
 > schema v7, backup v6). The repository does not commit
 > `app/google-services.json`, so fresh clones and CI remain guest-only until
@@ -38,10 +41,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 > release artifacts receive the configuration from the encrypted
 > `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret at build time, while the
 > historical v5.7.0 public release remains guest-only (see
-> [FIREBASE_SETUP.md](FIREBASE_SETUP.md)). The post-v5.7.1 source fixes in the
-> working tree (2026-12-26) correct fresh-install sync counts, vehicle archive
-> rules, v8 backup shared-vehicle restore and restored shared-row reconciliation;
-> the published v5.7.1 tag/assets remain unchanged until a new release is built.
+> [FIREBASE_SETUP.md](FIREBASE_SETUP.md)).
 
 ## Status vocabulary
 
@@ -57,7 +57,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (417 tests as of 2026-12-26 post-v5.7.1 fixes; 408 at v5.7.1 release; 384 after Release 2; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (417 tests at v5.7.2 release on 2026-12-26; 408 at v5.7.1 release; 384 after Release 2; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -213,7 +213,7 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-25, FleetPulse 5.7.1)
+## Known issues & gaps (2026-12-26, FleetPulse 5.7.2)
 
 - ⚠️ `app/google-services.json` is not committed/ignored; fresh clones and CI remain guest-only, and unconfigured builds perform no Firestore I/O. Published v5.7.1+ release artifacts are built with the config injected from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret (the historical v5.7.0 release is guest-only). In the local test workspace it was supplied for `fleetpulse-b9735`, rules/indexes were deployed, and a configured debug build verified real Google sign-in plus same-device two-account owner/editor sharing, offline queueing, removal/preservation, invitation denials, transfer both ways, stop/re-share, and restore/delete guards. **Still unverified against real Firebase:** two physically separate devices (live listener refresh/concurrent conflicts), cross-app `fleetpulse://invite` deep-link/share-sheet hand-off, runtime viewer role, configured account deletion, and full multi-device personal-sync/conflict flows. Never fabricate or commit config.
 - ⚠️ Multi-user sharing is rules-only (no Cloud Functions): invitation delivery is manual via link/code/share sheet (optional email is only an acceptance match, not sent), audit entries are transaction-written by clients under rules validation, the audit viewer is not implemented, and record creates are not separately audited. Shared calculations use each device's private tariffs/settings, so costs can differ across members. Backup restore is blocked while an active, revoked or restored-UNVERIFIED shared vehicle exists on the device; restore is a full replacement, and restored shared rows stay read-only as `UNVERIFIED` placeholders until cloud sync verifies membership or marks them revoked/failed. Shared-vehicle deletion is blocked until stop sharing. Account deletion does not clean `/sharedVehicles` ownership/memberships. See [SHARING.md](SHARING.md).
@@ -223,4 +223,4 @@ invariants agents most often break:
 - ⚠️ Instrumented coverage is limited to `MigrationTest` (6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 on `emulator-5554`, 2026-12-24), which is not run in CI; `scripts/verify.sh` and CI are JVM-only. Earlier migration steps lack automated instrumented checks. Sharing UI has no Compose/instrumented tests.
 - ⚠️ A signed release cannot be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior for v5.7.0 remains an outstanding manual check.
 - ⚠️ The historical public v5.7.0 release is guest-only because `app/google-services.json` is not committed; v5.7.1+ public release artifacts include Firebase configuration injected from the repository secret at build time. Fresh clones and Android CI artifacts still require local configuration for sign-in/sync/sharing. The remaining multi-device/viewer/deep-link/account-deletion gates above are still open.
-- ⚠️ The post-v5.7.1 source fixes (2026-12-26: fresh-install settings count, archive/payload rules expression budget, full-replacement restore with UNVERIFIED shared placeholders, restored shared-row adoption/reconciliation) are verified by JVM tests, lint, debug build, the 25/25 rules emulator suite and deployed-rules byte verification, but are not yet in a published release. Published v5.7.1 and immutable v5.7.0 tags/assets are unchanged. Device `install -r` of the debug APK over the release-signed v5.7.1 build was not possible without the release keystore and was not attempted; no uninstall/data clear was performed.
+- ⚠️ The v5.7.2 fixes (2026-12-26: fresh-install settings count, archive/payload rules expression budget, full-replacement restore with UNVERIFIED shared placeholders, restored shared-row adoption/reconciliation) are included in the release-signed v5.7.2 build and are verified by JVM tests, lint, debug build, the 25/25 rules emulator suite, deployed-rules byte verification, and the Release workflow. Targeted device re-check evidence and remaining open runtime gates are recorded in [VERIFICATION.md](VERIFICATION.md) and the task ledger. Historical published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.

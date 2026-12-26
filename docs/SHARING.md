@@ -16,7 +16,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 ## Status and verification boundary
 
 - **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild;
-  post-v5.7.1 fixes in the working tree (2026-12-26):** Room schema **v11**
+  included in FleetPulse 5.7.2 (2026-12-26):** Room schema **v11**
   (v11 makes shared membership rows per account), backup format **v8**
   (optional `sharedVehicleId` metadata), sharing
   gateway/engine/routing, invitation links/codes and Android share sheet,
@@ -27,7 +27,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   lint 0 errors, debug APK built; `firestore-tests` **24/24** passing against the
   local Firestore emulator; `MigrationTest` **6/6** passing on the
   `emulator-5554` Android emulator (including the new v10→v11 migration).
-- **Post-v5.7.1 fixes verified 2026-12-26:** `./scripts/verify.sh` green with
+- **v5.7.2 fixes verified 2026-12-26:** `./scripts/verify.sh` green with
   **417 JVM tests in 43 files** (`SharingTest` 27, `SyncManagerTest` 11,
   `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4), lint 0 errors; rules
   emulator **25/25**; deployed rules redeployed to `fleetpulse-b9735` and
@@ -62,7 +62,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   multi-device personal-sync/conflict flows. These are covered by JVM/rules
   tests or remain deployment-gated. Do not describe Release 3 as
   production-ready for multi-device live-refresh use until those are exercised;
-  these gates remain open in v5.7.1. `app/google-services.json` is not committed
+  these gates remain open in v5.7.2. `app/google-services.json` is not committed
   to the repository, so fresh clones and Android CI builds remain guest-only
   until configuration is supplied; published v5.7.1+ release artifacts receive
   the config from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret
@@ -483,7 +483,7 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (post-v5.7.1 fixes, 2026-12-26); **417 tests / 43 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. 2026-12-24 baseline: 408 tests / 43 files |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.7.2 fixes, 2026-12-26); **417 tests / 43 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. 2026-12-24 baseline: 408 tests / 43 files |
 | Firestore rules emulator (`firestore-tests`) | **25/25 pass** (2026-12-26; 24/24 on 2026-12-24) |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **6/6 pass** including v10→v11 |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules redeployed and verified byte-identical to local `firestore.rules` on 2026-12-26 (38,655 bytes, ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`); prior 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |

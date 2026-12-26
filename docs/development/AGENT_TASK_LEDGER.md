@@ -55,6 +55,31 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261226-REL-572 — Publish FleetPulse 5.7.2 patch release
+- **Agent/session:** OpenCode Mobile session (user requested pushing green release with tag)
+- **Status:** In progress
+- **Started:** 2026-12-26 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `SECURITY.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
+  `docs/DEVELOPMENT.md`, `docs/DATABASE_SCHEMA.md`, `docs/CLOUD_SYNC.md`,
+  `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`,
+  `docs/development/RELEASE_HISTORY.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** publish the green v5.7.1 sync/archive/restore fixes as the
+  patch release **v5.7.2** (`versionCode 20`): bump version, reconcile release
+  docs/changelog, verify, commit, push `main` and annotated tag `v5.7.2`,
+  verify the Release workflow/assets, and record publication evidence. Preserve
+  immutable published `v5.7.1` and `v5.7.0` tags/assets.
+- **Depends on:** `AGENT-20261225-SYNC-01`
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** Never move/delete the published `v5.7.1` tag;
+  v5.7.2 is a new patch tag at the release-prep commit. `app/google-services.json`
+  remains gitignored; never commit secrets/config/keystores or print them.
+
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)

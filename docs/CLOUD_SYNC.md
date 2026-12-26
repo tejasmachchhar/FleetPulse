@@ -620,7 +620,7 @@ Design keeps Firestore reads/writes incremental and bounded:
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
   `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **417 JVM tests
-  / 43 files** and lint 0 errors (2026-12-26 post-v5.7.1 fixes; 408 at v5.7.1 release).
+  / 43 files** and lint 0 errors (2026-12-26 v5.7.2 fixes; 408 at v5.7.1 release).
 - Instrumented: `MigrationTest` (6 tests) requires a connected device/emulator
   and is not part of `scripts/verify.sh` or CI; latest run **6/6 on
   `emulator-5554`** (2026-12-24) including v10→v11.

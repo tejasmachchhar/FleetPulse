@@ -322,13 +322,15 @@ Run `./scripts/verify.sh` plus the local rules tests
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 
-> **Post-v5.7.1 working-tree fixes (2026-12-26):** `./scripts/verify.sh`
+> **v5.7.2 fixes (2026-12-26):** `./scripts/verify.sh`
 > passed (417 JVM tests / 43 files, lint, debug APK); rules emulator tests
 > 25/25; rules redeployed and verified byte-identical (ruleset
-> `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). The debug APK could not
-> be installed with `install -r` over the release-signed v5.7.1 app without the
-> release keystore, so runtime verification of the four reported flows awaits a
-> signed release build; no uninstall or data clear was performed.
+> `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). The pre-release debug
+> APK could not be installed with `install -r` over the release-signed v5.7.1
+> app without the release keystore, so device re-check of the fixes awaits the
+> release-signed v5.7.2 build, which contains these changes and is verified by
+> the Release workflow (publication evidence in the ledger and
+> VERIFICATION.md). No uninstall or data clear was performed.
 >
 > **2026-12-24 configured debug-build run on the POCO F5 (`fleetpulse-b9735`):**
 > passed `./scripts/verify.sh` (408 JVM tests, lint, debug APK), 24/24 rules
