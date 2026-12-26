@@ -46,7 +46,7 @@ verification are in [SHARING.md](SHARING.md).
 | SHA-1 / SHA-256 fingerprints | Debug and release SHA-1/SHA-256 registered for `com.fleetpulse.app` in `fleetpulse-b9735` (release fingerprints added 2026-12-25; local `google-services.json` refreshed with Android OAuth clients) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
 | Google sign-in provider | Enabled in the test workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
-| Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index) on 2026-12-24 | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
+| Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index); rules redeployed 2026-12-26 after the vehicle payload-validator refactor (ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes, SHA-256 `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`) | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
 | Real-device Google sign-in, sync, and sharing verification | **Partially run**: 2026-12-24 configured debug build verified real Google sign-in, personal-path writes, and same-device two-account owner/editor sharing/revocation/transfer/stop-sharing; 2026-12-25 configured release-signed v5.7.0 build verified real Google sign-in on the POCO F5 over `install -r`; the published configured v5.7.1 APK then installed with `install -r` preserving data and the signed-in session (Account showed Signed in / Cloud sync enabled; merge choice left pending, no upload/merge). Fresh sign-in on the published v5.7.1 asset was not separately repeated. Two-device live refresh, deep-link hand-off, runtime viewer role, and configured account deletion remain unverified; details in [VERIFICATION.md](VERIFICATION.md) | Complete the remaining steps below and the checklist in Section 6 |
 
 The repository **already contains** the app-side foundation:
@@ -61,7 +61,7 @@ The repository **already contains** the app-side foundation:
 - Restrictive production [firestore.rules](../firestore.rules) and
   [firestore.indexes.json](../firestore.indexes.json) (including the
   collection-group `members.uid` index for shared membership discovery),
-  validated by **24** local Firestore emulator tests in
+  validated by **25** local Firestore emulator tests in
   [`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js).
 - Optional **More → Account** UI, guest-mode option, sign-in, sign-out, account
   deletion with re-authentication, and the Release 2 sync controls (enable/disable,
@@ -210,11 +210,14 @@ sync/sharing on a device.
    expiring invitations, immutable attribution, append-only actor-bound audit
    log, and cross-vehicle payload binding). Unknown paths and unauthenticated
    requests are denied. No collection is publicly writable. The repository
-   includes `firestore-tests/` with **24** local-emulator rules tests
-   (11 Release 2 + 13 shared); see
+   includes `firestore-tests/` with **25** local-emulator rules tests
+   (12 Release 2 + 13 shared); see
    [`firestore-tests/README.md`](../firestore-tests/README.md). In this test
    workspace the rules and indexes were deployed to `fleetpulse-b9735` and the
-   deployed ruleset was verified byte-identical to local `firestore.rules`.
+   latest deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655
+   bytes, redeployed 2026-12-26) was verified byte-identical to local
+   `firestore.rules`. Full vehicle payload create/archive updates are covered
+   within the 1,000-expression rules budget.
 
 > `.firebaserc` is not committed. Do not commit service-account JSON files or
 > CI tokens used by the Firebase CLI.
@@ -319,6 +322,14 @@ Run `./scripts/verify.sh` plus the local rules tests
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 
+> **Post-v5.7.1 working-tree fixes (2026-12-26):** `./scripts/verify.sh`
+> passed (417 JVM tests / 43 files, lint, debug APK); rules emulator tests
+> 25/25; rules redeployed and verified byte-identical (ruleset
+> `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). The debug APK could not
+> be installed with `install -r` over the release-signed v5.7.1 app without the
+> release keystore, so runtime verification of the four reported flows awaits a
+> signed release build; no uninstall or data clear was performed.
+>
 > **2026-12-24 configured debug-build run on the POCO F5 (`fleetpulse-b9735`):**
 > passed `./scripts/verify.sh` (408 JVM tests, lint, debug APK), 24/24 rules
 > emulator tests, deployed rules/indexes verified byte-identical, real Google

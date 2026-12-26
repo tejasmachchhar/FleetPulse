@@ -15,9 +15,10 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 
 ## Status and verification boundary
 
-- **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild:**
-  Room schema **v11** (v11 makes shared membership rows per account), backup
-  format **v8** (optional `sharedVehicleId` metadata), sharing
+- **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild;
+  post-v5.7.1 fixes in the working tree (2026-12-26):** Room schema **v11**
+  (v11 makes shared membership rows per account), backup format **v8**
+  (optional `sharedVehicleId` metadata), sharing
   gateway/engine/routing, invitation links/codes and Android share sheet,
   sharing UI/dialogs, attribution labels, Firestore rules, indexes, emulator
   rules tests, JVM tests, and Room migration tests.
@@ -26,6 +27,15 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   lint 0 errors, debug APK built; `firestore-tests` **24/24** passing against the
   local Firestore emulator; `MigrationTest` **6/6** passing on the
   `emulator-5554` Android emulator (including the new v10→v11 migration).
+- **Post-v5.7.1 fixes verified 2026-12-26:** `./scripts/verify.sh` green with
+  **417 JVM tests in 43 files** (`SharingTest` 27, `SyncManagerTest` 11,
+  `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4), lint 0 errors; rules
+  emulator **25/25**; deployed rules redeployed to `fleetpulse-b9735` and
+  verified byte-identical to local `firestore.rules` (38,655 bytes, ruleset
+  `3ac52529-8867-41c5-a68a-a05ea5750a33`, SHA-256
+  `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`). Restore
+  now synthesizes read-only `UNVERIFIED` shared-membership placeholders for
+  legacy v8 backups and reconciles them through sync; see §5, §8 and §10.
 - **Real configured project verified 2026-12-24 (`fleetpulse-b9735`):** with the
   local (gitignored) `app/google-services.json`, registered debug SHA-1, and
   deployed rules/indexes, a configured debug build on the POCO F5 verified real
@@ -38,9 +48,10 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   local pending record never uploaded under another account, atomic ownership
   transfer both directions, stop sharing returning owner data to personal sync,
   re-sharing, and backup-restore/shared-vehicle delete guards. Deployed rules
-  match local `firestore.rules` byte-for-byte (40,825 bytes; ruleset
-  `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`) and the `members.uid` collection-group
-  index is deployed. The project is left with one active shared vehicle (owner +
+  matched that day's local `firestore.rules` byte-for-byte (40,825 bytes;
+  ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`; superseded by the
+  2026-12-26 redeploy above) and the `members.uid` collection-group index is
+  deployed. The project is left with one active shared vehicle (owner +
   editor, shared history including a member-created 180 km entry and one
   tombstone).
 - **Not verified against a real project:** two separate physical devices (live
@@ -193,6 +204,14 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 - **Viewers are read-only:** UI hides/disables write actions with an explanatory
   hint, view-model guards reject writes/imports, and rules deny all shared
   writes.
+- **Restored shared vehicles:** backups do not export sharing mirrors. Restoring
+  a v8 backup with `sharedVehicleId` rows recreates read-only `UNVERIFIED`
+  viewer placeholders so the shared history stays visible without write access.
+  The ViewModel triggers shared sync after restore; sync adopts restored rows
+  (including pure-download and guest restores), verifies membership, updates
+  active roles, or marks REVOKED and fails pending rows when the account has no
+  access. Until verified, local edits are blocked with a "sync to verify"
+  explanation.
 - **Removed/revoked members:** server rules deny access immediately. Local
   pending/failed shared writes are preserved for review/export, marked
   `FAILED` with a message, and are never retried under another account; reads
@@ -326,10 +345,17 @@ Excluded from sharing (stay private/account-level or local-only):
   `members.uid` (ascending, collection + collection group) for the sign-in
   membership discovery query. Deploy with
   `firebase deploy --only firestore:rules,firestore:indexes` once project config
-  exists; this was done for `fleetpulse-b9735` against the local
-  `firestore.rules`/`firestore.indexes.json` and the deployed ruleset was
-  verified byte-identical (ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`,
-  40,825 bytes).
+  exists; this was done for `fleetpulse-b9735` and the deployed ruleset was
+  verified byte-identical to local `firestore.rules` on 2026-12-24 (ruleset
+  `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`, 40,825 bytes) and again after the
+  payload-validator refactor on 2026-12-26 (ruleset
+  `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes, SHA-256
+  `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`).
+- The vehicle payload validator uses small helper functions,
+  `p.get(field, null)` optional reads, and an exact envelope key count
+  (`size() == 14`) so full-payload creates and archive updates (personal and
+  shared roots) stay within Firestore's 1,000-expression evaluation budget;
+  type mismatches on optional numeric fields are denied.
 - Shared rules enforce: authenticated only; member-only read of root/children;
   owner-only create/update/root stop/transfer; editor own-record create/update
   or owner update; owner-only schedules/calibration writes; viewer read-only;
@@ -373,8 +399,11 @@ recreating the `memberUid`/`status` indices), so multiple signed-in accounts
 on one device keep independent sharing rows for the same canonical vehicle;
 other tables/rows are untouched. Backup format stays **v8** with optional
 `sharedVehicleId` in optional `syncRecords` metadata; backup restore is blocked
-locally while any account has an active/revoked shared vehicle on the device so
-shared history/metadata is not overwritten (documented limitation/guard).
+locally while any account has an active, revoked, or restored-UNVERIFIED shared
+vehicle on the device so shared history/metadata is not overwritten. Restore
+clears the four sharing mirror tables transactionally and recreates read-only
+`UNVERIFIED` viewer placeholders for restored shared rows; the next sync
+verifies active membership or reconciles absent access to REVOKED/failed.
 `MigrationTest` covers v10→v11 in addition to v7→v8, v6→v8, v8→v9, v7→v9, and
 v9→v10 (6 instrumented tests).
 
@@ -402,7 +431,7 @@ Tests use synthetic UIDs/accounts through in-memory test doubles and the
 Firebase Auth/Firestore emulators; no real credentials or Firebase config are
 stored. Scenarios exercised:
 
-- **SharingTest (23 JVM tests):** owner shares existing petrol vehicle
+- **SharingTest (27 JVM tests):** owner shares existing petrol vehicle
   preserving identity/history; second member accepts invitation and receives
   vehicle + history; second member refuels with attribution; owner entry
   received by member; simultaneous multi-member entries converge with consistent
@@ -417,9 +446,16 @@ stored. Scenarios exercised:
   sharing returns data to private sync/revokes members; editor/owner policies;
   invitation codec; attribution safe fallback; same-device owner+editor accounts
   keep separate roles/visibility and never upload each other's pending shared
-  row. `SyncManagerTest` (9 tests) adds the empty-personal-account first-sync
-  discovery case for shared memberships.
-- **Rules emulator (24/24)** covers Release 2 rules plus shared scenarios:
+  row; restored shared rows without cloud access reconcile to revoked instead
+  of missing membership; restored placeholders reconcile to active membership;
+  guest/cloud-download restored shared rows are adopted read-only; pure cloud
+  download with no membership reconciles cleanly without retry errors.
+  `SyncManagerTest` (11 tests) adds the empty-personal-account first-sync
+  discovery case and settings exclusion from fresh-install local/cloud counts;
+  `SyncRestorePlannerTest` (8) covers legacy shared restore placeholders and
+  visibility/account isolation; `BackupV8SyncTest` (4) covers `sharedVehicleId`
+  round-trips.
+- **Rules emulator (25/25)** covers Release 2 rules plus shared scenarios:
   unauthenticated/non-member denial; owner atomic creation with membership/audit;
   owner share transaction reading absent root/own membership; personal
   collection list/count queries allowed for the owner only; invitation
@@ -447,10 +483,10 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green; **408 tests / 43 files, 0 failures**; lint 0 errors (29 warnings); debug APK built |
-| Firestore rules emulator (`firestore-tests`) | **24/24 pass** |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (post-v5.7.1 fixes, 2026-12-26); **417 tests / 43 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. 2026-12-24 baseline: 408 tests / 43 files |
+| Firestore rules emulator (`firestore-tests`) | **25/25 pass** (2026-12-26; 24/24 on 2026-12-24) |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **6/6 pass** including v10→v11 |
-| Deployed rules/indexes (`fleetpulse-b9735`) | Rules deployed and verified byte-identical to local `firestore.rules` (40,825 bytes, ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`); `members.uid` collection-group index deployed |
+| Deployed rules/indexes (`fleetpulse-b9735`) | Rules redeployed and verified byte-identical to local `firestore.rules` on 2026-12-26 (38,655 bytes, ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`); prior 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |
 | Configured debug build on POCO F5 (`127.0.0.1:5555`) | Real Google sign-in; same-device owner+editor lifecycle verified against production Firestore: share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal + preserved failed pending record, ownership transfer both ways, stop sharing → personal sync, re-share, restore/delete guards |
 | Real Firebase two-device / deep link / viewer / account deletion | **Not exercised** — single physical phone; code entry used **Join shared**; viewer and account-deletion behavior covered by JVM/rules tests only |
 
@@ -503,8 +539,11 @@ cd firestore-tests
   preserves the local edited version as a new shared record (new sync ID) so
   both versions may appear until a member removes the duplicate.
 - Deleting a shared vehicle is not supported while sharing exists; owner must
-  stop sharing first. Backup restore is blocked while shared/revoked vehicles
-  exist on the device; leave/stop sharing first. Export remains available.
+  stop sharing first. Backup restore is blocked while active, revoked, or
+  restored-UNVERIFIED shared vehicles exist on the device; sync to verify
+  restored access or leave/stop sharing first. Export remains available.
+  Restore is a full dataset replacement, and restored shared rows remain
+  read-only until cloud sync verifies membership.
 - Shared artifact calculations use the local device's private tariff/settings
   values (`priceHistory`/`settings` are deliberately not shared), so two members
   can see different costs for the same shared entries unless they maintain

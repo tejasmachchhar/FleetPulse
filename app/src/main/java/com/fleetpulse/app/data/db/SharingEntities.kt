@@ -25,6 +25,13 @@ object SharedMembershipStatus {
     const val ACTIVE = "ACTIVE"
     const val REVOKED = "REVOKED"
     const val STOPPED = "STOPPED"
+
+    /**
+     * A local-only placeholder created when a backup restore brings in shared
+     * rows without local membership metadata. It keeps restored history visible
+     * read-only until the next shared sync verifies the account's real access.
+     */
+    const val UNVERIFIED = "UNVERIFIED"
 }
 
 object SharedInvitationStatus {
@@ -177,4 +184,7 @@ interface SharedSyncCursorDao {
 
     @Query("DELETE FROM shared_sync_cursors WHERE vehicleSyncId = :vehicleSyncId")
     suspend fun deleteForVehicle(vehicleSyncId: String)
+
+    @Query("DELETE FROM shared_sync_cursors")
+    suspend fun deleteAll()
 }

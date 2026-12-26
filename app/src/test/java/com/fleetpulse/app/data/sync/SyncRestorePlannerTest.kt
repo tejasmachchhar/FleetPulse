@@ -1,5 +1,7 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.SyncStates
@@ -20,6 +22,7 @@ class SyncRestorePlannerTest {
         deleted: Boolean = false,
         remoteRevision: Long = 3L,
         base: String? = "{\"a\":1}",
+        sharedVehicleId: String? = null,
     ) = SyncRecord(
         syncId = syncId,
         entityType = entityType,
@@ -35,6 +38,7 @@ class SyncRestorePlannerTest {
         remoteRevision = remoteRevision,
         basePayloadJson = base,
         payloadHash = "hash",
+        sharedVehicleId = sharedVehicleId,
     )
 
     @Test
@@ -161,6 +165,81 @@ class SyncRestorePlannerTest {
         ).restored.single()
         assertEquals("uid-a", restored.ownerUid)
         assertEquals(SyncStates.PENDING, restored.syncState)
+    }
+
+    @Test
+    fun `legacy v8 shared rows restore with a read-only unverified membership for their owner`() {
+        val sharedId = "shared-vehicle-1"
+        val supplied = listOf(
+            record("private-v", SyncEntityTypes.VEHICLE, "VhPrivate", remoteRevision = 4L),
+            record(
+                sharedId,
+                SyncEntityTypes.VEHICLE,
+                "VhShared",
+                sharedVehicleId = sharedId,
+                remoteRevision = 5L,
+                base = "{\"name\":\"Shared bike\"}",
+            ),
+            record(
+                "shared-usage-1",
+                SyncEntityTypes.USAGE,
+                "U1",
+                sharedVehicleId = sharedId,
+                remoteRevision = 2L,
+            ),
+        )
+        val keys = setOf(
+            SyncEntityTypes.VEHICLE to "VhPrivate",
+            SyncEntityTypes.VEHICLE to "VhShared",
+            SyncEntityTypes.USAGE to "U1",
+        )
+
+        val plan = SyncRestorePlanner.plan(
+            oldMetadata = emptyList(),
+            restoredKeys = keys,
+            suppliedRecords = supplied,
+            activeOwnerUid = null, // restored while signed out (guest)
+            now = 500L,
+        )
+
+        assertEquals(3, plan.restored.size)
+        val sharedVehicle = plan.restored.single { it.syncId == sharedId }
+        assertEquals(sharedId, sharedVehicle.sharedVehicleId)
+        assertEquals(5L, sharedVehicle.remoteRevision)
+        assertEquals("{\"name\":\"Shared bike\"}", sharedVehicle.basePayloadJson)
+        assertEquals(SyncStates.PENDING, sharedVehicle.syncState)
+        val sharedUsage = plan.restored.single { it.syncId == "shared-usage-1" }
+        assertEquals(sharedId, sharedUsage.sharedVehicleId)
+
+        val membership = plan.unverifiedSharedMemberships.single()
+        assertEquals(sharedId, membership.vehicleSyncId)
+        assertEquals("uid-a", membership.memberUid)
+        assertEquals(SharedRoles.VIEWER, membership.role)
+        assertEquals(SharedMembershipStatus.UNVERIFIED, membership.status)
+        assertFalse(membership.sharingActive)
+
+        // Both vehicles become visible to the owning account after sign-in;
+        // the shared row stays isolated from any other account's membership set.
+        val visibility = plan.restored.associateBy { it.syncId }
+        val visibleSharedIds = setOf(sharedId)
+        assertTrue(SyncVisibility.isVisible("uid-a", visibility[sharedId], visibleSharedIds))
+        assertTrue(SyncVisibility.isVisible("uid-a", visibility["private-v"], visibleSharedIds))
+        assertFalse(SyncVisibility.isVisible("uid-b", visibility[sharedId], emptySet()))
+        assertTrue(plan.unverifiedSharedMemberships.none { it.memberUid == "uid-b" })
+    }
+
+    @Test
+    fun `restored non-shared rows do not create sharing placeholders`() {
+        val plan = SyncRestorePlanner.plan(
+            oldMetadata = emptyList(),
+            restoredKeys = setOf(SyncEntityTypes.VEHICLE to "Vh1"),
+            suppliedRecords = listOf(record("veh-1", SyncEntityTypes.VEHICLE, "Vh1")),
+            activeOwnerUid = "uid-a",
+            now = 10L,
+        )
+
+        assertTrue(plan.unverifiedSharedMemberships.isEmpty())
+        assertNull(plan.restored.single().sharedVehicleId)
     }
 
     @Test

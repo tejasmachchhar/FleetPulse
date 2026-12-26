@@ -146,7 +146,7 @@ class FirestoreSyncGateway(
 
     override suspend fun countDocuments(uid: String): Int = cloudCall {
         var total = 0L
-        for (type in SyncEntityTypes.ALL) {
+        for (type in SyncEntityTypes.USER_COLLECTIONS) {
             total += collection(uid, type)
                 .whereEqualTo("deleted", false)
                 .count()

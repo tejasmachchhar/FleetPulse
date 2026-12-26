@@ -1,5 +1,8 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.SharedMembershipStatus
+import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.SharedVehicleEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncRecord
 import com.fleetpulse.app.data.db.SyncStates
@@ -8,6 +11,13 @@ import java.util.UUID
 data class SyncRestorePlan(
     val tombstones: List<SyncRecord>,
     val restored: List<SyncRecord>,
+    /**
+     * Read-only membership placeholders for restored shared-vehicle rows whose
+     * backup carried no sharing metadata (all v8 backups). They keep restored
+     * shared history visible under its owning account without granting write
+     * access; the next shared sync replaces them with verified cloud authority.
+     */
+    val unverifiedSharedMemberships: List<SharedVehicleEntity> = emptyList(),
 )
 
 /**
@@ -161,9 +171,38 @@ object SyncRestorePlanner {
                 sharedVehicleId = supplied?.sharedVehicleId,
             )
         }
+        // Shared rows keep their sharedVehicleId on restore, but backups omit
+        // the sharing metadata tables. Add a read-only UNVERIFIED membership for
+        // each restored shared vehicle/account pair so those rows stay visible
+        // under the right account and cannot be edited or uploaded until the
+        // next shared sync verifies membership from the server.
+        val sharedOwners = linkedMapOf<String, LinkedHashSet<String>>()
+        for (record in restored) {
+            val sharedId = record.sharedVehicleId ?: continue
+            val owners = sharedOwners.getOrPut(sharedId) { linkedSetOf() }
+            record.ownerUid?.takeIf { it.isNotBlank() }?.let { owners += it }
+        }
+        val unverifiedShared = sharedOwners.flatMap { (sharedId, owners) ->
+            owners.map { memberUid ->
+                SharedVehicleEntity(
+                    vehicleSyncId = sharedId,
+                    memberUid = memberUid,
+                    ownerUid = "",
+                    ownerDisplayName = "",
+                    role = SharedRoles.VIEWER,
+                    status = SharedMembershipStatus.UNVERIFIED,
+                    sharingActive = false,
+                    joinedAt = now,
+                    updatedAt = now,
+                    lastError = "Restored shared vehicle. Sync to verify access.",
+                )
+            }
+        }
+
         return SyncRestorePlan(
             tombstones = tombstones,
             restored = restored,
+            unverifiedSharedMemberships = unverifiedShared,
         )
     }
 }

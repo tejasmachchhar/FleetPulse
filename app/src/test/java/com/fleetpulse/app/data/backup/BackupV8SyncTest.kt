@@ -70,6 +70,30 @@ class BackupV8SyncTest {
     }
 
     @Test
+    fun `v8 backup round trips sharedVehicleId so restore can keep shared routing`() {
+        val json = BackupManager.buildJson(
+            BackupBuildInput(
+                vehicles = listOf(vehicle()),
+                usage = emptyList(),
+                maintenance = emptyList(),
+                prices = emptyList(),
+                calibration = emptyList(),
+                settings = SettingsEntity(),
+                syncRecords = listOf(
+                    syncRecord().copy(sharedVehicleId = "shared-vehicle-1"),
+                ),
+            ),
+        )
+
+        val parsed = BackupManager.parse(json).getOrThrow()
+        val record = parsed.syncRecords.single()
+        assertEquals("sync-1", record.syncId)
+        assertEquals("uid-a", record.ownerUid)
+        assertEquals(3L, record.remoteRevision)
+        assertEquals("shared-vehicle-1", record.sharedVehicleId)
+    }
+
+    @Test
     fun `older backups without sync metadata remain valid`() {
         val json = BackupManager.buildJson(
             BackupBuildInput(

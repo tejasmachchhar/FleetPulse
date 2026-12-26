@@ -45,6 +45,27 @@ service cloud.firestore {
       return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    // Keep payload validators inside Firestore's 1000-expression evaluation
+    // budget: each optional field reads once through get(..., null) and then
+    // delegates to a small helper. Relational comparison against 0 also
+    // rejects non-numeric values (a type mismatch is a rule error = denied),
+    // avoiding a separate int-or-float check on every optional field.
+    function nonNegativeOrNull(value) {
+      return value == null || value >= 0;
+    }
+
+    function percentOrNull(value) {
+      return value == null || (value >= 0 && value <= 100);
+    }
+
+    function stringOrNull(value) {
+      return value == null || value is string;
+    }
+
+    function dateOrEmptyOrNull(value) {
+      return value == null || value == '' || datePattern(value);
+    }
+
     function validVehiclePayload(p) {
       return p is map && p.keys().hasOnly([
           'name', 'type', 'energySource', 'category', 'subcategory',
@@ -67,30 +88,30 @@ service cloud.firestore {
         p.regNo is string && p.regNo.size() <= 40 &&
         p.purchaseDate is string && (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
         isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
-        (!('referenceRecordId' in p) || p.referenceRecordId == null || p.referenceRecordId is string) &&
-        (!('referenceDatabaseVersion' in p) || p.referenceDatabaseVersion == null || p.referenceDatabaseVersion is string) &&
-        (!('referenceRawJson' in p) || p.referenceRawJson == null || p.referenceRawJson is string) &&
-        (!('referenceOverridesJson' in p) || p.referenceOverridesJson == null || p.referenceOverridesJson is string) &&
-        (!('initialOperatingHours' in p) || p.initialOperatingHours == null || (isNum(p.initialOperatingHours) && p.initialOperatingHours >= 0)) &&
-        (!('batteryCapacity' in p) || p.batteryCapacity == null || (isNum(p.batteryCapacity) && p.batteryCapacity >= 0)) &&
-        (!('batteryRate' in p) || p.batteryRate == null || (isNum(p.batteryRate) && p.batteryRate >= 0)) &&
-        (!('batteryLifeYears' in p) || p.batteryLifeYears == null || (isNum(p.batteryLifeYears) && p.batteryLifeYears >= 0)) &&
-        (!('chargeCycles' in p) || p.chargeCycles == null || (isNum(p.chargeCycles) && p.chargeCycles >= 0)) &&
-        (!('ratedKmPerCharge' in p) || p.ratedKmPerCharge == null || (isNum(p.ratedKmPerCharge) && p.ratedKmPerCharge >= 0)) &&
-        (!('dailyKmPlan' in p) || p.dailyKmPlan == null || (isNum(p.dailyKmPlan) && p.dailyKmPlan >= 0)) &&
-        (!('acquisitionPriceInr' in p) || p.acquisitionPriceInr == null || (isNum(p.acquisitionPriceInr) && p.acquisitionPriceInr >= 0)) &&
-        (!('comparablePetrolKmL' in p) || p.comparablePetrolKmL == null || (isNum(p.comparablePetrolKmL) && p.comparablePetrolKmL >= 0)) &&
-        (!('bepHorizonMonths' in p) || p.bepHorizonMonths == null || (isNum(p.bepHorizonMonths) && p.bepHorizonMonths >= 0)) &&
-        (!('tankCapacity' in p) || p.tankCapacity == null || (isNum(p.tankCapacity) && p.tankCapacity >= 0)) &&
-        (!('tankCapacityLiters' in p) || p.tankCapacityLiters == null || (isNum(p.tankCapacityLiters) && p.tankCapacityLiters >= 0)) &&
-        (!('cargoCapacityLiters' in p) || p.cargoCapacityLiters == null || (isNum(p.cargoCapacityLiters) && p.cargoCapacityLiters >= 0)) &&
-        (!('seatingCapacity' in p) || p.seatingCapacity == null || (isNum(p.seatingCapacity) && p.seatingCapacity >= 0)) &&
-        (!('wheelCount' in p) || p.wheelCount == null || (isNum(p.wheelCount) && p.wheelCount >= 0)) &&
-        (!('axleConfiguration' in p) || p.axleConfiguration == null || p.axleConfiguration is string) &&
-        (!('powerKw' in p) || p.powerKw == null || (isNum(p.powerKw) && p.powerKw >= 0)) &&
-        (!('engineDisplacementCc' in p) || p.engineDisplacementCc == null || (isNum(p.engineDisplacementCc) && p.engineDisplacementCc >= 0)) &&
-        (!('torqueNm' in p) || p.torqueNm == null || (isNum(p.torqueNm) && p.torqueNm >= 0)) &&
-        (!('engineOilGrade' in p) || p.engineOilGrade == null || p.engineOilGrade is string) &&
+        stringOrNull(p.get('referenceRecordId', null)) &&
+        stringOrNull(p.get('referenceDatabaseVersion', null)) &&
+        stringOrNull(p.get('referenceRawJson', null)) &&
+        stringOrNull(p.get('referenceOverridesJson', null)) &&
+        nonNegativeOrNull(p.get('initialOperatingHours', null)) &&
+        nonNegativeOrNull(p.get('batteryCapacity', null)) &&
+        nonNegativeOrNull(p.get('batteryRate', null)) &&
+        nonNegativeOrNull(p.get('batteryLifeYears', null)) &&
+        nonNegativeOrNull(p.get('chargeCycles', null)) &&
+        nonNegativeOrNull(p.get('ratedKmPerCharge', null)) &&
+        nonNegativeOrNull(p.get('dailyKmPlan', null)) &&
+        nonNegativeOrNull(p.get('acquisitionPriceInr', null)) &&
+        nonNegativeOrNull(p.get('comparablePetrolKmL', null)) &&
+        nonNegativeOrNull(p.get('bepHorizonMonths', null)) &&
+        nonNegativeOrNull(p.get('tankCapacity', null)) &&
+        nonNegativeOrNull(p.get('tankCapacityLiters', null)) &&
+        nonNegativeOrNull(p.get('cargoCapacityLiters', null)) &&
+        nonNegativeOrNull(p.get('seatingCapacity', null)) &&
+        nonNegativeOrNull(p.get('wheelCount', null)) &&
+        stringOrNull(p.get('axleConfiguration', null)) &&
+        nonNegativeOrNull(p.get('powerKw', null)) &&
+        nonNegativeOrNull(p.get('engineDisplacementCc', null)) &&
+        nonNegativeOrNull(p.get('torqueNm', null)) &&
+        stringOrNull(p.get('engineOilGrade', null)) &&
         p.color is string && p.color.size() <= 32 &&
         p.notes is string && p.notes.size() <= 2000 &&
         p.archived is bool;
@@ -143,15 +164,15 @@ service cloud.firestore {
         p.fillType in [
           'Full charge', 'Partial charge', 'Full tank', 'Partial refill', 'Ride only'
         ] &&
-        (!('odometer' in p) || p.odometer == null || (isNum(p.odometer) && p.odometer >= 0)) &&
-        (!('energyAdded' in p) || p.energyAdded == null || (isNum(p.energyAdded) && p.energyAdded >= 0)) &&
-        (!('voltsBefore' in p) || p.voltsBefore == null || (isNum(p.voltsBefore) && p.voltsBefore >= 0)) &&
-        (!('voltsAfter' in p) || p.voltsAfter == null || (isNum(p.voltsAfter) && p.voltsAfter >= 0)) &&
-        (!('socBefore' in p) || p.socBefore == null || (isNum(p.socBefore) && p.socBefore >= 0 && p.socBefore <= 100)) &&
-        (!('socAfter' in p) || p.socAfter == null || (isNum(p.socAfter) && p.socAfter >= 0 && p.socAfter <= 100)) &&
-        (!('unitPrice' in p) || p.unitPrice == null || (isNum(p.unitPrice) && p.unitPrice >= 0)) &&
-        (!('distanceKm' in p) || p.distanceKm == null || (isNum(p.distanceKm) && p.distanceKm >= 0)) &&
-        (!('hoursUsed' in p) || p.hoursUsed == null || (isNum(p.hoursUsed) && p.hoursUsed >= 0)) &&
+        nonNegativeOrNull(p.get('odometer', null)) &&
+        nonNegativeOrNull(p.get('energyAdded', null)) &&
+        nonNegativeOrNull(p.get('voltsBefore', null)) &&
+        nonNegativeOrNull(p.get('voltsAfter', null)) &&
+        percentOrNull(p.get('socBefore', null)) &&
+        percentOrNull(p.get('socAfter', null)) &&
+        nonNegativeOrNull(p.get('unitPrice', null)) &&
+        nonNegativeOrNull(p.get('distanceKm', null)) &&
+        nonNegativeOrNull(p.get('hoursUsed', null)) &&
         p.remarks is string && p.remarks.size() <= 2000 &&
         p.includeInMileage is bool &&
         isNum(p.createdAt) && p.createdAt >= 0;
@@ -172,9 +193,12 @@ service cloud.firestore {
         p.category is string && p.category.size() <= 80 &&
         p.description is string && p.description.size() <= 2000 &&
         isNum(p.amount) && p.amount >= 0 &&
-        (!('nextDueDate' in p) || p.nextDueDate == null || p.nextDueDate == '' || datePattern(p.nextDueDate)) &&
-        (!('nextDueKm' in p) || p.nextDueKm == null || (isNum(p.nextDueKm) && p.nextDueKm >= 0)) &&
-        (!('parts' in p) || p.parts == null || (p.parts is string && p.parts.size() <= 10000)) &&
+        dateOrEmptyOrNull(p.get('nextDueDate', null)) &&
+        nonNegativeOrNull(p.get('nextDueKm', null)) &&
+        (
+          p.get('parts', null) == null ||
+          (p.get('parts', null) is string && p.get('parts', null).size() <= 10000)
+        ) &&
         p.remarks is string && p.remarks.size() <= 2000 &&
         isNum(p.createdAt) && p.createdAt >= 0;
     }
@@ -187,11 +211,11 @@ service cloud.firestore {
         p.keys().hasAll(['vehicleSyncId', 'category', 'source', 'updatedAt']) &&
         syncIdPattern(p.vehicleSyncId) &&
         p.category is string && p.category.size() <= 80 &&
-        (!('everyKm' in p) || p.everyKm == null || (isNum(p.everyKm) && p.everyKm >= 0)) &&
-        (!('everyDays' in p) || p.everyDays == null || (isNum(p.everyDays) && p.everyDays >= 0)) &&
-        (!('everyMonths' in p) || p.everyMonths == null || (isNum(p.everyMonths) && p.everyMonths >= 0)) &&
-        (!('baselineDate' in p) || p.baselineDate == null || p.baselineDate == '' || datePattern(p.baselineDate)) &&
-        (!('baselineOdometer' in p) || p.baselineOdometer == null || (isNum(p.baselineOdometer) && p.baselineOdometer >= 0)) &&
+        nonNegativeOrNull(p.get('everyKm', null)) &&
+        nonNegativeOrNull(p.get('everyDays', null)) &&
+        nonNegativeOrNull(p.get('everyMonths', null)) &&
+        dateOrEmptyOrNull(p.get('baselineDate', null)) &&
+        nonNegativeOrNull(p.get('baselineOdometer', null)) &&
         p.source is string && p.source.size() <= 40 &&
         isNum(p.updatedAt) && p.updatedAt >= 0;
     }
@@ -211,7 +235,7 @@ service cloud.firestore {
         syncIdPattern(p.vehicleSyncId) &&
         isNum(p.voltage) && p.voltage >= 0 &&
         isNum(p.percent) && p.percent >= 0 && p.percent <= 100 &&
-        (!('recordedAt' in p) || p.recordedAt == null || (isNum(p.recordedAt) && p.recordedAt >= 0)) &&
+        nonNegativeOrNull(p.get('recordedAt', null)) &&
         p.note is string && p.note.size() <= 500;
     }
 
@@ -242,11 +266,11 @@ service cloud.firestore {
         isNum(p.warnDays) && p.warnDays >= 0 &&
         isNum(p.warnKm) && p.warnKm >= 0 &&
         p.chartStartMonth is string && p.chartStartMonth.matches('^[0-9]{4}-[0-9]{2}$') &&
-        (!('evPlausibleMin' in p) || p.evPlausibleMin == null || (isNum(p.evPlausibleMin) && p.evPlausibleMin >= 0 && p.evPlausibleMin <= 100)) &&
-        (!('evPlausibleMax' in p) || p.evPlausibleMax == null || (isNum(p.evPlausibleMax) && p.evPlausibleMax >= 0 && p.evPlausibleMax <= 100)) &&
-        (!('petrolPlausibleMin' in p) || p.petrolPlausibleMin == null || (isNum(p.petrolPlausibleMin) && p.petrolPlausibleMin >= 0 && p.petrolPlausibleMin <= 100)) &&
-        (!('petrolPlausibleMax' in p) || p.petrolPlausibleMax == null || (isNum(p.petrolPlausibleMax) && p.petrolPlausibleMax >= 0 && p.petrolPlausibleMax <= 100)) &&
-        (!('lowEfficiencyWarningPct' in p) || p.lowEfficiencyWarningPct == null || (isNum(p.lowEfficiencyWarningPct) && p.lowEfficiencyWarningPct >= 0 && p.lowEfficiencyWarningPct <= 100)) &&
+        percentOrNull(p.get('evPlausibleMin', null)) &&
+        percentOrNull(p.get('evPlausibleMax', null)) &&
+        percentOrNull(p.get('petrolPlausibleMin', null)) &&
+        percentOrNull(p.get('petrolPlausibleMax', null)) &&
+        percentOrNull(p.get('lowEfficiencyWarningPct', null)) &&
         p.maintenanceCategories is string && p.maintenanceCategories.size() <= 4000;
     }
 
@@ -264,17 +288,15 @@ service cloud.firestore {
       );
     }
 
-    function validEnvelope(uid, collection, docId, data) {
+    function validEnvelope(uid, collection, data) {
+      // Every allowlisted envelope key is required, so hasOnly + exact size
+      // replaces a second 14-entry list check.
       return data.keys().hasOnly([
           'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
           'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
           'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
         ]) &&
-        data.keys().hasAll([
-          'ownerUid', 'entityType', 'payload', 'createdAt', 'updatedAt',
-          'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
-          'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
-        ]) &&
+        data.keys().size() == 14 &&
         data.ownerUid == uid &&
         data.entityType == collection &&
         data.payload is map &&
@@ -293,8 +315,7 @@ service cloud.firestore {
             ? (data.payload is map && data.payload.size() == 0 &&
                data.deletedAt is int && data.deletedAt >= 0)
             : (data.deletedAt == null &&
-               validPayload(collection, data.payload) &&
-               validDocId(collection, docId))
+               validPayload(collection, data.payload))
         );
     }
 
@@ -753,14 +774,14 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
         knownCollection(collection) &&
         validDocId(collection, docId) &&
-        validEnvelope(userId, collection, docId, request.resource.data) &&
+        validEnvelope(userId, collection, request.resource.data) &&
         request.resource.data.revision == 1 &&
         request.resource.data.deleted == false;
 
       allow update: if isOwner(userId) &&
         knownCollection(collection) &&
         validDocId(collection, docId) &&
-        validEnvelope(userId, collection, docId, request.resource.data) &&
+        validEnvelope(userId, collection, request.resource.data) &&
         request.resource.data.revision == resource.data.revision + 1 &&
         request.resource.data.ownerUid == resource.data.ownerUid &&
         request.resource.data.entityType == resource.data.entityType &&

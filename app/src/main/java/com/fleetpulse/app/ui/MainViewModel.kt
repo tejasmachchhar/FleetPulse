@@ -430,6 +430,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun requireVehicleLogWrite(vehicleLocalId: String): Boolean {
         val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        if (sharing.isUnverified) {
+            toast("This restored shared vehicle is read-only until cloud sync verifies access.")
+            return false
+        }
         if (sharing.isRevoked) {
             toast("Access to this shared vehicle ended. Changes on this device are read-only; export a backup before deleting.")
             return false
@@ -443,6 +447,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun requireVehicleOwnerWrite(vehicleLocalId: String, action: String): Boolean {
         val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        if (sharing.isUnverified) {
+            toast("This restored shared vehicle is read-only until cloud sync verifies access.")
+            return false
+        }
         if (sharing.isRevoked) {
             toast("Access to this shared vehicle ended. Changes on this device are read-only.")
             return false
@@ -458,6 +466,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val state = sharingState.value
         val meta = state.recordMeta["$entityType:$localId"] ?: return true
         val sharing = state.vehiclesBySyncId[meta.sharedVehicleSyncId] ?: return true
+        if (sharing.isUnverified) {
+            toast("This restored shared vehicle is read-only until cloud sync verifies access.")
+            return false
+        }
         if (sharing.isRevoked) {
             toast("Access to this shared vehicle ended. Changes on this device are read-only; export a backup before deleting.")
             return false
@@ -479,22 +491,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun canModifyReserve(id: String): Boolean = canModifyRecord(SyncEntityTypes.RESERVE, id)
     fun canEditVehicleSetup(vehicleLocalId: String): Boolean {
         val sharing = sharingForVehicle(vehicleLocalId) ?: return true
-        return !sharing.isRevoked && (!sharing.isShared || sharing.isOwner)
+        return !sharing.isRevoked && !sharing.isUnverified && (!sharing.isShared || sharing.isOwner)
     }
     fun canWriteVehicleLogs(vehicleLocalId: String): Boolean {
         val sharing = sharingForVehicle(vehicleLocalId) ?: return true
-        return !sharing.isRevoked && (!sharing.isShared || sharing.canWrite)
+        return !sharing.isRevoked && !sharing.isUnverified && (!sharing.isShared || sharing.canWrite)
     }
     fun canDeleteVehicle(vehicleLocalId: String): Boolean {
         val sharing = sharingForVehicle(vehicleLocalId) ?: return true
-        return !sharing.isShared && !sharing.isRevoked
+        return !sharing.isShared && !sharing.isRevoked && !sharing.isUnverified
     }
 
     private fun canModifyRecord(entityType: String, localId: String): Boolean {
         val state = sharingState.value
         val meta = state.recordMeta["$entityType:$localId"] ?: return true
         val sharing = state.vehiclesBySyncId[meta.sharedVehicleSyncId] ?: return true
-        if (sharing.isRevoked) return false
+        if (sharing.isRevoked || sharing.isUnverified) return false
         if (!sharing.isShared) return true
         if (!sharing.canWrite) return false
         if (sharing.isOwner) return true
@@ -872,6 +884,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("Access to this shared vehicle ended. Export a backup before deleting it.")
             return
         }
+        if (sharing?.isUnverified == true) {
+            toast("Restored shared vehicle is read-only until cloud sync verifies access.")
+            return
+        }
         viewModelScope.launch {
             if (repo.vehicleCount() <= 1) {
                 toast("At least one vehicle must remain in the fleet.")
@@ -1229,11 +1245,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmImport(payload: BackupPayload) {
         // Restoring replaces local entity/sync tables while shared metadata may
         // belong to another account on this device, so block while any account
-        // has active or revoked sharing state.
+        // has active, revoked or restored-unverified sharing state.
         if (sharingState.value.hasBlockingSharing) {
             toast(
-                "Restoring a backup isn't available while a shared vehicle is on this device. " +
-                    "Stop sharing first so shared history isn't overwritten.",
+                "Restoring a backup isn't available while a shared or restored shared vehicle is on this device. " +
+                    "Stop sharing, or sync to verify restored access, before restoring so shared history isn't overwritten.",
             )
             return
         }
@@ -1254,6 +1270,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _lastImportPreview.value = null
                 filter.value = filter.value.copy(vehicleId = "ALL")
                 toast("Backup restored: ${payload.vehicles.size} vehicles, ${payload.usage.size} usage entries.")
+                triggerSharedSync()
             }.onFailure {
                 DiagnosticsLogger.logError("BackupRestore", it)
                 toast("Restore failed: ${it.message ?: "unknown error"}")
@@ -1324,7 +1341,8 @@ private fun buildSharingState(
     // guests out of the UI even before a cloud refresh.
     val hasBlockingSharing = sharedVehicles.any {
         it.status == SharedMembershipStatus.ACTIVE ||
-            it.status == SharedMembershipStatus.REVOKED
+            it.status == SharedMembershipStatus.REVOKED ||
+            it.status == SharedMembershipStatus.UNVERIFIED
     }
     val visibleVehicles = if (currentUid == null) {
         emptyList()

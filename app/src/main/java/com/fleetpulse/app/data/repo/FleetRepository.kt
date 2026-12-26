@@ -181,7 +181,8 @@ class FleetRepository(
             val memberships = db.sharedVehicleDao().getForVehicle(sharedId)
             val blocked = memberships.any {
                 it.status == SharedMembershipStatus.ACTIVE ||
-                    (it.status == SharedMembershipStatus.REVOKED &&
+                    ((it.status == SharedMembershipStatus.REVOKED ||
+                        it.status == SharedMembershipStatus.UNVERIFIED) &&
                         (activeUid == null || it.memberUid == activeUid))
             }
             if (blocked) {
@@ -466,5 +467,15 @@ class FleetRepository(
         db.syncDao().deleteAll()
         plan.tombstones.forEach { db.syncDao().upsert(it) }
         plan.restored.forEach { db.syncDao().upsert(it) }
+
+        // The restore replaced the whole local dataset, so cached sharing
+        // mirrors from the old dataset must not leak into the restored rows.
+        // Recreate only the read-only placeholders planned for restored shared
+        // rows; verified memberships and mirrors are rebuilt by the next sync.
+        db.sharedVehicleDao().deleteAll()
+        db.sharedMemberDao().deleteAll()
+        db.sharedInvitationDao().deleteAll()
+        db.sharedSyncCursorDao().deleteAll()
+        plan.unverifiedSharedMemberships.forEach { db.sharedVehicleDao().upsert(it) }
     }
 }

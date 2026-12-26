@@ -30,6 +30,13 @@ object SyncEntityTypes {
         SETTINGS,
     )
 
+    /**
+     * Collections that represent user-owned fleet data. The fixed singleton
+     * settings document is synchronised too, but it must not be counted as a
+     * user record when deciding whether a fresh device/account conflicts.
+     */
+    val USER_COLLECTIONS: List<String> = ALL.filter { it != SETTINGS }
+
     /** Vehicles must be resolved before child records; settings has a fixed doc ID. */
     val PULL_ORDER: List<String> = listOf(
         VEHICLE,

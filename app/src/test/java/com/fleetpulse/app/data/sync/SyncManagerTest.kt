@@ -2,6 +2,7 @@ package com.fleetpulse.app.data.sync
 
 import com.fleetpulse.app.auth.AccountIdentity
 import com.fleetpulse.app.auth.AuthSessionState
+import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.SharedMembershipStatus
 import com.fleetpulse.app.data.db.SharedRoles
 import com.fleetpulse.app.data.db.SyncEntityTypes
@@ -341,6 +342,76 @@ class SyncManagerTest {
 
         assertEquals(SyncPhase.SYNCED, h.manager.state.value.phase)
         assertEquals(1, h.cloud.documentCount("uid-a", SyncEntityTypes.USAGE))
+    }
+
+    @Test
+    fun `singleton settings are synchronised but excluded from fresh-install counts`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        cloud.seed(
+            "uid-a",
+            SyncEntityTypes.SETTINGS,
+            SyncEntityTypes.SETTINGS_SYNC_ID,
+            SyncEntityMapper.canonicalJson(SyncEntityMapper.encodeSettings(SettingsEntity(warnDays = 21))),
+        )
+        val h = harness(AuthSessionState.SignedOut, cloud = cloud)
+        // A fresh guest install stores the settings singleton locally before sign-in.
+        h.store.addSettings(SettingsEntity(warnDays = 9))
+        h.auth.value = accountA
+        advanceUntilIdle()
+
+        // Neither side counts settings as a user record, so no conflict prompt appears.
+        assertEquals(SyncPhase.SYNCED, h.manager.state.value.phase)
+        assertEquals(InitialSyncSituation.NONE, h.manager.state.value.situation)
+        assertEquals(0, h.manager.state.value.localEligibleCount)
+        assertEquals(0, h.manager.state.value.cloudCount)
+        val meta = h.store.metaFor(SyncEntityTypes.SETTINGS, SyncEntityTypes.SETTINGS_LOCAL_ID)!!
+        assertEquals("uid-a", meta.ownerUid)
+        assertEquals(SyncStates.SYNCED, meta.syncState)
+        assertEquals(21, h.store.settings?.warnDays)
+    }
+
+    @Test
+    fun `fresh install with cloud records counts only user collections not settings`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        cloud.seed(
+            "uid-a",
+            SyncEntityTypes.SETTINGS,
+            SyncEntityTypes.SETTINGS_SYNC_ID,
+            SyncEntityMapper.canonicalJson(SyncEntityMapper.encodeSettings(SettingsEntity(warnDays = 21))),
+        )
+        cloud.seed(
+            "uid-a",
+            SyncEntityTypes.VEHICLE,
+            "cloud-v1",
+            SyncEntityMapper.canonicalJson(
+                SyncEntityMapper.encodeVehicle(vehicle(id = "cloud-v1", name = "Cloud One")),
+            ),
+        )
+        cloud.seed(
+            "uid-a",
+            SyncEntityTypes.VEHICLE,
+            "cloud-v2",
+            SyncEntityMapper.canonicalJson(
+                SyncEntityMapper.encodeVehicle(vehicle(id = "cloud-v2", name = "Cloud Two")),
+            ),
+        )
+        val h = harness(AuthSessionState.SignedOut, cloud = cloud)
+        h.store.addSettings(SettingsEntity(warnDays = 9))
+        h.auth.value = accountA
+        advanceUntilIdle()
+
+        assertEquals(SyncPhase.NEEDS_DECISION, h.manager.state.value.phase)
+        assertEquals(InitialSyncSituation.CLOUD_ONLY, h.manager.state.value.situation)
+        assertEquals(0, h.manager.state.value.localEligibleCount)
+        assertEquals(2, h.manager.state.value.cloudCount)
+
+        h.manager.resolveInitialChoice(InitialSyncChoice.DOWNLOAD_CLOUD)
+        advanceUntilIdle()
+
+        assertEquals(SyncPhase.SYNCED, h.manager.state.value.phase)
+        assertEquals(2, h.store.vehicles.size)
+        assertEquals(21, h.store.settings?.warnDays)
+        assertEquals(2, h.cloud.countDocuments("uid-a"))
     }
 
     @Test

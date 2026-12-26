@@ -78,7 +78,7 @@ interface CloudSyncGateway {
         sinceServerMs: Long,
     ): List<RemoteSyncDocument>
 
-    /** Total document count across the user's synchronised collections. */
+    /** Total non-deleted user document count; the singleton settings doc is excluded. */
     suspend fun countDocuments(uid: String): Int
 
     /** Deletes all documents under `/users/{uid}`; used before account deletion. */

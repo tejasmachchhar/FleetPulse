@@ -366,7 +366,10 @@ test('payload fields and values are validated per collection', async () => {
     ['vehicles', { archived: 'no' }],
     ['vehicles', { extraField: true }],
     ['vehicles', { name: '' }],
+    ['vehicles', { batteryCapacity: '3.2' }],
+    ['vehicles', { initialOperatingHours: '100' }],
     ['usageEntries', { fillType: 'Teleport' }],
+    ['usageEntries', { socBefore: '50' }],
     ['usageEntries', { date: '10-01-2026' }],
     ['usageEntries', { includeInMileage: 'yes' }],
     ['usageEntries', { vehicleSyncId: 'bad id' }],
@@ -377,11 +380,14 @@ test('payload fields and values are validated per collection', async () => {
     ['maintenanceSchedules', { everyKm: 'often' }],
     ['maintenanceSchedules', { baselineDate: '2026-13/01' }],
     ['maintenanceSchedules', { baselineOdometer: -1 }],
+    ['maintenanceSchedules', { baselineOdometer: '100' }],
     ['usageEntries', { socAfter: 101 }],
+    ['usageEntries', { socAfter: '100' }],
     ['maintenanceEntries', { nextDueDate: '01/02/2026' }],
     ['maintenanceEntries', { parts: 42 }],
     ['calibrationPoints', { recordedAt: -1 }],
     ['settings', { evPlausibleMin: -1 }],
+    ['settings', { evPlausibleMin: '10' }],
     ['settings', { lowEfficiencyWarningPct: 101 }],
     ['priceHistory', { price: -1 }],
     ['priceHistory', { effectiveFrom: '2026/01/01' }],
@@ -427,6 +433,103 @@ test('payload fields and values are validated per collection', async () => {
       ),
     );
   }
+});
+
+test('full vehicle payloads with optional specs fit the rules expression budget on create and archive update', async () => {
+  const alice = testEnv.authenticatedContext('alice');
+  const ref = documentRef(alice, 'alice', 'vehicles');
+  const fullPayload = {
+    name: 'Street Bike',
+    type: 'Motorcycle',
+    energySource: 'Petrol',
+    category: 'two_wheeler',
+    subcategory: 'motorcycle',
+    trackingBasis: 'distance_km',
+    referenceRecordId: 'ref-1',
+    referenceDatabaseVersion: '2026.1',
+    referenceRawJson: '{"source":"buyer-guide"}',
+    referenceOverridesJson: '{"powerKw":11.5}',
+    regNo: 'KA01AB1234',
+    purchaseDate: '2025-01-01',
+    initialOdometer: 1000,
+    initialOperatingHours: null,
+    batteryCapacity: 3.2,
+    batteryRate: 0.65,
+    batteryLifeYears: 8,
+    chargeCycles: 900,
+    ratedKmPerCharge: 110,
+    dailyKmPlan: 35,
+    acquisitionPriceInr: 145000,
+    comparablePetrolKmL: 45,
+    bepHorizonMonths: 48,
+    tankCapacity: 13,
+    tankCapacityLiters: 13,
+    cargoCapacityLiters: 40,
+    seatingCapacity: 2,
+    wheelCount: 2,
+    axleConfiguration: null,
+    powerKw: 11.5,
+    engineDisplacementCc: 149.0,
+    torqueNm: 14.0,
+    engineOilGrade: '10W-30',
+    color: '#2563EB',
+    notes: 'All optional specs present',
+    archived: false,
+  };
+
+  await assertSucceeds(
+    ref.set(validEnvelope('alice', 'vehicles', { payload: fullPayload })),
+  );
+  await assertSucceeds(
+    ref.set(validEnvelope('alice', 'vehicles', {
+      revision: 2,
+      updatedAt: 2000,
+      payload: { ...fullPayload, archived: true },
+    })),
+  );
+  await assertSucceeds(
+    ref.set(validEnvelope('alice', 'vehicles', {
+      revision: 3,
+      updatedAt: 3000,
+      payload: { ...fullPayload, archived: false },
+    })),
+  );
+
+  // Nullable optional fields may be omitted entirely as well.
+  const minimal = payloadFor('vehicles');
+  await assertSucceeds(
+    documentRef(alice, 'alice', 'vehicles', 'minimal').set(
+      validEnvelope('alice', 'vehicles', { payload: minimal }),
+    ),
+  );
+  await assertSucceeds(
+    documentRef(alice, 'alice', 'vehicles', 'minimal').set(
+      validEnvelope('alice', 'vehicles', {
+        revision: 2,
+        updatedAt: 2000,
+        payload: { ...minimal, archived: true },
+      }),
+    ),
+  );
+
+  // The shared canonical root accepts the same full vehicle payload and
+  // archive update through the owner-only update rule.
+  const sharedId = 'veh-shared-budget';
+  const sharedRef = sharedVehicleRef(alice, sharedId);
+  const sharedBatch = alice.firestore().batch();
+  sharedBatch.set(sharedRef, sharedRootDoc('alice', { payload: fullPayload }));
+  sharedBatch.set(
+    sharedMemberRef(alice, sharedId, 'alice'),
+    sharedMemberDoc(sharedId, 'alice', 'owner', { joinedAt: 1000, updatedAt: 1000 }),
+  );
+  await assertSucceeds(sharedBatch.commit());
+  await assertSucceeds(
+    sharedRef.set(sharedRootDoc('alice', {
+      revision: 2,
+      updatedAt: 2000,
+      payload: { ...fullPayload, archived: true },
+    })),
+  );
 });
 
 test('updates require revision + 1 and immutable ownership/creation fields', async () => {

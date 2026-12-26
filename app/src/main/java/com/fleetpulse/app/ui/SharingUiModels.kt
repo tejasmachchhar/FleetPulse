@@ -29,6 +29,7 @@ data class VehicleSharingUi(
     val isViewer: Boolean get() = isShared && role == SharedRoles.VIEWER
     val isRevoked: Boolean get() = status == SharedMembershipStatus.REVOKED
     val isStopped: Boolean get() = status == SharedMembershipStatus.STOPPED
+    val isUnverified: Boolean get() = status == SharedMembershipStatus.UNVERIFIED
     val hasUnsyncedChanges: Boolean get() = pendingCount + failedCount > 0
     val ownerLabel: String get() = ownerDisplayName.trim().ifBlank { "Vehicle owner" }
     val pendingInvitations: List<SharedInvitationEntity>
@@ -55,6 +56,9 @@ data class SharingUiState(
     val usageAttribution: Map<String, RecordAttribution> = emptyMap(),
     val maintenanceAttribution: Map<String, RecordAttribution> = emptyMap(),
     val recordMeta: Map<String, SharedRecordMeta> = emptyMap(),
-    /** True when any account row on this device is actively shared or revoked. */
+    /**
+     * True when any account row on this device is actively shared, revoked, or a
+     * restored [SharedMembershipStatus.UNVERIFIED] placeholder awaiting sync.
+     */
     val hasBlockingSharing: Boolean = false,
 )

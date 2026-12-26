@@ -485,7 +485,8 @@ class InMemorySyncStore : SyncLocalStore {
 
     override suspend fun countEligibleLocal(uid: String): Int =
         allRecords().count {
-            it.sharedVehicleId == null && !it.deleted && it.payloadJson != null &&
+            it.entityType != SyncEntityTypes.SETTINGS &&
+                it.sharedVehicleId == null && !it.deleted && it.payloadJson != null &&
                 (it.ownerUid == null || it.ownerUid == uid)
         }
 
@@ -1436,7 +1437,7 @@ class InMemoryCloudGateway : CloudSyncGateway {
 
     override suspend fun countDocuments(uid: String): Int {
         var total = 0
-        for (type in SyncEntityTypes.ALL) {
+        for (type in SyncEntityTypes.USER_COLLECTIONS) {
             total += documents(uid, type).size
         }
         return total

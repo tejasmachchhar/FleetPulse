@@ -235,7 +235,9 @@ fun VehiclesScreen(
             existing = target,
             suggestedId = remember { nextId() },
             canDelete = vehicles.size > 1 &&
-                (targetSharing == null || (!targetSharing.isShared && !targetSharing.isRevoked)),
+                (targetSharing == null ||
+                    (!targetSharing.isShared && !targetSharing.isRevoked &&
+                        !targetSharing.isUnverified)),
             onDismiss = {
                 editing = null
             },
@@ -286,6 +288,7 @@ fun VehiclesScreen(
 
     deleteTarget?.let { v ->
         val endedSharing = sharing.vehicles[v.id]?.isRevoked == true
+        val unverifiedSharing = sharing.vehicles[v.id]?.isUnverified == true
         ConfirmDialog(
             title = "Delete ${v.name} permanently?",
             message = if (endedSharing) {
@@ -293,6 +296,10 @@ fun VehiclesScreen(
                     "not uploaded will be lost permanently. Export a backup from Data management " +
                     "first if you need them. Deleting also removes this vehicle's local usage, " +
                     "service and calibration history."
+            } else if (unverifiedSharing) {
+                "This restored shared vehicle hasn't been verified by cloud sync yet. " +
+                    "Export a backup from More → Data management before deleting anything. " +
+                    "Deleting also removes this vehicle's local history."
             } else {
                 "This deletes the vehicle AND its ${evaluation.evaluatedUsage.count { it.entry.vehicleId == v.id }} usage entries, " +
                     "${evaluation.evaluatedMaintenance.count { it.entry.vehicleId == v.id }} service records and calibration points. " +
@@ -437,6 +444,12 @@ private fun VehicleCard(
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = FleetBlue,
+                        )
+                    } else if (sharing != null && sharing.isUnverified) {
+                        Text(
+                            "Restored shared vehicle · sync to verify access (read-only)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FleetAmber,
                         )
                     } else if (sharing != null && sharing.isRevoked) {
                         Text(

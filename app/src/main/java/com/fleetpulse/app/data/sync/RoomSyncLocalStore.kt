@@ -66,7 +66,8 @@ class RoomSyncLocalStore(
 
     override suspend fun countEligibleLocal(uid: String): Int =
         allRecords().count { record ->
-            record.sharedVehicleId == null && !record.deleted && record.payloadJson != null &&
+            record.entityType != SyncEntityTypes.SETTINGS &&
+                record.sharedVehicleId == null && !record.deleted && record.payloadJson != null &&
                 (record.ownerUid == null || record.ownerUid == uid)
         }
 

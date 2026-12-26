@@ -392,28 +392,48 @@ newer cloud revision.
   exported. The reader still accepts v1–v8 and legacy v4 web-state; missing
   `syncRecords` is valid and yields empty metadata.
 - Duplicate or malformed sync metadata in a backup is ignored safely.
-- Restore (`FleetRepository.restoreAll` + `SyncRestorePlanner`) runs in one
-  Room transaction:
-  - Restored rows keep their supplied stable `syncId` and conflict base when
-    present; otherwise generate a new UUID (or fixed `settings`), with the
-    active account as owner when signed in, and mark `PENDING` for that owner.
+- Restore (`FleetRepository.restoreAll` + `SyncRestorePlanner`) is a **full
+  dataset replacement** in one Room transaction, not a merge: vehicles, usage,
+  maintenance, prices, calibration, reserve events, schedules, settings, sync
+  metadata and sharing mirrors not present in the backup are removed.
+  - Restored rows keep their supplied stable `syncId`, optional
+    `sharedVehicleId`, and conflict base when present; otherwise generate a new
+    UUID (or fixed `settings`), with the active account as owner when signed
+    in, and mark `PENDING` for that owner.
   - Rows dropped by the restore that belonged to an account become tombstones
     (local ID changed to `old#deleted#syncId`) so their cloud copies are
     removed by that owner's next sync. Guest rows are dropped without
-    tombstones.
+    tombstones. Existing non-backup vehicles/usage therefore disappear by
+    design; export a fresh backup first (the import UI states that restore
+    replaces current data).
   - `settings` keeps fixed ID `settings` and is never tombstoned; an existing
     settings row's cloud base/revision is carried when restored without metadata.
   - Supplied metadata owned by another account stays owned by that account and
     is never queued for upload by the currently active account.
   - Supplied sync IDs are reserved against tombstones to avoid deleting a
     document the restore is keeping.
-  - Release 3: restore is blocked locally while any active or revoked shared
-    vehicle exists on the device, because restore replaces shared mirror rows
-    and sync metadata. Stop sharing/export first; see [SHARING.md](SHARING.md).
-- After restoring a backup on a signed-in device, sync reconciles restored
-  records idempotently with cloud revisions; conflicts follow the policies in
-  Section 5. Backups exported while Account B is signed in exclude Account A's
-  hidden records and metadata (except the shared settings row).
+  - Release 3: sharing mirror tables are not exported. Restore clears all four
+    sharing mirror tables transactionally and recreates a read-only
+    `SharedMembershipStatus.UNVERIFIED` membership (`SharedRoles.VIEWER`,
+    `sharingActive = false`) for every restored shared row/account pair (or
+    keeps the restored row unowned in guest mode for adoption on next account
+    sync). Restored shared history stays visible read-only until cloud sync
+    verifies the real membership.
+  - Release 3 guard: restore is blocked locally while **any** account on the
+    device has an ACTIVE, REVOKED, or restored-UNVERIFIED shared vehicle,
+    because restore would replace shared mirror rows, overwrite shared history,
+    or create tombstones for rows whose access is still pending verification.
+    The guard message tells the user to stop sharing or sync to verify restored
+    access before restoring; see [SHARING.md](SHARING.md).
+- After restoring a backup on a signed-in device, `MainViewModel` triggers a
+  shared sync. `SyncEngine` adopts restored/unowned shared rows on both
+  initial and incremental sync (including pure cloud download), then
+  `syncShared` reconciles each `UNVERIFIED` placeholder: a live membership
+  updates it to the server role/status; a missing membership marks it REVOKED
+  and fails pending shared rows with local data preserved for review/export.
+  Personal records reconcile idempotently with cloud revisions; conflicts
+  follow Section 5. Backups exported while Account B is signed in exclude
+  Account A's hidden records and metadata (except the shared settings row).
 
 ### Retention/recovery summary
 
@@ -460,19 +480,29 @@ data is removed immediately. Export a JSON backup before destructive operations.
   [SHARING.md](SHARING.md) §7 for the complete shared rule model.
 
 Rules are tested against the local Firestore emulator by
-[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (**24
-tests**: 11 Release 2 personal-sync tests — static rule audit, unauthenticated
+[`firestore-tests/rules.test.js`](../firestore-tests/rules.test.js) (**25
+tests**: 12 Release 2 personal-sync tests — static rule audit, unauthenticated
 denial, cross-account denial, unknown paths/IDs, valid document acceptance per
-collection, envelope/payload validation, revision/immutability updates,
-tombstones/settings exception, and owner hard delete — plus 13 Release 3 shared
-tests covering membership, owner share transaction reads, invitation acceptance
-reads, invitations, roles, cross-vehicle denial, atomic transfer, stop sharing,
-audit log, and collection-group privacy). See
+collection, envelope/payload validation including full vehicle payload
+create/archive updates under the expression budget and type-validation denials,
+revision/immutability updates, tombstones/settings exception, and owner hard
+delete — plus 13 Release 3 shared tests covering membership, owner share
+transaction reads, invitation acceptance reads, invitations, roles,
+cross-vehicle denial, atomic transfer, stop sharing, audit log, and
+collection-group privacy). See
 [`firestore-tests/README.md`](../firestore-tests/README.md) for the exact
 commands. The suite does not require credentials or `google-services.json`; it
-proves the rules file. The rules and indexes were also deployed to the
-configured test project `fleetpulse-b9735` on 2026-12-24 and the deployed
-ruleset was verified byte-identical to local `firestore.rules` (40,825 bytes).
+proves the rules file.
+
+The vehicle payload validator was refactored into small helpers using
+`p.get(field, null)` and an exact `size() == 14` envelope check so full-payload
+creates and archive updates (personal and shared roots) stay under Firestore's
+1,000-expression evaluation limit. The updated rules and indexes were deployed
+to `fleetpulse-b9735` on 2026-12-24 and the rules were redeployed on
+2026-12-26; the deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`,
+38,655 bytes, SHA-256
+`aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`) was
+verified byte-identical to local `firestore.rules`.
 
 Personal-path rule notes: `/users/{uid}/{collection}/{docId}` reads are split
 into `get` (validates the safe document ID) and `list`/count (validates the
@@ -506,9 +536,11 @@ Release 3 and same-device multi-account safety:
   so existing shared memberships/roots/history are pulled before the account is
   marked ready (the UI shows waiting if pending rows remain).
 - **Restore/delete guards across accounts:** backup restore is blocked while any
-  account on the device has an ACTIVE or REVOKED shared membership; shared or
-  revoked vehicle deletion is blocked for active memberships and the active
-  account's revoked membership.
+  account on the device has an ACTIVE, REVOKED, or restored UNVERIFIED shared
+  membership; shared or revoked vehicle deletion is blocked for active
+  memberships and the active account's revoked membership. Restored shared
+  rows are adopted read-only on sync and reconciled against real membership
+  (see Section 7).
 
 ## 9. Schema migration (Room v8 → v11)
 
@@ -573,18 +605,22 @@ Design keeps Firestore reads/writes incremental and bounded:
   `SyncEngineTest` (14: guest upload, cloud download, merge/duplicates, offline
   create/retry, lost-response idempotency, multi-device, log conflict copy,
   delete-vs-edit, local delete wins, structural merge, clock skew, interruption,
-  account isolation, orphan child deferral), `SyncManagerTest` (9: initial
-  decisions including empty-account first-sync shared membership discovery,
-  sign-out, switching, deletion detach, disable, failure/retry, pending count),
-  `SyncRestorePlannerTest` (6), `SyncEntityMapperTest` (5),
-  `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (3).
-- Release 3 sharing adds `SharingTest` (23 JVM tests with cloud/local doubles,
-  including same-device multi-account role/visibility/isolation); see
-  [SHARING.md](SHARING.md) §10.
-- Rules: 24 emulator tests in `firestore-tests/rules.test.js` (11 Release 2 +
+  account isolation, orphan child deferral), `SyncManagerTest` (11: initial
+  decisions including empty-account first-sync shared membership discovery and
+  settings excluded from fresh-install local/cloud counts, sign-out, switching,
+  deletion detach, disable, failure/retry, pending count),
+  `SyncRestorePlannerTest` (8: legacy shared restore placeholders, visibility,
+  account isolation), `SyncEntityMapperTest` (5), `SyncVisibilityTest` (2), and
+  backup tests `BackupV8SyncTest` (4: includes `sharedVehicleId` round-trip).
+- Release 3 sharing adds `SharingTest` (27 JVM tests with cloud/local doubles,
+  including same-device multi-account role/visibility/isolation, restored
+  shared rows without cloud access reconciling to revoked, active-membership
+  reconciliation, guest/cloud-download adoption, and pure cloud download
+  without membership); see [SHARING.md](SHARING.md) §10.
+- Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **408 JVM tests
-  / 43 files** and lint 0 errors (2026-12-24).
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **417 JVM tests
+  / 43 files** and lint 0 errors (2026-12-26 post-v5.7.1 fixes; 408 at v5.7.1 release).
 - Instrumented: `MigrationTest` (6 tests) requires a connected device/emulator
   and is not part of `scripts/verify.sh` or CI; latest run **6/6 on
   `emulator-5554`** (2026-12-24) including v10→v11.

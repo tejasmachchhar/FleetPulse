@@ -1,10 +1,11 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-25 against `v5.7.1` (same app source/features as `v5.7.0`: Release 3
-multi-user vehicle sharing, Release 2 personal cloud sync, Release 1 optional
-account/Firebase foundation, and Chunks 3–5). If code moves,
-update this file (see [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
+2026-12-26 against the post-v5.7.1 working tree (`v5.7.1` features plus the
+unreleased sync/sharing/restore fixes: Release 3 multi-user vehicle sharing,
+Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
+and Chunks 3–5). If code moves, update this file (see
+[development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
 
@@ -122,7 +123,7 @@ Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.k
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
 `ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
-`FleetDatabase` version = **9**; migrations `MIGRATION_1_2`…`MIGRATION_8_9`
+`FleetDatabase` version = **11**; migrations `MIGRATION_1_2`…`MIGRATION_10_11`
 registered in `FleetPulseApp`. Column-level detail:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
@@ -162,7 +163,9 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
   `maintenanceCsv`. Null semantics are a contract — see decision D-004 in
   [development/DECISION_LOG.md](development/DECISION_LOG.md).
 - `data/sync/SyncRestorePlanner.kt`: pure restore planning for stable sync IDs,
-  ownership, tombstones for dropped owned rows, and fixed `settings` handling.
+  ownership, `sharedVehicleId`, tombstones for dropped owned rows, fixed
+  `settings` handling, and read-only `UNVERIFIED` membership placeholders for
+  restored shared rows (account-isolated; mirrors are cleared transactionally).
 - `data/sync/SharingManager.kt` / `SharingStore.kt` / `SharingModels.kt`:
   owner share-existing-vehicle migration, invitation link/code creation/preview/
   accept/revoke, member role changes/removal, atomic ownership transfer, stop
@@ -185,11 +188,11 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
 | `data/backup/BackupManagerTest.kt` | 20 | round-trip, legacy import, null semantics, rejection |
 | `data/backup/BackupV7Test.kt` | 6 | v7 parts + schedules round-trip, legacy array fallback, validation |
-| `data/backup/BackupV8SyncTest.kt` | 3 | v8 sync metadata round-trip, filtering, legacy v7 compatibility |
+| `data/backup/BackupV8SyncTest.kt` | 4 | v8 sync metadata round-trip, filtering, legacy v7 compatibility, `sharedVehicleId` round-trip |
 | `data/sync/SyncEngineTest.kt` | 14 | first guest upload, cloud download, merge/duplicate adoption, offline/retry/idempotency, multi-device, conflicts, tombstones, clock skew, interruption, isolation, orphan deferral |
 | `data/sync/SyncEntityMapperTest.kt` | 5 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics |
-| `data/sync/SyncManagerTest.kt` | 9 | initial decisions incl. empty-account first-sync shared discovery, sign-out/switch, deleted-account detach, enable/disable, failure/retry, pending count |
-| `data/sync/SyncRestorePlannerTest.kt` | 6 | restore ID preservation, dropped-row tombstones, fixed settings, ownership isolation |
+| `data/sync/SyncManagerTest.kt` | 11 | initial decisions incl. empty-account first-sync shared discovery and settings excluded from local/cloud counts, sign-out/switch, deleted-account detach, enable/disable, failure/retry, pending count, restored shared reconciliation |
+| `data/sync/SyncRestorePlannerTest.kt` | 8 | restore ID preservation, dropped-row tombstones, fixed settings, ownership isolation, legacy restored shared UNVERIFIED placeholders/visibility/account isolation |
 | `data/sync/SyncVisibilityTest.kt` | 2 | signed-in visibility filter and guest/full-dataset behavior |
 | `data/db/MaintenanceCategoryTest.kt` | 4 | Oil Change default, legacy backfill, custom order, dedupe |
 | `domain/ServiceScheduleTest.kt` | 10 | km/months/days/hours plans, overrides, missing interval/baseline, unknown unit |
@@ -224,15 +227,15 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
-| `data/sync/SharingTest.kt` | 23 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation |
-| **Total** | **408** | 43 files (2026-12-24; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| `data/sync/SharingTest.kt` | 27 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling |
+| **Total** | **417** | 43 files (2026-12-26 post-v5.7.1 fixes; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
 (6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 passed on `emulator-5554` on 2026-12-24). It requires a connected
 device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 Firestore rules tests live separately in `firestore-tests/` and run against the
-local Firestore emulator (24 tests; see `firestore-tests/README.md`). Rules/indexes were deployed to the configured local test project `fleetpulse-b9735` and the deployed ruleset verified byte-identical.
+local Firestore emulator (25 tests; see `firestore-tests/README.md`). Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the current deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) was verified byte-identical to local `firestore.rules` on 2026-12-26.
 
 ## 8. Build & verification command reference
 
@@ -277,7 +280,7 @@ npm test   # firebase emulators:exec --only firestore ...
 | `domain/CalcEngine.kt` | Single point of truth for every number; changes must keep the reference values in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) green |
 | `data/backup/BackupManager.kt` | Null semantics (D-004) and legacy import compatibility; every new field needs build+parse+tests |
 | `data/db/FleetDatabase.kt` migrations | Never edit a shipped migration; fix forward (D-005) |
-| `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation and all optional-account actions live here |
+| `ui/MainViewModel.kt` | Highest-collision file; full-dataset validation, restore guard (blocks ACTIVE/REVOKED/UNVERIFIED sharing across accounts), post-restore shared sync trigger, and all optional-account actions live here |
 | `auth/FirebaseAuthRepository.kt` | Auth orchestration: mutex serialization, session reuse, token handoff, reauth-before-delete, cloud-cleanup-before-user-delete; local rows preserved; deleted UID's sync metadata detached by `SyncManager` |
 | `auth/FirebaseAuthGateway.kt` / `CredentialManagerGoogleIdTokenProvider.kt` | Native Firebase/Credential Manager boundary; never log tokens or raw exception text |
 | `data/cloud/CloudDataCleaner.kt` / `FirestoreCloudDataCleaner.kt` | Account-deletion cleanup boundary; `NoCloudDataCleaner` is used when unconfigured, real cleaner deletes all `/users/{uid}` docs in 400-doc batches before Firebase user deletion |
@@ -286,7 +289,7 @@ npm test   # firebase emulators:exec --only firestore ...
 | `data/sync/SyncVisibility.kt` | Hides another signed-in account's owned local rows from flows/snapshots/backups; not encryption |
 | `data/sync/RoomSyncLocalStore.kt` / `SyncWriteHook.kt` | Pending metadata in local write transactions; remote materialization; tombstone handling |
 | `data/sync/SyncWorker.kt` / `SyncScheduler` | Durable network-constrained WorkManager sync and retry/backoff |
-| `firestore.rules` / `firestore-tests/rules.test.js` | Strict production rules (personal sync + shared vehicles/members/invitations/audit) + 24 local emulator tests |
+| `firestore.rules` / `firestore-tests/rules.test.js` | Strict production rules (personal sync + shared vehicles/members/invitations/audit) + 25 local emulator tests; full-payload validators use helpers/`get(...,null)`/exact envelope size to stay under the 1,000-expression budget |
 | `firestore.rules` | Owner-only `/users/{userId}/{collection}/{docId}`, strict envelope/payload validation, default deny; never weaken to public/test writes |
 | `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |

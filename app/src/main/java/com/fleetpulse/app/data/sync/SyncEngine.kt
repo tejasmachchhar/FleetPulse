@@ -45,6 +45,7 @@ class SyncEngine(
         // Local guest rows created while signed out belong to this device; once
         // this account's initial decision is complete, uploading them is the
         // normal ongoing sync. Rows owned by a different account are excluded.
+        sharingStore?.let { adoptUnownedSharedRows(uid, it) }
         val timestamp = now()
         for (record in store.unownedLocalRecords()) {
             store.saveMetadata(
@@ -74,6 +75,9 @@ class SyncEngine(
      */
     suspend fun initialSync(uid: String, choice: InitialSyncChoice): SyncRunResult {
         val counters = Counters()
+        // Restored/unowned shared rows need a read-only membership placeholder
+        // for visibility under every first-sync choice, including pure download.
+        sharingStore?.let { adoptUnownedSharedRows(uid, it) }
         val remoteByType = LinkedHashMap<String, List<RemoteSyncDocument>>()
         for (type in PULL_ORDER) {
             remoteByType[type] = gateway.fetchAll(uid, type)
@@ -580,6 +584,50 @@ class SyncEngine(
         }
     }
 
+    /**
+     * Read-only adoption for shared rows restored while signed out (guest) so
+     * their metadata has no owner. The first account that signs in can review
+     * them read-only; the shared sync immediately after either verifies the
+     * membership from Firestore or downgrades them to REVOKED locally.
+     */
+    private suspend fun adoptUnownedSharedRows(uid: String, sharing: SharingStore) {
+        val orphans = store.allRecords().filter {
+            it.ownerUid == null && it.sharedVehicleId != null && !it.deleted
+        }
+        if (orphans.isEmpty()) return
+        val timestamp = now()
+        for (record in orphans) {
+            val sharedId = record.sharedVehicleId ?: continue
+            if (sharing.sharedVehicle(sharedId, uid) == null) {
+                sharing.saveSharedVehicle(
+                    SharedVehicleEntity(
+                        vehicleSyncId = sharedId,
+                        memberUid = uid,
+                        ownerUid = "",
+                        ownerDisplayName = "",
+                        role = SharedRoles.VIEWER,
+                        status = SharedMembershipStatus.UNVERIFIED,
+                        sharingActive = false,
+                        joinedAt = timestamp,
+                        updatedAt = timestamp,
+                        lastError = "Restored shared vehicle. Sync to verify access.",
+                    ),
+                )
+            }
+            store.saveMetadata(
+                record.copy(
+                    ownerUid = uid,
+                    syncState = SyncStates.PENDING,
+                    createdAt = record.createdAt.takeIf { it > 0L } ?: timestamp,
+                    updatedAt = record.updatedAt.takeIf { it > 0L } ?: timestamp,
+                    createdBy = record.createdBy ?: uid,
+                    lastModifiedBy = uid,
+                    lastError = null,
+                ).toSyncRecord(),
+            )
+        }
+    }
+
     // Shared vehicle sync --------------------------------------------------
 
     /**
@@ -726,13 +774,46 @@ class SyncEngine(
                 }
             }
         }
-        // Locally known active memberships no longer present on the server.
+        // Locally known active or restored-unverified memberships no longer
+        // present on the server must not stay writable or invisible.
         for (sv in sharing.sharedVehiclesFor(uid)) {
-            if (sv.status == SharedMembershipStatus.ACTIVE && sv.vehicleSyncId !in activeIds) {
+            if ((sv.status == SharedMembershipStatus.ACTIVE ||
+                    sv.status == SharedMembershipStatus.UNVERIFIED) &&
+                sv.vehicleSyncId !in activeIds
+            ) {
                 deactivateSharedVehicle(
                     uid, sv.vehicleSyncId, sv.role == SharedRoles.OWNER, sharing, counters,
                 )
             }
+        }
+        // Restored shared rows owned by this account may predate their local
+        // membership row (legacy backup, guest restore). Keep them visible as
+        // read-only local history instead of leaving orphan pending rows that
+        // fail later with a hidden-vehicle error.
+        val localSharedIds = store.allRecords().asSequence()
+            .filter { it.ownerUid == uid && it.sharedVehicleId != null && !it.deleted }
+            .mapNotNull { it.sharedVehicleId }
+            .toSet()
+        for (sharedId in localSharedIds) {
+            if (sharedId in activeIds) continue
+            if (sharing.sharedVehicle(sharedId, uid) != null) continue
+            val message = "This shared vehicle is not available under the current account. " +
+                "Local data was kept read-only for review or export."
+            sharing.saveSharedVehicle(
+                SharedVehicleEntity(
+                    vehicleSyncId = sharedId,
+                    memberUid = uid,
+                    ownerUid = "",
+                    ownerDisplayName = "",
+                    role = SharedRoles.VIEWER,
+                    status = SharedMembershipStatus.REVOKED,
+                    sharingActive = false,
+                    joinedAt = now(),
+                    updatedAt = now(),
+                    lastError = message,
+                ),
+            )
+            failPendingSharedRecords(uid, sharedId, message)
         }
     }
 
@@ -743,14 +824,19 @@ class SyncEngine(
         sharing: SharingStore,
         counters: Counters,
     ) {
-        val message = if (wasOwner) {
-            "Sharing was stopped. This vehicle is private again on this device."
-        } else {
-            "You no longer have access to this shared vehicle. Changes saved on this device were not uploaded."
+        val existing = sharing.sharedVehicle(vehicleId, uid)
+        val wasUnverified = existing?.status == SharedMembershipStatus.UNVERIFIED
+        val message = when {
+            wasUnverified ->
+                "Restored shared vehicle isn't available under the current account. " +
+                    "Local data was kept read-only for review or export."
+            wasOwner -> "Sharing was stopped. This vehicle is private again on this device."
+            else ->
+                "You no longer have access to this shared vehicle. Changes saved on this device were not uploaded."
         }
-        sharing.sharedVehicle(vehicleId, uid)?.let { existing ->
+        existing?.let {
             sharing.saveSharedVehicle(
-                existing.copy(
+                it.copy(
                     status = if (wasOwner) SharedMembershipStatus.STOPPED else SharedMembershipStatus.REVOKED,
                     sharingActive = false,
                     updatedAt = now(),
@@ -861,7 +947,12 @@ class SyncEngine(
                     continue
                 }
                 if (membership.status != com.fleetpulse.app.data.db.SharedMembershipStatus.ACTIVE) {
-                    val message = "You no longer have access to this shared vehicle. The change is kept on this device for review or export."
+                    val message = if (membership.status == SharedMembershipStatus.UNVERIFIED) {
+                        "Shared access for this restored vehicle hasn't been verified yet. " +
+                            "Connect and sync before uploading changes."
+                    } else {
+                        "You no longer have access to this shared vehicle. The change is kept on this device for review or export."
+                    }
                     store.saveMetadata(
                         record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
                     )

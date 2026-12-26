@@ -66,7 +66,7 @@ interface SyncLocalStore {
 
     suspend fun recordForEntity(entityType: String, localId: String): LocalSyncRecord?
 
-    /** Count non-deleted local records owned by [uid] or still unowned (guest). */
+    /** Count non-deleted user records owned by [uid] or still unowned (guest); settings is excluded. */
     suspend fun countEligibleLocal(uid: String): Int
 
     /** Non-deleted, unowned, unsynchronised local rows. */

@@ -6,6 +6,7 @@ import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.SharedMembershipStatus
 import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.SharedVehicleEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
 import com.fleetpulse.app.data.db.SyncStates
 import com.fleetpulse.app.data.db.UsageEntry
@@ -919,6 +920,203 @@ class SharingTest {
         assertTrue(visibleToA.any {
             it.entityType == SyncEntityTypes.VEHICLE && it.localId == localVehicleId
         })
+    }
+
+    @Test
+    fun `restored shared rows without cloud access reconcile to revoked instead of missing membership`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val b = Device(uidB, cloud, clock, deviceId = "restored-device")
+        val sharedId = "restored-shared-1"
+        b.store.addVehicle(
+            vehicle(),
+            syncId = sharedId,
+            owner = uidB,
+            state = SyncStates.PENDING,
+            remoteRevision = 5L,
+            basePayloadJson = "{}",
+            sharedVehicleId = sharedId,
+        )
+        b.store.addUsage(
+            usage("U-restored", vehicleId = localVehicleId),
+            syncId = "usage-restored",
+            owner = uidB,
+            state = SyncStates.PENDING,
+            remoteRevision = 3L,
+            basePayloadJson = "{}",
+            sharedVehicleId = sharedId,
+        )
+        b.sharing.saveSharedVehicle(
+            SharedVehicleEntity(
+                vehicleSyncId = sharedId,
+                memberUid = uidB,
+                ownerUid = "",
+                role = SharedRoles.VIEWER,
+                status = SharedMembershipStatus.UNVERIFIED,
+                sharingActive = false,
+                joinedAt = clock.now,
+                updatedAt = clock.now,
+            ),
+        )
+
+        val result = b.sync()
+
+        assertFalse(result.completed)
+        val membership = b.sharing.sharedVehicle(sharedId, uidB)!!
+        assertEquals(SharedMembershipStatus.REVOKED, membership.status)
+        assertFalse(membership.sharingActive)
+        assertTrue(membership.lastError!!.contains("Restored shared vehicle isn't available"))
+        val vehicleMeta = b.store.metaBySyncId(sharedId)!!
+        assertEquals(SyncStates.FAILED, vehicleMeta.syncState)
+        assertFalse(vehicleMeta.lastError!!.contains("not available under the current account"))
+        val usageMeta = b.store.metaBySyncId("usage-restored")!!
+        assertEquals(SyncStates.FAILED, usageMeta.syncState)
+        assertNull(cloud.sharedChild(sharedId, SyncEntityTypes.USAGE, "usage-restored"))
+        assertTrue(b.store.vehicles.containsKey(localVehicleId))
+        assertTrue(b.store.usages.containsKey("U-restored"))
+
+        val visibleIds = b.sharing.sharedVehiclesFor(uidB).map { it.vehicleSyncId }.toSet()
+        assertTrue(SyncVisibility.isVisible(uidB, vehicleMeta, visibleIds))
+        assertTrue(SyncVisibility.isVisible(uidB, usageMeta, visibleIds))
+    }
+
+    @Test
+    fun `restored unverified shared vehicle reconciles to active membership on sync`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val a = seedOwner(cloud, clock)
+        val invite = shareWithInvite(a)
+        cloud.acceptInvitation(uidB, invite.vehicleId, invite.token, "Rahul", "", clock.now)
+        val remoteRoot = cloud.fetchSharedVehicle(uidB, vehicleSyncId)!!
+        val remoteUsage = cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-1")!!
+
+        val restored = Device(uidB, cloud, clock, deviceId = "restored-device")
+        restored.store.addVehicle(
+            vehicle(),
+            syncId = vehicleSyncId,
+            owner = uidB,
+            state = SyncStates.PENDING,
+            remoteRevision = remoteRoot.revision,
+            basePayloadJson = remoteRoot.payloadJson,
+            sharedVehicleId = vehicleSyncId,
+        )
+        restored.store.addUsage(
+            usage("U1"),
+            syncId = "usage-1",
+            owner = uidB,
+            state = SyncStates.PENDING,
+            remoteRevision = remoteUsage.revision,
+            basePayloadJson = remoteUsage.payloadJson,
+        )
+        restored.sharing.saveSharedVehicle(
+            SharedVehicleEntity(
+                vehicleSyncId = vehicleSyncId,
+                memberUid = uidB,
+                ownerUid = "",
+                role = SharedRoles.VIEWER,
+                status = SharedMembershipStatus.UNVERIFIED,
+                sharingActive = false,
+                joinedAt = clock.now,
+                updatedAt = clock.now,
+            ),
+        )
+
+        val result = restored.sync()
+
+        assertTrue(result.completed)
+        val membership = restored.sharing.sharedVehicle(vehicleSyncId, uidB)!!
+        assertEquals(SharedMembershipStatus.ACTIVE, membership.status)
+        assertEquals(SharedRoles.EDITOR, membership.role)
+        assertEquals(uidA, membership.ownerUid)
+        assertTrue(membership.sharingActive)
+        assertEquals(SyncStates.SYNCED, restored.store.metaBySyncId(vehicleSyncId)!!.syncState)
+        assertEquals(SyncStates.SYNCED, restored.store.metaBySyncId("usage-1")!!.syncState)
+        assertTrue(restored.store.vehicles.containsKey(localVehicleId))
+        assertTrue(restored.store.usages.containsKey("U1"))
+    }
+
+    @Test
+    fun `guest-restored unowned shared rows adopt read-only access even on cloud download initial sync`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val a = seedOwner(cloud, clock)
+        val invite = shareWithInvite(a)
+        cloud.acceptInvitation(uidB, invite.vehicleId, invite.token, "Rahul", "", clock.now)
+
+        val restored = Device(uidB, cloud, clock, deviceId = "download-device")
+        restored.store.addVehicle(
+            vehicle(),
+            syncId = vehicleSyncId,
+            owner = null,
+            state = SyncStates.LOCAL,
+            sharedVehicleId = vehicleSyncId,
+        )
+        restored.store.addUsage(
+            usage("U1"),
+            syncId = "usage-1",
+            owner = null,
+            state = SyncStates.LOCAL,
+            sharedVehicleId = vehicleSyncId,
+        )
+
+        val result = restored.engine.initialSync(uidB, InitialSyncChoice.DOWNLOAD_CLOUD)
+
+        assertTrue(result.completed)
+        val membership = restored.sharing.sharedVehicle(vehicleSyncId, uidB)!!
+        assertEquals(SharedMembershipStatus.ACTIVE, membership.status)
+        assertEquals(SharedRoles.EDITOR, membership.role)
+        assertEquals(uidA, membership.ownerUid)
+        val rootMeta = restored.store.metaBySyncId(vehicleSyncId)!!
+        assertEquals(uidB, rootMeta.ownerUid)
+        assertEquals(vehicleSyncId, rootMeta.sharedVehicleId)
+        assertTrue(
+            SyncVisibility.isVisible(
+                uidB,
+                rootMeta,
+                restored.sharing.sharedVehiclesFor(uidB).map { it.vehicleSyncId }.toSet(),
+            ),
+        )
+    }
+
+    @Test
+    fun `guest-restored unowned shared rows without membership stay read-only on cloud download`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val restored = Device(uidB, cloud, clock, deviceId = "download-device")
+        restored.store.addVehicle(
+            vehicle(),
+            syncId = vehicleSyncId,
+            owner = null,
+            state = SyncStates.LOCAL,
+            sharedVehicleId = vehicleSyncId,
+        )
+        restored.store.addUsage(
+            usage("U1"),
+            syncId = "usage-1",
+            owner = null,
+            state = SyncStates.LOCAL,
+            sharedVehicleId = vehicleSyncId,
+        )
+
+        val result = restored.engine.initialSync(uidB, InitialSyncChoice.DOWNLOAD_CLOUD)
+
+        assertFalse(result.completed)
+        val membership = restored.sharing.sharedVehicle(vehicleSyncId, uidB)!!
+        assertEquals(SharedMembershipStatus.REVOKED, membership.status)
+        assertFalse(membership.sharingActive)
+        assertTrue(membership.lastError!!.contains("Restored shared vehicle isn't available"))
+        val vehicleMeta = restored.store.metaBySyncId(vehicleSyncId)!!
+        assertEquals(uidB, vehicleMeta.ownerUid)
+        assertEquals(SyncStates.FAILED, vehicleMeta.syncState)
+        assertEquals(SyncStates.FAILED, restored.store.metaBySyncId("usage-1")!!.syncState)
+        assertTrue(restored.store.vehicles.containsKey(localVehicleId))
+        assertTrue(restored.store.usages.containsKey("U1"))
+        assertNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.USAGE, "usage-1"))
+        val visibleIds = restored.sharing.sharedVehiclesFor(uidB).map { it.vehicleSyncId }.toSet()
+        assertTrue(SyncVisibility.isVisible(uidB, vehicleMeta, visibleIds))
+        assertTrue(
+            SyncVisibility.isVisible(uidB, restored.store.metaBySyncId("usage-1")!!, visibleIds),
+        )
     }
 
     @Test

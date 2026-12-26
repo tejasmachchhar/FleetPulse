@@ -8,6 +8,64 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Fixed
+
+- **Fresh-install first-sign-in record count.** The device-wide `settings`
+  singleton is no longer counted as a local/cloud user record when deciding
+  whether to upload, download or merge. A fresh device with a private vehicle
+  and a shared vehicle now reports only real personal records instead of the
+  off-by-one “1 local record; account already has 2 cloud records” prompt;
+  the first-sync merge still discovers existing shared memberships when the
+  personal account is empty. Settings remain synced/adoptable but excluded from
+  conflict counts via `SyncEntityTypes.USER_COLLECTIONS`.
+- **Vehicle archive/payload writes rejected by Firestore rules.** Refactored
+  `validVehiclePayload` into small helper functions using `p.get(field, null)`
+  and an exact envelope `hasOnly` + `size() == 14` check so full-payload
+  vehicle creates and archive updates on personal and shared roots stay under
+  Firestore's 1,000-expression evaluation limit. Rules emulator coverage adds
+  the full-payload create/archive-budget test and optional numeric-field type
+  denial cases; suite is now 25/25 passing. The rules are deployed to
+  `fleetpulse-b9735` and the remote ruleset was verified byte-identical to
+  local `firestore.rules` (38,655 bytes, ruleset
+  `3ac52529-8867-41c5-a68a-a05ea5750a33`, SHA-256
+  `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`).
+
+### Changed
+
+- **Backup restore is a full dataset replacement with read-only restored-shared
+  verification.** Restoring a backup replaces vehicles, usage, maintenance,
+  prices, calibration, reserves, schedules, settings, sync metadata and
+  sharing mirrors in one Room transaction, so current non-backup records
+  disappear by design and dropped owned rows become cloud tombstones. Legacy
+  v8 backups with `sharedVehicleId` keep stable IDs and optional conflict
+  bases, preserve account isolation, and recreate read-only
+  `SharedMembershipStatus.UNVERIFIED` viewer placeholders per restored shared
+  row/account after clearing sharing mirror tables; both shared and private
+  vehicles in a two-vehicle restore remain visible. The ViewModel triggers
+  shared sync after restore: `SyncEngine` adopts unowned restored shared rows
+  on initial, incremental and pure-download sync, `syncShared` verifies live
+  membership and updates the real role, or marks absent access `REVOKED` and
+  fails pending shared writes while preserving local data for review/export.
+  Until verified, restored shared rows stay read-only with a sync-to-verify
+  explanation.
+- **Restore guard includes restored-unverified sharing.** Backup restore is
+  blocked locally while any account on the device has an ACTIVE, REVOKED or
+  restored-UNVERIFIED shared vehicle; the guard toast and UI documentation
+  explain that the user can sync to verify restored access or stop sharing
+  first.
+
+### Verification
+
+- `./scripts/verify.sh` — **417 JVM tests across 43 files**, 0 failures, lint
+  0 errors (29 warnings), debug APK built (`SharingTest` 27,
+  `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4).
+- `cd firestore-tests && npm test` — **25/25** rules-emulator tests passing;
+  deployed ruleset verified byte-identical (details above).
+- Device runtime re-check of the four reported flows awaits a release-signed
+  build installable with `install -r` over the release-signed v5.7.1 app; the
+  debug APK was not installed over it and no uninstall/data clear was done.
+  Published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.
+
 ## [5.7.1] - 2026-12-25
 
 ### Configured public release builds

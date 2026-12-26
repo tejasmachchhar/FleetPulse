@@ -127,6 +127,7 @@ fun VehicleSharingDialog(
                         Text(
                             when {
                                 sharing == null || sharing.isStopped -> "Private vehicle · share with people you trust"
+                                sharing.isUnverified -> "Restored shared vehicle · verification pending"
                                 sharing.isRevoked -> "Shared access ended"
                                 else -> "Shared vehicle · ${roleLabel(sharing.role)}"
                             },
@@ -189,6 +190,23 @@ fun VehicleSharingDialog(
                                 shape = RoundedCornerShape(12.dp),
                             ) { Text("Share vehicle") }
                         }
+                    }
+
+                    sharing.isUnverified -> {
+                        Text(
+                            "This shared vehicle was restored from a backup. Its local copy is " +
+                                "read-only until cloud sync verifies your membership. When online, " +
+                                "sync from Account; if access isn't valid, the copy stays read-only " +
+                                "for review or export.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        UnsyncedChangesNotice(sharing)
+                        Text(
+                            "Export a backup from More → Data management before deleting anything.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FleetAmber,
+                        )
                     }
 
                     sharing.isRevoked -> {
