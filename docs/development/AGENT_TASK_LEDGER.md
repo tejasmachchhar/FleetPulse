@@ -401,6 +401,77 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 
+### AGENT-20261225-SYNC-01 — Fix v5.7.1 sync, sharing, archive and backup-restore bugs
+- **Agent/session:** OpenCode Mobile session (follow-up to v5.7.1 bug report)
+- **Status:** Completed
+- **Started:** 2026-12-25 15:58 (UTC)
+- **Completed:** 2026-12-26 04:45 (UTC)
+- **Branch:** `main`
+- **Files in scope:** shared sync/cloud/DB/repository/UI restore and sharing
+  files, `firestore.rules`, `firestore-tests/rules.test.js`,
+  `firestore-tests/README.md`, backup/sync tests, and reconciled docs
+  (`docs/CLOUD_SYNC.md`, `docs/SHARING.md`, `docs/DATABASE_SCHEMA.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`,
+  `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/FIREBASE_SETUP.md`,
+  `docs/USER_GUIDE.md`, `CHANGELOG.md`, `README.md`, `SECURITY.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger)
+- **Objective:** fix the four reported v5.7.1 bugs: singleton settings counted
+  as a local/cloud user record on first sync; archive denied by Firestore rules;
+  v8 backup restore hiding shared vehicles and dropping pre-existing vehicles;
+  restored shared rows failing with "This shared vehicle is not available under
+  the current account." Preserve guest mode, account isolation, shared access
+  controls, and sync-ID semantics.
+- **Depends on:** —
+- **Latest commit:** `f0d18648017489b8930db0a0cba022f2fedaaab2` — `fix(sync):
+  correct restore, sharing and archive rules` (35 files; ledger follow-up
+  commit records this entry).
+- **Files changed (35 committed):** `app/src/main/java/com/fleetpulse/app/`
+  `data/cloud/FirestoreSyncGateway.kt`, `data/db/SharingEntities.kt`,
+  `data/db/SyncEntities.kt`, `data/repo/FleetRepository.kt`,
+  `data/sync/{CloudSyncGateway,RoomSyncLocalStore,SyncEngine,SyncLocalStore,SyncRestorePlanner}.kt`,
+  `ui/{MainViewModel,SharingUiModels}.kt`,
+  `ui/screens/{SharingDialogs,VehiclesScreen}.kt`; tests
+  `data/backup/BackupV8SyncTest.kt`,
+  `data/sync/{SharingTest,SyncManagerTest,SyncRestorePlannerTest,TestSyncDoubles}.kt`;
+  `firestore.rules`, `firestore-tests/{rules.test.js,README.md}`; docs
+  `CHANGELOG.md`, `README.md`, `SECURITY.md`, `docs/{ARCHITECTURE,CLOUD_SYNC,CODEBASE_INDEX,DATABASE_SCHEMA,DEVELOPMENT,FEATURE_REGISTRY,FIREBASE_SETUP,SHARING,USER_GUIDE,VERIFICATION}.md`,
+  `docs/development/DOCUMENTATION_MAP.md`. `app/google-services.json` remains
+  gitignored and uncommitted; no secrets/keystores/tokens were added.
+- **Tests/verification:**
+  - `./scripts/verify.sh` (2026-12-26 final): BUILD SUCCESSFUL — **417 JVM
+    tests across 43 files**, 0 failures/errors/skipped (`SharingTest` 27,
+    `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4);
+    lint **0 errors, 29 warnings**; debug APK built.
+  - `cd firestore-tests && npm test` (2026-12-26): **25/25** rules-emulator
+    tests passing (12 Release 2 + 13 Release 3 shared), including full vehicle
+    payload create/archive within the 1,000-expression budget and optional-field
+    type denials.
+  - Production rules redeployed to `fleetpulse-b9735` on 2026-12-26: active
+    release `projects/fleetpulse-b9735/releases/cloud.firestore` points to
+    ruleset `projects/fleetpulse-b9735/rulesets/3ac52529-8867-41c5-a68a-a05ea5750a33`
+    (update `2026-12-26T03:00:24.230886Z`), remote `firestore.rules` verified
+    byte-identical to local (38,655 bytes, SHA-256
+    `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`).
+  - Device runtime re-check of the four reported flows was not possible: the
+    debug APK cannot `install -r` over the release-signed v5.7.1 build without
+    the release keystore, and no uninstall/data clear was performed. JVM tests,
+    rules emulator, lint/build and deployed-rules checks cover the unreleased
+    fixes; a release-signed build is needed for device verification.
+- **Docs updated:** all 15 docs listed above; `CHANGELOG.md` `Unreleased`
+  records fixes/changes/verification while published v5.7.1 and immutable
+  v5.7.0 sections/assets remain untouched; `AGENT_TASK_LEDGER.md` entry moved
+  to Completed.
+- **Outstanding risks / notes:** Published v5.7.1 tag (annotated `47a81f34`,
+  commit `816f2c96494c6cce90f8763297f579ff3678417e`) and immutable v5.7.0 tag
+  (annotated `00b6f44e`, commit `7efab068cf29e6ee7be5442b05067d2e738d0746`)
+  are unchanged; no push was performed. Fresh-install/archive/restore/restored
+  shared-row runtime behavior needs a signing-compatible release build for
+  device verification. Remaining open verification gates: two-device live
+  refresh, cross-app deep-link/share-sheet hand-off, runtime viewer role,
+  configured account deletion, and full multi-device personal-sync conflicts.
+  Restore remains a full-dataset replacement by design and is blocked while
+  active/revoked/restored-UNVERIFIED shared vehicles exist.
+
 ### AGENT-20261225-REL-571 — Publish configured FleetPulse 5.7.1 release
 - **Agent/session:** OpenCode Mobile session (follow-up to release 5.7.0 and sign-in restoration)
 - **Status:** Completed
