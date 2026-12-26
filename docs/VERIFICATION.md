@@ -440,25 +440,35 @@ changes the evidence.
 ## Device and manual testing
 
 The full device/manual checklist is a required release gate; a build or JVM
-test pass alone is not a substitute. The current environment is a phone-hosted
-arm64 Linux container; the primary target device is the connected **POCO F5**
-(`23049PCD8I`, Evolution X, Android 17) reached over loopback ADB at
-`127.0.0.1:5555`, and an `emulator-5554` Android emulator was used for the
-v10→v11 migration test run (2026-12-24). Multi-agent device rules live in
-[AGENTS.md](../AGENTS.md).
+test pass alone is not a substitute. Commands below use
+`adb -s "$ANDROID_SERIAL"` so they work from either host. On the **phone-hosted
+environment** (arm64 Linux container on the phone) the primary target device is
+the **POCO F5** (`23049PCD8I`, Evolution X, Android 17) reached over loopback ADB
+at `127.0.0.1:5555`, and an `emulator-5554` Android emulator was used for the
+v10→v11 migration test run (2026-12-24). On a **desktop/laptop checkout** the
+target is whichever device/emulator is attached over USB, Wireless Debugging, or
+the local emulator; select it from `adb devices -l` via `ANDROID_SERIAL`
+(PowerShell: `$env:ANDROID_SERIAL = "<serial>"`). Multi-agent host detection and
+device rules live in [AGENTS.md](../AGENTS.md).
 
 ### Preconditions and safety
 
-- Run `/usr/local/bin/adb-auto` and confirm `adb -s 127.0.0.1:5555 get-state`
-  reports `device`. If it exits 1, stop and ask the user to re-enable Wireless
-  Debugging; never loop or kill the ADB server unless recovery fails.
+- **Phone-hosted environment only:** run `/usr/local/bin/adb-auto` and confirm
+  `adb -s 127.0.0.1:5555 get-state` reports `device`. If it exits 1, stop and ask
+  the user to re-enable Wireless Debugging; never loop or kill the ADB server
+  unless recovery fails. **Desktop/laptop:** do not use `/usr/local/bin/adb-auto`
+  or `127.0.0.1:5555` (that loopback endpoint exists only inside the phone); run
+  `adb devices -l` and select the serial via `ANDROID_SERIAL` (USB debugging,
+  `adb pair` + `adb connect` for Wireless Debugging, or `emulator-5554`).
 - Use the synthetic `[SAMPLE]` dataset for testing and screenshots. Do not put
   real vehicle names, registrations, odometer values, notes, backups, or
   personal screenshots into reports, commits, or docs.
 - Install with `adb install -r` to preserve data when signatures match. A
   signature mismatch requires an uninstall (which deletes app data) — ask the
   user first and export a backup if the data matters. Never uninstall or clear
-  app data without explicit confirmation.
+  app data without explicit confirmation. A desktop/laptop build signed with a
+  different debug keystore will mismatch the phone-installed APK; use the same
+  debug keystore or a separate device/emulator ([DEVELOPMENT.md](DEVELOPMENT.md#working-from-multiple-machines)).
 - On Android 13+, notification permission is requested once after onboarding;
   test both allow and deny paths, and verify the Settings toggle/permission
   state. Local reminders need a device that can deliver notifications; an
@@ -473,34 +483,42 @@ v10→v11 migration test run (2026-12-24). Multi-agent device rules live in
 ### Install, smoke launch and log check
 
 ```bash
-/usr/local/bin/adb-auto
-adb -s 127.0.0.1:5555 get-state
+# Phone-hosted environment only: reconnect the on-phone loopback endpoint
+[ -x /usr/local/bin/adb-auto ] && /usr/local/bin/adb-auto
+
+# Everywhere: list devices and select the target serial
+adb devices -l
+export ANDROID_SERIAL=<serial>    # PowerShell: $env:ANDROID_SERIAL = "<serial>"
+adb -s "$ANDROID_SERIAL" get-state
 
 # Clear old crash buffers, install over the existing app preserving data
-adb -s 127.0.0.1:5555 logcat -c
-adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$ANDROID_SERIAL" logcat -c
+adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
 
 # Launch the launcher activity, wait for cold start, then check fatal errors
-adb -s 127.0.0.1:5555 shell monkey -p com.fleetpulse.app \
+adb -s "$ANDROID_SERIAL" shell monkey -p com.fleetpulse.app \
   -c android.intent.category.LAUNCHER 1
 sleep 3
-adb -s 127.0.0.1:5555 logcat -d -s AndroidRuntime:E '*:F'
+adb -s "$ANDROID_SERIAL" logcat -d -s AndroidRuntime:E '*:F'
 
 # Optional: inspect UI coordinates and capture a screenshot
-adb -s 127.0.0.1:5555 shell uiautomator dump /sdcard/window_dump.xml
-adb -s 127.0.0.1:5555 pull /sdcard/window_dump.xml /tmp/ui.xml
-adb -s 127.0.0.1:5555 shell input tap <X> <Y>
-adb -s 127.0.0.1:5555 shell input text "<TEXT>"
-adb -s 127.0.0.1:5555 shell input keyevent 4
-adb -s 127.0.0.1:5555 exec-out screencap -p > .opencode/screenshots/latest.png
+adb -s "$ANDROID_SERIAL" shell uiautomator dump /sdcard/window_dump.xml
+adb -s "$ANDROID_SERIAL" pull /sdcard/window_dump.xml /tmp/ui.xml
+adb -s "$ANDROID_SERIAL" shell input tap <X> <Y>
+adb -s "$ANDROID_SERIAL" shell input text "<TEXT>"
+adb -s "$ANDROID_SERIAL" shell input keyevent 4
+adb -s "$ANDROID_SERIAL" exec-out screencap -p > .opencode/screenshots/latest.png
 
-# Return focus to OpenCode Mobile when finished
-adb -s 127.0.0.1:5555 shell am start \
+# Phone-hosted environment only: return focus to OpenCode Mobile when finished
+adb -s "$ANDROID_SERIAL" shell am start \
   -n io.github.eslamasabry.opencode_mobile/.MainActivity
 ```
 
-If the direct launch activity is unavailable, fall back to
-`adb -s 127.0.0.1:5555 shell monkey -p io.github.eslamasabry.opencode_mobile 1`.
+The OpenCode Mobile focus step applies only on the phone-hosted environment
+(serial `127.0.0.1:5555`); from a desktop/laptop skip it unless the device under
+test is the phone running OpenCode Mobile. If the direct launch activity is
+unavailable, fall back to
+`adb -s "$ANDROID_SERIAL" shell monkey -p io.github.eslamasabry.opencode_mobile 1`.
 Keep `.opencode/` untracked; do not commit test screenshots from it.
 
 ### Manual acceptance checklist
@@ -576,7 +594,7 @@ Keep `.opencode/` untracked; do not commit test screenshots from it.
       Google verification/reauth cancellation, successful Firebase user deletion
       with local data/Google Account preserved, and real Firestore cleanup.
       Full steps and expected results are in
-      [FIREBASE_SETUP.md](FIREBASE_SETUP.md#6-verification-checklist-once-config-exists).
+      [FIREBASE_SETUP.md](FIREBASE_SETUP.md#6-verification-checklist-and-current-results).
 - [ ] **Personal cloud sync (Release 2):** with valid config verify the initial
       local-only/cloud-only/merge decision and counts; merge preserves local data
       and avoids duplicates; offline local saves show pending and sync after
@@ -632,17 +650,18 @@ the README gallery links remain valid.
 ./scripts/capture-screenshots.sh docs/screenshots
 
 # Or non-interactive while another script/agent drives the UI:
-./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png --serial 127.0.0.1:5555
+./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png --serial "$ANDROID_SERIAL"
 ```
 
 The script runs `adb -s <serial> exec-out screencap -p` and never fabricates or
-modifies images. Review every capture for names, registration numbers, notes,
+modifies images. Pass `--serial "$ANDROID_SERIAL"` (or set `ADB_SERIAL`); the
+script's built-in default `127.0.0.1:5555` is the phone-hosted endpoint only, so
+a desktop/laptop must pass its own device/emulator serial. Review every capture for names, registration numbers, notes,
 or other personal data before committing. Downscale each image to 540 px wide
 (preserving aspect ratio) and recompress to keep sizes small; do not retouch
 the UI. After refreshing screenshots, update this provenance table, the README
 captions/provenance, and any affected `CHANGELOG.md` verification note and
-ledger entry. See the old README's relocated command set; the script's
-`--serial` default is `127.0.0.1:5555`.
+ledger entry. See the old README's relocated command set.
 
 ## Known limitations and deferred checks
 

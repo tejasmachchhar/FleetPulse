@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261226-MULTIHOST-01 — Make agent instructions and setup docs host-aware (phone + desktop)
+- **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
+- **Status:** In progress
+- **Started:** 2026-12-26 (local)
+- **Branch:** `main`
+- **Files in scope:** `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/FIREBASE_SETUP.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** keep the phone-hosted workflow intact while making device pre-checks and commands host-aware (`ANDROID_SERIAL` / `adb devices` on desktops; `127.0.0.1:5555` and `/usr/local/bin/adb-auto` only when the phone-hosted helper exists), and document multi-machine Git and machine-local file rules.
+- **Depends on:** —
+- **Latest commit:** none yet
+- **Tests/verification:** pending (docs-only: relative-link and referenced-path check)
+- **Docs updated:** pending
+- **Outstanding risks / notes:** docs-only; no app source, scripts, or machine-local files committed. The PC checkout creates untracked `local.properties` and requires JDK 17 + Android SDK 35 + its own debug keystore / `app/google-services.json` for configured or `install -r` workflows.
+
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)

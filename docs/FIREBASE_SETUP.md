@@ -8,7 +8,7 @@ injects the gitignored Firebase Android configuration from the encrypted
 GitHub Actions secret `FIREBASE_GOOGLE_SERVICES_JSON`, validates it, and fails
 rather than publishing if it is missing; published v5.7.1+ release APK/AAB
 artifacts therefore support optional Google sign-in/cloud sync (the historical
-v5.7.0 release remains guest-only). On the test phone workspace the file is
+v5.7.0 release remains guest-only). In the configured phone-hosted workspace the file is
 supplied locally for project `fleetpulse-b9735`; both debug and release
 SHA-1/SHA-256 fingerprints are registered, Google sign-in is enabled, and
 Firestore production rules/indexes are deployed. A configured debug build
@@ -41,7 +41,7 @@ verification are in [SHARING.md](SHARING.md).
 
 | Item | Current state | Where to get it / what to do |
 |---|---|---|
-| `app/google-services.json` | **Not committed**; ignored by `.gitignore` (supplied locally on the test phone workspace and injected into v5.7.1+ release builds from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret) | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
+| `app/google-services.json` | **Not committed**; ignored by `.gitignore` (supplied locally in each configured workspace — phone-hosted and any desktop/laptop — and injected into v5.7.1+ release builds from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret) | Firebase Console → Project settings → Your apps → Android app `com.fleetpulse.app` → download `google-services.json` |
 | Firebase Android app for `com.fleetpulse.app` | Configured in the test workspace (not reproducible from Git) | Register Android package `com.fleetpulse.app` in the Firebase project |
 | SHA-1 / SHA-256 fingerprints | Debug and release SHA-1/SHA-256 registered for `com.fleetpulse.app` in `fleetpulse-b9735` (release fingerprints added 2026-12-25; local `google-services.json` refreshed with Android OAuth clients) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
 | Google sign-in provider | Enabled in the test workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
@@ -232,10 +232,14 @@ Google Services plugin is now applied and generates `google_app_id` and
 ./scripts/verify.sh
 ```
 
-On a connected device, install over the existing app without clearing data:
+On a connected device, install over the existing app without clearing data.
+Select the target serial first: on the phone-hosted environment it is
+`127.0.0.1:5555` (run `/usr/local/bin/adb-auto` if present); from a
+desktop/laptop use the serial shown by `adb devices -l` (USB, Wireless
+Debugging, or emulator).
 
 ```bash
-adb -s 127.0.0.1:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## 4. What the app does after configuration
@@ -362,8 +366,11 @@ verify:
 
 1. `./scripts/verify.sh` passes; the generated debug APK includes Firebase
    resources and `BuildConfig.FIREBASE_CONFIGURED = true`.
-2. Installed over existing data with `adb install -r`; logcat has no
-   `FATAL EXCEPTION` or ANR.
+2. Installed over existing data with `adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk` (or `adb install -r`); logcat has no
+   `FATAL EXCEPTION` or ANR. On a desktop/laptop without the phone's debug
+   keystore, the debug APK's debug signing certificate differs — register its
+   fingerprints or test on an emulator/second device; never uninstall the
+   phone app to force it ([DEVELOPMENT.md](DEVELOPMENT.md#working-from-multiple-machines)).
 3. **More → Account** shows **Sign in with Google** (not “not configured”) and
    **Continue without an account** is still available.
 4. Google account chooser opens via Credential Manager.
