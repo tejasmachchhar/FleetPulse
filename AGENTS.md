@@ -89,6 +89,11 @@ editing prevents conflicts.
     that loopback endpoint exists only inside the phone. Use a USB cable
     (USB debugging), Wireless Debugging (`adb pair <ip>:<port>` then
     `adb connect <ip>:<port>`), or an emulator, and set `ANDROID_SERIAL`.
+  - On a desktop/laptop, `node scripts/android-test.mjs target` automates the
+    choice: an authorized physical device wins and no emulator is started; only
+    when no phone is attached does it reuse or boot the local AVD and print its
+    serial (e.g. `emulator-5554`). `smoke` and `migration` build on the same
+    selection; see [DEVELOPMENT.md](docs/DEVELOPMENT.md#pc-device-smoke-and-instrumented-tests).
   - **Never** hardcode Wi-Fi LAN IPs (such as `10.x.x.x` or `192.168.x.x`) in
     commands or docs; on the phone-hosted environment always use `127.0.0.1:5555`,
     on a desktop use the serial reported by `adb devices -l`.

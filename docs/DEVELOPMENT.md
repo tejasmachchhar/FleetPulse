@@ -61,7 +61,8 @@ FleetPulse is maintained from the phone-hosted environment and from desktop/lapt
 - **Toolchain on the PC:** follow [Toolchain](#toolchain) (JDK 17, Android SDK platform 35, build-tools 35.0.0). On Windows use `.\gradlew.bat` from PowerShell/cmd or `./gradlew` from Git Bash/WSL; `scripts/verify.sh` needs a POSIX shell. On an arm64 Linux PC add the AAPT2 override from [arm64 Linux hosts](#arm64-linux-hosts).
 - **Debug signing parity.** `adb install -r` over the phone's existing debug APK only works when both machines sign with the same debug key. To install a PC-built debug APK on the phone without uninstalling (which deletes app data), copy the phone's `~/.android/debug.keystore` to the PC's `~/.android/debug.keystore` (`chmod 600` on Linux/macOS) before building. Otherwise test PC builds on an emulator or second device, or register the PC debug certificate's SHA-1/SHA-256 in Firebase and expect a signature mismatch on the phone. Never uninstall or clear the phone app without explicit user confirmation and a backup.
 - **Firebase config is per machine.** If the PC should build configured (Google sign-in/sync) builds, download `google-services.json` for `fleetpulse-b9735` / `com.fleetpulse.app` into the PC's gitignored `app/google-services.json` (or transfer it securely from the phone — never via Git or a chat). Release signing on a PC additionally needs the release keystore and the four `FLEETPULSE_*` environment variables; without them the release variant is unsigned (see [RELEASE_PROCESS.md](RELEASE_PROCESS.md)).
-- **ADB from a desktop/laptop.** `127.0.0.1:5555` and `/usr/local/bin/adb-auto` belong to the phone-hosted environment only; they do not work on a PC. Use USB debugging, Wireless Debugging (`adb pair <ip>:<port>` then `adb connect <ip>:<port>`), or an emulator, and select the serial from `adb devices -l` with `ANDROID_SERIAL` (PowerShell: `$env:ANDROID_SERIAL = "<serial>"`). See [AGENTS.md](../AGENTS.md) and [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing).
+- **Device tooling from a PC:** `scripts/android-test.mjs` (Node 18+, already needed for `firestore-tests`) picks the test target automatically: a connected, authorized **physical device first** (so the laptop does not spend memory on an emulator), then an already-running emulator, and finally a fresh local AVD boot. A desktop/laptop needs JDK 17 (`JAVA_HOME`, or a JDK 17 found under `~/jdks`, `~/.jdks`, or the standard vendor folders), Android SDK platform 35 + build-tools 35.0.0 + platform-tools + emulator + at least one AVD/image, and Node. On the phone-hosted environment run `/usr/local/bin/adb-auto` first, as always; the script then uses the loopback device when connected (or the on-device emulator only if no device is attached). Install/runs never uninstall the app.
+- **ADB from a desktop/laptop.** `127.0.0.1:5555` and `/usr/local/bin/adb-auto` belong to the phone-hosted environment only; they do not work on a PC. Use USB debugging, Wireless Debugging (`adb pair <ip>:<port>` then `adb connect <ip>:<port>`), or an emulator, and select the serial from `adb devices -l` with `ANDROID_SERIAL` (PowerShell: `$env:ANDROID_SERIAL = "<serial>"`), or let `node scripts/android-test.mjs target` choose and boot it (see [Manual device testing](#manual-device-testing)). See [AGENTS.md](../AGENTS.md) and [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing).
 - **Git sync discipline.** Before starting on either machine run `git fetch`, inspect `git status --short`, the log, and [AGENT_TASK_LEDGER.md](development/AGENT_TASK_LEDGER.md), then pull. When done, stage explicit files, update the ledger and affected docs, commit, and push only when the user authorizes it (agents never push on their own). Do not work the same branch/files on both machines at once; put half-finished work that must move on a pushed feature branch. Uncommitted work and unpushed ledger entries on one machine are invisible to the other. Never keep the clone in a cloud-synced folder (OneDrive/Dropbox/Drive) and never force-push. Release tags are pushed only by one authorized action; CI owns release secrets.
 
 ## Build and verify
@@ -82,6 +83,11 @@ FleetPulse is maintained from the phone-hosted environment and from desktop/lapt
 ./gradlew :app:connectedDebugAndroidTest
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest
+
+# Automatic target selection (physical device first, else boot the local emulator)
+node scripts/android-test.mjs target
+node scripts/android-test.mjs smoke --screenshot .opencode/screenshots/latest.png
+node scripts/android-test.mjs migration --emulator
 
 # Firestore Security Rules tests against the local emulator (no credentials)
 cd firestore-tests && npm install --no-audit --no-fund && npm test
@@ -299,6 +305,29 @@ adb -s "$ANDROID_SERIAL" logcat -d -s AndroidRuntime:E '*:F'
 ```
 
 The full device/manual checklist (first run and onboarding, EV/petrol entry paths, calculation quality, maintenance and notifications, backup/CSV, calibration, reference catalogue, feedback/support flows, accessibility and themes) and the genuine-screenshot capture/downscale procedure are in [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing). Results and any unresolved gaps should be recorded in the task ledger and in the changelog Verification section for a release.
+
+### PC device smoke and instrumented tests
+
+From a desktop/laptop, `scripts/android-test.mjs` automates target selection and the smoke loop:
+
+```bash
+# Print the serial that will be used (physical device first; boots the AVD only if no phone)
+node scripts/android-test.mjs target
+export ANDROID_SERIAL="$(node scripts/android-test.mjs target)"   # PowerShell: $env:ANDROID_SERIAL = node scripts/android-test.mjs target
+
+# assembleDebug + install -r + launch + FATAL/ANR log check (add --no-build to reuse the APK)
+node scripts/android-test.mjs smoke --screenshot .opencode/screenshots/latest.png
+
+# MigrationTest on the emulator (default target for this command; avoids phone app cleanup risk)
+node scripts/android-test.mjs migration --emulator
+
+# Free laptop memory when done with the emulator
+node scripts/android-test.mjs stop-emulator
+```
+
+- **Target order:** authorized physical device → running emulator → boot an AVD. `--physical` requires a phone; `--emulator` forces the emulator even when a phone is attached; `--headless` boots without a window; `--avd NAME` or `FLEETPULSE_AVD` selects the AVD (default: a `FleetPulse*` AVD, else the first listed).
+- **Signature mismatches:** `smoke` reports `INSTALL_FAILED_UPDATE_INCOMPATIBLE` and stops; it never uninstalls or clears app data. Use `--emulator`, align the debug keystore, or install a same-signature build.
+- **Prerequisites:** JDK 17, Node 18+, Android SDK platform 35 + build-tools 35.0.0 + platform-tools + emulator with at least one AVD/system image, and `local.properties` (gitignored) pointing `sdk.dir` at the SDK.
 
 ## Debugging
 

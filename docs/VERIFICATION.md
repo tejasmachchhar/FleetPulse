@@ -504,7 +504,9 @@ at `127.0.0.1:5555`, and an `emulator-5554` Android emulator was used for the
 v10→v11 migration test run (2026-12-24). On a **desktop/laptop checkout** the
 target is whichever device/emulator is attached over USB, Wireless Debugging, or
 the local emulator; select it from `adb devices -l` via `ANDROID_SERIAL`
-(PowerShell: `$env:ANDROID_SERIAL = "<serial>"`). Multi-agent host detection and
+(PowerShell: `$env:ANDROID_SERIAL = "<serial>"`), or run
+`node scripts/android-test.mjs target` to prefer a connected physical device
+and boot the local AVD only when no phone is attached. Multi-agent host detection and
 device rules live in [AGENTS.md](../AGENTS.md).
 
 ### Preconditions and safety
@@ -576,6 +578,19 @@ test is the phone running OpenCode Mobile. If the direct launch activity is
 unavailable, fall back to
 `adb -s "$ANDROID_SERIAL" shell monkey -p io.github.eslamasabry.opencode_mobile 1`.
 Keep `.opencode/` untracked; do not commit test screenshots from it.
+
+From a desktop/laptop, `node scripts/android-test.mjs smoke` automates target
+selection and this loop: it uses a connected authorized physical device when
+present (leaving the laptop emulator off), otherwise a running emulator, and
+only when neither exists does it boot the local AVD. It then runs
+`assembleDebug`, `install -r`, launches the app, waits for `MainActivity`, and
+fails on `FATAL EXCEPTION`/ANR lines (`--emulator` forces the emulator,
+`--physical` requires the phone, `--no-build` reuses the APK, `--screenshot
+<path>` saves the screen). Run `node scripts/android-test.mjs migration` for
+`MigrationTest` on the emulator and `node scripts/android-test.mjs
+stop-emulator` to free memory afterwards. See
+[DEVELOPMENT.md](DEVELOPMENT.md#pc-device-smoke-and-instrumented-tests) for
+options and signature-mismatch handling.
 
 ### Manual acceptance checklist
 

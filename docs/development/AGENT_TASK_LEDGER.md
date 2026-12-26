@@ -81,6 +81,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 - **Docs updated:** `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/DEVELOPMENT.md`, `docs/SHARING.md`, `docs/CLOUD_SYNC.md`, `docs/development/DOCUMENTATION_MAP.md`, `CHANGELOG.md`, this ledger.
 - **Outstanding risks / notes:** authored in commit `c40d6c5`; shipped as part of v5.8.0. Import UI selection state, new display labels, and device flows remain manual/pending. `fleetpulse.usage.v2` prompt/parser requires explicit fill-type provenance; legacy v1 still parses. Display reference is a short hash of stable sync ID (local-ID fallback) and never mutates stored IDs. Deferred decisions remain: vehicle reference additions, BEP redesign, Milestone 10 web platform.
 
+### AGENT-20261226-PC-SMOKE-01 — PC toolchain setup + auto-selecting device smoke tooling
+- **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
+- **Status:** In progress
+- **Started:** 2026-12-26 (local)
+- **Branch:** `main`
+- **Files in scope:** `scripts/android-test.mjs` (new), `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `AGENTS.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** finish the PC setup (JDK 17, Android SDK 35, configured Firebase build, emulator/AVD) and add Node-based device tooling that selects a connected physical Android device first and falls back to booting the local emulator only when no phone is attached, then drives build/install/smoke/migration runs.
+- **Depends on:** `AGENT-20261226-MULTIHOST-01`
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** machine-local toolchain changes (Temurin 17 under `~\jdks`, SDK packages, `~/.gradle`, user env) are not committed; PC debug keystore differs from the registered phone debug fingerprint, so configured sign-in on PC-built debug APKs needs the PC fingerprint registered or the phone's debug keystore copied. Phone's installed release-signed app will reject a debug APK with `install -r` unless signatures match.
+
 ### AGENT-20261226-MULTIHOST-01 — Make agent instructions and setup docs host-aware (phone + desktop)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
 - **Status:** Completed
