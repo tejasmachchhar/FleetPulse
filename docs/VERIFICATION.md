@@ -7,14 +7,17 @@ formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 **Scope check (2026-12-26, `v5.7.2`):** the current release is **v5.7.2**
-(prepared 2026-12-26), a patch release on top of **v5.7.1**/**v5.7.0**
+(published 2026-12-26), a patch release on top of **v5.7.1**/**v5.7.0**
 containing fixes for fresh-install sync record counts, the vehicle archive/
 payload rules expression budget, full-replacement v8 backup restore retaining
 shared and private vehicles, and restored shared-row adoption/reconciliation on
 sync. It is verified with **417 JVM tests across 43 files**, lint 0 errors
 (29 warnings), debug APK build, **25/25** rules-emulator tests, and a
 byte-identical deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`,
-38,655 bytes); Room schema **v11** and backup format **v8** are unchanged. It
+38,655 bytes); its signed configured release assets and checksums were
+verified, and the published APK installed with `install -r` over v5.7.1 on the
+POCO F5 preserving vehicles/data and launching without FATAL/ANR. Room schema
+**v11** and backup format **v8** are unchanged. It
 includes the work developed after v5.6.0 (Chunks 3–5: derived service
 schedules/specs/relinking, AI-first vehicle setup, pinned More bars, Quick
 Entry speed dial; the Release 1 optional account/Firebase foundation; Release 2
@@ -62,8 +65,8 @@ Jump to: [Verification levels](#verification-levels) ·
 | 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on v5.7.2 release prep (0 errors, 29 warnings non-blocking); release path uses `lintRelease` |
 | 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 6/6 passed on 2026-12-24 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11); **not** in CI |
 | 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
-| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded with that release. Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12 |
-| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role and account deletion still pending** |
+| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded with that release. Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved) |
+| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, and individual device re-check of the four v5.7.2 fixes still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
 Storage Access Framework pickers, notifications, IME behaviour, or external
@@ -272,7 +275,48 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
 - Existing releases are not recreated if the tag's release already exists.
   The workflow uses the default `GITHUB_TOKEN` with `contents: write`.
 
-### Current stable release verification (v5.7.1, checked 2026-12-25)
+### Current stable release verification (v5.7.2, checked 2026-12-26)
+
+- GitHub Releases API `latest` at the post-release check: `v5.7.2`, draft
+  `false`, prerelease `false`, published `2026-12-26T15:11:53Z`.
+- Release page:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.7.2>
+- Direct APK:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.7.2/FleetPulse-5.7.2-release.apk>
+  — 4,862,773 bytes; AAB 9,673,835 bytes.
+- Published assets: `FleetPulse-5.7.2-release.apk` (SHA-256
+  `0f407b7a1afb380dfdd1a2a3f66a6fb93570e5d74a8aa6b8294c2bf687c6cc07`),
+  `FleetPulse-5.7.2-release.aab` (SHA-256
+  `a9e57b87fbb7ad3d3f0b224d807c14454af9dec956e18eb4ab5933c70a43c30f`) and
+  `SHA256SUMS` (SHA-256
+  `4c235b03f37b67567ef51cd04862350ef4514cb82e3078060746ae5bd870f582`).
+- Downloaded all assets to `/tmp/opencode/fleetpulse-release-572`;
+  `sha256sum -c SHA256SUMS` passed for both files. `apksigner verify --verbose
+  --print-certs` passed with APK Signature Scheme v2 and signer
+  `CN=FleetPulse Release` (`SHA-1 aeabbd97…5a8b94`, `SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  signing key as 5.5.0/5.6.0/5.7.0/5.7.1. `aapt2 dump resources` confirmed the
+  published APK contains `string/google_app_id` and
+  `string/default_web_client_id`.
+- Tag `v5.7.2` is annotated and points at release-prep commit
+  `0165a0220bad1d1c0e8f84f11d6443377eddd828`. Android CI run `51965517440`
+  (push `main`) succeeded; Release workflow run `51965523292` (push tag) took
+  6m 11s and succeeded: `Require Firebase configuration`, `Configure optional
+  release signing`, and `Build and verify signed release` all passed, the debug
+  fallback was skipped, and the signed stable release was published with
+  `--latest`. The release body records built commit
+  `0165a0220bad1d1c0e8f84f11d6443377eddd828`.
+- Device update check on the POCO F5 (`127.0.0.1:5555`): `adb install -r` of
+  the published APK over the release-signed v5.7.1 app succeeded
+  (`versionName=5.7.2`, `versionCode=20`), preserving app data (Garage still
+  listed the two existing vehicles), with no `FATAL EXCEPTION`/ANR in logcat;
+  Home rendered and screenshot saved to
+  `.opencode/screenshots/v572-published-launch.png`, then focus returned to
+  OpenCode Mobile. This is an update/launch smoke check; the four specific
+  fixes remain JVM/rules-verified and were not individually re-exercised on the
+  device in this pass. No uninstall or data clear was performed.
+
+### Historical v5.7.1 release verification (checked 2026-12-25)
 
 - GitHub Releases API `latest` at the post-release check: `v5.7.1`, draft
   `false`, prerelease `false`, published `2026-12-25T15:30:13Z`.
@@ -641,12 +685,12 @@ ledger entry. See the old README's relocated command set; the script's
   over the debug build without uninstalling (which would delete app data). The
   v5.7.0 signed-to-signed `install -r` path was exercised locally; the v5.7.1
   published-asset update path is recorded with the v5.7.1 publication
-  verification. The v5.7.2 source is built into the release-signed public artifact by the
-  Release workflow.
-  The pre-release debug APK could not be installed with `install -r` over the
-  release-signed v5.7.1 app on the POCO F5 (signature mismatch), and the release
-  keystore is not present in this workspace; no uninstall/data clear was
-  performed.
+  verification. The published v5.7.2 signed APK installed with `install -r` over the
+  release-signed v5.7.1 app on the POCO F5, preserving data and launching
+  cleanly (see the v5.7.2 release verification above). The pre-release debug
+  APK could not be installed over release-signed v5.7.1 (signature mismatch);
+  the release keystore is not present in this workspace and no uninstall/data
+  clear was performed.
 - **Optional account, cloud sync, and sharing are only partially runtime-verified.**
   This repository does not contain `app/google-services.json`, so fresh
   clones and Android CI remain guest-only and never touch Firestore. JVM tests

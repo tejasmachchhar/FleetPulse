@@ -55,31 +55,6 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
-### AGENT-20261226-REL-572 — Publish FleetPulse 5.7.2 patch release
-- **Agent/session:** OpenCode Mobile session (user requested pushing green release with tag)
-- **Status:** In progress
-- **Started:** 2026-12-26 (UTC)
-- **Branch:** `main`
-- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
-  `SECURITY.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`,
-  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
-  `docs/DEVELOPMENT.md`, `docs/DATABASE_SCHEMA.md`, `docs/CLOUD_SYNC.md`,
-  `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`,
-  `docs/development/RELEASE_HISTORY.md`,
-  `docs/development/DOCUMENTATION_MAP.md`, this ledger
-- **Objective:** publish the green v5.7.1 sync/archive/restore fixes as the
-  patch release **v5.7.2** (`versionCode 20`): bump version, reconcile release
-  docs/changelog, verify, commit, push `main` and annotated tag `v5.7.2`,
-  verify the Release workflow/assets, and record publication evidence. Preserve
-  immutable published `v5.7.1` and `v5.7.0` tags/assets.
-- **Depends on:** `AGENT-20261225-SYNC-01`
-- **Latest commit:** none yet
-- **Tests/verification:** pending
-- **Docs updated:** pending
-- **Outstanding risks / notes:** Never move/delete the published `v5.7.1` tag;
-  v5.7.2 is a new patch tag at the release-prep commit. `app/google-services.json`
-  remains gitignored; never commit secrets/config/keystores or print them.
-
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
   redesign and usage/calculation integrity work)
@@ -423,6 +398,80 @@ its files — coordinate via a new note in your own entry or ask the user.
 ---
 
 ## Completed / Archived
+
+### AGENT-20261226-REL-572 — Publish FleetPulse 5.7.2 patch release
+- **Agent/session:** OpenCode Mobile session (user requested pushing green release with tag)
+- **Status:** Completed
+- **Started:** 2026-12-26 (UTC)
+- **Completed:** 2026-12-26 15:16 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`,
+  `SECURITY.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`,
+  `docs/FEATURE_REGISTRY.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_INDEX.md`,
+  `docs/DEVELOPMENT.md`, `docs/DATABASE_SCHEMA.md`, `docs/CLOUD_SYNC.md`,
+  `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`,
+  `docs/development/RELEASE_HISTORY.md`,
+  `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** publish the green v5.7.1 sync/archive/restore fixes as the
+  patch release **v5.7.2** (`versionCode 20`): bump version, reconcile release
+  docs/changelog, verify, commit, push `main` and annotated tag `v5.7.2`,
+  verify the Release workflow/assets, and record publication evidence. Preserve
+  immutable published `v5.7.1` and `v5.7.0` tags/assets.
+- **Depends on:** `AGENT-20261225-SYNC-01`
+- **Latest commit:** `0165a0220bad1d1c0e8f84f11d6443377eddd828` (`0165a02`) —
+  `chore(release): version 5.7.2`; annotated tag `v5.7.2` (`96f382a7`) points
+  at the same commit. Post-publication evidence recorded in the follow-up docs
+  commit.
+- **Tests/verification:**
+  - `./scripts/verify.sh` (2026-12-26) — BUILD SUCCESSFUL in 4m 13s incremental
+    (earlier attempt was interrupted by an OpenCode crash mid-lint; no Gradle
+    process survived and rerun completed): **417 tests across 43 files**,
+    0 failures/errors/skipped; lint 0 errors (29 warnings); debug APK built.
+  - Rules emulator suite 25/25; production rules deployed and verified
+    byte-identical to local `firestore.rules` (38,655 bytes, SHA-256
+    `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`,
+    ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`).
+  - Pushed `main` (`7457d3a..0165a02`) and new annotated tag `v5.7.2`.
+    Android CI run `51965517440` (push `main`) succeeded; Release run
+    `51965523292` (push tag `v5.7.2`) succeeded in 6m 11s: Firebase config
+    gate, release signing, signed release build/verification, asset
+    preparation, and publication all passed; debug fallback skipped.
+  - Published `v5.7.2` 2026-12-26T15:11:53Z, non-draft/non-prerelease/`latest`,
+    built from `0165a0220bad1d1c0e8f84f11d6443377eddd828`. Downloaded assets to
+    `/tmp/opencode/fleetpulse-release-572`: APK 4,862,773 bytes SHA-256
+    `0f407b7a1afb380dfdd1a2a3f66a6fb93570e5d74a8aa6b8294c2bf687c6cc07`;
+    AAB 9,673,835 bytes SHA-256
+    `a9e57b87fbb7ad3d3f0b224d807c14454af9dec956e18eb4ab5933c70a43c30f`;
+    `SHA256SUMS` SHA-256
+    `4c235b03f37b67567ef51cd04862350ef4514cb82e3078060746ae5bd870f582`;
+    `sha256sum -c` passed. `apksigner` verified APK Signature Scheme v2 with
+    `CN=FleetPulse Release` (`SHA-256
+    eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), same key
+    as prior releases; `/opt/aapt2-wrapper.sh dump resources` confirmed
+    `string/google_app_id` and `string/default_web_client_id`.
+  - Device update on POCO F5 (`127.0.0.1:5555`): `adb install -r` of published
+    APK over release-signed v5.7.1 succeeded (version 5.7.2 / code 20), existing
+    vehicles/data preserved, launched with no FATAL/ANR in logcat, Home
+    rendered (screenshot `.opencode/screenshots/v572-published-launch.png`),
+    focus returned to OpenCode Mobile. Update/launch smoke only; the four
+    specific fixes were not individually re-exercised on device (JVM/rules
+    verified). No uninstall/data clear.
+- **Docs updated:** all listed docs; CHANGELOG dated 5.7.2 section; README,
+  USER_GUIDE, VERIFICATION, FEATURE_REGISTRY, FIREBASE_SETUP, ARCHITECTURE,
+  CALCULATION_LOGIC, CODEBASE_INDEX, DATABASE_SCHEMA, DEVELOPMENT, CLOUD_SYNC,
+  SHARING, RELEASE_HISTORY (5.7.2 row/assets), DOCUMENTATION_MAP, and this
+  ledger moved to Completed.
+- **Outstanding risks / notes:** Published `v5.7.1` tag (`47a81f34`, commit
+  `816f2c96494c6cce90f8763297f579ff3678417e`) and immutable `v5.7.0` tag
+  (`00b6f44e`, commit `7efab068cf29e6ee7be5442b05067d2e738d0746`) remain
+  unchanged. Four reported fixes are JVM/rules-verified and shipped in signed
+  v5.7.2; individual device re-check of fresh-install count, archive write,
+  restore, and restored shared-row sync remains open, along with two-device
+  live refresh, cross-app deep-link/share-sheet, runtime viewer role,
+  configured account deletion, and multi-device personal-sync conflicts.
+  `app/google-services.json` stays gitignored; never commit secrets/config or
+  keystores. Backup `/tmp/opencode/backup-2026-12-25-21-03.json` remains
+  private/never committed.
 
 <!-- Move finished entries here verbatim (update Status + Latest commit). -->
 

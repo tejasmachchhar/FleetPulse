@@ -325,12 +325,13 @@ verify:
 > **v5.7.2 fixes (2026-12-26):** `./scripts/verify.sh`
 > passed (417 JVM tests / 43 files, lint, debug APK); rules emulator tests
 > 25/25; rules redeployed and verified byte-identical (ruleset
-> `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). The pre-release debug
-> APK could not be installed with `install -r` over the release-signed v5.7.1
-> app without the release keystore, so device re-check of the fixes awaits the
-> release-signed v5.7.2 build, which contains these changes and is verified by
-> the Release workflow (publication evidence in the ledger and
-> VERIFICATION.md). No uninstall or data clear was performed.
+> `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). The Release workflow
+> published signed configured v5.7.2 assets (verified checksums/signature/
+> Firebase resources); the published APK installed with `install -r` over
+> release-signed v5.7.1 on the POCO F5 preserving data and launching without
+> FATAL/ANR. Individual device re-check of the four fixes remains open;
+> publication evidence is in VERIFICATION.md, RELEASE_HISTORY.md, and the task
+> ledger. No uninstall or data clear was performed.
 >
 > **2026-12-24 configured debug-build run on the POCO F5 (`fleetpulse-b9735`):**
 > passed `./scripts/verify.sh` (408 JVM tests, lint, debug APK), 24/24 rules

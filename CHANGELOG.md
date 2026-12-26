@@ -63,10 +63,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `BackupV8SyncTest` 4).
 - `cd firestore-tests && npm test` — **25/25** rules-emulator tests passing;
   deployed ruleset verified byte-identical (details above).
-- The v5.7.2 Release workflow builds and verifies the signed configured
-  APK/AAB with injected Firebase configuration; publication verification and
-  device-update status are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md)
-  and [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md).
+- The v5.7.2 Release workflow (run `51965523292`) published the signed
+  configured APK/AAB with injected Firebase configuration; download checksums,
+  APK v2 release signature, and Firebase APK resources were verified, and the
+  published APK installed with `install -r` over v5.7.1 on the POCO F5
+  preserving data and launching cleanly (update/launch smoke; the four fixes
+  remain JVM/rules-verified and not individually device-exercised). Publication
+  details are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md) and
+  [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md).
   Historical published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.
 
 ## [5.7.1] - 2026-12-25
