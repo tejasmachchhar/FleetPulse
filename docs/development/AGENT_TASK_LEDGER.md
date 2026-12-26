@@ -83,16 +83,24 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261226-PC-SMOKE-01 — PC toolchain setup + auto-selecting device smoke tooling
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-26 (local)
 - **Branch:** `main`
-- **Files in scope:** `scripts/android-test.mjs` (new), `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `AGENTS.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
+- **Files in scope:** `scripts/android-test.mjs` (new), `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
 - **Objective:** finish the PC setup (JDK 17, Android SDK 35, configured Firebase build, emulator/AVD) and add Node-based device tooling that selects a connected physical Android device first and falls back to booting the local emulator only when no phone is attached, then drives build/install/smoke/migration runs.
 - **Depends on:** `AGENT-20261226-MULTIHOST-01`
-- **Latest commit:** none yet
-- **Tests/verification:** pending
-- **Docs updated:** pending
-- **Outstanding risks / notes:** machine-local toolchain changes (Temurin 17 under `~\jdks`, SDK packages, `~/.gradle`, user env) are not committed; PC debug keystore differs from the registered phone debug fingerprint, so configured sign-in on PC-built debug APKs needs the PC fingerprint registered or the phone's debug keystore copied. Phone's installed release-signed app will reject a debug APK with `install -r` unless signatures match.
+- **Latest commit:** `0c32925` — feat(tooling): add physical-first Android target and smoke runner (on `main`; not pushed — awaiting user authorization)
+- **Tests/verification:** on PC (Windows, JDK 17.0.21.1, configured `app/google-services.json`, SDK platform 35 / build-tools 35.0.0, AVD `Medium_Phone_API_37.0`):
+  - `./scripts/verify.sh` (Git Bash) — **417 JVM tests / 43 files, 0 failures**, `lintDebug` 0 errors / 29 warnings, `assembleDebug` green (configured build).
+  - `node scripts/android-test.mjs target` — no physical device attached → booted `Medium_Phone_API_37.0` → `emulator-5554`.
+  - `node scripts/android-test.mjs smoke --screenshot .opencode/screenshots/pc-smoke.png` — `assembleDebug`, `install -r`, launch, `MainActivity` foreground, no FATAL/ANR.
+  - `node scripts/android-test.mjs migration --emulator` — `MigrationTest` **6/6 passed** on `emulator-5554` (AVD API 37).
+  - `node scripts/android-test.mjs stop-emulator` — emulator stopped and disappeared from `adb devices`.
+  - `node scripts/android-test.mjs target --physical` with no phone — exits 1 with a clear message.
+  - `cd firestore-tests && npm ci && npm test` — **25/25 rules tests** pass (`firebase-tools` 13.35.1 + Firestore emulator under JDK 17).
+  - Relative Markdown links/anchors in the edited docs: 138 checked, 0 missing; `node --check scripts/android-test.mjs` clean; `git diff --check` clean.
+- **Docs updated:** `scripts/android-test.mjs` (new: `target`, `smoke`, `migration`, `stop-emulator`), `AGENTS.md` (desktop target selection via the tool), `docs/DEVELOPMENT.md` (multi-machine device-tooling bullet, build/verify commands, "PC device smoke and instrumented tests"), `docs/VERIFICATION.md` (desktop target detection + smoke automation paragraph), `docs/development/DOCUMENTATION_MAP.md` (new row and audit bullet), this ledger.
+- **Outstanding risks / notes:** Machine-local setup (not committed): Temurin JDK 17 extracted to `C:\Users\zeega\jdks\jdk-17.0.21.1+2` with user `JAVA_HOME`/PATH updated (restart terminals/OpenCode to inherit); cmdline-tools installed to `<sdk>\cmdline-tools\latest`; `platforms;android-35` and `build-tools;35.0.0` added; `.gradle` and `.android\avd` moved to `D:\AndroidTools\` and junctioned back because C: had ~0.01 GB free (now ~28 GB free). PC debug keystore SHA-1 `7D:CE:60:0E:6D:51:EC:4A:FF:20:18:D1:C2:A2:07:08:76:CC:AE:D3` / SHA-256 `06:C5:8C:7B:5C:5E:E9:60:31:F1:F3:18:87:9F:B0:65:11:00:5C:84:82:34:82:23:3C:4D:A6:AE:3B:32:D0:65` differs from the registered phone debug fingerprint (`67:39:CF:…`); add the PC fingerprints in Firebase Console or copy the phone debug keystore before expecting configured Google sign-in on PC-built debug builds. A PC debug APK cannot `install -r` over the release-signed phone app; the smoke script reports signature mismatches and never uninstalls. No physical device was attached for this run, so the physical branch was verified only via the no-device error path plus emulator fallback.
 
 ### AGENT-20261226-MULTIHOST-01 — Make agent instructions and setup docs host-aware (phone + desktop)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
