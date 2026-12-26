@@ -57,16 +57,16 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261226-MULTIHOST-01 — Make agent instructions and setup docs host-aware (phone + desktop)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-26 (local)
 - **Branch:** `main`
 - **Files in scope:** `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/FIREBASE_SETUP.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
 - **Objective:** keep the phone-hosted workflow intact while making device pre-checks and commands host-aware (`ANDROID_SERIAL` / `adb devices` on desktops; `127.0.0.1:5555` and `/usr/local/bin/adb-auto` only when the phone-hosted helper exists), and document multi-machine Git and machine-local file rules.
 - **Depends on:** —
-- **Latest commit:** none yet
-- **Tests/verification:** pending (docs-only: relative-link and referenced-path check)
-- **Docs updated:** pending
-- **Outstanding risks / notes:** docs-only; no app source, scripts, or machine-local files committed. The PC checkout creates untracked `local.properties` and requires JDK 17 + Android SDK 35 + its own debug keystore / `app/google-services.json` for configured or `install -r` workflows.
+- **Latest commit:** `4ad8558` — docs: make agent instructions and device setup host-aware (on `main`; not pushed — awaiting user authorization)
+- **Tests/verification:** docs-only. Verified 134 relative Markdown links/anchors in the six touched docs (0 missing after correcting the stale `FIREBASE_SETUP.md#6-verification-checklist-and-current-results` anchor in `VERIFICATION.md`); `git diff --check` clean. No build run (docs-only); PC build/device smoke not run — this PC currently has JDK 25 (JDK 17 missing), Android SDK `android-37.0` / build-tools `36.0.0` (platform 35 / build-tools 35.0.0 missing), no attached ADB device, no `app/google-services.json` and no phone debug keystore.
+- **Docs updated:** `AGENTS.md` (host profiles, target detection, host-scoped loopback/adb-auto rules, machine boundaries), `docs/VERIFICATION.md` (Device and manual testing, screenshot capture serial, stale anchor fix), `docs/FIREBASE_SETUP.md` (configured install command, per-workspace config note, checklist step 2), `docs/DEVELOPMENT.md` (new "Working from multiple machines" section; IME and manual device testing host-aware), `docs/development/DOCUMENTATION_MAP.md` (new audit bullet and DEVELOPMENT row), this ledger.
+- **Outstanding risks / notes:** docs-only; no app source, scripts, or machine-local files committed. The PC checkout has untracked gitignored `local.properties` only. Remaining PC setup is manual: install JDK 17 and Android SDK platform 35 + build-tools 35.0.0, connect a device (USB/Wireless Debugging/emulator), and — only for configured or phone `install -r` builds — supply `app/google-services.json` and the phone's debug keystore (or register the PC debug fingerprints / test on an emulator). Push commit `4ad8558` (+ ledger commit) only when the user authorizes it, then pull on the phone.
 
 ### AGENT-20261212-REL-560 — Release FleetPulse 5.6.0
 - **Agent/session:** OpenCode Mobile session (release of the committed Home
