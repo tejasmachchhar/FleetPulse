@@ -57,16 +57,23 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261227-FIREBASE-CLI-01 — Install Firebase CLI and automate project tasks (fingerprints, config, rules)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-27)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-27 (local)
 - **Branch:** `main`
 - **Files in scope:** `package.json` (new), `package-lock.json` (new), `scripts/firebase-project.mjs` (new), `.gitignore`, `docs/FIREBASE_SETUP.md`, `docs/DEVELOPMENT.md`, `docs/CODEBASE_INDEX.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
 - **Objective:** Add project-local Firebase CLI tooling (`firebase-tools` 13.35.1, Java 17 compatible) and a cross-platform Node script that resolves the Firebase project/Android app from the gitignored `app/google-services.json`, computes SHA-1/SHA-256 certificate fingerprints from debug/release keystores or APKs, lists/adds missing fingerprints idempotently via `firebase apps:android:sha:*`, refreshes `app/google-services.json` after fingerprint changes, and deploys Firestore rules/indexes. Never commit config, keystores, tokens, or passwords.
 - **Depends on:** —
-- **Latest commit:** none yet
-- **Tests/verification:** pending
-- **Docs updated:** pending
-- **Outstanding risks / notes:** In progress; no Firebase account is authorized in this PC checkout yet (`firebase login:list` reports no accounts), so remote add/refresh/deploy calls cannot be verified without the project owner signing in interactively.
+- **Latest commit:** `da142a7` — feat(tooling): add project-local Firebase CLI automation (on `main`; not pushed — awaiting user authorization). This ledger close-out is a docs follow-up.
+- **Tests/verification:**
+  - `npm install --no-audit --no-fund` in the root installed `firebase-tools` 13.35.1 (Node v24.11.0; only non-fatal EBADENGINE/deprecation warnings from transitive packages); `npm run firebase -- --version` → `13.35.1`; `node --check scripts/firebase-project.mjs` clean.
+  - `npm run firebase:status` → detected CLI 13.35.1 (`node_modules\firebase-tools\lib\bin\firebase.js`), project `fleetpulse-b9735` and Android app id from `app\google-services.json` (present, 1 client, 1 OAuth client, Web client), auth not signed in, debug keystore found, release keystore env vars missing; exit 0.
+  - `npm run firebase:fingerprints:local` → debug keystore + debug APK SHA-1 `7D:CE:60:0E:6D:51:EC:4A:FF:20:18:D1:C2:A2:07:08:76:CC:AE:D3` and SHA-256 `06:C5:8C:7B:5C:5E:E9:60:31:F1:F3:18:87:9F:B0:65:11:00:5C:84:82:34:82:23:3C:4D:A6:AE:3B:32:D0:65`; exit 0. `--apk app/build/outputs/apk/debug/app-debug.apk` also passed; `--target release` with the three `FLEETPULSE_*` vars pointed at the debug keystore passed; missing release vars/APK, bad target/command, and wrong keystore password fail with clear errors; the wrong-password error did not echo the supplied password.
+  - Unauthenticated error paths on this PC (no Firebase login): `fingerprints` (exit 1), `refresh-config` (exit 1; `app/google-services.json` SHA-256 unchanged), `deploy-rules` (exit 1) — all direct the user to `npm run firebase:login` without printing secrets.
+  - Offline mock-CLI exercise of the remote branches (`%TEMP%\opencode\firebase-mock-test`, removed afterwards; no real Firebase calls): `fingerprints --add --dry-run` made zero `sha:create` calls; `fingerprints --add` added only missing hashes with lowercase hex, re-listed and verified; repeat was idempotent; `fingerprints --add --refresh-config` and `refresh-config` validated and atomically replaced the local config; `refresh-config --project other-project` refused a mismatched project and left the config unchanged (exit 1); a failed `sha:create` surfaced `error: mock create failure` (exit 1); `status` detected the mock signed-in session; `deploy-rules` invoked `--project fleetpulse-b9735 --non-interactive deploy --only firestore:rules,firestore:indexes`.
+  - `npm run firebase:rules:test` → **25/25** local Firestore emulator rules tests pass (0 failures/skipped, ~27s) using the root `firebase-tools` 13.35.1.
+  - Relative Markdown links/anchors in the edited docs: 110 checked, 0 missing; `git diff --check` clean.
+- **Docs updated:** `docs/FIREBASE_SETUP.md` (tooling update note, new §2.1 project-local automation, §3.5 deploy command, §6 rules-test command), `docs/DEVELOPMENT.md` (root tooling dependency note, per-machine Firebase tooling bullet, build/verify commands, new "Firebase CLI tooling" section, layout tree), `docs/CODEBASE_INDEX.md` (rules test pointer + command reference block), `docs/development/DOCUMENTATION_MAP.md` (authoritative-source row, update-trigger row, audit bullet), this ledger.
+- **Outstanding risks / notes:** Remote Firebase work is still pending because this PC checkout has no authorized Firebase account: run `npm run firebase:login` interactively with an account that can manage `fleetpulse-b9735`, then `npm run firebase:fingerprints:add -- --dry-run`, `npm run firebase:fingerprints:add -- --refresh-config`, rebuild, and verify configured Google sign-in. Release fingerprints require `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEY_ALIAS`, and `FLEETPULSE_KEYSTORE_PASSWORD` on this PC; never paste passwords/tokens in chat or commit `app/google-services.json`, `.firebaserc`, keystores, or the Firebase CLI credential store. `firebase-tools` is pinned to 13.35.1 for Java 17 compatibility; npm reported only warnings from transitive engine/deprecation notices on Node 24.
 
 ### AGENT-20261227-REL-580 — Publish FleetPulse 5.8.0 minor release
 - **Agent/session:** OpenCode session (release of Milestone 1 enhancements, 2026-12-27)
