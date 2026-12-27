@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261227-FIREBASE-CLI-01 — Install Firebase CLI and automate project tasks (fingerprints, config, rules)
+- **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-27)
+- **Status:** In progress
+- **Started:** 2026-12-27 (local)
+- **Branch:** `main`
+- **Files in scope:** `package.json` (new), `package-lock.json` (new), `scripts/firebase-project.mjs` (new), `.gitignore`, `docs/FIREBASE_SETUP.md`, `docs/DEVELOPMENT.md`, `docs/CODEBASE_INDEX.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** Add project-local Firebase CLI tooling (`firebase-tools` 13.35.1, Java 17 compatible) and a cross-platform Node script that resolves the Firebase project/Android app from the gitignored `app/google-services.json`, computes SHA-1/SHA-256 certificate fingerprints from debug/release keystores or APKs, lists/adds missing fingerprints idempotently via `firebase apps:android:sha:*`, refreshes `app/google-services.json` after fingerprint changes, and deploys Firestore rules/indexes. Never commit config, keystores, tokens, or passwords.
+- **Depends on:** —
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** In progress; no Firebase account is authorized in this PC checkout yet (`firebase login:list` reports no accounts), so remote add/refresh/deploy calls cannot be verified without the project owner signing in interactively.
+
 ### AGENT-20261227-REL-580 — Publish FleetPulse 5.8.0 minor release
 - **Agent/session:** OpenCode session (release of Milestone 1 enhancements, 2026-12-27)
 - **Status:** Completed

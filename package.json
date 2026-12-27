@@ -1,0 +1,24 @@
+{
+  "name": "fleetpulse-tooling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repository-level Firebase CLI and scripted project maintenance for FleetPulse.",
+  "scripts": {
+    "firebase": "firebase",
+    "firebase:login": "firebase login",
+    "firebase:logout": "firebase logout",
+    "firebase:status": "node scripts/firebase-project.mjs status",
+    "firebase:fingerprints": "node scripts/firebase-project.mjs fingerprints",
+    "firebase:fingerprints:local": "node scripts/firebase-project.mjs fingerprints --local",
+    "firebase:fingerprints:add": "node scripts/firebase-project.mjs fingerprints --add",
+    "firebase:config:refresh": "node scripts/firebase-project.mjs refresh-config",
+    "firebase:rules:deploy": "node scripts/firebase-project.mjs deploy-rules",
+    "firebase:rules:test": "npm --prefix firestore-tests test"
+  },
+  "devDependencies": {
+    "firebase-tools": "13.35.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -20,6 +20,15 @@ sign-in after the release fingerprints were added and the local
 `google-services.json` was refreshed with the Android OAuth clients; no
 credentials, tokens, or personal account emails are recorded here.
 
+> **Tooling update (2026-12-27):** the repository pins `firebase-tools`
+> 13.35.1 at the root (`package.json` / `package-lock.json`; `node_modules`
+> ignored) and ships `scripts/firebase-project.mjs` for status, certificate
+> fingerprint comparison/registration, `google-services.json` refresh, and
+> rules/indexes deploy (Section 2.1). The tooling was verified offline on this
+> PC checkout; that checkout is not signed in to Firebase yet, so its own
+> debug/release fingerprints must still be added by the project owner after
+> `npm run firebase:login`.
+
 This guide lists what is required in a fresh workspace, where to obtain it from
 the Firebase Console, and which console steps are needed before real Google
 sign-in and personal cloud synchronization can be verified. Release 1 added
@@ -100,6 +109,61 @@ Notes:
 
 - A certificate mismatch usually produces a Google sign-in `DEVELOPER_ERROR`
   (status code 10) or a `12500`/`12501` credential error.
+- A different machine/signing key (for example a PC checkout's own
+  `~/.android/debug.keystore`, whose debug certificate differs from the phone's
+  table value) needs that machine's SHA-1 and SHA-256 registered too; use the
+  automation below instead of copying the table values.
+
+### 2.1 Project-local Firebase CLI automation
+
+The repository root pins `firebase-tools` 13.35.1 (Java 17-compatible; Node
+18+) and wraps the routine Firebase operations in
+[`scripts/firebase-project.mjs`](../scripts/firebase-project.mjs). Install once
+per checkout; root `node_modules/` is ignored:
+
+```bash
+npm install --no-audit --no-fund
+npm run firebase:login              # interactive project-owner sign-in (once per PC)
+npm run firebase:status             # CLI/project/app/auth/config/keystore summary
+```
+
+Fingerprint and configuration commands (PowerShell uses the same npm scripts;
+pass script flags after `--`):
+
+```bash
+npm run firebase:fingerprints:local             # compute local SHA-1/SHA-256 offline
+npm run firebase:fingerprints                   # compare local certs with registered hashes
+npm run firebase:fingerprints:add -- --dry-run  # preview missing hashes without API calls
+npm run firebase:fingerprints:add               # register missing hashes (idempotent)
+npm run firebase:fingerprints:add -- --refresh-config  # add + rewrite google-services.json
+npm run firebase:config:refresh                 # rewrite app/google-services.json only
+npm run firebase:rules:deploy                   # deploy firestore.rules + indexes
+npm run firebase:rules:test                     # 25 local-emulator rules tests
+```
+
+- Project id and Android app id (`fleetpulse-b9735` /
+  `1:385865757474:android:e634a988af411557c7eb7b`) are resolved from the local
+  gitignored `app/google-services.json`; override with `--project ID`,
+  `--app-id ID`, or `FIREBASE_PROJECT`. `.firebaserc` is not needed or
+  committed. The script reads the config to resolve ids but never prints its
+  contents, tokens, or passwords.
+- Local certificates come from `~/.android/debug.keystore`
+  (`androiddebugkey`/Android default store password), built debug/release APKs
+  via `apksigner` when present, and the release keystore when
+  `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEY_ALIAS`, and
+  `FLEETPULSE_KEYSTORE_PASSWORD` are set. `--target all|debug|release|apk`,
+  `--apk FILE`, `--config FILE`, `--local`, `--add`, `--dry-run`, and
+  `--refresh-config` select scope and action.
+- After new fingerprints are registered, refresh `app/google-services.json`
+  (`firebase:config:refresh` or `fingerprints --add --refresh-config`) and
+  rebuild so Google sign-in receives the updated Android OAuth clients. The
+  refresh validates project id, Android app id, package `com.fleetpulse.app`,
+  and warns if the Web client (`client_type: 3`) is missing; it replaces the
+  local file only after validation succeeds.
+- Authentication errors stop with instructions to run
+  `npm run firebase:login`. Do not paste tokens or account passwords into
+  chat, scripts, or committed files; this PC checkout currently has no Firebase
+  login, so remote add/refresh/deploy were not executed here.
 
 ## 3. Exact Firebase Console setup
 
@@ -185,15 +249,18 @@ sync/sharing on a device.
 2. Choose **Create database**.
 3. Select **Production mode** (do not start in test mode with public writes).
 4. Choose a region and create the database.
-5. Deploy the repository's rules and indexes from the repository root using the
-   Firebase CLI if available:
+5. Deploy the repository's rules and indexes from the repository root with the
+   project-local tooling (preferred), which resolves the project from the local
+   `app/google-services.json`:
 
    ```bash
-   firebase login
-   firebase use --add        # select the same Firebase project
-   firebase deploy --only firestore:rules,firestore:indexes
+   npm install --no-audit --no-fund          # once per checkout
+   npm run firebase:login
+   npm run firebase:rules:deploy             # firestore.rules + firestore.indexes.json
    ```
 
+   Direct CLI equivalent after sign-in:
+   `firebase deploy --only firestore:rules,firestore:indexes --project fleetpulse-b9735`.
    Or open **Firestore Database → Rules**, replace the default rules with the
    contents of [firestore.rules](../firestore.rules), and publish; also create
    the composite/collection-group indexes from
@@ -322,7 +389,8 @@ adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
 ## 6. Verification checklist and current results
 
 Run `./scripts/verify.sh` plus the local rules tests
-(`cd firestore-tests && npm install --no-audit --no-fund && npm test`, using
+(`npm run firebase:rules:test` from the root, or
+`cd firestore-tests && npm install --no-audit --no-fund && npm test`, using
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 

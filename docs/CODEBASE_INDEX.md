@@ -238,7 +238,8 @@ There is an `androidTest/` source set containing only
 (6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 passed on `emulator-5554` on 2026-12-24). It requires a connected
 device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 Firestore rules tests live separately in `firestore-tests/` and run against the
-local Firestore emulator (25 tests; see `firestore-tests/README.md`). Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the current deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) was verified byte-identical to local `firestore.rules` on 2026-12-26.
+local Firestore emulator (25 tests; see `firestore-tests/README.md`), or from
+the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the current deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) was verified byte-identical to local `firestore.rules` on 2026-12-26.
 
 ## 8. Build & verification command reference
 
@@ -275,6 +276,24 @@ cd firestore-tests
 npm install --no-audit --no-fund
 npm test   # firebase emulators:exec --only firestore ...
 ```
+
+Project-local Firebase CLI tooling (root `package.json` pins `firebase-tools` 13.35.1; wrapper `scripts/firebase-project.mjs`):
+
+```bash
+npm install --no-audit --no-fund          # once per checkout; node_modules/ ignored
+npm run firebase:status                   # CLI/project/app/auth/config/keystore summary
+npm run firebase:fingerprints:local       # compute local SHA-1/SHA-256 offline
+npm run firebase:login                    # interactive project-owner sign-in, once per PC
+npm run firebase:fingerprints             # compare local certs with registered hashes
+npm run firebase:fingerprints:add -- --dry-run   # preview missing hashes
+npm run firebase:fingerprints:add         # idempotent add (+ -- --refresh-config)
+npm run firebase:config:refresh           # rewrite gitignored app/google-services.json
+npm run firebase:rules:deploy             # deploy firestore.rules + firestore.indexes.json
+npm run firebase:rules:test               # same 25 rules tests from the root
+```
+
+Details: [DEVELOPMENT.md](DEVELOPMENT.md#firebase-cli-tooling) and
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md#21-project-local-firebase-cli-automation).
 
 ## 9. Known hotspots (read before touching)
 

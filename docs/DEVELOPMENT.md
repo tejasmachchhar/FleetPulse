@@ -32,6 +32,8 @@ All versions are declared directly in `app/build.gradle.kts`; there is no Gradle
 - **Tests:** JUnit 4.13.2, `org.json` 20260814, `kotlinx-coroutines-test` 1.9.0, `androidx.room:room-testing` 2.6.1, `androidx.test.ext:junit` 1.2.1, `androidx.test.espresso:espresso-core` 3.6.1. Firestore rules tooling lives separately under `firestore-tests/` (`@firebase/rules-unit-testing` 6.0.0, `firebase-tools` 13.35.1, Node/Java; `node_modules` ignored).
 - **Plugins:** Android Gradle Plugin 8.7.3, Kotlin Android/Compose plugin 2.0.21, KSP 2.0.21-1.0.28, Google Services 4.4.4 (conditional).
 
+The repository root `package.json` pins the Firebase CLI (`firebase-tools` 13.35.1, Node 18+, Java 17-compatible) for the project-maintenance wrapper `scripts/firebase-project.mjs`; root `node_modules/` is ignored and `package-lock.json` is tracked, following the same pattern as `firestore-tests/`. See [Firebase CLI tooling](#firebase-cli-tooling) and [FIREBASE_SETUP.md](FIREBASE_SETUP.md#21-project-local-firebase-cli-automation).
+
 Optional Firebase configuration is **not** in source control. `app/google-services.json` is ignored by `.gitignore`; without it, `BuildConfig.FIREBASE_CONFIGURED` is false and the app builds as guest-only. Fresh clones and Android CI builds are therefore guest-only; the Release workflow requires the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` repository secret and writes it only to the gitignored `app/google-services.json` on the ephemeral runner for v5.7.1+ release builds. The exact Firebase Console steps, fingerprints, required generated resources (`google_app_id`, `default_web_client_id`), and verification gate are in [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Never ask for or commit passwords, service-account private keys, tokens, keystores, or `google-services.json`.
 
 Optional release signing is environment-driven via `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEYSTORE_PASSWORD`, `FLEETPULSE_KEY_ALIAS`, and `FLEETPULSE_KEY_PASSWORD`. If any is missing, the release variant is unsigned and the Release workflow publishes a clearly labelled debug development build instead of a production release; see [RELEASE_PROCESS.md](RELEASE_PROCESS.md). Never commit a keystore, password, token, or real backup.
@@ -61,6 +63,7 @@ FleetPulse is maintained from the phone-hosted environment and from desktop/lapt
 - **Toolchain on the PC:** follow [Toolchain](#toolchain) (JDK 17, Android SDK platform 35, build-tools 35.0.0). On Windows use `.\gradlew.bat` from PowerShell/cmd or `./gradlew` from Git Bash/WSL; `scripts/verify.sh` needs a POSIX shell. On an arm64 Linux PC add the AAPT2 override from [arm64 Linux hosts](#arm64-linux-hosts).
 - **Debug signing parity.** `adb install -r` over the phone's existing debug APK only works when both machines sign with the same debug key. To install a PC-built debug APK on the phone without uninstalling (which deletes app data), copy the phone's `~/.android/debug.keystore` to the PC's `~/.android/debug.keystore` (`chmod 600` on Linux/macOS) before building. Otherwise test PC builds on an emulator or second device, or register the PC debug certificate's SHA-1/SHA-256 in Firebase and expect a signature mismatch on the phone. Never uninstall or clear the phone app without explicit user confirmation and a backup.
 - **Firebase config is per machine.** If the PC should build configured (Google sign-in/sync) builds, download `google-services.json` for `fleetpulse-b9735` / `com.fleetpulse.app` into the PC's gitignored `app/google-services.json` (or transfer it securely from the phone — never via Git or a chat). Release signing on a PC additionally needs the release keystore and the four `FLEETPULSE_*` environment variables; without them the release variant is unsigned (see [RELEASE_PROCESS.md](RELEASE_PROCESS.md)).
+- **Firebase CLI automation is per machine too.** Root `npm install --no-audit --no-fund` installs the pinned `firebase-tools` 13.35.1; `npm run firebase:login` stores the project owner's credentials in the Firebase CLI's own per-user config (never in Git). Use `npm run firebase:fingerprints:local` offline, then `npm run firebase:fingerprints:add -- --dry-run`, `npm run firebase:fingerprints:add`, and `npm run firebase:config:refresh` (or combine the last two with `-- --refresh-config`) to register this PC's debug/release certificates and refresh its local `app/google-services.json`. `npm run firebase:status` summarises CLI/project/app/auth/keystore state without printing secrets; see [Firebase CLI tooling](#firebase-cli-tooling).
 - **Device tooling from a PC:** `scripts/android-test.mjs` (Node 18+, already needed for `firestore-tests`) picks the test target automatically: a connected, authorized **physical device first** (so the laptop does not spend memory on an emulator), then an already-running emulator, and finally a fresh local AVD boot. A desktop/laptop needs JDK 17 (`JAVA_HOME`, or a JDK 17 found under `~/jdks`, `~/.jdks`, or the standard vendor folders), Android SDK platform 35 + build-tools 35.0.0 + platform-tools + emulator + at least one AVD/image, and Node. On the phone-hosted environment run `/usr/local/bin/adb-auto` first, as always; the script then uses the loopback device when connected (or the on-device emulator only if no device is attached). Install/runs never uninstall the app.
 - **ADB from a desktop/laptop.** `127.0.0.1:5555` and `/usr/local/bin/adb-auto` belong to the phone-hosted environment only; they do not work on a PC. Use USB debugging, Wireless Debugging (`adb pair <ip>:<port>` then `adb connect <ip>:<port>`), or an emulator, and select the serial from `adb devices -l` with `ANDROID_SERIAL` (PowerShell: `$env:ANDROID_SERIAL = "<serial>"`), or let `node scripts/android-test.mjs target` choose and boot it (see [Manual device testing](#manual-device-testing)). See [AGENTS.md](../AGENTS.md) and [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing).
 - **Git sync discipline.** Before starting on either machine run `git fetch`, inspect `git status --short`, the log, and [AGENT_TASK_LEDGER.md](development/AGENT_TASK_LEDGER.md), then pull. When done, stage explicit files, update the ledger and affected docs, commit, and push only when the user authorizes it (agents never push on their own). Do not work the same branch/files on both machines at once; put half-finished work that must move on a pushed feature branch. Uncommitted work and unpushed ledger entries on one machine are invisible to the other. Never keep the clone in a cloud-synced folder (OneDrive/Dropbox/Drive) and never force-push. Release tags are pushed only by one authorized action; CI owns release secrets.
@@ -91,6 +94,18 @@ node scripts/android-test.mjs migration --emulator
 
 # Firestore Security Rules tests against the local emulator (no credentials)
 cd firestore-tests && npm install --no-audit --no-fund && npm test
+
+# Project-local Firebase CLI tooling (root package.json; firebase-tools 13.35.1)
+npm install --no-audit --no-fund          # once per checkout; root node_modules/ ignored
+npm run firebase:status                   # CLI/project/app/auth/config summary
+npm run firebase:fingerprints:local       # compute local SHA-1/SHA-256 without signing in
+npm run firebase:login                    # interactive project-owner sign-in (once per PC)
+npm run firebase:fingerprints             # compare local certificates with registered hashes
+npm run firebase:fingerprints:add -- --dry-run   # preview missing hashes (no API calls)
+npm run firebase:fingerprints:add         # add missing hashes (idempotent)
+npm run firebase:config:refresh           # refresh gitignored app/google-services.json
+npm run firebase:rules:deploy             # deploy firestore.rules + firestore.indexes.json
+npm run firebase:rules:test               # same as cd firestore-tests && npm test
 
 # Validate the vehicle reference dataset and its bundled mirror
 python3 vehicle-reference/scripts/validate_database.py
@@ -168,8 +183,9 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 ├── docs/                                Architecture, formulas, schema, verification, cloud-sync guides
 ├── firebase.json, firestore.rules, firestore.indexes.json   Firestore rules/indexes for Release 2–3 sync + sharing
 ├── firestore-tests/                     Local-emulator Security Rules tests (25 tests)
+├── package.json, package-lock.json      Root Firebase CLI tooling (firebase-tools 13.35.1; node_modules ignored)
 ├── vehicle-reference/                   Source of truth for the bundled catalogue
-├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh
+├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh, android-test.mjs, firebase-project.mjs
 ├── .github/workflows/                   Android CI and tagged Release workflows
 └── reference/FleetPulse-v4.html         Legacy single-file prototype; not built or shipped
 ```
@@ -328,6 +344,22 @@ node scripts/android-test.mjs stop-emulator
 - **Target order:** authorized physical device → running emulator → boot an AVD. `--physical` requires a phone; `--emulator` forces the emulator even when a phone is attached; `--headless` boots without a window; `--avd NAME` or `FLEETPULSE_AVD` selects the AVD (default: a `FleetPulse*` AVD, else the first listed).
 - **Signature mismatches:** `smoke` reports `INSTALL_FAILED_UPDATE_INCOMPATIBLE` and stops; it never uninstalls or clears app data. Use `--emulator`, align the debug keystore, or install a same-signature build.
 - **Prerequisites:** JDK 17, Node 18+, Android SDK platform 35 + build-tools 35.0.0 + platform-tools + emulator with at least one AVD/system image, and `local.properties` (gitignored) pointing `sdk.dir` at the SDK.
+
+## Firebase CLI tooling
+
+The repository pins `firebase-tools` 13.35.1 at the root (Java 17-compatible) and wraps routine Firebase project maintenance in `scripts/firebase-project.mjs` (Node 18+, cross-platform; also needs JDK `keytool` and, for APK inspection, Android build-tools `apksigner`). Install and sign in once per machine:
+
+```bash
+npm install --no-audit --no-fund   # root dependencies; node_modules/ is gitignored
+npm run firebase:login             # interactive browser sign-in; never paste tokens in chat
+npm run firebase:status
+```
+
+- **Project/app resolution:** the wrapper reads the project id and Android app id from the gitignored `app/google-services.json`; override with `--project ID` / `--app-id ID` or `FIREBASE_PROJECT`. `.firebaserc` is not required or committed. If the config file is absent, `--project` (or `FIREBASE_PROJECT`) plus `--app-id` are required for remote commands; `apps:list ANDROID` resolves the app when signed in.
+- **Fingerprints:** `npm run firebase:fingerprints:local` computes local certificates without signing in: `~/.android/debug.keystore` (`androiddebugkey`, Android default store password), a built debug/release APK through `apksigner` when present, and the release keystore when `FLEETPULSE_KEYSTORE_FILE`, `FLEETPULSE_KEY_ALIAS`, and `FLEETPULSE_KEYSTORE_PASSWORD` are set (same variable names as release signing). `npm run firebase:fingerprints` compares them with the hashes registered on the Android app; `npm run firebase:fingerprints:add -- --dry-run` previews missing hashes and `npm run firebase:fingerprints:add` adds them idempotently with `apps:android:sha:create` and re-lists to verify. Flags after `--` include `--target all|debug|release|apk`, `--apk FILE`, `--config FILE`, `--project ID`, `--app-id ID`, and `--refresh-config`.
+- **Config refresh:** `npm run firebase:config:refresh` (or `fingerprints --add --refresh-config`) regenerates `app/google-services.json` from `firebase apps:sdkconfig ANDROID <appId> --out <temp>` and replaces the local file only after validating the project id, Android app id, package name `com.fleetpulse.app`, and (warning if absent) a Web OAuth client. Rebuild after refresh so `google_app_id`/`default_web_client_id` regenerate. Never commit the file; update the `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret only when the shared CI config should change.
+- **Rules/indexes:** `npm run firebase:rules:deploy` runs `firebase deploy --only firestore:rules,firestore:indexes --project <projectId> --non-interactive`. `npm run firebase:rules:test` runs the 25-test local emulator suite.
+- **Safety:** the wrapper reads keystore passwords from environment variables and passes them to `keytool` via an environment variable, never prints `google-services.json` contents, passwords, or tokens, and stops with sign-in guidance on authentication errors. Offline/error paths are testable with a mock CLI; do not fake credentials.
 
 ## Debugging
 
