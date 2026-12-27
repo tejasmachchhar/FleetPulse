@@ -8,6 +8,49 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-27
+
+### Added
+
+- **Usage-log import vehicle selection.** Before generating an import prompt,
+  the person now chooses one or more existing vehicles in a searchable
+  multi-select picker. The prompt lists only those vehicles, the parser rejects
+  rows for any vehicle outside the selection, and confirmation re-checks the
+  selection before saving. Imports still never create vehicles.
+- **Explicit fill-type provenance (`fleetpulse.usage.v2`).** New imports use
+  `fleetpulse.usage.v2` / version `2`, and every row must declare
+  `fillTypeSource`. Only `"explicit"` is accepted; missing, `"unverified"`,
+  guessed, or inferred fill types are rejected with a clear reason. The
+  generated prompt instructs assistants never to guess a fill type.
+- **Canonical short vehicle display references.** Vehicle cards, archived
+  vehicles, usage-log rows, and the import picker show a stable display
+  reference such as `VEH-7F3A2C` derived from the vehicle's stable sync ID
+  (with a deterministic local-ID fallback when no sync ID is visible). Stored
+  local IDs and cloud identities are unchanged.
+
+### Changed
+
+- Legacy `fleetpulse.usage.v1` / version `1` documents remain readable for
+  backward compatibility, with a preview notice that they carry legacy
+  provenance; existing formulas, Room schema v11, backup format v8, sync rules,
+  and historical records are unchanged.
+- Usage-import preview validation now reports selection and provenance failures
+  per row, and the import dialog clears stale previews when the vehicle
+  selection changes.
+
+### Verification
+
+- `./scripts/verify.sh` — **425 JVM tests across 44 files**, 0
+  failures/errors/skipped: `UsageImportTest` (13, including selection
+  restriction, v2 explicit provenance, unverified blocking, and legacy v1
+  parsing), `VehicleDisplayIdentityTest` (3), and `SharingTest` (28, including
+  shared-calibration owner-write propagation, replacement tombstones, and
+  non-owner write rejection); lint 0 errors (29 warnings); debug APK built.
+- No Room schema, exported schema, backup format, Firestore rules, or
+  calculation-formula changes. Compose import-picker and display-label device
+  checks remain manual/pending and are recorded in
+  [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
 ## [5.7.2] - 2026-12-26
 
 ### Fixed

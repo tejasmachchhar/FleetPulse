@@ -4,17 +4,17 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-26** (FleetPulse 5.7.2 patch-release
-publication `AGENT-20261226-REL-572`, following FleetPulse 5.7.1 configured-release
-publication `AGENT-20261225-REL-571` and FleetPulse 5.7.0 release
-publication `AGENT-20261225-REL-570`, after configured Firebase verification and
-same-device multi-account schema v11
-`AGENT-20261224-FIREBASE-VERIFY-01`, Release 3 multi-user vehicle sharing
-`AGENT-20261223-SHARE-01`, Release 2 personal cloud sync
-`AGENT-20261223-SYNC-01`, and Release 1 optional account/Firebase foundation
-`AGENT-20261223-AUTH-01`; previous restructuring 2026-12-22 Chunk 6
-`AGENT-20261222-CHUNK6`, all in
-[AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against v5.7.0.
+Last structural review: **2026-12-27** (FleetPulse 5.8.0 minor release
+`AGENT-20261227-REL-580`, following FleetPulse 5.7.2 patch-release publication
+`AGENT-20261226-REL-572`, FleetPulse 5.7.1 configured-release publication
+`AGENT-20261225-REL-571`, and FleetPulse 5.7.0 release publication
+`AGENT-20261225-REL-570`, after configured Firebase verification and
+same-device multi-account schema v11 `AGENT-20261224-FIREBASE-VERIFY-01`,
+Release 3 multi-user vehicle sharing `AGENT-20261223-SHARE-01`, Release 2
+personal cloud sync `AGENT-20261223-SYNC-01`, and Release 1 optional
+account/Firebase foundation `AGENT-20261223-AUTH-01`; previous restructuring
+2026-12-22 Chunk 6 `AGENT-20261222-CHUNK6`, all in
+[AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against v5.8.0.
 
 ## 1. Authoritative sources
 
@@ -23,11 +23,11 @@ same-device multi-account schema v11
 | What the app is, features overview, install | [README.md](../../README.md) | First impression; links down, never duplicates detail |
 | Agent behaviour rules (device + coordination) | [../../AGENTS.md](../../AGENTS.md) | Concise; points into `docs/` for detail |
 | Architecture, layers, data flow, navigation | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Update when structure or flow changes |
-| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values; release scope note distinguishes v5.6.0 vs v5.7.2 |
+| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values; release scope note distinguishes v5.6.0 vs v5.8.0 |
 | Database schema, migrations, backup format | [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) | The contract for entities/migrations/backups |
 | Build, test, style, device testing, phone+PC setup | [../DEVELOPMENT.md](../DEVELOPMENT.md) | Toolchain, commands, architecture/module layout, conventions, schema/backup workflow, "Working from multiple machines" (local files, signing parity, Git sync discipline) |
 | Verification status, test inventory, device checklist, CI/release evidence | [../VERIFICATION.md](../VERIFICATION.md) | What is checked, how, what remains manual/deferred; screenshots provenance and capture |
-| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer, with v5.6.0 vs v5.7.2 scope |
+| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer, with v5.6.0 vs v5.8.0 scope |
 | Code navigation (routes, layers, symbols) | [../CODEBASE_INDEX.md](../CODEBASE_INDEX.md) | Fast path from question → file |
 | How to release | [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md) | Rules and checklists |
 | Which releases exist | [development/RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Index only; notes live in CHANGELOG |
@@ -48,7 +48,7 @@ same-device multi-account schema v11
 
 ## 2. Documents audited / restructured
 
-- **Milestone 1 usage-import selection, display identity and calibration verification (2026-12-27, `AGENT-20261226-ENH-01`, uncommitted working tree):** updated USER_GUIDE (vehicle picker flow, v2 explicit fill-type provenance, legacy v1 compatibility, canonical short display reference), FEATURE_REGISTRY (import/display-reference rows, calibration/shared counts, 425-test working tree), CODEBASE_INDEX (new `VehicleDisplayIdentity` module, import flow, test inventory 425/44), VERIFICATION (working-tree results 425/44, targeted suites, Milestone 1 acceptance row, shared-calibration coverage, device-pending status), DEVELOPMENT (domain/test lists and counts), SHARING (working-tree verification and calibration test coverage), CLOUD_SYNC (SharingTest/current counts), this map, and the task ledger. No schema, backup, sync-rule, or calculation-formula changes.
+- **Milestone 1 usage-import selection, display identity and calibration verification (2026-12-27, `AGENT-20261226-ENH-01`, shipped in v5.8.0 commit `c40d6c5`):** updated USER_GUIDE (vehicle picker flow, v2 explicit fill-type provenance, legacy v1 compatibility, canonical short display reference), FEATURE_REGISTRY (import/display-reference rows, calibration/shared counts, 425-test v5.8.0), CODEBASE_INDEX (new `VehicleDisplayIdentity` module, import flow, test inventory 425/44), VERIFICATION (v5.8.0 results 425/44, targeted suites, acceptance row, shared-calibration coverage, device-pending status), DEVELOPMENT (domain/test lists and counts), SHARING (verification and calibration test coverage), CLOUD_SYNC (SharingTest/current counts), this map, and the task ledger. No schema, backup, sync-rule, or calculation-formula changes.
 - **Host-aware agent instructions and multi-machine notes (2026-12-26, `AGENT-20261226-MULTIHOST-01`):** updated AGENTS.md §0/§1/§3/§4 (host profiles, target detection via `adb devices -l` / `ANDROID_SERIAL`, `127.0.0.1:5555` and `/usr/local/bin/adb-auto` scoped to the phone-hosted environment, machine-boundary rules), VERIFICATION (Device and manual testing intro/preconditions/install commands, screenshot capture serial), FIREBASE_SETUP (configured install command/checklist, per-workspace `google-services.json` wording), DEVELOPMENT (new "Working from multiple machines" section; manual device testing and IME notes made host-aware), this map, and the task ledger. Docs-only: no app source, scripts, or machine-local files.
 - **Published FleetPulse 5.7.2 patch release (2026-12-26, `AGENT-20261226-REL-572`):** bumped to 5.7.2 / versionCode 20; dated CHANGELOG; updated README, USER_GUIDE, VERIFICATION (Release run `51965523292`, Android CI `51965517440`, published assets/hashes/signature/Firebase resources, POCO F5 `install -r` update/launch preserving data, open device re-check gate), FEATURE_REGISTRY, FIREBASE_SETUP, ARCHITECTURE, CALCULATION_LOGIC, CODEBASE_INDEX, DATABASE_SCHEMA, DEVELOPMENT, CLOUD_SYNC, SHARING, RELEASE_HISTORY (5.7.2 row/artifacts), this map, and the task ledger while preserving published v5.7.1 and immutable v5.7.0 tags/assets.
 - **v5.7.2 sync, archive, restore and sharing reconciliation (2026-12-26, `AGENT-20261225-SYNC-01`, shipped in `AGENT-20261226-REL-572`):** updated CLOUD_SYNC (full-replacement restore with read-only `UNVERIFIED` shared placeholders and sync reconciliation, guard across accounts, rules 25/25 and expression-budget refactor, deployed ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 417/43 tests), SHARING (status/verification boundary, restore placeholder/guard semantics, rules 25/25, deployed ruleset, updated suite counts), DATABASE_SCHEMA (restore full-replacement/mirror reset/UNVERIFIED placeholder semantics), FEATURE_REGISTRY (counts, rules/deployment, restore/sharing rows and unreleased-fix scope note), CODEBASE_INDEX (schema v11, test counts, planner/guard/full-payload rules notes), VERIFICATION (scope, counts, rules/deployment, restore/shared runtime evidence vs pending signed-device pass, install-signature limitation), USER_GUIDE (settings count, full-replacement restore, restored shared read-only verification), ARCHITECTURE (backup/restore/rules/sync/sharing and counts), DEVELOPMENT (counts, sharing/sync test coverage, rules deployment), FIREBASE_SETUP (25 tests, ruleset redeploy, 417-test run and device limitation), firestore-tests/README (25 tests, expression-budget/type-denial coverage, deployed ruleset), README (v5.7.2 release status), SECURITY (restore/shared guards, 25 tests, ruleset), CHANGELOG (dated 5.7.2 fixed/changed/verification entries; published v5.7.1 and immutable v5.7.0 history preserved), this map, and the task ledger. Published v5.7.1 tag/assets were not modified.

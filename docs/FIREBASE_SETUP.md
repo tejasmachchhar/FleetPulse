@@ -326,6 +326,14 @@ Run `./scripts/verify.sh` plus the local rules tests
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 
+> **v5.8.0 minor release (2026-12-27):** `./scripts/verify.sh`
+> passed (425 JVM tests / 44 files, lint 0 errors / 29 warnings, debug APK);
+> no Firebase rules, indexes, configuration, or cloud-schema changes, so the
+> 25/25 rules emulator result and deployed ruleset
+> (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) remain current.
+> Device/manual verification of the new usage-import picker and display labels
+> remains pending; no uninstall or data clear was performed.
+>
 > **v5.7.2 fixes (2026-12-26):** `./scripts/verify.sh`
 > passed (417 JVM tests / 43 files, lint, debug APK); rules emulator tests
 > 25/25; rules redeployed and verified byte-identical (ruleset
