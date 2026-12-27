@@ -57,16 +57,16 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261227-REL-580 — Publish FleetPulse 5.8.0 minor release
 - **Agent/session:** OpenCode session (release of Milestone 1 enhancements, 2026-12-27)
-- **Status:** In progress
+- **Status:** Completed
 - **Started:** 2026-12-27 (UTC)
 - **Branch:** `main`
 - **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`, `docs/CLOUD_SYNC.md`, `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`, `docs/FEATURE_REGISTRY.md`, `docs/FIREBASE_SETUP.md`, `docs/SHARING.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/development/AGENT_TASK_LEDGER.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/RELEASE_HISTORY.md`
 - **Objective:** commit the verified Milestone 1 work, bump to a backwards-compatible minor version (`5.8.0` / `versionCode 21`), publish annotated tag `v5.8.0`, and record release/publication verification.
 - **Depends on:** `AGENT-20261226-ENH-01` (Milestone 1 implementation, 425 JVM tests green)
-- **Latest commit:** none yet
-- **Tests/verification:** pending release-prep `./scripts/verify.sh` after version bump
-- **Docs updated:** pending
-- **Outstanding risks / notes:** usage-import v2/provenance and canonical display labels have JVM coverage only; device/manual checks remain pending. No Room schema, backup, sync-rule, or formula changes. `app/google-services.json` is not tracked; Release workflow requires the repository secret. Do not move or replace any published tag; prior releases remain immutable.
+- **Latest commit:** `c81fe4bc33dcad2769384af0c5cc36f8b62b960e` (`c81fe4b` — `chore(release): version 5.8.0`); annotated tag `v5.8.0` points at it. Feature commit `c40d6c5` (`feat: add usage import selection and canonical vehicle references`). Post-release documentation follow-up recorded below.
+- **Tests/verification:** `./scripts/verify.sh` after version bump (2026-12-27): BUILD SUCCESSFUL in 6m 3s — **425 JVM tests across 44 files**, 0 failures/errors/skipped; lint 0 errors (29 warnings); `assembleDebug` green. Tagged Android CI run `52059274197` succeeded; Release workflow run `52059278202` (push tag `v5.8.0`) succeeded in 7m 3s with signed release (debug fallback skipped). Published `v5.8.0` 2026-12-27T05:00:03Z (non-draft/non-prerelease/`latest`): APK 4,879,157 bytes SHA-256 `8edb1374…1903e9c`, AAB 9,689,891 bytes SHA-256 `57f6a17e…5c8ebf84`, `SHA256SUMS` 194 bytes SHA-256 `492931d3…f4a6577bb`; `sha256sum -c` passed; APK v2 signature from `CN=FleetPulse Release` SHA-256 `eb501a2d…52b9bb1` (same key as 5.5.0–5.7.2); `aapt2` confirmed `string/google_app_id` / `string/default_web_client_id` and version `5.8.0`/21. POCO F5 `install -r` over v5.7.2 succeeded preserving data (`firstInstallTime` 2026-12-25 21:05:43 unchanged; existing vehicle/547 km/₹357 rendered), no FATAL/ANR, screenshot `.opencode/screenshots/v5.8.0-home.png`, focus returned to OpenCode Mobile.
+- **Docs updated:** release prep updates across README, CHANGELOG, USER_GUIDE, ARCHITECTURE, CALCULATION_LOGIC, CLOUD_SYNC, CODEBASE_INDEX, DATABASE_SCHEMA, DEVELOPMENT, FEATURE_REGISTRY, FIREBASE_SETUP, SHARING, VERIFICATION, DOCUMENTATION_MAP; post-release publication evidence added to RELEASE_HISTORY, VERIFICATION, README, FEATURE_REGISTRY, USER_GUIDE, DOCUMENTATION_MAP, and this ledger.
+- **Outstanding risks / notes:** new usage-import picker and canonical display labels were not manually exercised on device in this smoke pass; they remain JVM/lint/build verified with device/manual interaction pending. No Room schema, backup, sync-rule, or formula changes. `app/google-services.json` is not tracked; Release workflow requires the repository secret on the runner. Published `v5.8.0` and all prior tags/assets are immutable; never move/replace them.
 
 ### AGENT-20261226-ENH-01 — Milestone 1: usage import selection, vehicle display identity, calibration verification
 - **Agent/session:** OpenCode session (v5.7.x enhancements, 2026-12-26)

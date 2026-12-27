@@ -7,7 +7,7 @@ formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 **Scope check (2026-12-27, `v5.8.0`):** the current release is **v5.8.0**
-(prepared 2026-12-27), a backwards-compatible minor release on **v5.7.2**/
+(published 2026-12-27), a backwards-compatible minor release on **v5.7.2**/
 **v5.7.1**/**v5.7.0** adding usage-import vehicle selection, explicit
 `fleetpulse.usage.v2` fill-type provenance (legacy v1 readable), canonical
 short `VEH-XXXXXX` vehicle display references, and shared-calibration coverage.
@@ -15,10 +15,11 @@ It is verified with **425 JVM tests across 44 files**, lint 0 errors
 (29 warnings), debug APK build, and unchanged **25/25** rules-emulator tests
 (deployed ruleset verified byte-identical on 2026-12-26:
 `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). Room schema **v11**,
-backup format **v8**, and calculation formulas are unchanged. The
-v5.8.0 tag-triggered release publication, asset/checksum/signature checks, and
-any device smoke are recorded below once published; device/manual verification
-of the new import picker and display labels remains pending.
+backup format **v8**, and calculation formulas are unchanged. The signed
+configured v5.8.0 release assets, checksums, signature, and Firebase resources
+were verified; the published APK updated v5.7.2 on the POCO F5 with
+`install -r` preserving vehicles/data and launching cleanly. Device/manual
+verification of the new import picker and display labels remains pending.
 
 The previous stable **v5.7.2** release (published 2026-12-26) had **417 JVM
 tests across 43 files** and shipped the fixes for fresh-install sync record
@@ -74,9 +75,9 @@ Jump to: [Verification levels](#verification-levels) ·
 | 2. JVM unit tests | Pure-Kotlin engine, backup/reference parsing, update/support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, and v5.8.0 import/display-reference/calibration tests with test doubles | `./gradlew :app:testDebugUnitTest` | **425 tests in 44 files**, 0 failures/errors/skipped in v5.8.0 (2026-12-27); **417 in 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
 | 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on v5.8.0 release prep (2026-12-27) and v5.7.2 release prep (0 errors, 29 warnings non-blocking); release path uses `lintRelease` |
 | 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 6/6 passed on 2026-12-24 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11); **not** in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK; push CI run recorded in release history). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
-| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded with that release. Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; publication evidence recorded with that release |
-| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, and device/manual checks of the v5.8.0 import picker/display labels still pending** |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
+| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; Release run `52059278202` (push tag `v5.8.0`) and Android CI run `52059274197` succeeded, published signed assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved) |
+| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, and device/manual checks of the v5.8.0 import picker/display labels still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
 Storage Access Framework pickers, notifications, IME behaviour, or external
@@ -286,7 +287,50 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
 - Existing releases are not recreated if the tag's release already exists.
   The workflow uses the default `GITHUB_TOKEN` with `contents: write`.
 
-### Current stable release verification (v5.7.2, checked 2026-12-26)
+### Current stable release verification (v5.8.0, checked 2026-12-27)
+
+- GitHub Releases API `latest` at the post-release check: `v5.8.0`, draft
+  `false`, prerelease `false`, published `2026-12-27T05:00:03Z`.
+- Release page:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.8.0>
+- Direct APK:
+  <https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.8.0/FleetPulse-5.8.0-release.apk>
+  — 4,879,157 bytes; AAB 9,689,891 bytes.
+- Published assets: `FleetPulse-5.8.0-release.apk` (SHA-256
+  `8edb13741cbbae816072aafe9db643807b3ad1ce051a9068dcaf10a6a1903e9c`),
+  `FleetPulse-5.8.0-release.aab` (SHA-256
+  `57f6a17e6de191fdd4c01150bd400c18067fd05aebc871c857c081155c8ebf84`) and
+  `SHA256SUMS` (SHA-256
+  `492931d38bd1668974cfbcdce0ddf03bac5fd5fa555c29182a37900f4a6577bb`).
+- Downloaded all assets to `/tmp/opencode/release-580`;
+  `sha256sum -c SHA256SUMS` passed for both files. `apksigner verify --verbose
+  --print-certs` passed with APK Signature Scheme v2 and signer
+  `CN=FleetPulse Release` (`SHA-1 aeabbd97…5a8b94`, `SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  signing key as 5.5.0/5.6.0/5.7.0/5.7.1/5.7.2. `aapt2 dump resources` confirmed
+  the published APK contains `string/google_app_id` and
+  `string/default_web_client_id`; `aapt2 dump badging` reported package
+  `com.fleetpulse.app` version `5.8.0` / versionCode `21`.
+- Tag `v5.8.0` is annotated and points at release-prep commit
+  `c81fe4bc33dcad2769384af0c5cc36f8b62b960e`. Android CI run `52059274197`
+  (push `main`) succeeded; Release workflow run `52059278202` (push tag) took
+  7m 3s and succeeded: `Require Firebase configuration`, `Configure optional
+  release signing`, and `Build and verify signed release` all passed, the debug
+  fallback was skipped, and the signed stable release was published with
+  `--latest`. The release body records built commit
+  `c81fe4bc33dcad2769384af0c5cc36f8b62b960e`.
+- Device update check on the POCO F5 (`127.0.0.1:5555`): `adb install -r` of
+  the published APK over the release-signed v5.7.2 app succeeded
+  (`versionName=5.8.0`, `versionCode=21`), preserving app data
+  (`firstInstallTime` 2026-12-25 21:05:43 unchanged; Garage still listed the
+  existing vehicle and Home rendered 547 km / ₹357), with no
+  `FATAL EXCEPTION`/ANR in logcat; Home screenshot saved to
+  `.opencode/screenshots/v5.8.0-home.png`, then focus returned to OpenCode
+  Mobile. This is an update/launch smoke check; the new usage-import picker and
+  canonical display labels remain JVM-verified and were not manually exercised
+  on the device in this pass. No uninstall or data clear was performed.
+
+### Historical v5.7.2 release verification (checked 2026-12-26)
 
 - GitHub Releases API `latest` at the post-release check: `v5.7.2`, draft
   `false`, prerelease `false`, published `2026-12-26T15:11:53Z`.
@@ -426,7 +470,7 @@ changes the evidence.
 
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
-| v5.8.0 enhancements (released 2026-12-27) | Usage-import vehicle picker limits prompt/rows to selected vehicles; v2 explicit fill-type provenance blocks unverified/guessed values while legacy v1 parses; canonical short vehicle display reference is stable across owner/member without ID migration; shared calibration owner writes propagate and non-owner writes are rejected | JVM verified: `UsageImportTest` (13), `VehicleDisplayIdentityTest` (3), `SharingTest` (28, including calibration propagation/rejection/replacement); `./scripts/verify.sh` green on release prep (425 tests / 44 files, lint 0 errors/29 warnings, debug APK). No schema/backup/formula changes. Compose import picker, new display labels, and device flows remain manual/pending; release publication evidence recorded with that release |
+| v5.8.0 enhancements (released 2026-12-27) | Usage-import vehicle picker limits prompt/rows to selected vehicles; v2 explicit fill-type provenance blocks unverified/guessed values while legacy v1 parses; canonical short vehicle display reference is stable across owner/member without ID migration; shared calibration owner writes propagate and non-owner writes are rejected | JVM verified: `UsageImportTest` (13), `VehicleDisplayIdentityTest` (3), `SharingTest` (28, including calibration propagation/rejection/replacement); `./scripts/verify.sh` green on release prep (425 tests / 44 files, lint 0 errors/29 warnings, debug APK). No schema/backup/formula changes. Published signed v5.8.0 assets/checksums/signature/Firebase resources verified; `install -r` update over v5.7.2 on POCO F5 preserved data and launched cleanly. Compose import picker, new display labels, and device flows remain manual/pending |
 | Build, JVM, lint (v5.8.0) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-27 for v5.8.0 release prep: **425 tests / 44 files**, 0 failures; lint 0 errors (29 warnings allowed); assembleDebug green. Prior v5.7.2 release prep 2026-12-26: 417 tests / 43 files, 0 failures |
 | v5.7.2 sync/archive/restore fixes (released 2026-12-26) | Settings excluded from fresh-install local/cloud counts; full vehicle payload create/archive within rules budget; full-replacement v8 restore preserves shared+private vehicles; restored shared rows read-only `UNVERIFIED` then sync-verified/revoked; pure-download/guest adoption | JVM verified: `SyncManagerTest` (11), `SyncRestorePlannerTest` (8), `BackupV8SyncTest` (4), `SharingTest` (27 at v5.7.2 release; 28 in v5.8.0); rules 25/25; deployed ruleset byte-identical (38,655 bytes). The v5.7.2 release artifact is built from this source and verified by the Release workflow; targeted device re-check evidence and remaining verification boundaries are recorded with the v5.7.2 publication notes |
 | Optional account / Firebase foundation (Release 1) | Guest fallback without config, Google sign-in success/cancel/failures, session restore/reuse, duplicate prevention, sign-out, deletion reauth/cloud cleanup, local data preservation, restrictive rules | JVM verified: `AuthFoundationTest` (5), `FirebaseAuthRepositoryTest` (15) with test doubles. Guest-only Account smoke on POCO F5 (unconfigured build), including the public v5.7.0 APK showing *sign-in not configured*; the historical v5.7.0 release remains guest-only, while v5.7.1+ release artifacts are built with the injected Firebase config secret. **Configured real Google sign-in and personal-path writes/sync verified** on configured debug build (2026-12-24, `fleetpulse-b9735`). On 2026-12-25 the release SHA-1/SHA-256 were added to Firebase and a locally built configured release-signed v5.7.0 APK installed with `install -r` over the public release completed real Google sign-in on the POCO F5 (initial sync/merge decision left pending; no upload/merge performed). The published v5.7.1 APK then installed with `install -r` over that configured release-signed v5.7.0 build preserved data and the signed-in session (Account showed Signed in / Cloud sync enabled; no merge/upload performed). Configured session persistence across force-stop and configured account deletion remain unverified; checklist in [FIREBASE_SETUP.md](FIREBASE_SETUP.md) §6 |

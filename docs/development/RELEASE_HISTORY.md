@@ -33,6 +33,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.7.0 | `v5.7.0` | `7efab06` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Release 1 optional account/Firebase foundation, Release 2 personal sync, Release 3 shared vehicles/roles/invitations; service schedules/specs/relink, AI-first vehicle setup, pinned More bars, Quick Entry speed dial; schema v11 / backup v8 |
 | 5.7.1 | `v5.7.1` | `816f2c9` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Patch rebuild of 5.7.0 with the same behavior/schema v11/backup v8; Release workflow requires/injects encrypted `FIREBASE_GOOGLE_SERVICES_JSON` and verifies Firebase APK resources; configured public APK/AAB (historical 5.7.0 assets remain guest-only) |
 | 5.7.2 | `v5.7.2` | `0165a02` | 2026-12-26 | [CHANGELOG](../../CHANGELOG.md) | Patch release of sync/restore/archive fixes: settings excluded from first-sync counts, vehicle payload/archive rules expression budget, full-replacement v8 restore with `UNVERIFIED` shared placeholders, restored shared-row adoption/reconciliation; JVM 417 tests, rules 25/25; signed configured public APK/AAB |
+| 5.8.0 | `v5.8.0` | `c81fe4b` | 2026-12-27 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: usage-log import vehicle selection, explicit `fleetpulse.usage.v2` fill-type provenance (legacy v1 readable), canonical short vehicle display references, shared-calibration coverage; JVM 425 tests / 44 files, unchanged rules 25/25; signed configured public APK/AAB |
 
 ## Facts agents frequently need
 
@@ -66,6 +67,36 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   `bash -n`; missing-secret simulation refused publication and the local
   config validated. Secret `FIREBASE_GOOGLE_SERVICES_JSON` was set without
   printing its contents.
+- Pre-release verification for 5.8.0 (2026-12-27): `./scripts/verify.sh`
+  green (6m 3s incremental; 425 JVM tests across 44 files, 0 failures/errors/
+  skipped, lint 0 errors (29 warnings), debug APK built) on the version-bumped
+  tree. No Room schema, backup format, Firestore rules, or calculation-formula
+  changes; existing 25/25 rules-emulator result and deployed ruleset
+  `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) remain current.
+- Published `v5.8.0` assets: `FleetPulse-5.8.0-release.apk` (4,879,157 bytes,
+  SHA-256 `8edb13741cbbae816072aafe9db643807b3ad1ce051a9068dcaf10a6a1903e9c`),
+  `FleetPulse-5.8.0-release.aab` (9,689,891 bytes, SHA-256
+  `57f6a17e6de191fdd4c01150bd400c18067fd05aebc871c857c081155c8ebf84`) and
+  `SHA256SUMS` (SHA-256
+  `492931d38bd1668974cfbcdce0ddf03bac5fd5fa555c29182a37900f4a6577bb`);
+  `sha256sum -c SHA256SUMS` passed after download to
+  `/tmp/opencode/release-580`. APK verifies with APK Signature Scheme v2,
+  signer `CN=FleetPulse Release` (`SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  key as 5.5.0/5.6.0/5.7.0/5.7.1/5.7.2. `aapt2` confirmed
+  `string/google_app_id` and `string/default_web_client_id` in the published
+  APK and badging `5.8.0` / versionCode `21`. Release workflow run
+  `52059278202` (push tag `v5.8.0`, 7m 3s) and Android CI run `52059274197`
+  (push `main`) both succeeded; publication was `2026-12-27T05:00:03Z`, built
+  from commit `c81fe4bc33dcad2769384af0c5cc36f8b62b960e`, non-draft/
+  non-prerelease/`latest`. Installed with `install -r` over release-signed
+  v5.7.2 on the POCO F5 (`127.0.0.1:5555`): version 5.8.0/21,
+  `firstInstallTime` preserved (2026-12-25 21:05:43), existing vehicle/data
+  preserved (Garage listed the vehicle; Home rendered 547 km / ₹357), no
+  FATAL/ANR in logcat, screenshot `.opencode/screenshots/v5.8.0-home.png`,
+  focus returned to OpenCode Mobile. The new usage-import picker and canonical
+  display labels remain JVM-verified and were not manually exercised in this
+  smoke pass. Historical v5.7.2, v5.7.1, and v5.7.0 tags/assets remain unchanged.
 - Pre-release verification for 5.7.2 (2026-12-26): `./scripts/verify.sh`
   green (4m13s incremental; 417 JVM tests across 43 files, 0 failures/errors/
   skipped, lint 0 errors (29 warnings), debug APK built). Rules emulator suite
