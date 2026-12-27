@@ -55,6 +55,23 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261227-HYBRID-01 — Document hybrid phone-first/emulator-fallback device workflow
+- **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-27)
+- **Status:** Completed
+- **Started:** 2026-12-27 (local)
+- **Branch:** `main`
+- **Files in scope:** `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/development/DOCUMENTATION_MAP.md`, `scripts/android-test.mjs` (signature-mismatch hint only), `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** codify the desktop/laptop hybrid device workflow — use the connected physical phone when available, otherwise fall back to the local emulator — across the agent, development, and verification guides, and publish all local `main` commits when authorized by the user.
+- **Depends on:** `AGENT-20261226-PC-SMOKE-01`
+- **Latest commit:** `7d518f7` — docs: codify hybrid phone-first/emulator-fallback device workflow (on `main`; this ledger closeout is a docs follow-up). User-authorized `git push origin main` publishes the pending commits `bc6caae`, `76ee77b`, `da142a7`, `d157309`, `7d518f7`, and this closeout to `origin/main` (fast-forward, no force-push).
+- **Tests/verification:**
+  - `node --check scripts/android-test.mjs` clean; `node scripts/android-test.mjs --help` shows the hybrid target policy.
+  - Relative Markdown links/anchors in the touched docs: 143 checked, 0 missing; `git diff --check` clean.
+  - `node scripts/android-test.mjs target` → `25ab73eb` (`23049PCD8I`, POCO F5 over USB; `emulator stays off`).
+  - `node scripts/android-test.mjs smoke --screenshot .opencode/screenshots/latest.png`: `assembleDebug` UP-TO-DATE (4s), then `install -r` stopped with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; script never uninstalled. Diagnosis: `pm list users` shows primary User 0 (`Tejas Machchhar`) plus User 11 (`Safe1234`); `dumpsys package com.fleetpulse.app` shows `installed=false` for User 0 but `installed=true` for User 11 (release 5.8.0, signature `d9f7b203`), so the phone still enforces the release signature. `pm path` (default User 0) is empty. Physical smoke remains pending explicit user confirmation to remove the User 11 copy (`pm uninstall --user 11 com.fleetpulse.app`, deletes that profile's app data) or manual uninstall there; otherwise use `--emulator` (emulator fallback chain verified in `AGENT-20261226-PC-SMOKE-01`: smoke clean/no FATAL/ANR, `MigrationTest` 6/6).
+- **Docs updated:** `AGENTS.md` (desktop hybrid device rule), `docs/DEVELOPMENT.md` (renamed "Hybrid device workflow: phone when available, emulator otherwise" with target/flag/signature/authorization details), `docs/VERIFICATION.md` (hybrid intro, secondary-profile signature note, smoke paragraph + anchor), `scripts/android-test.mjs` (help wording + signature-mismatch secondary-user hint), `docs/development/DOCUMENTATION_MAP.md` (row + audit bullet), this ledger.
+- **Outstanding risks / notes:** No app source, schema, or device-tool behavior changed. The phone's primary user has no FleetPulse installed (data synced by the user before uninstall); the remaining copy is in secondary user `Safe1234` (User 11) and must not be uninstalled without explicit confirmation. All local commits are pushed to `origin/main` per the user's explicit authorization; the phone-hosted checkout still needs `git pull --ff-only` to receive them. Machine-local `app/google-services.json`, keystores, env vars, and `.opencode/` screenshots remain untracked.
+
 ### AGENT-20261227-FIREBASE-CLI-01 — Install Firebase CLI and automate project tasks (fingerprints, config, rules)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-27)
 - **Status:** Completed
