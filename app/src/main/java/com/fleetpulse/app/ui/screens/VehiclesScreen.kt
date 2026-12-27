@@ -81,6 +81,7 @@ import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.SharingUiState
+import com.fleetpulse.app.ui.referenceFor
 import com.fleetpulse.app.ui.VehicleSharingUi
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
@@ -187,6 +188,7 @@ fun VehiclesScreen(
         items(active, key = { it.id }) { v ->
             VehicleCard(
                 vehicle = v,
+                vehicleReference = sharing.referenceFor(v),
                 sharing = sharing.vehicles[v.id],
                 canWriteLogs = vm.canWriteVehicleLogs(v.id),
                 canEditSetup = vm.canEditVehicleSetup(v.id),
@@ -210,6 +212,7 @@ fun VehiclesScreen(
                 items(archived, key = { "arch-" + it.id }) { v ->
                     ArchivedVehicleCard(
                         vehicle = v,
+                        vehicleReference = sharing.referenceFor(v),
                         canRestore = vm.canEditVehicleSetup(v.id),
                         canDelete = vm.canDeleteVehicle(v.id),
                         onRestore = { onArchive(v.id, false) },
@@ -386,6 +389,7 @@ fun VehiclesScreen(
 @Composable
 private fun VehicleCard(
     vehicle: Vehicle,
+    vehicleReference: String,
     sharing: VehicleSharingUi?,
     canWriteLogs: Boolean,
     canEditSetup: Boolean,
@@ -430,7 +434,7 @@ private fun VehicleCard(
                         color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "${vehicle.id} · ${vehicle.type} · ${vehicle.regNo.ifBlank { "No registration" }}",
+                        "$vehicleReference · ${vehicle.type} · ${vehicle.regNo.ifBlank { "No registration" }}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -616,6 +620,7 @@ private fun MiniMetric(label: String, value: String, modifier: Modifier = Modifi
 @Composable
 private fun ArchivedVehicleCard(
     vehicle: Vehicle,
+    vehicleReference: String,
     canRestore: Boolean,
     canDelete: Boolean,
     onRestore: () -> Unit,
@@ -636,7 +641,7 @@ private fun ArchivedVehicleCard(
                     color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    "${vehicle.id} · archived",
+                    "$vehicleReference · archived",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

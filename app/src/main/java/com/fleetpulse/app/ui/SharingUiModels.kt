@@ -4,6 +4,8 @@ import com.fleetpulse.app.data.db.SharedInvitationEntity
 import com.fleetpulse.app.data.db.SharedMemberEntity
 import com.fleetpulse.app.data.db.SharedMembershipStatus
 import com.fleetpulse.app.data.db.SharedRoles
+import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.domain.VehicleDisplayIdentity
 
 /**
  * UI projection for one shared vehicle. Only display names and roles reach the
@@ -53,6 +55,8 @@ data class SharingUiState(
     val syncEnabled: Boolean = false,
     val vehicles: Map<String, VehicleSharingUi> = emptyMap(),
     val vehiclesBySyncId: Map<String, VehicleSharingUi> = emptyMap(),
+    /** Local vehicle ID -> stable sync ID for visible vehicle rows (shared or personal). */
+    val vehicleSyncIds: Map<String, String> = emptyMap(),
     val usageAttribution: Map<String, RecordAttribution> = emptyMap(),
     val maintenanceAttribution: Map<String, RecordAttribution> = emptyMap(),
     val recordMeta: Map<String, SharedRecordMeta> = emptyMap(),
@@ -62,3 +66,20 @@ data class SharingUiState(
      */
     val hasBlockingSharing: Boolean = false,
 )
+
+/** Canonical short reference for [vehicle], stable across owner and shared members. */
+fun SharingUiState.referenceFor(vehicle: Vehicle): String {
+    val syncId = vehicles[vehicle.id]?.vehicleSyncId ?: vehicleSyncIds[vehicle.id]
+    return VehicleDisplayIdentity.reference(vehicle, syncId)
+}
+
+/** Canonical short reference for a usage/maintenance row's vehicle ID. */
+fun SharingUiState.referenceForId(vehicleId: String, vehicles: List<Vehicle>): String {
+    val vehicle = vehicles.firstOrNull { it.id == vehicleId }
+    if (vehicle != null) return referenceFor(vehicle)
+    val syncId = vehiclesBySyncId[vehicleId]?.vehicleSyncId ?: vehicleSyncIds[vehicleId]
+    return VehicleDisplayIdentity.referenceForId(vehicleId, syncId)
+}
+
+fun SharingUiState.referenceMap(vehicles: List<Vehicle>): Map<String, String> =
+    vehicles.associate { it.id to referenceFor(it) }

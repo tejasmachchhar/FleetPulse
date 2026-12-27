@@ -1047,9 +1047,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * preview is what the confirmation screen shows; [commitUsageImport]
      * appends only its valid rows.
      */
-    fun previewUsageImport(json: String): Result<UsageImportPreview> {
+    fun previewUsageImport(
+        json: String,
+        selectedVehicleIds: Set<String>,
+    ): Result<UsageImportPreview> {
         val current = rawState.value
             ?: return Result.failure(IllegalStateException("Still loading the local database. Try again in a moment."))
+        if (selectedVehicleIds.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Select at least one vehicle before previewing."))
+        }
         return UsageImport.parse(
             json = json,
             vehicles = current.vehicles,
@@ -1057,6 +1063,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             settings = current.settings,
             calibration = current.calibration,
             priceHistory = current.priceHistory,
+            selectedVehicleIds = selectedVehicleIds,
         )
     }
 
@@ -1069,6 +1076,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         // Import is a bulk write path: apply the same per-vehicle policy as
         // manual entry so a viewer or revoked member cannot bypass the UI.
+        val outsideSelection = if (preview.selectedVehicleIds.isEmpty()) {
+            emptyList()
+        } else {
+            entries.map { it.vehicleId }.distinct().filterNot { it in preview.selectedVehicleIds }
+        }
+        if (outsideSelection.isNotEmpty()) {
+            toast("The import includes vehicles outside your selection. Nothing was saved.")
+            return
+        }
         val blocked = entries.map { it.vehicleId }.distinct().filterNot(::canWriteVehicleLogs)
         if (blocked.isNotEmpty()) {
             toast(
@@ -1461,12 +1477,18 @@ private fun buildSharingState(
         }
     }
 
+    // Only records visible to the active account/shared set feed the display
+    // reference; another account's metadata never leaks into labels.
+    val vehicleSyncIds = vehicleRecordBySyncId.values
+        .associate { it.localId to it.syncId }
+
     return SharingUiState(
         configured = sync.configured,
         signedInUid = currentUid,
         syncEnabled = sync.enabled,
         vehicles = vehiclesByLocal,
         vehiclesBySyncId = vehiclesBySync,
+        vehicleSyncIds = vehicleSyncIds,
         usageAttribution = usageAttribution,
         maintenanceAttribution = maintenanceAttribution,
         recordMeta = recordMeta,

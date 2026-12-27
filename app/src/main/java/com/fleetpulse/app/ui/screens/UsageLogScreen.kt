@@ -46,6 +46,8 @@ import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.ui.SharingUiState
+import com.fleetpulse.app.ui.referenceForId
+import com.fleetpulse.app.ui.referenceMap
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -73,7 +75,7 @@ fun UsageLogScreen(
     onDeleteEntry: (String) -> Unit,
     canModifyUsage: (String) -> Boolean = { true },
     onReportProblem: () -> Unit,
-    onPreviewImport: (String) -> Result<com.fleetpulse.app.domain.UsageImportPreview>,
+    onPreviewImport: (String, Set<String>) -> Result<com.fleetpulse.app.domain.UsageImportPreview>,
     onCommitImport: (com.fleetpulse.app.domain.UsageImportPreview) -> Unit,
 ) {
     var statusFilter by remember { mutableStateOf("ALL") }
@@ -97,6 +99,7 @@ fun UsageLogScreen(
         vehicleWritable(selectedVehicle)
     }
     val sharedCount = vehicles.count { sharing.vehicles[it.id]?.isShared == true }
+    val vehicleReferences = sharing.referenceMap(vehicles)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -208,6 +211,8 @@ fun UsageLogScreen(
             }
             UsageCard(
                 row = row,
+                vehicleReference = vehicleReferences[row.entry.vehicleId]
+                    ?: sharing.referenceForId(row.entry.vehicleId, vehicles),
                 attribution = sharing.usageAttribution[row.entry.id]?.label,
                 sharedStatus = when {
                     vehicleSharing?.isShared == true -> "Shared"
@@ -252,6 +257,7 @@ fun UsageLogScreen(
             onPreview = onPreviewImport,
             onCommit = onCommitImport,
             onDismiss = { showImport = false },
+            vehicleReferences = vehicleReferences,
         )
     }
 }
@@ -259,6 +265,7 @@ fun UsageLogScreen(
 @Composable
 private fun UsageCard(
     row: EvaluatedUsage,
+    vehicleReference: String,
     attribution: String?,
     sharedStatus: String?,
     canModify: Boolean,
@@ -282,7 +289,7 @@ private fun UsageCard(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        "${row.entry.fillType} · ${row.entry.vehicleId}" +
+                        "${row.entry.fillType} · $vehicleReference" +
                             if (row.entry.isSample) " · [SAMPLE]" else "",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (row.entry.isSample) FleetAmber else MaterialTheme.colorScheme.onSurfaceVariant,

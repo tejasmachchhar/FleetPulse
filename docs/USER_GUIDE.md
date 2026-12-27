@@ -144,7 +144,7 @@ Relinking never changes the vehicle ID, name, registration, odometer or any usag
 ### Common fields
 
 - **Name** — a short display name.
-- **Vehicle ID** — a stable ID. A suggested value is filled in; changing it later can break references, so keep it simple.
+- **Vehicle ID** — a stable ID. A suggested value is filled in; changing it later can break references, so keep it simple. Vehicle cards, archived cards and usage rows show a short display reference such as `VEH-7F3A2C` derived from the vehicle's stable sync identity, so the same vehicle has the same reference for its owner and shared members. This is display-only; the stored Vehicle ID is not changed.
 - **Type** — free text, such as `Electric Bike`.
 - **Energy source** — `Electricity`, `Petrol`, `Diesel`, `CNG`, `LPG`, or `Hybrid`. This changes the entry form and the available calculations.
 - **Registration** — optional. Do not put personal information in a public screenshot or issue.
@@ -367,15 +367,16 @@ The Usage Log lists records by date.
 
 The Usage Log screen has an **Import** action for adding entries in bulk without retyping them.
 
-1. Open **Import** and copy the generated prompt into any AI chat. The prompt describes the exact versioned schema, the allowed fill types for each vehicle, and which fields are optional. FleetPulse does not call an AI service and needs no API key.
+1. Open **Import** and select one or more existing vehicles in the searchable list. Copy the generated prompt into any AI chat. The prompt lists only the selected vehicles, describes the exact versioned schema, the allowed fill types for each selected vehicle, and which fields are optional. FleetPulse does not call an AI service and needs no API key.
 2. Paste the assistant's JSON reply, or open a `.json` file with Android's document picker.
-3. Press **Preview**. The app validates the whole document and shows every row as **Valid**, **Duplicate**, or **Invalid**, with the reason.
+3. Press **Preview**. The app validates the whole document and shows every row as **Valid**, **Duplicate**, or **Invalid**, with the reason. Importing never creates vehicles.
 4. Press **Import** to append only the valid rows.
 
 Rules:
 
-- The envelope must use the `fleetpulse.usage.v1` schema and version `1`.
-- Existing entries are never edited, merged, or deleted. Only new valid rows are appended, in one transaction.
+- New imports use the `fleetpulse.usage.v2` schema and version `2`, and every row must declare `fillTypeSource`. Legacy `fleetpulse.usage.v1` / version `1` documents remain readable; a preview notes their legacy provenance.
+- In v2, `fillTypeSource` must be `"explicit"` only when the source record itself states the fill type. Missing provenance, `"unverified"`, or guessed/inferred values are rejected instead of imported.
+- Rows for vehicles outside the selected set are rejected with a reason. Existing entries are never edited, merged, or deleted. Only new valid rows are appended, in one transaction.
 - Duplicates are matched against history and against earlier rows in the same document by vehicle, date, fill type, and reading (or an explicit ID). Duplicates are skipped and reported; the first copy wins.
 - Invalid rows are skipped with a clear reason. If every row is invalid, nothing is imported; there is no silent partial import.
 - Unknown vehicles, disallowed fill types, dates other than `yyyy-MM-dd`, negative quantities, impossible battery percentages, Ride-only rows carrying energy/price, and battery values on non-electric vehicles are rejected.

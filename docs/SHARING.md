@@ -36,6 +36,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`). Restore
   now synthesizes read-only `UNVERIFIED` shared-membership placeholders for
   legacy v8 backups and reconciles them through sync; see §5, §8 and §10.
+- **Milestone 1 working tree (2026-12-27):** `./scripts/verify.sh` green with
+  **425 JVM tests in 44 files** (`SharingTest` 28, including shared-calibration
+  propagation/replacement and non-owner write rejection); lint 0 errors
+  (29 warnings); debug APK built. No Room schema, backup format, or sharing
+  rules changes; device/manual verification of Milestone 1 UI remains pending.
 - **Real configured project verified 2026-12-24 (`fleetpulse-b9735`):** with the
   local (gitignored) `app/google-services.json`, registered debug SHA-1, and
   deployed rules/indexes, a configured debug build on the POCO F5 verified real
@@ -431,7 +436,7 @@ Tests use synthetic UIDs/accounts through in-memory test doubles and the
 Firebase Auth/Firestore emulators; no real credentials or Firebase config are
 stored. Scenarios exercised:
 
-- **SharingTest (27 JVM tests):** owner shares existing petrol vehicle
+- **SharingTest (28 JVM tests):** owner shares existing petrol vehicle
   preserving identity/history; second member accepts invitation and receives
   vehicle + history; second member refuels with attribution; owner entry
   received by member; simultaneous multi-member entries converge with consistent
@@ -449,7 +454,10 @@ stored. Scenarios exercised:
   row; restored shared rows without cloud access reconcile to revoked instead
   of missing membership; restored placeholders reconcile to active membership;
   guest/cloud-download restored shared rows are adopted read-only; pure cloud
-  download with no membership reconciles cleanly without retry errors.
+  download with no membership reconciles cleanly without retry errors;
+  owner calibration points propagate to shared members and owner curve
+  replacement tombstones the old point; editor/member calibration writes stay
+  local as `FAILED` and never upload.
   `SyncManagerTest` (11 tests) adds the empty-personal-account first-sync
   discovery case and settings exclusion from fresh-install local/cloud counts;
   `SyncRestorePlannerTest` (8) covers legacy shared restore placeholders and
@@ -483,7 +491,7 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.7.2 fixes, 2026-12-26); **417 tests / 43 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. 2026-12-24 baseline: 408 tests / 43 files |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (Milestone 1 working tree, 2026-12-27); **425 tests / 44 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. v5.7.2 fixes 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
 | Firestore rules emulator (`firestore-tests`) | **25/25 pass** (2026-12-26; 24/24 on 2026-12-24) |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **6/6 pass** including v10→v11 |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules redeployed and verified byte-identical to local `firestore.rules` on 2026-12-26 (38,655 bytes, ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`); prior 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |

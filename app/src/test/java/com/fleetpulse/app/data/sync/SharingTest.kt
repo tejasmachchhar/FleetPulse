@@ -1,5 +1,6 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
@@ -1117,6 +1118,98 @@ class SharingTest {
         assertTrue(
             SyncVisibility.isVisible(uidB, restored.store.metaBySyncId("usage-1")!!, visibleIds),
         )
+    }
+
+    @Test
+    fun `owner calibration curve propagates to shared members and blocks non-owner writes`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val a = seedOwner(cloud, clock)
+        val invite = shareWithInvite(a, SharedRoles.EDITOR)
+        val b = joinAs(cloud, clock, uidB, invite, "Rahul")
+
+        // Owner adds a calibration point -> reaches the shared collection.
+        a.store.addCalibration(
+            CalibrationPoint(
+                id = "cal-1",
+                vehicleId = localVehicleId,
+                voltage = 54.0,
+                percent = 20.0,
+                note = "rested",
+                recordedAt = 123_456L,
+            ),
+            syncId = "cal-sync-1",
+            owner = uidA,
+        )
+        a.sync()
+        val remoteFirst = cloud.sharedChild(vehicleSyncId, SyncEntityTypes.CALIBRATION, "cal-sync-1")
+        assertNotNull(remoteFirst)
+        val remotePayload = SyncEntityMapper.payloadObject(remoteFirst!!.payloadJson)
+        assertEquals(vehicleSyncId, remotePayload.optString("vehicleSyncId"))
+
+        // Member receives the same curve mapped to its local shared vehicle row.
+        // The canonical local key on another device is the stable sync ID.
+        b.sync()
+        val memberFirst = b.store.calibrations["cal-sync-1"]
+        assertNotNull(memberFirst)
+        assertEquals(vehicleSyncId, memberFirst!!.vehicleId)
+        assertEquals(54.0, memberFirst.voltage, 1e-9)
+        assertEquals(20.0, memberFirst.percent, 1e-9)
+        assertEquals("rested", memberFirst.note)
+        assertEquals(123_456L, memberFirst.recordedAt)
+
+        // Editor/owner-only guard: a member attempt stays local, fails and never uploads.
+        b.store.addCalibration(
+            CalibrationPoint(
+                id = "cal-editor",
+                vehicleId = vehicleSyncId,
+                voltage = 60.0,
+                percent = 50.0,
+            ),
+            syncId = "cal-editor-sync",
+            owner = uidB,
+        )
+        b.sync()
+        val rejected = b.store.metaBySyncId("cal-editor-sync")!!
+        assertEquals(SyncStates.FAILED, rejected.syncState)
+        assertTrue(rejected.lastError!!.contains("Only the vehicle owner"))
+        assertNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.CALIBRATION, "cal-editor-sync"))
+        assertTrue(b.store.calibrations.containsKey("cal-editor"))
+
+        // Owner replaces the curve: old point becomes a tombstone, new point arrives.
+        a.store.deleteLocalCalibration("cal-1")
+        a.store.addCalibration(
+            CalibrationPoint(
+                id = "cal-2",
+                vehicleId = localVehicleId,
+                voltage = 58.0,
+                percent = 60.0,
+                note = "replacement",
+                recordedAt = 222_333L,
+            ),
+            syncId = "cal-sync-2",
+            owner = uidA,
+        )
+        a.sync()
+        assertTrue(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.CALIBRATION, "cal-sync-1")!!.deleted)
+        assertNotNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.CALIBRATION, "cal-sync-2"))
+
+        b.sync()
+        assertNull(b.store.calibrations["cal-sync-1"])
+        val memberReplacement = b.store.calibrations["cal-sync-2"]
+        assertNotNull(memberReplacement)
+        assertEquals(58.0, memberReplacement!!.voltage, 1e-9)
+        assertEquals(60.0, memberReplacement.percent, 1e-9)
+        assertEquals("replacement", memberReplacement.note)
+        assertEquals(vehicleSyncId, memberReplacement.vehicleId)
+        // Only the owner's curve is on the shared cloud; the rejected local row stays local.
+        assertEquals(
+            listOf("cal-sync-2"),
+            cloud.sharedChildrenSnapshot(vehicleSyncId, SyncEntityTypes.CALIBRATION)
+                .filter { !it.deleted }
+                .map { it.id },
+        )
+        assertTrue(b.store.calibrations.containsKey("cal-editor"))
     }
 
     @Test

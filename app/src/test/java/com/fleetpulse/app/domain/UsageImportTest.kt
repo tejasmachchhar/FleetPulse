@@ -12,6 +12,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,6 +42,7 @@ class UsageImportTest {
         date: String = "2026-12-01",
         vehicleId: String = "E1",
         fillType: String = FILL_FULL_CHARGE,
+        fillTypeSource: String? = UsageImport.FILL_TYPE_SOURCE_EXPLICIT,
         odometer: Double? = 0.0,
         energyAdded: Double? = 2.0,
         extra: (JSONObject) -> Unit = {},
@@ -48,6 +50,7 @@ class UsageImportTest {
         put("date", date)
         put("vehicleId", vehicleId)
         put("fillType", fillType)
+        fillTypeSource?.let { put("fillTypeSource", it) }
         odometer?.let { put("odometer", it) }
         energyAdded?.let { put("energyAdded", it) }
         extra(this)
@@ -59,15 +62,25 @@ class UsageImportTest {
         .put("entries", JSONArray(rows.toList()))
         .toString()
 
-    private fun preview(json: String, existing: List<UsageEntry> = emptyList()) =
-        UsageImport.parse(
-            json = json,
-            vehicles = vehicles,
-            existing = existing,
-            settings = settings,
-            priceHistory = prices,
-            referenceDate = ref,
-        )
+    private fun legacyDocument(vararg rows: JSONObject) = JSONObject()
+        .put("schema", UsageImport.SCHEMA_V1)
+        .put("version", UsageImport.VERSION_V1)
+        .put("entries", JSONArray(rows.toList()))
+        .toString()
+
+    private fun preview(
+        json: String,
+        existing: List<UsageEntry> = emptyList(),
+        selectedVehicleIds: Set<String>? = null,
+    ) = UsageImport.parse(
+        json = json,
+        vehicles = vehicles,
+        existing = existing,
+        settings = settings,
+        priceHistory = prices,
+        referenceDate = ref,
+        selectedVehicleIds = selectedVehicleIds,
+    )
 
     @Test
     fun `valid document becomes a preview with generated ids`() {
@@ -157,12 +170,19 @@ class UsageImportTest {
     fun `malformed or unsupported documents fail as a whole`() {
         assertTrue(preview("{not json").isFailure)
 
-        val wrongSchema = JSONObject()
-            .put("schema", "fleetpulse.usage.v2")
+        val mismatchedVersion = JSONObject()
+            .put("schema", UsageImport.SCHEMA)
+            .put("version", UsageImport.VERSION_V1)
+            .put("entries", JSONArray())
+            .toString()
+        assertTrue(preview(mismatchedVersion).isFailure)
+
+        val unknownSchema = JSONObject()
+            .put("schema", "fleetpulse.usage.v3")
             .put("version", 1)
             .put("entries", JSONArray())
             .toString()
-        assertTrue(preview(wrongSchema).isFailure)
+        assertTrue(preview(unknownSchema).isFailure)
 
         val wrongVersion = JSONObject()
             .put("schema", UsageImport.SCHEMA)
@@ -173,7 +193,7 @@ class UsageImportTest {
 
         val missingEntries = JSONObject()
             .put("schema", UsageImport.SCHEMA)
-            .put("version", 1)
+            .put("version", UsageImport.VERSION)
             .toString()
         assertTrue(preview(missingEntries).isFailure)
     }
@@ -201,11 +221,78 @@ class UsageImportTest {
     fun `prompt lists schemas, versions and vehicle fill types`() {
         val prompt = UsageImport.aiPrompt(vehicles)
         assertTrue(prompt.contains(UsageImport.SCHEMA))
+        assertTrue(prompt.contains("\"version\": ${UsageImport.VERSION}"))
         assertTrue(prompt.contains("id=E1"))
         assertTrue(prompt.contains("id=P1"))
         assertTrue(prompt.contains(FILL_FULL_CHARGE))
         assertTrue(prompt.contains(FILL_FULL_TANK))
         assertTrue(prompt.contains("socBefore"))
+        assertTrue(prompt.contains("fillTypeSource"))
+        assertTrue(prompt.contains(UsageImport.FILL_TYPE_SOURCE_EXPLICIT))
+        assertTrue(prompt.contains(UsageImport.FILL_TYPE_SOURCE_UNVERIFIED))
+    }
+
+    @Test
+    fun `prompt only lists the selected vehicles`() {
+        val prompt = UsageImport.aiPrompt(listOf(ev))
+        assertTrue(prompt.contains("id=E1"))
+        assertFalse(prompt.contains("id=P1"))
+    }
+
+    @Test
+    fun `selection rejects rows for vehicles outside the chosen set`() {
+        val json = document(
+            row(vehicleId = "E1"),
+            row(vehicleId = "P1", fillType = FILL_FULL_TANK, odometer = 100.0, energyAdded = 5.0),
+        )
+        val result = preview(json, selectedVehicleIds = setOf("E1")).getOrThrow()
+        assertEquals(setOf("E1"), result.selectedVehicleIds)
+        assertEquals(1, result.validEntries.size)
+        assertEquals("E1", result.validEntries.single().vehicleId)
+        assertEquals(1, result.invalidCount)
+        val message = result.rows[1].messages.single()
+        assertTrue(message.contains("not in the selected vehicles"))
+    }
+
+    @Test
+    fun `v2 requires explicit fill type provenance and blocks unverified fill types`() {
+        val json = document(
+            row(date = "2026-12-01"),
+            row(date = "2026-12-02", fillTypeSource = UsageImport.FILL_TYPE_SOURCE_UNVERIFIED, fillType = FILL_FULL_CHARGE),
+            row(date = "2026-12-03", fillTypeSource = "inferred", fillType = FILL_FULL_CHARGE),
+            row(date = "2026-12-04", fillTypeSource = null, fillType = FILL_FULL_CHARGE),
+            row(date = "2026-12-05", fillTypeSource = UsageImport.FILL_TYPE_SOURCE_UNVERIFIED, odometer = 50.0),
+        )
+        val result = preview(json).getOrThrow()
+        assertEquals(1, result.validEntries.size)
+        assertEquals("2026-12-01", result.validEntries.single().date)
+        assertEquals(4, result.invalidCount)
+        val messages = result.rows.drop(1).flatMap { it.messages }.joinToString(" ")
+        assertTrue(messages.contains("Fill type is not verified"))
+        assertTrue(messages.contains("fillTypeSource is required"))
+        assertTrue(result.rows[1].messages.any { it.contains("not imported") })
+        assertTrue(result.rows[4].messages.any { it.contains("not verified") })
+        assertFalse(result.rows[4].messages.any { it.contains("fillType is required") })
+    }
+
+    @Test
+    fun `legacy v1 documents still parse without provenance`() {
+        val json = legacyDocument(
+            row(vehicleId = "E1", fillTypeSource = null),
+            row(
+                date = "2026-12-02",
+                vehicleId = "P1",
+                fillType = FILL_FULL_TANK,
+                fillTypeSource = null,
+                odometer = 100.0,
+                energyAdded = 5.0,
+            ),
+        )
+        val result = preview(json).getOrThrow()
+        assertEquals(UsageImport.SCHEMA_V1, result.schema)
+        assertEquals(UsageImport.VERSION_V1, result.version)
+        assertEquals(2, result.validEntries.size)
+        assertEquals(0, result.invalidCount)
     }
 
     @Test

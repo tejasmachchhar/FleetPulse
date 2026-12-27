@@ -55,6 +55,32 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261227-REL-580 — Publish FleetPulse 5.8.0 minor release
+- **Agent/session:** OpenCode session (release of Milestone 1 enhancements, 2026-12-27)
+- **Status:** In progress
+- **Started:** 2026-12-27 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`, `docs/CLOUD_SYNC.md`, `docs/CODEBASE_INDEX.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`, `docs/FEATURE_REGISTRY.md`, `docs/FIREBASE_SETUP.md`, `docs/SHARING.md`, `docs/USER_GUIDE.md`, `docs/VERIFICATION.md`, `docs/development/AGENT_TASK_LEDGER.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/RELEASE_HISTORY.md`
+- **Objective:** commit the verified Milestone 1 work, bump to a backwards-compatible minor version (`5.8.0` / `versionCode 21`), publish annotated tag `v5.8.0`, and record release/publication verification.
+- **Depends on:** `AGENT-20261226-ENH-01` (Milestone 1 implementation, 425 JVM tests green)
+- **Latest commit:** none yet
+- **Tests/verification:** pending release-prep `./scripts/verify.sh` after version bump
+- **Docs updated:** pending
+- **Outstanding risks / notes:** usage-import v2/provenance and canonical display labels have JVM coverage only; device/manual checks remain pending. No Room schema, backup, sync-rule, or formula changes. `app/google-services.json` is not tracked; Release workflow requires the repository secret. Do not move or replace any published tag; prior releases remain immutable.
+
+### AGENT-20261226-ENH-01 — Milestone 1: usage import selection, vehicle display identity, calibration verification
+- **Agent/session:** OpenCode session (v5.7.x enhancements, 2026-12-26)
+- **Status:** Awaiting review
+- **Started:** 2026-12-26 18:27 UTC
+- **Branch:** `main`
+- **Files in scope:** `app/src/main/java/com/fleetpulse/app/domain/UsageImport.kt`, `app/src/main/java/com/fleetpulse/app/domain/VehicleDisplayIdentity.kt` (new), `app/src/main/java/com/fleetpulse/app/ui/screens/UsageImportDialog.kt`, `app/src/main/java/com/fleetpulse/app/ui/MainViewModel.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/UsageLogScreen.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`, `app/src/main/java/com/fleetpulse/app/MainActivity.kt`, `app/src/main/java/com/fleetpulse/app/ui/SharingUiModels.kt`, corresponding JVM tests (`UsageImportTest`, `VehicleDisplayIdentityTest` new, `SharingTest`, `TestSyncDoubles`), docs/ledger
+- **Objective:** Let the user choose one or more existing vehicles before generating the usage-log import prompt; require explicit fill-type provenance and block unverified fill types; show a canonical human-readable vehicle reference derived from stable sync identity without migrating IDs; verify existing shared calibration behaviour.
+- **Depends on:** Milestone 0 audit decisions (reference-vehicle work deferred; web deferred)
+- **Latest commit:** none — awaiting user commit authorization
+- **Tests/verification:** `./scripts/verify.sh` (2026-12-27): BUILD SUCCESSFUL in 21m54s — **425 JVM tests across 44 files**, 0 failures/errors/skipped (`UsageImportTest` 13, `VehicleDisplayIdentityTest` 3, `SharingTest` 28 including shared calibration owner-write propagation/non-owner rejection/replacement); lint 0 errors (29 warnings); `assembleDebug` green. Targeted suites also passed individually before full run. Device/UI verification not run; no schema/backup/sync-rule/formula changes. No commit/push performed.
+- **Docs updated:** `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/DEVELOPMENT.md`, `docs/SHARING.md`, `docs/CLOUD_SYNC.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** working tree is uncommitted on `main` at `16054a3`; commit/push requires explicit user authorization. Import UI selection state, new display labels, and device flows remain manual/pending. `fleetpulse.usage.v2` prompt/parser requires explicit fill-type provenance; legacy v1 still parses. Display reference is a short hash of stable sync ID (local-ID fallback) and never mutates stored IDs. Deferred decisions remain: vehicle reference additions, BEP redesign, Milestone 10 web platform.
+
 ### AGENT-20261226-MULTIHOST-01 — Make agent instructions and setup docs host-aware (phone + desktop)
 - **Agent/session:** OpenCode desktop session (PC checkout, 2026-12-26)
 - **Status:** Completed

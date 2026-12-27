@@ -29,7 +29,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
 | `…/domain/VehicleSpecs.kt` | Vehicle-specific plausible distance from tank/rated range, scaled by partial fills | `tankLiters`, `ratedKmL`, `plausibleRange` |
-| `…/domain/UsageImport.kt` | Versioned usage-log JSON parser, validation, duplicate detection and preview | `UsageImport`, `UsageImportPreview`, `UsageImportRow` |
+| `…/domain/UsageImport.kt` | Versioned usage-log JSON parser (v2 provenance + legacy v1), selection restriction, validation, duplicate detection and preview | `UsageImport`, `UsageImportPreview`, `UsageImportRow` |
+| `…/domain/VehicleDisplayIdentity.kt` | Deterministic short display reference from stable sync identity (display only; IDs unchanged) | `VehicleDisplayIdentity` |
 | `…/domain/BatteryHealth.kt` | Estimated EV state of health from metered wide charge cycles, with confidence and honest unavailable state | `BatteryHealth.estimate`, `Estimate`, `Confidence` |
 | `…/domain/ReserveMileage.kt` | Reserve-to-reserve alternative mileage for fuel vehicles; disjoint refill windows | `ReserveMileage.evaluate`, `Summary`, `Interval` |
 | `…/domain/EfficiencyAlert.kt` | Rated-vs-verified low-efficiency inspection hint (last 3 stretches) | `EfficiencyAlert.evaluate`, `Result` |
@@ -54,7 +55,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 |---|---|
 | `dashboard` | `DashboardScreen` |
 | `vehicles`, `vehicles?focus={id}` | `VehiclesScreen` (scrolls to the focused card) |
-| `usage` | `UsageLogScreen` (+ `UsageImportDialog`: prompt → paste/file → preview → confirm) |
+| `usage` | `UsageLogScreen` (+ `UsageImportDialog`: select vehicles → prompt → paste/file → preview → confirm) |
 | `analysis`, `analysis?tab={usage|mileage|costs|energy}` | `AnalysisScreen` |
 | `maintenance` | `MaintenanceScreen` |
 | `more` | `MoreScreen` |
@@ -212,7 +213,8 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/EntryDefaultsTest.kt` | 13 | Quick Entry vehicle fallback and date-scoped tariff write decisions |
 | `domain/BatterySocTest.kt` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and engine energy derivation |
 | `domain/VehicleSpecsTest.kt` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |
-| `domain/UsageImportTest.kt` | 9 | Valid/invalid/duplicate imports, malformed envelopes, no mutation of history |
+| `domain/UsageImportTest.kt` | 13 | Valid/invalid/duplicate imports, malformed envelopes, selection restriction, v2 fill-type provenance, legacy v1 compatibility, no mutation of history |
+| `domain/VehicleDisplayIdentityTest.kt` | 3 | Owner/member canonical reference consistency, sync-ID preference and fallback, stable unnamed/unknown labels |
 | `domain/VehicleConfigImportTest.kt` | 24 | Prompt/schema parity, valid/partial/invalid JSON, file reading, provenance edits, duplicate detection, manual fallback and preservation |
 | `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
@@ -227,8 +229,8 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
-| `data/sync/SharingTest.kt` | 27 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling |
-| **Total** | **417** | 43 files (2026-12-26 v5.7.2 fixes; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
+| **Total** | **425** | 44 files (2026-12-27 Milestone 1; 417 / 43 at v5.7.2 fixes; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`

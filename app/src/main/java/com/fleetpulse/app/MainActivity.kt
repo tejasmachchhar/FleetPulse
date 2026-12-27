@@ -613,7 +613,9 @@ private fun MainScaffold(
                     onDeleteEntry = vm::deleteUsage,
                     canModifyUsage = vm::canModifyUsage,
                     onReportProblem = { openFeedbackDetail("bug", "Usage log") },
-                    onPreviewImport = vm::previewUsageImport,
+                    onPreviewImport = { json, selectedIds ->
+                        vm.previewUsageImport(json, selectedIds)
+                    },
                     onCommitImport = vm::commitUsageImport,
                 )
             }

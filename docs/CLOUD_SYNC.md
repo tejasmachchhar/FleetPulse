@@ -612,15 +612,17 @@ Design keeps Firestore reads/writes incremental and bounded:
   `SyncRestorePlannerTest` (8: legacy shared restore placeholders, visibility,
   account isolation), `SyncEntityMapperTest` (5), `SyncVisibilityTest` (2), and
   backup tests `BackupV8SyncTest` (4: includes `sharedVehicleId` round-trip).
-- Release 3 sharing adds `SharingTest` (27 JVM tests with cloud/local doubles,
-  including same-device multi-account role/visibility/isolation, restored
-  shared rows without cloud access reconciling to revoked, active-membership
-  reconciliation, guest/cloud-download adoption, and pure cloud download
-  without membership); see [SHARING.md](SHARING.md) §10.
+- Release 3 sharing adds `SharingTest` (28 JVM tests in the Milestone 1
+  working tree — 27 at v5.7.2 release — with cloud/local doubles, including
+  shared-calibration owner-only writes, same-device multi-account
+  role/visibility/isolation, restored shared rows without cloud access
+  reconciling to revoked, active-membership reconciliation, guest/cloud-download
+  adoption, and pure cloud download without membership); see
+  [SHARING.md](SHARING.md) §10.
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **417 JVM tests
-  / 43 files** and lint 0 errors (2026-12-26 v5.7.2 fixes; 408 at v5.7.1 release).
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **425 JVM tests
+  / 44 files** and lint 0 errors in the Milestone 1 working tree (2026-12-27); v5.7.2 fixes 2026-12-26: 417 / 43; 408 at v5.7.1 release.
 - Instrumented: `MigrationTest` (6 tests) requires a connected device/emulator
   and is not part of `scripts/verify.sh` or CI; latest run **6/6 on
   `emulator-5554`** (2026-12-24) including v10→v11.

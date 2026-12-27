@@ -365,6 +365,12 @@ class InMemorySyncStore : SyncLocalStore {
         if (existing != null) markDeleted(existing, tick())
     }
 
+    fun deleteLocalCalibration(id: String) {
+        val existing = metaFor(SyncEntityTypes.CALIBRATION, id)
+        calibrations.remove(id)
+        if (existing != null) markDeleted(existing, tick())
+    }
+
     fun deleteLocalVehicle(id: String) {
         val vehicleMeta = metaFor(SyncEntityTypes.VEHICLE, id)
         val vehicleSyncId = vehicleMeta?.syncId

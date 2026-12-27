@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -45,6 +48,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.UsageImport
 import com.fleetpulse.app.domain.UsageImportPreview
 import com.fleetpulse.app.domain.UsageImportStatus
+import com.fleetpulse.app.domain.VehicleDisplayIdentity
 import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetGreen
@@ -54,28 +58,53 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Copy-prompt → paste → preview → confirm import flow.
+ * Select vehicles → copy prompt → paste → preview → confirm import flow.
  *
  * The assistant prompt is plain text the person copies into any chat app; the
- * app never calls an AI service itself. Nothing is stored until the person
- * presses Import, and the preview spells out exactly which rows are valid,
- * which are duplicates and which are invalid.
+ * app never calls an AI service itself. The person picks one or more existing
+ * vehicles first, so the prompt only lists them and the parser rejects rows
+ * for any other vehicle. Fill-type provenance is explicit in the generated
+ * prompt; guessed/unverified fill types are blocked. Nothing is stored until
+ * the person presses Import, and the preview spells out exactly which rows
+ * are valid, duplicates or invalid.
  */
 @Composable
 fun UsageImportDialog(
     vehicles: List<Vehicle>,
-    onPreview: (String) -> Result<UsageImportPreview>,
+    onPreview: (String, Set<String>) -> Result<UsageImportPreview>,
     onCommit: (UsageImportPreview) -> Unit,
     onDismiss: () -> Unit,
+    vehicleReferences: Map<String, String> = emptyMap(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var selectedIds by remember { mutableStateOf(emptySet<String>()) }
+    var vehicleQuery by remember { mutableStateOf("") }
     var json by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<UsageImportPreview?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var readingFile by remember { mutableStateOf(false) }
 
-    val prompt = remember(vehicles) { UsageImport.aiPrompt(vehicles) }
+    val selectedVehicles = vehicles.filter { it.id in selectedIds }
+    val prompt = remember(selectedVehicles) {
+        if (selectedVehicles.isEmpty()) "" else UsageImport.aiPrompt(selectedVehicles)
+    }
+    val query = vehicleQuery.trim().lowercase()
+    val matchingVehicles = vehicles.filter { v ->
+        val ref = vehicleReferences[v.id] ?: VehicleDisplayIdentity.reference(v)
+        query.isEmpty() ||
+            v.name.lowercase().contains(query) ||
+            v.id.lowercase().contains(query) ||
+            v.regNo.lowercase().contains(query) ||
+            v.type.lowercase().contains(query) ||
+            ref.lowercase().contains(query)
+    }
+
+    fun toggleVehicle(vehicleId: String) {
+        selectedIds = if (vehicleId in selectedIds) selectedIds - vehicleId else selectedIds + vehicleId
+        preview = null
+        error = null
+    }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -124,18 +153,111 @@ fun UsageImportDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                Text("1 · Copy this prompt into an AI chat", style = MaterialTheme.typography.titleSmall)
+                Text("1 · Choose one or more vehicles", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "The prompt lists only the vehicles you select, and rows for any other vehicle are rejected. " +
+                        "Importing never creates vehicles.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (vehicles.isEmpty()) {
+                    Text(
+                        "Add a vehicle in Garage first.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FleetAmber,
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = vehicleQuery,
+                        onValueChange = { vehicleQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Search vehicles") },
+                        singleLine = true,
+                    )
+                    if (matchingVehicles.isEmpty()) {
+                        Text(
+                            "No vehicles match \"$vehicleQuery\".",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Column(Modifier.padding(vertical = 4.dp)) {
+                                matchingVehicles.forEach { vehicle ->
+                                    val checked = vehicle.id in selectedIds
+                                    val ref = vehicleReferences[vehicle.id]
+                                        ?: VehicleDisplayIdentity.reference(vehicle)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .toggleable(
+                                                value = checked,
+                                                role = Role.Checkbox,
+                                                onValueChange = { toggleVehicle(vehicle.id) },
+                                            )
+                                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Checkbox(checked = checked, onCheckedChange = null)
+                                        Spacer(Modifier.width(6.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                vehicle.name + if (vehicle.isSample) " · SAMPLE" else "",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                            )
+                                            Text(
+                                                "$ref · ${vehicle.type} · " +
+                                                    vehicle.regNo.ifBlank { "No registration" },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        if (selectedIds.isEmpty()) {
+                            "Select at least one vehicle to generate the prompt."
+                        } else {
+                            "${selectedIds.size} selected: " +
+                                selectedVehicles.joinToString(", ") { it.name }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selectedIds.isEmpty()) FleetAmber else FleetGreen,
+                    )
+                }
+
+                Text("2 · Copy this prompt into an AI chat", style = MaterialTheme.typography.titleSmall)
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(16.dp),
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SelectionContainer {
+                        if (selectedVehicles.isEmpty()) {
                             Text(
-                                prompt,
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                                modifier = Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()),
+                                "The prompt will appear here after you select at least one vehicle.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        } else {
+                            SelectionContainer {
+                                Text(
+                                    prompt,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    ),
+                                    modifier = Modifier
+                                        .heightIn(max = 180.dp)
+                                        .verticalScroll(rememberScrollState()),
+                                )
+                            }
                         }
                         OutlinedButton(
                             onClick = {
@@ -143,6 +265,7 @@ fun UsageImportDialog(
                                     error = null
                                 }
                             },
+                            enabled = selectedVehicles.isNotEmpty(),
                         ) {
                             Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -151,7 +274,7 @@ fun UsageImportDialog(
                     }
                 }
 
-                Text("2 · Paste the JSON reply", style = MaterialTheme.typography.titleSmall)
+                Text("3 · Paste the JSON reply", style = MaterialTheme.typography.titleSmall)
                 OutlinedTextField(
                     value = json,
                     onValueChange = {
@@ -160,7 +283,12 @@ fun UsageImportDialog(
                         error = null
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 220.dp),
-                    placeholder = { Text("{\"schema\": \"${UsageImport.SCHEMA}\", \"version\": ${UsageImport.VERSION}, …}") },
+                    placeholder = {
+                        Text(
+                            "{\"schema\": \"${UsageImport.SCHEMA}\", " +
+                                "\"version\": ${UsageImport.VERSION}, …}",
+                        )
+                    },
                     textStyle = MaterialTheme.typography.bodySmall.copy(
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     ),
@@ -175,7 +303,7 @@ fun UsageImportDialog(
                     Button(
                         onClick = {
                             error = null
-                            onPreview(json).fold(
+                            onPreview(json, selectedIds).fold(
                                 onSuccess = { preview = it },
                                 onFailure = {
                                     preview = null
@@ -183,7 +311,7 @@ fun UsageImportDialog(
                                 },
                             )
                         },
-                        enabled = json.isNotBlank(),
+                        enabled = json.isNotBlank() && selectedVehicles.isNotEmpty(),
                     ) {
                         Text("Preview")
                     }
@@ -225,13 +353,21 @@ fun UsageImportDialog(
 @Composable
 private fun ImportPreviewBlock(preview: UsageImportPreview) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("3 · Review before importing", style = MaterialTheme.typography.titleSmall)
+        Text("4 · Review before importing", style = MaterialTheme.typography.titleSmall)
         Text(
             "${preview.totalCount} rows · ${preview.validEntries.size} will be imported · " +
                 "${preview.duplicateCount} duplicate · ${preview.invalidCount} invalid",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (preview.schema == UsageImport.SCHEMA_V1) {
+            Text(
+                "Legacy v1 document: fill-type provenance was not part of this format. " +
+                    "Only the stated fill types are imported; nothing is guessed.",
+                style = MaterialTheme.typography.bodySmall,
+                color = FleetAmber,
+            )
+        }
         if (preview.duplicateCount > 0 || preview.invalidCount > 0) {
             Text(
                 "Duplicates and invalid rows are skipped, never silently merged or corrected. " +
