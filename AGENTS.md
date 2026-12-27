@@ -89,11 +89,15 @@ editing prevents conflicts.
     that loopback endpoint exists only inside the phone. Use a USB cable
     (USB debugging), Wireless Debugging (`adb pair <ip>:<port>` then
     `adb connect <ip>:<port>`), or an emulator, and set `ANDROID_SERIAL`.
-  - On a desktop/laptop, `node scripts/android-test.mjs target` automates the
-    choice: an authorized physical device wins and no emulator is started; only
-    when no phone is attached does it reuse or boot the local AVD and print its
-    serial (e.g. `emulator-5554`). `smoke` and `migration` build on the same
-    selection; see [DEVELOPMENT.md](docs/DEVELOPMENT.md#pc-device-smoke-and-instrumented-tests).
+  - **Hybrid device workflow (desktop/laptop): use the phone when available,
+    emulator otherwise.** `node scripts/android-test.mjs target` (and `smoke`)
+    prefers a connected, authorized physical device and leaves the emulator
+    off; when no authorized phone is available it reuses or boots the local AVD
+    and prints its serial (e.g. `emulator-5554`). `--physical` requires the
+    phone; `--emulator` forces the emulator. `migration` defaults to the
+    emulator (pass `--physical` only if connected-test cleanup on the phone is
+    acceptable). `smoke` never uninstalls or clears app data; see
+    [DEVELOPMENT.md](docs/DEVELOPMENT.md#hybrid-device-workflow-phone-when-available-emulator-otherwise).
   - **Never** hardcode Wi-Fi LAN IPs (such as `10.x.x.x` or `192.168.x.x`) in
     commands or docs; on the phone-hosted environment always use `127.0.0.1:5555`,
     on a desktop use the serial reported by `adb devices -l`.

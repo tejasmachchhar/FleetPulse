@@ -527,6 +527,11 @@ device rules live in [AGENTS.md](../AGENTS.md).
   app data without explicit confirmation. A desktop/laptop build signed with a
   different debug keystore will mismatch the phone-installed APK; use the same
   debug keystore or a separate device/emulator ([DEVELOPMENT.md](DEVELOPMENT.md#working-from-multiple-machines)).
+  If uninstalling on the primary user still leaves a signature mismatch, check
+  other Android users/work profiles (`adb shell pm list users`,
+  `adb shell dumpsys package com.fleetpulse.app`): a copy in any secondary
+  profile still pins the old signature until removed there with explicit
+  confirmation.
 - On Android 13+, notification permission is requested once after onboarding;
   test both allow and deny paths, and verify the Settings toggle/permission
   state. Local reminders need a device that can deliver notifications; an
@@ -579,18 +584,22 @@ unavailable, fall back to
 `adb -s "$ANDROID_SERIAL" shell monkey -p io.github.eslamasabry.opencode_mobile 1`.
 Keep `.opencode/` untracked; do not commit test screenshots from it.
 
-From a desktop/laptop, `node scripts/android-test.mjs smoke` automates target
-selection and this loop: it uses a connected authorized physical device when
-present (leaving the laptop emulator off), otherwise a running emulator, and
-only when neither exists does it boot the local AVD. It then runs
-`assembleDebug`, `install -r`, launches the app, waits for `MainActivity`, and
-fails on `FATAL EXCEPTION`/ANR lines (`--emulator` forces the emulator,
-`--physical` requires the phone, `--no-build` reuses the APK, `--screenshot
-<path>` saves the screen). Run `node scripts/android-test.mjs migration` for
-`MigrationTest` on the emulator and `node scripts/android-test.mjs
-stop-emulator` to free memory afterwards. See
-[DEVELOPMENT.md](DEVELOPMENT.md#pc-device-smoke-and-instrumented-tests) for
-options and signature-mismatch handling.
+From a desktop/laptop, `scripts/android-test.mjs` follows the **hybrid device
+workflow: use the phone when available, otherwise use the emulator.**
+`node scripts/android-test.mjs smoke` prefers a connected authorized physical
+device (leaving the laptop emulator off); when no phone is available it reuses
+a running emulator or boots the local AVD. It then runs `assembleDebug`,
+`install -r`, launches the app, waits for `MainActivity`, and fails on
+`FATAL EXCEPTION`/ANR lines (`--physical` requires the phone, `--emulator`
+forces the emulator, `--no-build` reuses the APK, `--screenshot <path>` saves
+the screen). `node scripts/android-test.mjs target` prints the selected serial.
+Run `node scripts/android-test.mjs migration` for `MigrationTest` (emulator by
+default; pass `--physical` only if connected-test cleanup on the phone is
+acceptable) and `node scripts/android-test.mjs stop-emulator` to free memory
+afterwards. See
+[DEVELOPMENT.md](DEVELOPMENT.md#hybrid-device-workflow-phone-when-available-emulator-otherwise)
+for options and signature-mismatch handling (including copies in secondary
+Android users/profiles).
 
 ### Manual acceptance checklist
 

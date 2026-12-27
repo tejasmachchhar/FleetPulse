@@ -290,7 +290,7 @@ Usage:
   node scripts/android-test.mjs migration [--emulator|--physical]
   node scripts/android-test.mjs stop-emulator
 
-Target policy:
+Target policy (hybrid: phone when available, emulator otherwise):
   auto (default)  connected physical device first, else running emulator, else boot an AVD
   --physical      require a physical device; never boot an emulator
   --emulator      force the emulator (running one is reused, otherwise an AVD is booted)
@@ -423,7 +423,9 @@ async function cmdSmoke(options) {
       process.stderr.write(
         '\n[android-test] Signature mismatch: the installed app was signed with a different key, and this script will NOT uninstall it (that deletes local app data).\n' +
           '  Options: use --emulator, install a build signed with the same key, or copy the matching keystore first.\n' +
-          '  See docs/DEVELOPMENT.md#working-from-multiple-machines.\n',
+          '  If already uninstalled on the primary user, check other Android users/profiles\n' +
+          '  (adb shell pm list users; adb shell dumpsys package com.fleetpulse.app) — a copy there still enforces the old signature.\n' +
+          '  See docs/DEVELOPMENT.md#hybrid-device-workflow-phone-when-available-emulator-otherwise.\n',
       );
     }
     fail(`adb install -r failed on ${serial}.`);

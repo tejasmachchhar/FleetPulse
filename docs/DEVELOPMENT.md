@@ -322,27 +322,31 @@ adb -s "$ANDROID_SERIAL" logcat -d -s AndroidRuntime:E '*:F'
 
 The full device/manual checklist (first run and onboarding, EV/petrol entry paths, calculation quality, maintenance and notifications, backup/CSV, calibration, reference catalogue, feedback/support flows, accessibility and themes) and the genuine-screenshot capture/downscale procedure are in [VERIFICATION.md](VERIFICATION.md#device-and-manual-testing). Results and any unresolved gaps should be recorded in the task ledger and in the changelog Verification section for a release.
 
-### PC device smoke and instrumented tests
+### Hybrid device workflow: phone when available, emulator otherwise
 
-From a desktop/laptop, `scripts/android-test.mjs` automates target selection and the smoke loop:
+From a desktop/laptop, `scripts/android-test.mjs` follows the **hybrid device policy: use the connected physical phone whenever it is available and authorized; otherwise fall back to the emulator.** `smoke` never uninstalls or clears app data.
 
 ```bash
-# Print the serial that will be used (physical device first; boots the AVD only if no phone)
+# Print the auto-selected serial (authorized phone first; boots the AVD only when no phone is available)
 node scripts/android-test.mjs target
-export ANDROID_SERIAL="$(node scripts/android-test.mjs target)"   # PowerShell: $env:ANDROID_SERIAL = node scripts/android-test.mjs target
+
+# Confirm the phone is selected, or force the emulator even when a phone is attached
+node scripts/android-test.mjs target --physical
+node scripts/android-test.mjs target --emulator
 
 # assembleDebug + install -r + launch + FATAL/ANR log check (add --no-build to reuse the APK)
 node scripts/android-test.mjs smoke --screenshot .opencode/screenshots/latest.png
 
-# MigrationTest on the emulator (default target for this command; avoids phone app cleanup risk)
+# MigrationTest on the emulator (default target: emulator; pass --physical only if connected-test cleanup is acceptable)
 node scripts/android-test.mjs migration --emulator
 
 # Free laptop memory when done with the emulator
 node scripts/android-test.mjs stop-emulator
 ```
 
-- **Target order:** authorized physical device → running emulator → boot an AVD. `--physical` requires a phone; `--emulator` forces the emulator even when a phone is attached; `--headless` boots without a window; `--avd NAME` or `FLEETPULSE_AVD` selects the AVD (default: a `FleetPulse*` AVD, else the first listed).
-- **Signature mismatches:** `smoke` reports `INSTALL_FAILED_UPDATE_INCOMPATIBLE` and stops; it never uninstalls or clears app data. Use `--emulator`, align the debug keystore, or install a same-signature build.
+- **Target order:** authorized physical device (USB or Wireless Debugging; `emulator stays off`) → already-running emulator → boot the local AVD. `--physical` requires a phone; `--emulator` forces the emulator; `--headless` boots without a window; `--avd NAME` or `FLEETPULSE_AVD` selects the AVD (default: a `FleetPulse*` AVD, else the first listed); `--boot-timeout SEC` adjusts the emulator boot wait.
+- **Phone authorization:** `adb devices -l` must show the phone as `device` (not `unauthorized`/`offline`). Accept the USB-debugging RSA prompt on the phone, or toggle USB debugging/revoke authorizations if it does not appear. With no authorized phone, `target`/`smoke` fall back to the emulator; use `--physical` to confirm the phone is really being selected.
+- **Signature mismatches:** a PC debug APK can `install -r` over a phone install only when both use the same signing key. On a mismatch (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) `smoke` stops; it never uninstalls or clears app data. Use the emulator (`--emulator`), copy the matching keystore to the PC, or install a same-signature build. Uninstalling the phone app once (only with explicit user confirmation and after syncing/backing up data) lets the debug APK install cleanly. If an uninstall on the primary user still reports a mismatch, check for a copy in another Android user/work profile (`adb shell pm list users`; `adb shell dumpsys package com.fleetpulse.app`): a package installed in any secondary profile still enforces the old signature until it is removed there with explicit confirmation.
 - **Prerequisites:** JDK 17, Node 18+, Android SDK platform 35 + build-tools 35.0.0 + platform-tools + emulator with at least one AVD/system image, and `local.properties` (gitignored) pointing `sdk.dir` at the SDK.
 
 ## Firebase CLI tooling
