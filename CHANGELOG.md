@@ -8,6 +8,69 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.9.0] - 2026-12-28
+
+### Added
+
+- **Ageing-aware full-charge observation and optional adaptive calibration.**
+  A user-confirmed EV Full Charge is always recorded as 100% SoC even when an
+  optional ending `voltsAfter` reading is below the currently configured 100%
+  calibration voltage. The reading is stored as an observation on the vehicle
+  (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`,
+  `originalFullChargeVoltage`, `calibrationRevision`, `calibrationUpdatedAt`)
+  and never changes calibration by itself. Quick Entry explains the lower
+  reading without blocking save and offers **Review Battery Calibration**.
+- **Battery Calibration Status.** The Calibration screen distinguishes the
+  original/configured 100% reference, the latest observed full-charge voltage,
+  the suggestion state, and the last calibration update/revision. After at
+  least two non-sample confirmed full-charge observations recorded since the
+  last calibration change are consistently below the configured 100% point
+  (within 0.3 V), it offers an explicitly confirmed update that moves only the
+  100% calibration point through the existing transactional
+  `replaceCalibration` path. Lower/middle points, historical usage entries and
+  metered energy are unchanged; conflicting curves are explained and rejected.
+- **Room schema v12** with additive nullable/defaulted vehicle metadata,
+  guarded `MIGRATION_11_12`, exported `12.json`, and a v11→v12 migration test.
+  JSON backup v8 and cloud sync vehicle payloads carry the optional metadata;
+  legacy backups and older payloads restore safe defaults. Firestore rules
+  allowlist and validate the optional fields for personal and shared vehicles.
+  Add 16 `AdaptiveCalibrationTest` JVM tests plus backup, sync-mapper,
+  sharing-propagation, migration and verification-suite coverage (443 JVM
+  tests across 45 files).
+
+### Changed
+
+- Shared-vehicle owner writes propagate calibration metadata and observation
+  updates; non-owner member saves never write owner-only vehicle metadata while
+  still informing the read-only status display from usage entries.
+
+### Verification
+
+- `./gradlew :app:testDebugUnitTest` green (**443 tests, 45 files**, 0
+  failures/errors/skipped); `./scripts/verify.sh` green (lint 0 errors,
+  29 warnings, debug APK built); `./gradlew :app:lintRelease :app:assembleRelease
+  :app:bundleRelease` green on the version-bumped tree; `firestore-tests`
+  **25/25** against the local Firestore emulator.
+- Firestore rules/indexes redeployed to `fleetpulse-b9735` on 2026-12-28
+  (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256
+  `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`) and
+  verified byte-identical to local `firestore.rules`.
+- Instrumented `MigrationTest` **7/7 passed** on `emulator-5554` on 2026-12-28,
+  including `migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults`.
+- Device pass on the POCO F5 (`25ab73eb`, Android 17) with the configured
+  debug 5.9.0 build installed via `install -r` over 5.8.0 preserving data:
+  smoke clean (no FATAL/ANR); verified Battery Calibration Status, the Quick
+  Entry lower-voltage Full Charge contextual warning and **Review Battery
+  Calibration** action, lower-voltage confirmed Full Charges accepted and saved
+  as Full Charge (100%), no automatic calibration change from observations, an
+  explained conflict rejection when the suggested voltage would not keep the
+  curve monotonic, a user-confirmed adaptive update that moved only the 100%
+  point (66.5 V, revision 3) with lower/middle points unchanged, and a partial
+  charge below the configured full-charge voltage remaining Partial. Test
+  entries/curve were removed afterward. The pre-existing same-day equal-date
+  ordering quirk made the same-day test rows display ERROR/CHECK rather than
+  OK; that is unrelated to this change.
+
 ## [5.8.0] - 2026-12-27
 
 ### Added

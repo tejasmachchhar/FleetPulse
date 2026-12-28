@@ -52,6 +52,46 @@ class SyncEntityMapperTest {
     }
 
     @Test
+    fun `vehicle calibration observation metadata round trips and older payloads default safely`() {
+        val observed = vehicle().copy(
+            lastObservedFullChargeVoltage = 53.2,
+            lastObservedFullChargeAt = 111L,
+            calibrationRevision = 3,
+            calibrationUpdatedAt = 222L,
+            originalFullChargeVoltage = 54.0,
+        )
+        val encoded = SyncEntityMapper.canonicalJson(SyncEntityMapper.encodeVehicle(observed))
+        val decoded = SyncEntityMapper.decodeVehicle("local-id", JSONObject(encoded))
+        assertEquals(53.2, decoded.lastObservedFullChargeVoltage!!, 0.0)
+        assertEquals(111L, decoded.lastObservedFullChargeAt)
+        assertEquals(3, decoded.calibrationRevision)
+        assertEquals(222L, decoded.calibrationUpdatedAt)
+        assertEquals(54.0, decoded.originalFullChargeVoltage!!, 0.0)
+
+        val oldPayload = JSONObject()
+            .put("name", "Legacy EV")
+            .put("type", "Scooter")
+            .put("energySource", "Electricity")
+            .put("regNo", "")
+            .put("purchaseDate", "")
+            .put("initialOdometer", 0.0)
+            .put("color", "#2563EB")
+            .put("notes", "")
+            .put("archived", false)
+            .put("lastObservedFullChargeVoltage", JSONObject.NULL)
+            .put("lastObservedFullChargeAt", JSONObject.NULL)
+            .put("calibrationRevision", -1)
+            .put("calibrationUpdatedAt", JSONObject.NULL)
+            .put("originalFullChargeVoltage", JSONObject.NULL)
+        val legacy = SyncEntityMapper.decodeVehicle("legacy", oldPayload)
+        assertNull(legacy.lastObservedFullChargeVoltage)
+        assertNull(legacy.lastObservedFullChargeAt)
+        assertEquals(0, legacy.calibrationRevision)
+        assertNull(legacy.calibrationUpdatedAt)
+        assertNull(legacy.originalFullChargeVoltage)
+    }
+
+    @Test
     fun `child records reference vehicle sync id instead of local id`() {
         val usage = UsageEntry(
             id = "U1",

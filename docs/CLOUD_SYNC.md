@@ -93,7 +93,7 @@ device-local parent keys:
 
 | Collection | Payload fields |
 |---|---|
-| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived` |
+| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0) |
 | `usageEntries` | `date`, `vehicleSyncId`, `odometer`, `fillType`, `energyAdded`, `voltsBefore`, `voltsAfter`, `socBefore`, `socAfter`, `unitPrice`, `remarks`, `includeInMileage`, `createdAt`, `distanceKm`, `hoursUsed` |
 | `maintenanceEntries` | `date`, `vehicleSyncId`, `odometer`, `category`, `description`, `amount`, `nextDueDate`, `nextDueKm`, `remarks`, `createdAt`, `parts` |
 | `maintenanceSchedules` | `vehicleSyncId`, `category`, `everyKm`, `everyDays`, `everyMonths`, `baselineDate`, `baselineOdometer`, `source`, `updatedAt` |
@@ -385,7 +385,9 @@ newer cloud revision.
 
 ## 7. Backup, restore, and recovery
 
-- Backup JSON format is **v8** (`BackupManager.VERSION = 8`), adding optional
+- Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
+  v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
+  adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
   payload hash, and (Release 3) optional `sharedVehicleId`. Tombstones are not
@@ -494,15 +496,27 @@ collection-group privacy). See
 commands. The suite does not require credentials or `google-services.json`; it
 proves the rules file.
 
+**FleetPulse 5.9.0 (2026-12-28):** the optional vehicle metadata fields
+above were added to both personal and shared vehicle payload allowlists and
+validators (numeric fields null or non-negative; `calibrationRevision` integer
+≥ 0 defaulting to 0). `firestore-tests/rules.test.js` was extended to include
+them in the full payload budget test and to reject negative revision / wrong
+type; **25/25** pass against the local emulator. The rules and indexes were
+redeployed to `fleetpulse-b9735` on 2026-12-28 and the deployed ruleset was
+verified byte-identical to local `firestore.rules` (39,713 bytes, ruleset
+`1713642f-abcd-4504-a3c2-c5a199d4feb0`, SHA-256
+`72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`).
+
 The vehicle payload validator was refactored into small helpers using
 `p.get(field, null)` and an exact `size() == 14` envelope check so full-payload
 creates and archive updates (personal and shared roots) stay under Firestore's
 1,000-expression evaluation limit. The updated rules and indexes were deployed
-to `fleetpulse-b9735` on 2026-12-24 and the rules were redeployed on
-2026-12-26; the deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`,
-38,655 bytes, SHA-256
-`aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`) was
-verified byte-identical to local `firestore.rules`.
+to `fleetpulse-b9735` on 2026-12-24, the rules were redeployed on 2026-12-26,
+and the metadata allowlist/validator update was deployed on 2026-12-28 (ruleset
+`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256
+`72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`; prior
+2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes), each
+time verified byte-identical to local `firestore.rules`.
 
 Personal-path rule notes: `/users/{uid}/{collection}/{docId}` reads are split
 into `get` (validates the safe document ID) and `list`/count (validates the
@@ -542,7 +556,7 @@ Release 3 and same-device multi-account safety:
   rows are adopted read-only on sync and reconciled against real membership
   (see Section 7).
 
-## 9. Schema migration (Room v8 → v11)
+## 9. Schema migration (Room v8 → v12)
 
 `MIGRATION_8_9` is additive:
 
@@ -566,7 +580,10 @@ fixed settings, and v7→v9 chain validation against exported schemas.
 Release 3 adds `MIGRATION_9_10` (`sync_records.sharedVehicleId` + sharing
 tables, validated against exported `10.json`) and `MIGRATION_10_11` (per-account
 `shared_vehicles` composite primary key `(vehicleSyncId, memberUid)`, validated
-against exported `11.json`); see
+against exported `11.json`); v5.9.0 adds `MIGRATION_11_12` (additive
+vehicle full-charge/calibration metadata columns, validated against exported
+`12.json`); all 7 instrumented tests passed on `emulator-5554` on 2026-12-28.
+See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
@@ -610,9 +627,11 @@ Design keeps Firestore reads/writes incremental and bounded:
   settings excluded from fresh-install local/cloud counts, sign-out, switching,
   deletion detach, disable, failure/retry, pending count),
   `SyncRestorePlannerTest` (8: legacy shared restore placeholders, visibility,
-  account isolation), `SyncEntityMapperTest` (5), `SyncVisibilityTest` (2), and
-  backup tests `BackupV8SyncTest` (4: includes `sharedVehicleId` round-trip).
-- Release 3 sharing adds `SharingTest` (28 JVM tests in v5.8.0 — 27 at
+  account isolation), `SyncEntityMapperTest` (6 in v5.9.0; 5 at v5.8.0),
+  `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (5 in v5.9.0;
+  4 at v5.8.0: includes `sharedVehicleId` round-trip and optional full-charge /
+  calibration metadata round-trip plus legacy defaults).
+- Release 3 sharing adds `SharingTest` (28 JVM tests in v5.9.0/v5.8.0 — 27 at
   v5.7.2 release — with cloud/local doubles, including
   shared-calibration owner-only writes, same-device multi-account
   role/visibility/isolation, restored shared rows without cloud access
@@ -621,11 +640,15 @@ Design keeps Firestore reads/writes incremental and bounded:
   [SHARING.md](SHARING.md) §10.
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **425 JVM tests
-  / 44 files** and lint 0 errors in v5.8.0 (2026-12-27); v5.7.2 release 2026-12-26: 417 / 43; 408 at v5.7.1 release.
-- Instrumented: `MigrationTest` (6 tests) requires a connected device/emulator
-  and is not part of `scripts/verify.sh` or CI; latest run **6/6 on
-  `emulator-5554`** (2026-12-24) including v10→v11.
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **443 JVM tests
+  / 45 files** and lint 0 errors in v5.9.0 (2026-12-28; debug + release
+  lint/build/bundle green, rules emulator 25/25 and rules/indexes redeployed
+  byte-identical; `MigrationTest` 7/7 on `emulator-5554` including v11→v12).
+  v5.8.0 release 2026-12-27: 425 JVM tests / 44 files; v5.7.2 release:
+  417 / 43; 408 at v5.7.1 release.
+- Instrumented: `MigrationTest` (7 tests; **7/7 passed** on `emulator-5554` on
+  2026-12-28 for v7→v11 and v11→v12)
+  requires a connected device/emulator and is not part of `scripts/verify.sh` or CI.
 - Full build/verification results and the configured real-project run are
   recorded in [VERIFICATION.md](VERIFICATION.md), [SHARING.md](SHARING.md), and
   the task ledger.

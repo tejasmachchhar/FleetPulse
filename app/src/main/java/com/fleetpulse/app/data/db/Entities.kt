@@ -79,6 +79,27 @@ data class Vehicle(
     val color: String = "#2563EB",
     val notes: String = "",
     val archived: Boolean = false,
+    /**
+     * Ageing-aware full-charge observation metadata (schema v12).
+     *
+     * Confirmed full-charge voltage is recorded as an observation only; it is
+     * never treated as a verified calibration change until the user explicitly
+     * confirms an adaptive update. [calibrationRevision] and
+     * [calibrationUpdatedAt] let status/recommendation logic ignore historical
+     * observations that predate the current calibration.
+     */
+    val lastObservedFullChargeVoltage: Double? = null,
+    val lastObservedFullChargeAt: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val calibrationRevision: Int = 0,
+    val calibrationUpdatedAt: Long? = null,
+    /**
+     * 100% voltage of the original/manual calibration reference. Manual
+     * calibration replacements refresh it; an accepted adaptive update
+     * preserves it so the status UI can distinguish the reference from the
+     * currently configured 100% point.
+     */
+    val originalFullChargeVoltage: Double? = null,
     val isSample: Boolean = false,
 ) {
     val isElectric: Boolean get() = energySource == SOURCE_ELECTRICITY

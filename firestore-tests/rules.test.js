@@ -475,6 +475,11 @@ test('full vehicle payloads with optional specs fit the rules expression budget 
     color: '#2563EB',
     notes: 'All optional specs present',
     archived: false,
+    lastObservedFullChargeVoltage: 53.2,
+    lastObservedFullChargeAt: 2500,
+    calibrationRevision: 1,
+    calibrationUpdatedAt: 2500,
+    originalFullChargeVoltage: 54.0,
   };
 
   await assertSucceeds(
@@ -508,6 +513,22 @@ test('full vehicle payloads with optional specs fit the rules expression budget 
         revision: 2,
         updatedAt: 2000,
         payload: { ...minimal, archived: true },
+      }),
+    ),
+  );
+
+  // Ageing-aware calibration metadata is optional but validated when present.
+  await assertFails(
+    documentRef(alice, 'alice', 'vehicles', 'bad-calibration-revision').set(
+      validEnvelope('alice', 'vehicles', {
+        payload: { ...minimal, calibrationRevision: -1 },
+      }),
+    ),
+  );
+  await assertFails(
+    documentRef(alice, 'alice', 'vehicles', 'bad-observed-voltage').set(
+      validEnvelope('alice', 'vehicles', {
+        payload: { ...minimal, lastObservedFullChargeVoltage: '53.2' },
       }),
     ),
   );

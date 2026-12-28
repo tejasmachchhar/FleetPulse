@@ -2,6 +2,7 @@ package com.fleetpulse.app.data.repo
 
 import androidx.room.withTransaction
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FleetDatabase
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
@@ -17,6 +18,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.sync.SyncRestorePlanner
 import com.fleetpulse.app.data.sync.SyncVisibility
 import com.fleetpulse.app.data.sync.SyncWriteHook
+import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.SampleData
 import kotlinx.coroutines.flow.Flow
@@ -203,6 +205,50 @@ class FleetRepository(
     }
 
     /**
+     * Recomputes the latest confirmed full-charge voltage observation from the
+     * vehicle's non-sample usage log and stores it on the vehicle row.
+     *
+     * Only the vehicle owner path calls this for shared vehicles; shared
+     * editors' synced logs remain available to the status UI, which derives
+     * observations from usage entries without writing owner-only metadata.
+     */
+    suspend fun refreshFullChargeObservation(
+        vehicleId: String,
+        now: Long = System.currentTimeMillis(),
+    ) = db.withTransaction {
+        val vehicle = db.vehicleDao().getById(vehicleId) ?: return@withTransaction
+        val latest = db.usageDao().getAll()
+            .asSequence()
+            .filter {
+                it.vehicleId == vehicleId &&
+                    !it.isSample &&
+                    it.fillType == FILL_FULL_CHARGE &&
+                    it.voltsAfter?.let { v -> v.isFinite() && v > 0.0 } == true
+            }
+            .maxWithOrNull(
+                compareBy<UsageEntry> { it.createdAt }.thenBy { it.date }.thenBy { it.id },
+            )
+        val voltage = latest?.voltsAfter
+        val observedAt = when {
+            latest == null -> null
+            latest.createdAt > 0L -> latest.createdAt
+            else -> now
+        }
+        if (vehicle.lastObservedFullChargeVoltage == voltage &&
+            vehicle.lastObservedFullChargeAt == observedAt
+        ) {
+            return@withTransaction
+        }
+        db.vehicleDao().upsert(
+            vehicle.copy(
+                lastObservedFullChargeVoltage = voltage,
+                lastObservedFullChargeAt = observedAt,
+            ),
+        )
+        saved(SyncEntityTypes.VEHICLE, vehicleId, now, vehicle.isSample)
+    }
+
+    /**
      * Appends a whole import in one transaction. Existing rows are never
      * touched; a partial write cannot happen because either every entry in
      * this list is stored or the transaction rolls back.
@@ -260,49 +306,112 @@ class FleetRepository(
 
     // Calibration --------------------------------------------------------
     suspend fun saveCalibration(point: CalibrationPoint) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val before = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+        val previousTop = before.maxByOrNull { it.voltage }?.voltage
         db.calibrationDao().upsert(point)
-        saved(SyncEntityTypes.CALIBRATION, point.id, System.currentTimeMillis(), point.isSample)
+        saved(SyncEntityTypes.CALIBRATION, point.id, now, point.isSample)
+        val points = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+        updateCalibrationMetadata(
+            point.vehicleId, points, now, adaptive = false, previousFullVoltage = previousTop,
+        )
     }
 
     suspend fun saveCalibrationBatch(points: List<CalibrationPoint>) = db.withTransaction {
         val now = System.currentTimeMillis()
+        val previousTops = db.calibrationDao().getAll()
+            .groupBy { it.vehicleId }
+            .mapValues { (_, pts) -> pts.maxByOrNull { it.voltage }?.voltage }
         db.calibrationDao().upsertAll(points)
         points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
+        points.map { it.vehicleId }.distinct().forEach { vehicleId ->
+            val all = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
+            updateCalibrationMetadata(
+                vehicleId, all, now, adaptive = false, previousFullVoltage = previousTops[vehicleId],
+            )
+        }
     }
 
     suspend fun deleteCalibration(id: String) = db.withTransaction {
-        deleted(SyncEntityTypes.CALIBRATION, id, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val before = db.calibrationDao().getAll()
+        val point = before.firstOrNull { it.id == id }
+        val previousTop = point?.let { p ->
+            before.filter { it.vehicleId == p.vehicleId }.maxByOrNull { it.voltage }?.voltage
+        }
+        deleted(SyncEntityTypes.CALIBRATION, id, now)
         db.calibrationDao().deleteById(id)
+        if (point != null) {
+            val remaining = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+            updateCalibrationMetadata(
+                point.vehicleId, remaining, now, adaptive = false, previousFullVoltage = previousTop,
+            )
+        }
     }
 
     /**
      * Replaces a vehicle's whole curve in one transaction, so an interrupted
      * template apply or import can never leave a half-copied curve. Removed
      * points become tombstones when they had already reached the cloud.
+     *
+     * Every explicit curve replacement also advances the vehicle's calibration
+     * revision/time metadata. [adaptive] is true only for a user-confirmed
+     * ageing update, which preserves the original 100% calibration reference.
      */
-    suspend fun replaceCalibration(vehicleId: String, points: List<CalibrationPoint>) =
-        db.withTransaction {
-            val now = System.currentTimeMillis()
-            val oldIds = db.calibrationDao().getAll()
-                .filter { it.vehicleId == vehicleId }
-                .map { it.id }
-                .toSet()
-            val newIds = points.map { it.id }.toSet()
-            db.calibrationDao().deleteForVehicle(vehicleId)
-            db.calibrationDao().upsertAll(points)
-            oldIds.filter { it !in newIds }.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
-            points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
-        }
+    suspend fun replaceCalibration(
+        vehicleId: String,
+        points: List<CalibrationPoint>,
+        adaptive: Boolean = false,
+    ) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val oldPoints = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
+        val oldIds = oldPoints.map { it.id }.toSet()
+        val previousTop = oldPoints.maxByOrNull { it.voltage }?.voltage
+        val newIds = points.map { it.id }.toSet()
+        db.calibrationDao().deleteForVehicle(vehicleId)
+        db.calibrationDao().upsertAll(points)
+        oldIds.filter { it !in newIds }.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
+        points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
+        updateCalibrationMetadata(vehicleId, points, now, adaptive, previousTop)
+    }
 
     suspend fun clearCalibration(vehicleId: String) =
         db.withTransaction {
             val now = System.currentTimeMillis()
-            val oldIds = db.calibrationDao().getAll()
-                .filter { it.vehicleId == vehicleId }
-                .map { it.id }
+            val before = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
+            val previousTop = before.maxByOrNull { it.voltage }?.voltage
+            val oldIds = before.map { it.id }
             db.calibrationDao().deleteForVehicle(vehicleId)
             oldIds.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
+            updateCalibrationMetadata(
+                vehicleId, emptyList(), now, adaptive = false, previousFullVoltage = previousTop,
+            )
         }
+
+    private suspend fun updateCalibrationMetadata(
+        vehicleId: String,
+        newPoints: List<CalibrationPoint>,
+        now: Long,
+        adaptive: Boolean,
+        previousFullVoltage: Double? = null,
+    ) {
+        val vehicle = db.vehicleDao().getById(vehicleId) ?: return
+        val metadata = AdaptiveCalibration.metadataAfterCalibrationChange(
+            vehicle = vehicle,
+            newPoints = newPoints,
+            changedAt = now,
+            adaptive = adaptive,
+            previousFullVoltage = previousFullVoltage,
+        )
+        db.vehicleDao().upsert(
+            vehicle.copy(
+                originalFullChargeVoltage = metadata.originalFullChargeVoltage,
+                calibrationRevision = metadata.calibrationRevision,
+                calibrationUpdatedAt = metadata.calibrationUpdatedAt,
+            ),
+        )
+        saved(SyncEntityTypes.VEHICLE, vehicleId, now, vehicle.isSample)
+    }
 
     // Reserve events -----------------------------------------------------
     suspend fun saveReserveEvent(event: ReserveEvent) = db.withTransaction {

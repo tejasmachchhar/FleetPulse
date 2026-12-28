@@ -63,6 +63,11 @@ object SyncEntityMapper {
         put("color", v.color)
         put("notes", v.notes)
         put("archived", v.archived)
+        put("lastObservedFullChargeVoltage", v.lastObservedFullChargeVoltage ?: JSONObject.NULL)
+        put("lastObservedFullChargeAt", v.lastObservedFullChargeAt ?: JSONObject.NULL)
+        put("calibrationRevision", v.calibrationRevision)
+        put("calibrationUpdatedAt", v.calibrationUpdatedAt ?: JSONObject.NULL)
+        put("originalFullChargeVoltage", v.originalFullChargeVoltage ?: JSONObject.NULL)
     }
 
     fun decodeVehicle(localId: String, o: JSONObject): Vehicle = Vehicle(
@@ -103,6 +108,11 @@ object SyncEntityMapper {
         color = o.optString("color", "#2563EB"),
         notes = o.optString("notes", ""),
         archived = o.optBoolean("archived", false),
+        lastObservedFullChargeVoltage = o.doubleOrNull("lastObservedFullChargeVoltage"),
+        lastObservedFullChargeAt = o.longOrNull("lastObservedFullChargeAt"),
+        calibrationRevision = (o.intOrNull("calibrationRevision") ?: 0).coerceAtLeast(0),
+        calibrationUpdatedAt = o.longOrNull("calibrationUpdatedAt"),
+        originalFullChargeVoltage = o.doubleOrNull("originalFullChargeVoltage"),
         isSample = false,
     )
 

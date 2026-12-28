@@ -1,7 +1,8 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-27 against the v5.8.0 release (`v5.7.2` features plus the v5.8.0
+2026-12-28 against the v5.9.0 release
+(ageing-aware full-charge observation/adaptive calibration plus `v5.8.0`
 usage-import selection/provenance, canonical vehicle display references, and
 shared-calibration coverage: Release 3 multi-user vehicle sharing,
 Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
@@ -29,6 +30,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
+| `…/domain/AdaptiveCalibration.kt` | Ageing-aware full-charge observation analysis, adaptive 100% voltage suggestion, curve replacement validation, calibration metadata derivation (pure; no automatic writes) | `AdaptiveCalibration.analyze`, `buildUpdatedCurve`, `metadataAfterCalibrationChange`, `currentFullVoltage`, `isBelowFullReference`, `Status`, `CurveUpdate` |
 | `…/domain/VehicleSpecs.kt` | Vehicle-specific plausible distance from tank/rated range, scaled by partial fills | `tankLiters`, `ratedKmL`, `plausibleRange` |
 | `…/domain/UsageImport.kt` | Versioned usage-log JSON parser (v2 provenance + legacy v1), selection restriction, validation, duplicate detection and preview | `UsageImport`, `UsageImportPreview`, `UsageImportRow` |
 | `…/domain/VehicleDisplayIdentity.kt` | Deterministic short display reference from stable sync identity (display only; IDs unchanged) | `VehicleDisplayIdentity` |
@@ -48,7 +50,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
 | `…/ui/` | View model, sharing presentation models/dialogs, components, theme, screens | `MainViewModel`, `SharingUiModels.kt`, `ui/screens/SharingDialogs.kt`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v11 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `app/schemas/` | Exported Room schemas v1–v12 (tracked source) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -153,6 +155,7 @@ Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 `domain/TripEstimator.kt` (pre-trip planning estimate),
 `domain/EntryDefaults.kt` (Quick Entry vehicle/tariff defaults),
 `domain/BatteryHealth.kt` (estimated SoH),
+`domain/AdaptiveCalibration.kt` (ageing-aware full-charge observation and adaptive 100% calibration analysis),
 `domain/ReserveMileage.kt` (reserve-to-reserve), `domain/EfficiencyAlert.kt`
 (low-mileage hint), `domain/NextEventPrediction.kt` (next refuel/charge),
 `domain/SampleData.kt` (synthetic demo dataset: 7 vehicles, 16 usage, 12
@@ -188,11 +191,12 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | Test | @Test count | Covers |
 |---|---:|---|
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
+| `domain/AdaptiveCalibrationTest.kt` | 16 | Confirmed full charge 100% at lower observed voltage, partial never promoted, single vs repeated consistent observations, confirmed adaptive curve replacement keeping lower/middle points, conflict rejection, missing curve, metered energy authority, history unchanged, Full→Partial→Full interval, Ride-only exclusion, genuine ERROR invalidation, original-reference/reset behavior |
 | `data/backup/BackupManagerTest.kt` | 20 | round-trip, legacy import, null semantics, rejection |
 | `data/backup/BackupV7Test.kt` | 6 | v7 parts + schedules round-trip, legacy array fallback, validation |
-| `data/backup/BackupV8SyncTest.kt` | 4 | v8 sync metadata round-trip, filtering, legacy v7 compatibility, `sharedVehicleId` round-trip |
+| `data/backup/BackupV8SyncTest.kt` | 5 | v8 sync metadata round-trip, filtering, legacy v7 compatibility, `sharedVehicleId` round-trip, optional full-charge/calibration metadata round-trip and legacy defaults |
 | `data/sync/SyncEngineTest.kt` | 14 | first guest upload, cloud download, merge/duplicate adoption, offline/retry/idempotency, multi-device, conflicts, tombstones, clock skew, interruption, isolation, orphan deferral |
-| `data/sync/SyncEntityMapperTest.kt` | 5 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics |
+| `data/sync/SyncEntityMapperTest.kt` | 6 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics, vehicle full-charge/calibration metadata encoding and legacy default decoding |
 | `data/sync/SyncManagerTest.kt` | 11 | initial decisions incl. empty-account first-sync shared discovery and settings excluded from local/cloud counts, sign-out/switch, deleted-account detach, enable/disable, failure/retry, pending count, restored shared reconciliation |
 | `data/sync/SyncRestorePlannerTest.kt` | 8 | restore ID preservation, dropped-row tombstones, fixed settings, ownership isolation, legacy restored shared UNVERIFIED placeholders/visibility/account isolation |
 | `data/sync/SyncVisibilityTest.kt` | 2 | signed-in visibility filter and guest/full-dataset behavior |
@@ -231,20 +235,20 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **425** | 44 files (2026-12-27 v5.8.0; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **443** | 45 files (v5.9.0 release 2026-12-28; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
-(6 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11; 6/6 passed on `emulator-5554` on 2026-12-24). It requires a connected
+(7 tests compiled: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, and v11→v12; all 7 passed on `emulator-5554` on 2026-12-28). It requires a connected
 device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 Firestore rules tests live separately in `firestore-tests/` and run against the
 local Firestore emulator (25 tests; see `firestore-tests/README.md`), or from
-the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the current deployed ruleset (`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) was verified byte-identical to local `firestore.rules` on 2026-12-26.
+the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the deployed ruleset checked on 2026-12-28 (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes) was byte-identical to `firestore.rules` (including optional full-charge/calibration metadata allowlist/validation; local emulator 25/25).
 
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.8.0 / versionCode 21, minSdk 26,
+`app/build.gradle.kts` (versionName 5.9.0 / versionCode 22, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

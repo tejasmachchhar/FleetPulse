@@ -6,12 +6,22 @@ repository's real rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
 project and require no credentials or `google-services.json`. The repository's
 rules were also deployed to the configured local test project
-`fleetpulse-b9735`: last redeployed on 2026-12-26 and the deployed ruleset
+`fleetpulse-b9735`: last redeployed on 2026-12-28 and the deployed ruleset
 verified byte-identical to local `firestore.rules` (ruleset
-`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes, SHA-256
-`aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`); the
-prior 2026-12-24 ruleset was `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825
+`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256
+`72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`); the
+prior 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655
 bytes).
+
+**FleetPulse 5.9.0 (2026-12-28):** local `firestore.rules` adds the
+optional vehicle full-charge observation/calibration metadata fields
+(`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`,
+`calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) to
+personal and shared vehicle payload allowlists/validators. The suite remains
+**25 tests** (25/25 pass on the local emulator) with the full-payload budget
+and invalid metadata rejection cases updated. These rules and indexes were
+redeployed to `fleetpulse-b9735` on 2026-12-28 and verified byte-identical to
+local `firestore.rules`.
 
 ## Requirements
 
@@ -55,8 +65,8 @@ Release 2 personal sync rules (12 tests):
 - payload validation for every collection (required fields, allowed keys,
   types, date formats, ranges and enum values), including optional-field type
   denials (`batteryCapacity`, `initialOperatingHours`, `socBefore`,
-  `baselineOdometer`, `socAfter`, `evPlausibleMin`) and full vehicle payload
-  create/archive updates on personal and shared roots within Firestore's
+  `baselineOdometer`, `socAfter`, `evPlausibleMin`, `calibrationRevision`,
+  `lastObservedFullChargeVoltage`) and full vehicle payload create/archive updates on personal and shared roots within Firestore's
   1,000-expression evaluation budget
 - optimistic-concurrency update rules: `revision + 1`, immutable owner and
   creation fields

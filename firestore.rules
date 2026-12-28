@@ -77,7 +77,9 @@ service cloud.firestore {
           'bepHorizonMonths', 'tankCapacity', 'tankCapacityLiters',
           'cargoCapacityLiters', 'seatingCapacity', 'wheelCount',
           'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
-          'engineOilGrade', 'color', 'notes', 'archived'
+          'engineOilGrade', 'color', 'notes', 'archived',
+          'lastObservedFullChargeVoltage', 'lastObservedFullChargeAt',
+          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage'
         ]) &&
         p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
         p.type is string && p.type.size() <= 80 &&
@@ -114,6 +116,11 @@ service cloud.firestore {
         stringOrNull(p.get('engineOilGrade', null)) &&
         p.color is string && p.color.size() <= 32 &&
         p.notes is string && p.notes.size() <= 2000 &&
+        nonNegativeOrNull(p.get('lastObservedFullChargeVoltage', null)) &&
+        nonNegativeOrNull(p.get('lastObservedFullChargeAt', null)) &&
+        p.get('calibrationRevision', 0) is int && p.get('calibrationRevision', 0) >= 0 &&
+        nonNegativeOrNull(p.get('calibrationUpdatedAt', null)) &&
+        nonNegativeOrNull(p.get('originalFullChargeVoltage', null)) &&
         p.archived is bool;
     }
 
@@ -133,7 +140,9 @@ service cloud.firestore {
           'bepHorizonMonths', 'tankCapacity', 'tankCapacityLiters',
           'cargoCapacityLiters', 'seatingCapacity', 'wheelCount',
           'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
-          'engineOilGrade', 'color', 'notes', 'archived'
+          'engineOilGrade', 'color', 'notes', 'archived',
+          'lastObservedFullChargeVoltage', 'lastObservedFullChargeAt',
+          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage'
         ]) &&
         p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
         p.type is string && p.type.size() <= 80 &&
@@ -146,6 +155,11 @@ service cloud.firestore {
         isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
         p.color is string && p.color.size() <= 32 &&
         p.notes is string && p.notes.size() <= 2000 &&
+        nonNegativeOrNull(p.get('lastObservedFullChargeVoltage', null)) &&
+        nonNegativeOrNull(p.get('lastObservedFullChargeAt', null)) &&
+        p.get('calibrationRevision', 0) is int && p.get('calibrationRevision', 0) >= 0 &&
+        nonNegativeOrNull(p.get('calibrationUpdatedAt', null)) &&
+        nonNegativeOrNull(p.get('originalFullChargeVoltage', null)) &&
         p.archived is bool;
     }
 

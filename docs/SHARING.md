@@ -16,9 +16,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 ## Status and verification boundary
 
 - **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild;
-  included in FleetPulse 5.7.2 (2026-12-26) and FleetPulse 5.8.0 (2026-12-27,
-  no sharing schema/rules changes):** Room schema **v11**
-  (v11 makes shared membership rows per account), backup format **v8**
+  included in FleetPulse 5.7.2 (2026-12-26), FleetPulse 5.8.0 (2026-12-27),
+  and FleetPulse 5.9.0 (2026-12-28, optional vehicle calibration metadata
+  propagation only, no sharing schema/rule-model changes):** Room schema **v12**
+  (v11 makes shared membership rows per account; v12 adds additive vehicle
+  full-charge/calibration metadata), backup format **v8**
   (optional `sharedVehicleId` metadata), sharing
   gateway/engine/routing, invitation links/codes and Android share sheet,
   sharing UI/dialogs, attribution labels, Firestore rules, indexes, emulator
@@ -43,6 +45,26 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **v5.9.0 verification (2026-12-28):**
+  `./scripts/verify.sh` green with **443 JVM tests in 45 files**
+  (`SharingTest` 28 still, now including owner-confirmed calibration metadata
+  propagation to members and non-owner observation-metadata protection);
+  `:app:lintRelease :app:assembleRelease :app:bundleRelease` green; rules
+  emulator **25/25** including optional vehicle full-charge/calibration
+  metadata allowlist and validation cases. Room schema is **v12** (v11
+  per-account composite key unchanged; v12 adds nullable/defaulted vehicle
+  metadata columns). Backup format stays **v8**. Rules and indexes were
+  redeployed to `fleetpulse-b9735` on 2026-12-28 and verified byte-identical
+  to local `firestore.rules` (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`,
+  39,713 bytes, SHA-256
+  `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`);
+  `MigrationTest` **7/7** passed on `emulator-5554` including v11→v12.
+  Non-owner shared members never write owner-only vehicle metadata; their
+  usage logs can still inform the read-only calibration status display from
+  local usage entries. A targeted POCO F5 configured-debug pass covered the
+  Quick Entry lower-voltage Full Charge warning/action, Battery Calibration
+  Status card, conflict explanation, and confirmed adaptive update with
+  lower/middle points preserved.
 - **Real configured project verified 2026-12-24 (`fleetpulse-b9735`):** with the
   local (gitignored) `app/google-services.json`, registered debug SHA-1, and
   deployed rules/indexes, a configured debug build on the POCO F5 verified real
@@ -69,7 +91,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   multi-device personal-sync/conflict flows. These are covered by JVM/rules
   tests or remain deployment-gated. Do not describe Release 3 as
   production-ready for multi-device live-refresh use until those are exercised;
-  these gates remain open in v5.8.0 (and v5.7.2). `app/google-services.json` is not committed
+  these gates remain open in v5.9.0 (and v5.8.0/v5.7.2). `app/google-services.json` is not committed
   to the repository, so fresh clones and Android CI builds remain guest-only
   until configuration is supplied; published v5.7.1+ release artifacts receive
   the config from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret
@@ -354,10 +376,13 @@ Excluded from sharing (stay private/account-level or local-only):
   `firebase deploy --only firestore:rules,firestore:indexes` once project config
   exists; this was done for `fleetpulse-b9735` and the deployed ruleset was
   verified byte-identical to local `firestore.rules` on 2026-12-24 (ruleset
-  `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`, 40,825 bytes) and again after the
+  `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31`, 40,825 bytes), after the
   payload-validator refactor on 2026-12-26 (ruleset
   `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes, SHA-256
-  `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`).
+  `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`), and
+  after the optional vehicle metadata additions on 2026-12-28 (ruleset
+  `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256
+  `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`).
 - The vehicle payload validator uses small helper functions,
   `p.get(field, null)` optional reads, and an exact envelope key count
   (`size() == 14`) so full-payload creates and archive updates (personal and
@@ -388,8 +413,13 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v11** (exported as
-`app/schemas/com.fleetpulse.app.data.db.FleetDatabase/11.json`). Schema v10
+Room schema is **v12** in FleetPulse 5.9.0 (exported as
+`app/schemas/com.fleetpulse.app.data.db.FleetDatabase/12.json`); schema v12
+adds nullable/defaulted vehicle full-charge-observation/calibration metadata
+columns without touching existing tables or rows, and `MIGRATION_11_12` is
+additive. Schema v11 (exported as
+`app/schemas/com.fleetpulse.app.data.db.FleetDatabase/11.json`) rebuilt
+`shared_vehicles` with composite key `(vehicleSyncId, memberUid)`. Schema v10
 added `sync_records.sharedVehicleId` (nullable, indexed) and four new tables:
 `shared_vehicles` (per-account shared vehicle mirror/owner name/role/status/
 counters), `shared_members` (cached active members by vehicle+uid),
@@ -411,8 +441,9 @@ vehicle on the device so shared history/metadata is not overwritten. Restore
 clears the four sharing mirror tables transactionally and recreates read-only
 `UNVERIFIED` viewer placeholders for restored shared rows; the next sync
 verifies active membership or reconciles absent access to REVOKED/failed.
-`MigrationTest` covers v10→v11 in addition to v7→v8, v6→v8, v8→v9, v7→v9, and
-v9→v10 (6 instrumented tests).
+`MigrationTest` covers v11→v12 (additive vehicle metadata defaults) in addition
+to v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11 (7 instrumented tests;
+all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12).
 
 ## 9. Files changed (Release 3)
 
@@ -422,6 +453,10 @@ v9→v10 (6 instrumented tests).
   `app/schemas/.../10.json` (v10 sharing tables), `app/schemas/.../11.json`
   (v11 per-account shared membership), `app/src/test/.../SharingTest.kt`,
   `docs/SHARING.md`.
+- v5.9.0 schema-v12 addition: `domain/AdaptiveCalibration.kt`,
+  `app/schemas/.../12.json`, `AdaptiveCalibrationTest.kt`; vehicle metadata
+  serialization in `BackupManager.kt`/`SyncEntityMapper.kt`; rules allowlist and
+  validation for optional vehicle metadata; companion UI/repository edits.
 - Modified: `FirestoreSyncGateway.kt`, `CloudSyncGateway.kt`, `SyncEngine.kt`,
   `SyncManager.kt`, `SyncWriteHook.kt`, `SyncVisibility.kt`, `SyncLocalStore.kt`,
   `RoomSyncLocalStore.kt`, `SyncRestorePlanner.kt`, `SyncEntities.kt`,
@@ -458,15 +493,19 @@ stored. Scenarios exercised:
   guest/cloud-download restored shared rows are adopted read-only; pure cloud
   download with no membership reconciles cleanly without retry errors;
   owner calibration points propagate to shared members and owner curve
-  replacement tombstones the old point; editor/member calibration writes stay
-  local as `FAILED` and never upload.
+  replacement tombstones the old point and owner-confirmed full-charge /
+  calibration metadata propagates to members; editor/member calibration and
+  owner-only metadata writes stay local as `FAILED` and never upload.
   `SyncManagerTest` (11 tests) adds the empty-personal-account first-sync
   discovery case and settings exclusion from fresh-install local/cloud counts;
   `SyncRestorePlannerTest` (8) covers legacy shared restore placeholders and
-  visibility/account isolation; `BackupV8SyncTest` (4) covers `sharedVehicleId`
-  round-trips.
+  visibility/account isolation; `BackupV8SyncTest` (5 in v5.9.0; 4 at v5.8.0)
+  covers `sharedVehicleId` round-trips plus optional
+  full-charge/calibration metadata round-trip and legacy defaults;
+  `SyncEntityMapperTest` (6) covers vehicle metadata mapping defaults.
 - **Rules emulator (25/25)** covers Release 2 rules plus shared scenarios:
-  unauthenticated/non-member denial; owner atomic creation with membership/audit;
+  unauthenticated/non-member denial; owner atomic creation with membership/audit
+  (including optional full-charge/calibration metadata allowlist and validation);
   owner share transaction reading absent root/own membership; personal
   collection list/count queries allowed for the owner only; invitation
   acceptance single-use/duplicate-membership denial and invitee transaction
@@ -483,20 +522,22 @@ cd firestore-tests
   --project demo-fleetpulse "node --test rules.test.js"
 ```
 
-- **MigrationTest (6 instrumented tests)** includes
+- **MigrationTest (7 instrumented tests)** includes
   `migrate9To10_preservesPersonalDataAndAddsSharingTables` and
   `migrate10To11_preservesSharedMembershipAndAllowsPerAccountRows` on a real
   SQLite database, validating `10.json`/`11.json` and preserving existing
-  vehicle/usage/sync rows.
+  vehicle/usage/sync rows; the v5.9.0
+  `migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults` validates
+  `12.json` and defaults. All 7 passed on `emulator-5554` on 2026-12-28.
 
 ## 11. Build and test results (2026-12-24)
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.8.0, 2026-12-27); **425 tests / 44 files, 0 failures**; lint 0 errors (29 warnings); debug APK built. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
-| Firestore rules emulator (`firestore-tests`) | **25/25 pass** (2026-12-26; 24/24 on 2026-12-24) |
-| Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **6/6 pass** including v10→v11 |
-| Deployed rules/indexes (`fleetpulse-b9735`) | Rules redeployed and verified byte-identical to local `firestore.rules` on 2026-12-26 (38,655 bytes, ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`); prior 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.9.0, 2026-12-28): **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
+| Firestore rules emulator (`firestore-tests`) | **25/25 pass** (re-run 2026-12-28 with optional metadata allowlist/validation cases; 2026-12-26: 25/25; 24/24 on 2026-12-24). Rules/indexes redeployed 2026-12-28 and verified byte-identical |
+| Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **7/7 pass** including v10→v11 and v11→v12 (2026-12-28) |
+| Deployed rules/indexes (`fleetpulse-b9735`) | Rules and indexes redeployed and verified byte-identical to local `firestore.rules` on 2026-12-28 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`); prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) and 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |
 | Configured debug build on POCO F5 (`127.0.0.1:5555`) | Real Google sign-in; same-device owner+editor lifecycle verified against production Firestore: share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal + preserved failed pending record, ownership transfer both ways, stop sharing → personal sync, re-share, restore/delete guards |
 | Real Firebase two-device / deep link / viewer / account deletion | **Not exercised** — single physical phone; code entry used **Join shared**; viewer and account-deletion behavior covered by JVM/rules tests only |
 
@@ -524,8 +565,9 @@ cd firestore-tests
    writes and that Firestore indexes build successfully; record results in the
    ledger/VERIFICATION. — Rules/index deployment and emulator suite done; denial
    scenarios were also exercised through real invitation/role/removal UI flows.
-6. Only then release/tag a version including Release 3. — **Not yet done**; no
-   push/tag without explicit user authorization.
+6. Only then release/tag a version including Release 3. — **Done** for v5.7.0
+   and all subsequent releases (v5.7.1, v5.7.2, v5.8.0, v5.9.0); no push/tag
+   without explicit user authorization.
 
 ## 13. Known limitations
 

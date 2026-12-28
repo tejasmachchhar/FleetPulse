@@ -49,6 +49,7 @@ import com.fleetpulse.app.data.update.AppUpdateUiState
 import com.fleetpulse.app.data.update.DataStoreUpdateCheckCache
 import com.fleetpulse.app.data.update.UpdateCheckResult
 import com.fleetpulse.app.data.update.toUiState
+import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EntryDefaults
@@ -844,8 +845,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         if (!isNew && !requireVehicleOwnerWrite(vehicle.id, "change vehicle setup")) return false
+        val existing = if (isNew) null else current.vehicles.firstOrNull { it.id == vehicle.id }
+        // Vehicle setup never edits calibration-observation metadata; preserve
+        // it when an existing vehicle is saved from the wizard.
+        val toSave = if (existing == null) {
+            vehicle.copy(isSample = false)
+        } else {
+            vehicle.copy(
+                isSample = false,
+                lastObservedFullChargeVoltage = existing.lastObservedFullChargeVoltage,
+                lastObservedFullChargeAt = existing.lastObservedFullChargeAt,
+                calibrationRevision = existing.calibrationRevision,
+                calibrationUpdatedAt = existing.calibrationUpdatedAt,
+                originalFullChargeVoltage = existing.originalFullChargeVoltage,
+            )
+        }
         viewModelScope.launch {
-            repo.saveVehicle(vehicle.copy(isSample = false))
+            repo.saveVehicle(toSave)
             val saved = if (isNew) "Added ${vehicle.name} to the fleet." else "Updated ${vehicle.name}."
             val hasTariff = CalcEngine.getEffectivePrice(
                 vehicle.energySource,
@@ -926,6 +942,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val saved = entry.copy(isSample = false, createdAt = if (isNew) System.currentTimeMillis() else entry.createdAt)
             repo.saveUsage(saved)
+            // Ageing observations are owner-managed vehicle metadata. A shared
+            // editor's logs are still stored and can inform the read-only status
+            // display, but must not write owner-only shared vehicle documents.
+            if (canPersistVehicleObservation(saved.vehicleId)) {
+                repo.refreshFullChargeObservation(saved.vehicleId)
+            }
             val tariffSaved = if (updateDefaultTariff) persistDefaultTariff(saved, current) else false
             app.preferences.setLastVehicleId(saved.vehicleId)
             toast(
@@ -980,10 +1002,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * True when full-charge observation metadata may be written to the vehicle
+     * row: local/guest rows or an owner on a shared vehicle. Shared editors and
+     * viewers never mutate owner-only vehicle/calibration metadata.
+     */
+    private fun canPersistVehicleObservation(vehicleLocalId: String): Boolean {
+        val sharing = sharingForVehicle(vehicleLocalId) ?: return true
+        return !sharing.isShared || sharing.isOwner
+    }
+
     fun deleteUsage(id: String) {
         if (!requireRecordModify(SyncEntityTypes.USAGE, id)) return
+        val deletedEntry = rawState.value?.usageEntries?.firstOrNull { it.id == id }
         viewModelScope.launch {
             repo.deleteUsage(id)
+            if (deletedEntry != null && !deletedEntry.isSample &&
+                canPersistVehicleObservation(deletedEntry.vehicleId)
+            ) {
+                repo.refreshFullChargeObservation(deletedEntry.vehicleId)
+            }
             toast("Usage entry deleted.")
         }
     }
@@ -1201,6 +1239,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             toast("Imported ${points.size} calibration points for ${vehicleName(vehicleId)}.")
         }
+    }
+
+    /**
+     * Applies the user-confirmed ageing-aware 100% voltage update. Recomputes
+     * the recommendation from the latest local state/observations so a stale
+     * dialog cannot apply a different curve, then replaces the curve through
+     * the same transactional repository path as templates/imports while
+     * preserving lower/middle calibration points and all historical entries.
+     */
+    fun applyAdaptiveCalibration(vehicleId: String, expectedVoltage: Double? = null): Boolean {
+        if (!requireVehicleOwnerWrite(vehicleId, "update battery calibration")) return false
+        val state = rawState.value ?: run {
+            toast("Still loading the local database. Try again in a moment.")
+            return false
+        }
+        val vehicle = state.vehicles.firstOrNull { it.id == vehicleId } ?: run {
+            toast("That vehicle is no longer available.")
+            return false
+        }
+        val status = AdaptiveCalibration.analyze(
+            vehicle = vehicle,
+            calibration = state.calibration.filter { it.vehicleId == vehicleId },
+            usageEntries = state.usageEntries,
+        )
+        val newVoltage = status.recommendedVoltage
+        val replacement = status.replacementPoints
+        if (!status.adjustmentRecommended || newVoltage == null || replacement == null) {
+            toast(status.conflict ?: status.recommendationReason)
+            return false
+        }
+        if (expectedVoltage != null &&
+            kotlin.math.abs(newVoltage - expectedVoltage) > 1e-6
+        ) {
+            toast("Full-charge observations changed; review the updated calibration suggestion.")
+            return false
+        }
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val updated = replacement.mapIndexed { index, point ->
+                if (index == replacement.lastIndex) point.copy(recordedAt = now) else point
+            }
+            repo.replaceCalibration(vehicleId, updated, adaptive = true)
+            val label = String.format(java.util.Locale.US, "%.1f", newVoltage)
+            toast(
+                "Battery calibration updated: 100% at $label V. Lower points and history are unchanged.",
+            )
+        }
+        return true
     }
 
     fun clearCalibrationCurve(vehicleId: String) {

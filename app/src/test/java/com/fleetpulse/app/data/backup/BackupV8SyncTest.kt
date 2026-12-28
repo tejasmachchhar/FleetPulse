@@ -94,6 +94,50 @@ class BackupV8SyncTest {
     }
 
     @Test
+    fun `v8 backup round trips full-charge observation and calibration metadata`() {
+        val observed = vehicle().copy(
+            lastObservedFullChargeVoltage = 53.2,
+            lastObservedFullChargeAt = 111L,
+            calibrationRevision = 2,
+            calibrationUpdatedAt = 222L,
+            originalFullChargeVoltage = 54.0,
+        )
+        val json = BackupManager.buildJson(
+            BackupBuildInput(
+                vehicles = listOf(observed),
+                usage = emptyList(),
+                maintenance = emptyList(),
+                prices = emptyList(),
+                calibration = emptyList(),
+                settings = SettingsEntity(),
+            ),
+        )
+        val parsed = BackupManager.parse(json).getOrThrow().vehicles.single()
+        assertEquals(53.2, parsed.lastObservedFullChargeVoltage!!, 0.0)
+        assertEquals(111L, parsed.lastObservedFullChargeAt)
+        assertEquals(2, parsed.calibrationRevision)
+        assertEquals(222L, parsed.calibrationUpdatedAt)
+        assertEquals(54.0, parsed.originalFullChargeVoltage!!, 0.0)
+
+        // Older backups without the optional v12 vehicle keys load with safe defaults.
+        val root = org.json.JSONObject(json)
+        val vehicleJson = root.getJSONObject("data").getJSONArray("vehicles").getJSONObject(0)
+        listOf(
+            "lastObservedFullChargeVoltage",
+            "lastObservedFullChargeAt",
+            "calibrationRevision",
+            "calibrationUpdatedAt",
+            "originalFullChargeVoltage",
+        ).forEach { vehicleJson.remove(it) }
+        val legacy = BackupManager.parse(root.toString()).getOrThrow().vehicles.single()
+        assertNull(legacy.lastObservedFullChargeVoltage)
+        assertNull(legacy.lastObservedFullChargeAt)
+        assertEquals(0, legacy.calibrationRevision)
+        assertNull(legacy.calibrationUpdatedAt)
+        assertNull(legacy.originalFullChargeVoltage)
+    }
+
+    @Test
     fun `older backups without sync metadata remain valid`() {
         val json = BackupManager.buildJson(
             BackupBuildInput(

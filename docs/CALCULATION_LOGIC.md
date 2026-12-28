@@ -2,7 +2,7 @@
 
 This document describes the behaviour implemented by `domain/CalcEngine.kt`, `domain/PetrolPricing.kt`, `domain/NumberText.kt`, and the pure sibling modules (`TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, and `VerificationSuite`). It is intentionally more precise than the summary in [README.md](../README.md). Companion documents: [DEVELOPMENT.md](DEVELOPMENT.md) (build/toolchain), [VERIFICATION.md](VERIFICATION.md) (what is tested and what remains device-only), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md).
 
-**Release scope (2026-12-27):** the formulas below cover FleetPulse **v5.8.0**, a backwards-compatible minor release on **v5.7.2**/**v5.7.1**/**v5.7.0** with no formula changes, which includes the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. v5.8.0 adds usage-import vehicle selection/provenance and canonical display references only; the previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
+**Release scope (2026-12-28):** the formulas below cover FleetPulse **v5.9.0**, which adds ageing-aware confirmed Full Charge handling (ending SoC 100% even when observed ending voltage is below the configured 100% point) and optional user-confirmed adaptive upper calibration after repeated consistent lower observations; lower/middle points, history, metered-energy and full-to-full interval semantics are unchanged. It builds on **v5.8.0**/**v5.7.2**/**v5.7.1**/**v5.7.0** with the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
 
 The engine is pure Kotlin. It has no Android dependencies and is exercised by JVM tests and by the in-app Calculation Verification screen.
 
@@ -205,6 +205,16 @@ km per charge = stretch distance
 For petrol, `km per charge` is the same as `stretch efficiency` in km/L.
 
 After closing, all accumulators reset. A closing full fill with `includeInMileage = false` does not close the interval; it is treated like any other entry.
+
+### Confirmed Full Charge and ageing observations
+
+A user-recorded **Full Charge** (`Full charge` fill type on an EV) is authoritative for state of charge: its ending SoC is always `100%` when the entry is otherwise valid. An optional `voltsAfter` reading on that entry is stored as an **observation** and is never rejected merely because it is below the curve's configured 100% voltage point. In particular:
+
+- A lower `voltsAfter` does not change `pctAfter` from 100%, does not invalidate the entry, and the entry remains eligible as a full-to-full boundary. Metered `kWh` stays authoritative when provided; voltage-derived energy still uses the existing capacity/charger-efficiency formula and is labelled `Estimated`.
+- A voltage outside the curve range still produces the existing calibration-range `CHECK`, and genuine validation errors still produce `ERROR` and invalidate the interval. Missing curves still fail voltage-only entries where energy cannot be derived.
+- **Partial charge** keeps its existing semantics. Reaching the top of the calibration voltage range never turns a partial entry into a full boundary.
+- Observations never update calibration automatically. `AdaptiveCalibration.analyze` suggests a lower 100% voltage only after at least **2** non-sample confirmed full-charge observations recorded after the last calibration change, all below the configured 100% point and consistent within `0.3 V`; the suggested value is the maximum observed voltage rounded down to `0.1 V`. Applying it requires explicit user confirmation and replaces the curve transactionally, keeping every lower/middle point unchanged. Conflicting curves (duplicate/flat/falling points, top point not 100%, or a proposal at/below the next point) are rejected with an explanation rather than silently modified.
+- Historical usage entries, metered energy and existing curve calculations are never rewritten by a calibration update. Vehicle metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) records the observation and calibration revision for status display.
 
 ### ERROR handling
 

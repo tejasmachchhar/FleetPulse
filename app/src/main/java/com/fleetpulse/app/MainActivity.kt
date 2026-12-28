@@ -685,12 +685,16 @@ private fun MainScaffold(
                     vehicles = state.vehicles.filter { !it.archived },
                     calibration = state.calibration,
                     evaluation = snapshot.evaluation,
+                    usageEntries = state.usageEntries,
                     selectedVehicle = snapshot.filter.vehicleId,
                     onSelectVehicle = vm::setVehicleFilter,
                     onSave = vm::saveCalibration,
                     onDelete = vm::deleteCalibration,
                     onApplyTemplate = vm::applyCalibrationTemplate,
                     onImportCurve = vm::importCalibrationCurve,
+                    onApplyAdaptive = { vehicleId, voltage ->
+                        vm.applyAdaptiveCalibration(vehicleId, voltage)
+                    },
                     onClearCurve = vm::clearCalibrationCurve,
                     onBack = { navController.popBackStack() },
                     vm = vm,

@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **11**
+- Current version: **12**
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `11.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `12.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -92,6 +92,11 @@ by requiring confirmation and by keeping at least one vehicle in the fleet.
 | `color` | `TEXT` | no | Hex colour used in the UI |
 | `notes` | `TEXT` | no | Free-text notes |
 | `archived` | `INTEGER` | no | Boolean stored as 0/1 |
+| `lastObservedFullChargeVoltage` | `REAL` | yes | Latest non-sample confirmed full-charge `voltsAfter` observation (v12) |
+| `lastObservedFullChargeAt` | `INTEGER` | yes | Epoch millis of that observation; inferred when the source log has no timestamp (v12) |
+| `calibrationRevision` | `INTEGER` | no | Increments on every explicit calibration curve change; default `0` (v12) |
+| `calibrationUpdatedAt` | `INTEGER` | yes | Epoch millis of the last explicit calibration change (v12) |
+| `originalFullChargeVoltage` | `REAL` | yes | Original/manual 100% reference; preserved across confirmed adaptive updates and reset by manual top-point changes (v12) |
 | `isSample` | `INTEGER` | no | Boolean stored as 0/1; sample separation |
 
 No secondary indices are declared. Queries order by `id`.
@@ -432,6 +437,14 @@ Per-account shared membership metadata:
 - Allows the same device to hold independent owner/editor/viewer rows for the same canonical shared vehicle when two accounts sign in, preventing one account's sync from overwriting the other's role/status.
 - `MigrationTest` covers v10→v11 (preserves existing shared membership rows and inserts a second account row for the same vehicle) and validates exported `11.json`. See [SHARING.md](SHARING.md).
 
+### Version 11 → 12
+
+Ageing-aware full-charge observations and calibration metadata (all additive):
+
+- Adds five nullable/defaulted columns to `vehicles`: `lastObservedFullChargeVoltage REAL`, `lastObservedFullChargeAt INTEGER`, `calibrationRevision INTEGER NOT NULL DEFAULT 0`, `calibrationUpdatedAt INTEGER`, and `originalFullChargeVoltage REAL`.
+- Existing vehicles keep null observations/reference and `calibrationRevision = 0`; usage history and calibration points are untouched, so old logs remain readable and are never recalculated.
+- `MigrationTest` adds a v11→v12 case (preserves existing curves and history, verifies defaults, validates exported `12.json`).
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -447,12 +460,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_8_9,
         FleetDatabase.MIGRATION_9_10,
         FleetDatabase.MIGRATION_10_11,
+        FleetDatabase.MIGRATION_11_12,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 6 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11; 6/6 passed on `emulator-5554` on 2026-12-24; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 7 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, and v11→v12; all 7 passed on `emulator-5554` on 2026-12-28; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -507,7 +521,7 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, and v10→v11 per-account shared membership against SQLite and exported schema JSON (6/6 on `emulator-5554`, 2026-12-24).
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, v10→v11 per-account shared membership, and v11→v12 vehicle metadata defaults against SQLite and exported schema JSON (7/7 on `emulator-5554`, 2026-12-28).
 
 ## Backup mapping
 
@@ -528,17 +542,17 @@ JSON v8 (`format: "fleetpulse-backup"`, `version: 8`) maps to the tables as foll
 
 `app_meta` and the four v10 sharing mirror tables (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`) are not exported; sharing mirrors are cleared on restore and rebuilt from the server on next sync. `syncRecords` carries `syncId`, `entityType`, `localId`, optional `ownerUid`, timestamps/authors, schema version, remote revision, base payload JSON, payload hash, and optional `sharedVehicleId` (v8+ Release 3). Missing `syncRecords` (v1–v7) yields no supplied sync metadata; restore still generates fresh sync IDs for rows and marks them pending for the active account. Duplicate/malformed sync metadata is filtered safely.
 
-Restore is a full replacement in one Room transaction: existing vehicles/usage/etc. not present in the backup are removed (dropped owned rows become sync tombstones, guest drops do not), so current data disappears by design. It is blocked locally while any account on the device has an `ACTIVE`, `REVOKED`, or restored `UNVERIFIED` shared vehicle. A restored row with supplied `sharedVehicleId` keeps its stable ID and gets a read-only `UNVERIFIED` `VIEWER` membership placeholder for its supplied account pair so shared history remains visible without write access; after restore the ViewModel triggers shared sync, which adopts unowned restored shared rows on initial/incremental/pure-download sync and reconciles real membership (active role/status or `REVOKED` with pending rows failed but data kept). See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it.
+Restore is a full replacement in one Room transaction: existing vehicles/usage/etc. not present in the backup are removed (dropped owned rows become sync tombstones, guest drops do not), so current data disappears by design. It is blocked locally while any account on the device has an `ACTIVE`, `REVOKED`, or restored `UNVERIFIED` shared vehicle. A restored row with supplied `sharedVehicleId` keeps its stable ID and gets a read-only `UNVERIFIED` `VIEWER` membership placeholder for its supplied account pair so shared history remains visible without write access; after restore the ViewModel triggers shared sync, which adopts unowned restored shared rows on initial/incremental/pure-download sync and reconciles real membership (active role/status or `REVOKED` with pending rows failed but data kept). See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it. Vehicle ageing/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) is optional in backup v8: exports include it, while older v1–v8 backups without these keys restore null/default metadata (`calibrationRevision = 0`).
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 5.8.0"
+"app": "FleetPulse Android 5.9.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.8.0 build (v5.8.0 keeps the same schema and backup format as v5.7.2/v5.7.1/5.7.0); backups remain traceable to the version that wrote them.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.9.0 build (v5.9.0 keeps the same backup format as v5.8.0/v5.7.2/v5.7.1/v5.7.0 while adding optional vehicle metadata fields); backups remain traceable to the version that wrote them.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 

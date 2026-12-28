@@ -1158,6 +1158,26 @@ class SharingTest {
         assertEquals("rested", memberFirst.note)
         assertEquals(123_456L, memberFirst.recordedAt)
 
+        // Owner-confirmed calibration metadata travels with the shared vehicle
+        // and reaches members; observed voltage is distinct from configured calibration.
+        a.store.updateVehicle(
+            a.store.vehicles.getValue(localVehicleId).copy(
+                lastObservedFullChargeVoltage = 53.2,
+                lastObservedFullChargeAt = 444_555L,
+                calibrationRevision = 1,
+                calibrationUpdatedAt = 444_555L,
+                originalFullChargeVoltage = 54.0,
+            ),
+        )
+        a.sync()
+        b.sync()
+        val memberVehicle = b.store.vehicles.getValue(vehicleSyncId)
+        assertEquals(53.2, memberVehicle.lastObservedFullChargeVoltage!!, 1e-9)
+        assertEquals(444_555L, memberVehicle.lastObservedFullChargeAt)
+        assertEquals(1, memberVehicle.calibrationRevision)
+        assertEquals(444_555L, memberVehicle.calibrationUpdatedAt)
+        assertEquals(54.0, memberVehicle.originalFullChargeVoltage!!, 1e-9)
+
         // Editor/owner-only guard: a member attempt stays local, fails and never uploads.
         b.store.addCalibration(
             CalibrationPoint(

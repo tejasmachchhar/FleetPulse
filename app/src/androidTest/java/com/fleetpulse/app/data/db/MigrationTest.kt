@@ -353,6 +353,69 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults() {
+        helper.createDatabase(TEST_DB, 11).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample)
+                VALUES ('E1', 'Scooter', 'Scooter', 'Electricity', 'two_wheeler', 'scooter',
+                    'distance_km', 'KA01EV1', '2025-01-01', 100, '#2563EB', '', 0, 0)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO calibration_points (id, vehicleId, voltage, percent, note,
+                    isSample, recordedAt)
+                VALUES ('C1', 'E1', 67.3, 100, 'reference', 0, 1234)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType,
+                    energyAdded, voltsAfter, remarks, isSample, createdAt)
+                VALUES ('U1', '2026-11-01', 'E1', 150, 'Full charge', 1.5, 66.4,
+                    'confirmed full', 0, 555)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, 12, true, FleetDatabase.MIGRATION_11_12,
+        ).use { db ->
+            db.query(
+                "SELECT originalFullChargeVoltage, calibrationRevision, calibrationUpdatedAt, " +
+                    "lastObservedFullChargeVoltage, lastObservedFullChargeAt FROM vehicles " +
+                    "WHERE id = 'E1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.isNull(0))
+                assertEquals(0, cursor.getInt(1))
+                assertTrue(cursor.isNull(2))
+                assertTrue(cursor.isNull(3))
+                assertTrue(cursor.isNull(4))
+            }
+            db.query(
+                "SELECT voltage, percent, recordedAt FROM calibration_points WHERE id = 'C1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(67.3, cursor.getDouble(0), 1e-9)
+                assertEquals(100.0, cursor.getDouble(1), 1e-9)
+                assertEquals(1234L, cursor.getLong(2))
+            }
+            db.query(
+                "SELECT voltsAfter, fillType, createdAt FROM usage_entries WHERE id = 'U1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(66.4, cursor.getDouble(0), 1e-9)
+                assertEquals("Full charge", cursor.getString(1))
+                assertEquals(555L, cursor.getLong(2))
+            }
+        }
+    }
+
+    @Test
     fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
         helper.createDatabase(TEST_DB, 7).use { db ->
             db.execSQL(

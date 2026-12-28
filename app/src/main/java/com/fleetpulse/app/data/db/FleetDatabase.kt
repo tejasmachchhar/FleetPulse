@@ -286,7 +286,7 @@ interface SyncDao {
         SharedInvitationEntity::class,
         SharedSyncCursorEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -715,6 +715,34 @@ abstract class FleetDatabase : RoomDatabase() {
                     "CREATE INDEX IF NOT EXISTS `index_shared_vehicles_status` " +
                         "ON `shared_vehicles` (`status`)",
                 )
+            }
+        }
+
+        /**
+         * v12 adds ageing-aware full-charge observation and calibration
+         * revision metadata to vehicles. Existing vehicle, history, backup and
+         * calibration rows are untouched; new nullable columns stay null and
+         * the revision starts at 0.
+         */
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                if (!columnExists(db, "vehicles", "lastObservedFullChargeVoltage")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN lastObservedFullChargeVoltage REAL")
+                }
+                if (!columnExists(db, "vehicles", "lastObservedFullChargeAt")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN lastObservedFullChargeAt INTEGER")
+                }
+                if (!columnExists(db, "vehicles", "calibrationRevision")) {
+                    db.execSQL(
+                        "ALTER TABLE vehicles ADD COLUMN calibrationRevision INTEGER NOT NULL DEFAULT 0",
+                    )
+                }
+                if (!columnExists(db, "vehicles", "calibrationUpdatedAt")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN calibrationUpdatedAt INTEGER")
+                }
+                if (!columnExists(db, "vehicles", "originalFullChargeVoltage")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN originalFullChargeVoltage REAL")
+                }
             }
         }
 

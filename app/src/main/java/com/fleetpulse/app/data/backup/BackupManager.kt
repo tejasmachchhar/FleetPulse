@@ -153,6 +153,11 @@ object BackupManager {
                 color = o.optString("color", "#2563EB"),
                 notes = o.optString("notes", ""),
                 archived = o.optBoolean("archived", false),
+                lastObservedFullChargeVoltage = o.nullableDouble("lastObservedFullChargeVoltage"),
+                lastObservedFullChargeAt = o.optLongOrNull("lastObservedFullChargeAt"),
+                calibrationRevision = (o.nullableInt("calibrationRevision") ?: 0).coerceAtLeast(0),
+                calibrationUpdatedAt = o.optLongOrNull("calibrationUpdatedAt"),
+                originalFullChargeVoltage = o.nullableDouble("originalFullChargeVoltage"),
                 isSample = o.optBoolean("isSample", false),
             )
         }
@@ -494,6 +499,11 @@ object BackupManager {
         put("referenceOverridesJson", v.referenceOverridesJson ?: JSONObject.NULL)
         put("color", v.color); put("notes", v.notes)
         put("archived", v.archived); put("isSample", v.isSample)
+        put("lastObservedFullChargeVoltage", v.lastObservedFullChargeVoltage ?: JSONObject.NULL)
+        put("lastObservedFullChargeAt", v.lastObservedFullChargeAt ?: JSONObject.NULL)
+        put("calibrationRevision", v.calibrationRevision)
+        put("calibrationUpdatedAt", v.calibrationUpdatedAt ?: JSONObject.NULL)
+        put("originalFullChargeVoltage", v.originalFullChargeVoltage ?: JSONObject.NULL)
     }
 
     private fun usageJson(u: UsageEntry) = JSONObject().apply {

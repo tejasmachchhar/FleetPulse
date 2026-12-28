@@ -349,6 +349,69 @@ object VerificationSuite {
             fleet.evSavings != null && expectedSavings != null && kotlin.math.abs(fleet.evSavings!! - expectedSavings) < 0.01,
         )
 
+        // Ageing-aware confirmed Full Charge: an observed voltage below the
+        // configured 100% point still records 100% SoC. Adaptive calibration
+        // is suggested only after repeated consistent lower observations, is
+        // never automatic, and preserves lower/middle points when confirmed.
+        val agedVehicle = Vehicle(
+            id = "Vage", name = "Aged EV", type = "Electric Scooter",
+            energySource = SOURCE_ELECTRICITY, initialOdometer = 0.0,
+            batteryCapacity = 3.0, batteryRate = 20000.0, batteryLifeYears = 7.0,
+            chargeCycles = 2500, ratedKmPerCharge = 100.0, dailyKmPlan = 15.0,
+            originalFullChargeVoltage = 54.0,
+        )
+        val agedCurve = listOf(
+            CalibrationPoint("ac0", "Vage", 41.5, 0.0),
+            CalibrationPoint("ac50", "Vage", 48.0, 50.0),
+            CalibrationPoint("ac100", "Vage", 54.0, 100.0),
+        )
+        val agedEntries = listOf(
+            UsageEntry(
+                "af1", "2026-11-01", "Vage", 100.0, FILL_FULL_CHARGE, null,
+                voltsBefore = 48.0, voltsAfter = 53.2, createdAt = 1L,
+            ),
+            UsageEntry(
+                "af2", "2026-11-05", "Vage", 220.0, FILL_FULL_CHARGE, null,
+                voltsBefore = 48.0, voltsAfter = 53.1, createdAt = 2L,
+            ),
+        )
+        val agedState = EngineState(
+            vehicles = listOf(agedVehicle),
+            usageEntries = agedEntries,
+            maintenanceEntries = emptyList(),
+            priceHistory = sample.priceHistory,
+            calibration = agedCurve,
+            settings = SettingsEntity(chargerEfficiency = 89.0),
+        )
+        val agedRows = CalcEngine.evaluate(agedState, EvalOptions(referenceDate = refDate)).evaluatedUsage
+        val agedClose = agedRows.first { it.entry.id == "af2" }
+        check(
+            "Ageing-aware Full Charge - lower voltage still 100% SoC and accepted",
+            "OK, 100% SoC, Estimated",
+            "${agedClose.status}, ${f0(agedClose.pctAfter)}% SoC, ${agedClose.basis}",
+            agedClose.status == "OK" && f0(agedClose.pctAfter) == "100" &&
+                agedClose.basis == "Estimated",
+        )
+        val oneObs = AdaptiveCalibration.analyze(agedVehicle, agedCurve, agedEntries.take(1))
+        check(
+            "Adaptive calibration - single lower observation does not change calibration",
+            "no suggestion",
+            if (oneObs.adjustmentRecommended) "suggested ${f1(oneObs.recommendedVoltage)} V" else "no suggestion",
+            !oneObs.adjustmentRecommended && oneObs.recommendedVoltage == null,
+        )
+        val adaptive = AdaptiveCalibration.analyze(agedVehicle, agedCurve, agedEntries)
+        val firstPoint = adaptive.replacementPoints?.firstOrNull()
+        val middlePoint = adaptive.replacementPoints?.getOrNull(1)
+        check(
+            "Adaptive calibration - repeated consistent lower full charges suggest 100% update only",
+            "suggested 53.2 V; lower points unchanged",
+            "suggested ${adaptive.recommendedVoltage?.let { f1(it) } ?: "none"} V; lower points " +
+                if (firstPoint == agedCurve[0] && middlePoint == agedCurve[1]) "unchanged" else "changed",
+            adaptive.adjustmentRecommended && adaptive.recommendedVoltage == 53.2 &&
+                firstPoint == agedCurve[0] && middlePoint == agedCurve[1] &&
+                adaptive.replacementPoints?.last()?.voltage == 53.2,
+        )
+
         return results
     }
 

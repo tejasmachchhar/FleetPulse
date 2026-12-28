@@ -6,16 +6,39 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-**Scope check (2026-12-27, `v5.8.0`):** the current release is **v5.8.0**
-(published 2026-12-27), a backwards-compatible minor release on **v5.7.2**/
-**v5.7.1**/**v5.7.0** adding usage-import vehicle selection, explicit
+**Scope check (2026-12-28, `v5.9.0`):** the current release is **v5.9.0**
+(2026-12-28), adding ageing-aware EV full-charge observations and optional
+user-confirmed adaptive 100% calibration updates. Verified with **443 JVM tests
+across 45 files** (0 failures/errors/skipped), `./scripts/verify.sh` green
+(debug lint 0 errors/29 warnings, debug APK built), `:app:lintRelease
+:app:assembleRelease :app:bundleRelease` green on the version-bumped tree,
+**7/7** instrumented `MigrationTest` cases passed on `emulator-5554` on
+2026-12-28 including v11→v12, and **25/25** Firestore rules-emulator tests.
+Room schema is **v12** (`MIGRATION_11_12`, exported `12.json`); backup format
+stays **v8** and cloud payload schema version stays 1 with optional metadata.
+Firestore rules/indexes were redeployed to `fleetpulse-b9735` on 2026-12-28
+(ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256
+`72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`) and
+verified byte-identical to local `firestore.rules`. A configured debug 5.9.0
+build on the POCO F5 (`25ab73eb`, Android 17) installed via `install -r` over
+5.8.0 preserving data and passed targeted manual UI verification of the Quick
+Entry lower-voltage Full Charge warning/action, lower-voltage Full Charge save,
+Battery Calibration Status card, conflict explanation, explicitly confirmed
+adaptive 100% update (lower/middle points unchanged), partial-charge
+non-promotion, and clean logcat; test entries/curve were removed afterward.
+The pre-existing same-day equal-date ordering quirk caused those same-day test
+rows to display ERROR/CHECK; unrelated to this change. Full acceptance pass,
+two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role,
+configured account deletion, multi-device sync/conflict flows, and device/
+manual checks of the v5.8.0 import picker/display labels remain unverified.
+
+**Previous release (`v5.8.0`, published 2026-12-27):** backwards-compatible
+minor release adding usage-import vehicle selection, explicit
 `fleetpulse.usage.v2` fill-type provenance (legacy v1 readable), canonical
 short `VEH-XXXXXX` vehicle display references, and shared-calibration coverage.
-It is verified with **425 JVM tests across 44 files**, lint 0 errors
-(29 warnings), debug APK build, and unchanged **25/25** rules-emulator tests
-(deployed ruleset verified byte-identical on 2026-12-26:
-`3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes). Room schema **v11**,
-backup format **v8**, and calculation formulas are unchanged. The signed
+Verified with **425 JVM tests across 44 files**, lint 0 errors (29 warnings),
+debug APK build, and unchanged **25/25** rules-emulator tests. Room schema v11,
+backup format v8, and calculation formulas were unchanged. The signed
 configured v5.8.0 release assets, checksums, signature, and Firebase resources
 were verified; the published APK updated v5.7.2 on the POCO F5 with
 `install -r` preserving vehicles/data and launching cleanly. Device/manual
@@ -69,15 +92,15 @@ Jump to: [Verification levels](#verification-levels) ·
 
 ## Verification levels
 
-| Level | What it establishes | How it runs | Current evidence (2026-12-27) |
+| Level | What it establishes | How it runs | Current evidence (2026-12-28) |
 |---|---|---|---|
-| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on v5.8.0 release prep (2026-12-27) and v5.7.2 release prep (2026-12-26); debug APK built locally; CI artifacts are guest-only |
-| 2. JVM unit tests | Pure-Kotlin engine, backup/reference parsing, update/support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, and v5.8.0 import/display-reference/calibration tests with test doubles | `./gradlew :app:testDebugUnitTest` | **425 tests in 44 files**, 0 failures/errors/skipped in v5.8.0 (2026-12-27); **417 in 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
-| 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on v5.8.0 release prep (2026-12-27) and v5.7.2 release prep (0 errors, 29 warnings non-blocking); release path uses `lintRelease` |
-| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 6/6 passed on 2026-12-24 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11); **not** in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
-| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; Release run `52059278202` (push tag `v5.8.0`) and Android CI run `52059274197` succeeded, published signed assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved) |
-| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, and device/manual checks of the v5.8.0 import picker/display labels still pending** |
+| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on v5.9.0 release prep (2026-12-28) and v5.8.0 release prep (2026-12-27); debug APK built locally; CI artifacts are guest-only |
+| 2. JVM unit tests | Pure-Kotlin engine, backup/reference parsing, update/support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, and calibration/import/display-reference tests with test doubles | `./gradlew :app:testDebugUnitTest` | **443 tests in 45 files**, 0 failures/errors/skipped in v5.9.0 (2026-12-28; adds `AdaptiveCalibrationTest` 16, `BackupV8SyncTest` +1, `SyncEntityMapperTest` +1); **425 / 44** at v5.8.0 release (2026-12-27); **417 in 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
+| 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on v5.9.0 release prep (2026-12-28; debug lint 0 errors/29 warnings, `lintRelease` green) and v5.8.0 release prep (2026-12-27); release path uses `lintRelease` |
+| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 7/7 passed on 2026-12-28 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12); **not** in CI |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27); v5.9.0 release prep green locally via `./scripts/verify.sh` (443 tests, lint, debug APK). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
+| 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. v5.7.1 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md); v5.7.2 publication evidence is recorded below and in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; Release run `52059278202` (push tag `v5.8.0`) and Android CI run `52059274197` succeeded, published signed assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.9.0 release prep and local release build green; tag `v5.9.0` publication is recorded in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) |
+| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | Targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. v5.9.0 configured debug build updated 5.8.0 on the POCO F5 (`25ab73eb`) with `install -r` preserving data; targeted device verification covered Battery Calibration Status, Quick Entry lower-voltage Full Charge warning and **Review Battery Calibration** action, lower-voltage Full Charge save, conflict explanation, confirmed adaptive 100% update with lower/middle points unchanged, partial-charge non-promotion, and clean logcat, then test rows/curve were removed. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, and device/manual checks of the v5.8.0 import picker/display labels still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
 Storage Access Framework pickers, notifications, IME behaviour, or external
@@ -94,6 +117,7 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | Suite (`domain/` unless noted) | Tests | Focus |
 |---|---:|---|
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full state machine, eligibility, battery wear, maintenance, tariffs, calibration, period metrics |
+| `AdaptiveCalibrationTest` | 16 | Confirmed Full Charge stays 100% with lower/out-of-order observations; partial never auto-promoted; single observation no auto-update; ≥2 consistent lower observations suggest only; confirmed adaptive update keeps lower/middle points; conflict rejection; missing curve; metered kWh authority; historical logs unchanged; Full→Partial→Full intervals; Ride-only exclusion; genuine ERROR invalidation; original-reference reset on manual top change |
 | `BatterySocTest` | 6 | Optional dashboard SoC support, 0–100 validation, full-charge rule, energy derivation |
 | `BreakEvenTest` | 9 | Prospective break-even arithmetic, guards, tariff resolution |
 | `Chunk2InsightsTest` | 17 | Estimated SoH confidence/unavailable states, OCV limits, reserve-to-reserve, low-efficiency hint, next-event reliability, break-even formula reconciliation |
@@ -128,21 +152,22 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | `ui/screens/DashboardPresentationTest` | 5 | Home attention policy, honest low-data rows, mileage guidance |
 | `ui/screens/QuickEntryDialTest` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/WizardStepNavigationTest` | 7 | Wizard step-tab reachability and manual-entry navigation |
-| `data/backup/BackupV8SyncTest` | 4 | v8 sync metadata round-trip/filtering/legacy v7 compatibility, `sharedVehicleId` round-trip |
+| `data/backup/BackupV8SyncTest` | 5 | v8 sync metadata round-trip/filtering/legacy v7 compatibility, `sharedVehicleId` round-trip, optional full-charge/calibration metadata round-trip and legacy defaults |
 | `data/sync/SyncEngineTest` | 14 | first guest upload, existing cloud download, merge/duplicate adoption, offline create/retry, lost-response idempotency, multi-device, log conflict copy, delete-vs-edit, local delete wins, structural merge, clock skew, interruption, account isolation, orphan child deferral |
-| `data/sync/SyncEntityMapperTest` | 5 | entity/payload mapping, canonical JSON/hash, three-way merge, null preservation |
+| `data/sync/SyncEntityMapperTest` | 6 | entity/payload mapping, canonical JSON/hash, three-way merge, null preservation, optional full-charge/calibration metadata mapping and legacy defaults |
 | `data/sync/SyncManagerTest` | 11 | initial local/cloud decisions including empty-account first-sync shared discovery and settings excluded from fresh-install local/cloud counts, sign-out, account switch, deleted-account detach, disable, failure/retry, pending count, restored shared reconciliation |
 | `data/sync/SyncRestorePlannerTest` | 8 | restore stable IDs/ownership, dropped-row tombstones, fixed settings, account isolation, legacy shared restore `UNVERIFIED` placeholders/visibility/account isolation |
 | `data/sync/SyncVisibilityTest` | 2 | signed-in visibility filtering vs guest full dataset |
 | `auth/AuthFoundationTest` | 5 | Firebase config detection/partial-resource gating, guest-only unavailable repository, account labels and user-safe error text |
 | `auth/FirebaseAuthRepositoryTest` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config failures, session restore/reuse, concurrent duplicate prevention, sign-out local-data preservation, deletion reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest` | 28 | Share existing vehicle/history preservation, invitation accept/editor/viewer roles/attribution, concurrent entries, removal and offline pending preservation, expired/revoked/reused/duplicate invitations, atomic ownership transfer, stop sharing, invitation codec, safe attribution fallback, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud download adoption, pure-download no-membership reconciliation, shared calibration propagation and owner-only write rejection |
-| **Total** | **425** | 44 files (2026-12-27 v5.8.0; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 files at v5.6.0) |
+| **Total** | **443** | 45 files (v5.9.0 release 2026-12-28; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 files at v5.6.0) |
 
 ## Instrumented tests
 
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` contains
-six AndroidJUnit4/Room `MigrationTestHelper` tests:
+seven AndroidJUnit4/Room `MigrationTestHelper` tests (7/7 passed on
+`emulator-5554` on 2026-12-28, including v11→v12):
 
 1. `migrate7To8_preservesEntriesAndAddsSchedules` — runs `MIGRATION_7_8`
    against a v7 database, preserves existing rows and null `parts`, creates
@@ -166,6 +191,11 @@ six AndroidJUnit4/Room `MigrationTestHelper` tests:
    metadata, validates the composite primary key `(vehicleSyncId, memberUid)`
    by inserting a second account row for the same vehicle, and validates
    exported `11.json`.
+7. `migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults` — runs
+   `MIGRATION_11_12`, preserves existing vehicles/usage/calibration curves and
+   historical rows, verifies null/default metadata (`calibrationRevision = 0`),
+   and validates exported `12.json`. Passed on `emulator-5554` on 2026-12-28
+   (7/7 total).
 
 ```bash
 ./gradlew :app:connectedDebugAndroidTest \
@@ -174,8 +204,8 @@ six AndroidJUnit4/Room `MigrationTestHelper` tests:
 
 Specified schema JSON files are exposed to `androidTest` via
 `sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")`. The ledger
-records the latest run result (2026-12-24: 6 tests, 0 failures on
-`emulator-5554`). They require a connected device or emulator and are not part
+records the latest run result (2026-12-28: 7 tests, 0 failures on
+`emulator-5554`, including the new v11→v12 case). They require a connected device or emulator and are not part
 of `scripts/verify.sh` or Android CI. **Use the emulator rather than the
 primary phone for connected runs:** on 2026-12-24 a Gradle connected run
 targeting the POCO F5 failed with `INSTALL_FAILED_DUPLICATE_PACKAGE` and its
@@ -188,7 +218,8 @@ Compose/UI tests.
 `firestore-tests/rules.test.js` contains **25 tests**: 12 Release 2 tests
 (static audit, unauthenticated/cross-account denial, unknown paths/IDs, valid
 documents in all eight personal collections, envelope/payload validation
-including optional-field type denials, revision/immutability updates,
+including optional full-charge/calibration metadata fields and type/range
+denials, revision/immutability updates,
 tombstones/fixed settings exception, owner hard delete, and a full vehicle
 payload create/archive-update test exercising the rules expression budget on
 personal and shared roots) plus 13 Release 3 shared tests (non-member denial, atomic owner share,
@@ -199,14 +230,16 @@ read-only/editor own-record/owner-only writes, cross-vehicle/spoofed fields/
 revisions, member management and immediate removal, atomic ownership transfer,
 stop sharing/re-enable, member-readable append-only audit log, collection-group
 membership privacy, and owner listing/counting every personal collection).
-Last verified 2026-12-26 against the local emulator with
+Last verified 2026-12-28 against the local emulator with
 `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1 (Java 17
-compatible): **25 passed, 0 failed**. Run with
+compatible): **25 passed, 0 failed**. The updated rules and indexes were
+redeployed to project `fleetpulse-b9735` on 2026-12-28 and the deployed
+ruleset verified byte-identical to local `firestore.rules` (39,713 bytes,
+ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, SHA-256
+`72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`). Run with
 `cd firestore-tests && npm install --no-audit --no-fund && npm test`. The
-ruleset and indexes were also deployed to project `fleetpulse-b9735` on
-2026-12-26 and the deployed ruleset verified byte-identical to local
-`firestore.rules` (38,655 bytes, ruleset
-`3ac52529-8867-41c5-a68a-a05ea5750a33`, SHA-256
+previous 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33`
+(38,655 bytes, SHA-256
 `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`); the
 2026-12-24 ruleset was `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes).
 
@@ -471,11 +504,12 @@ changes the evidence.
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
 | v5.8.0 enhancements (released 2026-12-27) | Usage-import vehicle picker limits prompt/rows to selected vehicles; v2 explicit fill-type provenance blocks unverified/guessed values while legacy v1 parses; canonical short vehicle display reference is stable across owner/member without ID migration; shared calibration owner writes propagate and non-owner writes are rejected | JVM verified: `UsageImportTest` (13), `VehicleDisplayIdentityTest` (3), `SharingTest` (28, including calibration propagation/rejection/replacement); `./scripts/verify.sh` green on release prep (425 tests / 44 files, lint 0 errors/29 warnings, debug APK). No schema/backup/formula changes. Published signed v5.8.0 assets/checksums/signature/Firebase resources verified; `install -r` update over v5.7.2 on POCO F5 preserved data and launched cleanly. Compose import picker, new display labels, and device flows remain manual/pending |
-| Build, JVM, lint (v5.8.0) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-27 for v5.8.0 release prep: **425 tests / 44 files**, 0 failures; lint 0 errors (29 warnings allowed); assembleDebug green. Prior v5.7.2 release prep 2026-12-26: 417 tests / 43 files, 0 failures |
+| Ageing-aware calibration (v5.9.0, schema v12, 2026-12-28) | Confirmed Full Charge stays 100% with lower observed voltage; Quick Entry contextual warning does not block save and offers Review Battery Calibration; status card shows original/current/latest/update; ≥2 consistent lower observations suggest only; explicit confirm replaces only 100% point via `replaceCalibration`, conflicts rejected; history/metered energy/Ride-only/ERROR semantics preserved; backup/sync/shared-owner metadata behavior | JVM verified: `AdaptiveCalibrationTest` (16), `VerificationSuiteTest`, `BackupV8SyncTest` (5), `SyncEntityMapperTest` (6), `SharingTest` (28); full suite **443/45**, `./scripts/verify.sh` green, `lintRelease`+`assembleRelease`+`bundleRelease` green; rules emulator **25/25** including metadata allowlist/validation and redeployed byte-identical on 2026-12-28. `MigrationTest` **7/7** on `emulator-5554` including v11→v12. Targeted device manual pass on POCO F5 (configured debug 5.9.0): Quick Entry lower-voltage warning/action, lower-voltage Full Charge save, status card, conflict explanation, confirmed adaptive update with lower/middle points unchanged, partial-charge non-promotion, clean logcat. No instrumented Compose UI tests; full acceptance pass remains pending |
+| Build, JVM, lint (v5.9.0) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-28 for v5.9.0 release prep: **443 tests / 45 files**, 0 failures; verify.sh green; lint 0 errors/29 warnings; debug + release lint/build/bundle green. Prior v5.8.0 release prep 2026-12-27: 425 tests / 44 files, 0 failures; v5.7.2 release prep 2026-12-26: 417 tests / 43 files, 0 failures |
 | v5.7.2 sync/archive/restore fixes (released 2026-12-26) | Settings excluded from fresh-install local/cloud counts; full vehicle payload create/archive within rules budget; full-replacement v8 restore preserves shared+private vehicles; restored shared rows read-only `UNVERIFIED` then sync-verified/revoked; pure-download/guest adoption | JVM verified: `SyncManagerTest` (11), `SyncRestorePlannerTest` (8), `BackupV8SyncTest` (4), `SharingTest` (27 at v5.7.2 release; 28 in v5.8.0); rules 25/25; deployed ruleset byte-identical (38,655 bytes). The v5.7.2 release artifact is built from this source and verified by the Release workflow; targeted device re-check evidence and remaining verification boundaries are recorded with the v5.7.2 publication notes |
 | Optional account / Firebase foundation (Release 1) | Guest fallback without config, Google sign-in success/cancel/failures, session restore/reuse, duplicate prevention, sign-out, deletion reauth/cloud cleanup, local data preservation, restrictive rules | JVM verified: `AuthFoundationTest` (5), `FirebaseAuthRepositoryTest` (15) with test doubles. Guest-only Account smoke on POCO F5 (unconfigured build), including the public v5.7.0 APK showing *sign-in not configured*; the historical v5.7.0 release remains guest-only, while v5.7.1+ release artifacts are built with the injected Firebase config secret. **Configured real Google sign-in and personal-path writes/sync verified** on configured debug build (2026-12-24, `fleetpulse-b9735`). On 2026-12-25 the release SHA-1/SHA-256 were added to Firebase and a locally built configured release-signed v5.7.0 APK installed with `install -r` over the public release completed real Google sign-in on the POCO F5 (initial sync/merge decision left pending; no upload/merge performed). The published v5.7.1 APK then installed with `install -r` over that configured release-signed v5.7.0 build preserved data and the signed-in session (Account showed Signed in / Cloud sync enabled; no merge/upload performed). Configured session persistence across force-stop and configured account deletion remain unverified; checklist in [FIREBASE_SETUP.md](FIREBASE_SETUP.md) §6 |
-| Personal cloud sync (Release 2) | First guest/cloud decision, merge/duplicates, offline queue/retry, WorkManager recovery, conflicts, deletions/tombstones, account switching/sign-out, backup/restore with sync metadata, Firestore rules | JVM verified with test doubles: `SyncEngineTest` (14), `SyncManagerTest` (11), `SyncEntityMapperTest` (5), `SyncRestorePlannerTest` (8), `SyncVisibilityTest` (2), `BackupV8SyncTest` (4). Rules verified 25/25 against local Firestore emulator (12 Release 2 + 13 Release 3 shared) and deployed byte-identical (2026-12-26). **Same-device personal-path writes/sync verified** against real Firestore; **multi-device/conflict and configured account deletion remain unverified** |
-| Multi-user vehicle sharing (Release 3) | Canonical shared vehicle, invitation link/code single-use/expiry/accept flow, owner/editor/viewer permissions, shared logging/attribution, offline pending/retry, removed-member revocation preservation, atomic ownership transfer, stop sharing, audit log, schema v11 | JVM verified: `SharingTest` (28, including shared-calibration owner-write propagation and non-owner rejection; 27 at v5.7.2 release) with cloud/local doubles including restored shared placeholder reconciliation and guest/cloud adoption; instrumented `MigrationTest` 6/6 including v9→v10/v10→v11 on `emulator-5554`; rules 25/25 total (13 shared scenarios). **Same-device two-account owner/editor lifecycle verified against real Firestore** (`fleetpulse-b9735`, 2026-12-24): same-vehicle share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal with preserved failed pending record, atomic transfer both ways, stop sharing → personal sync, re-share, restore/delete guards, audit actions. Restored-shared runtime behavior is JVM/rules-verified in v5.7.2; device pass remains an explicit gate. **Unverified:** two separate physical devices/live refresh, cross-app deep-link/share-sheet hand-off, runtime viewer role, configured account deletion; Compose UI flows remain manual |
+| Personal cloud sync (Release 2) | First guest/cloud decision, merge/duplicates, offline queue/retry, WorkManager recovery, conflicts, deletions/tombstones, account switching/sign-out, backup/restore with sync metadata, Firestore rules | JVM verified with test doubles: `SyncEngineTest` (14), `SyncManagerTest` (11), `SyncEntityMapperTest` (6 in v5.9.0; 5 at v5.8.0), `SyncRestorePlannerTest` (8), `SyncVisibilityTest` (2), `BackupV8SyncTest` (5 in v5.9.0; 4 at v5.8.0). Rules verified 25/25 against local Firestore emulator (12 Release 2 + 13 Release 3 shared) and deployed byte-identical (2026-12-28: ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes). **Same-device personal-path writes/sync verified** against real Firestore; **multi-device/conflict and configured account deletion remain unverified** |
+| Multi-user vehicle sharing (Release 3) | Canonical shared vehicle, invitation link/code single-use/expiry/accept flow, owner/editor/viewer permissions, shared logging/attribution, offline pending/retry, removed-member revocation preservation, atomic ownership transfer, stop sharing, audit log, schema v11 | JVM verified: `SharingTest` (28, including shared-calibration owner-write propagation and non-owner rejection; 27 at v5.7.2 release) with cloud/local doubles including restored shared placeholder reconciliation and guest/cloud adoption; instrumented `MigrationTest` 7/7 including v9→v10/v10→v11/v11→v12 on `emulator-5554`; rules 25/25 total (13 shared scenarios). **Same-device two-account owner/editor lifecycle verified against real Firestore** (`fleetpulse-b9735`, 2026-12-24): same-vehicle share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal with preserved failed pending record, atomic transfer both ways, stop sharing → personal sync, re-share, restore/delete guards, audit actions. Restored-shared runtime behavior is JVM/rules-verified in v5.7.2; device pass remains an explicit gate. **Unverified:** two separate physical devices/live refresh, cross-app deep-link/share-sheet hand-off, runtime viewer role, configured account deletion; Compose UI flows remain manual |
 | Calculation engine & in-app parity | Full-to-full mileage, eligibility, wear, tariffs, periods, verification suite | JVM verified (`CalcEngineTest`, `VerificationSuiteTest`, related domain tests); in-app Verification screen passed 30/30 on device at v5.5.0; screenshot `16-verification.png` |
 | First run, onboarding & sample data | Fresh install/upgrade gating, **Get started**/Skip, **Explore with sample data**, 4-page tutorial, sample removal | No JVM UI coverage. Setup chip dismissal/replay and v5.7.0 chip behavior smoke-tested in Chunk 5; v5.6.0 device smoke used existing install; full fresh-install and upgrade matrix remains manual |
 | Vehicles & setup | Add/edit/archive/delete, reference catalogue search, manual fallback, AI-first config import | JVM verified: `VehicleCatalogSearchTest`, `VehicleConfigImportTest`, reference/spec tests. Chunk 4 device smoke covered Find card, prompt/copy, invalid JSON, `.json` picker, review labels, duplicate-cancel and manual fallback; final add/save cutoff was not exercised interactively |
@@ -483,9 +517,9 @@ changes the evidence.
 | Dashboard & Analysis | Guided Home, filters, attention list, empty/partial states, Analysis tabs, chart labels, SoH/reserve/next-event cards | JVM verified: `DashboardPresentationTest`, `Chunk2InsightsTest`. v5.6.0 device smoke covered Home variants, attention list, garage hand-off, Analysis tabs; visual review of all data states remains manual |
 | Trip estimate | EV/petrol energy, cost, charge status, named basis, missing inputs | JVM verified (`TripEstimatorTest`); device smoke at v5.5.0; screenshot `08-trip-estimate.png` from v5.5.0 |
 | Maintenance records & reminders | Manual records, states/retirement, daily worker, notification permission, km/date reminders | JVM verified (`CalcEngineTest`, `Chunk2InsightsTest`). Notification delivery/permission/Done action not part of recorded smoke; manual |
-| Service schedules, specs, relink, Oil Change (v5.7.0) | Derived schedules/overrides, Done completion form, reference specs sheet, relink comparison, Oil Change backfill/category | JVM verified (`ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `MaintenanceCategoryTest`, `BackupV7Test`); instrumented `MigrationTest` 6/6 overall. Chunk 3 device install had no stored vehicles, so populated schedule/specs/relink dialogs need a UI pass |
+| Service schedules, specs, relink, Oil Change (v5.7.0) | Derived schedules/overrides, Done completion form, reference specs sheet, relink comparison, Oil Change backfill/category | JVM verified (`ServiceScheduleTest`, `ReminderPlannerTest`, `ReferenceSpecsTest`, `ReferenceRelinkTest`, `MaintenanceCategoryTest`, `BackupV7Test`); instrumented `MigrationTest` 7/7 overall. Chunk 3 device install had no stored vehicles, so populated schedule/specs/relink dialogs need a UI pass |
 | Quick Entry dial, pinned More bars & setup chip (v5.7.0) | One-tap four-option speed dial, pinned Back/title bars, persisted chip dismissal and replay reset | JVM verified `QuickEntryDialTest`; Chunk 5 device smoke covered all 14 More sub-pages, small-screen layout, chip persistence/replay and dial open/close/selection; disabled EV/fuel row visuals not live-covered (unit tested) |
-| Schema & backup/restore | Non-destructive migrations, backup v8 round-trip/legacy v1–v8 + web-state, sync metadata/tombstones on restore, null semantics, preview/confirm restore, CSV exports | JVM verified (`BackupManagerTest`, `BackupV7Test`, `BackupV8SyncTest` 4, `SyncRestorePlannerTest` 8, `MaintenanceCategoryTest`); instrumented `MigrationTest` 6/6 passed on 2026-12-24 (`emulator-5554`, Android emulator) including v10→v11; legacy v8 shared+private restore keeps both vehicles visible via read-only UNVERIFIED placeholders then reconciles on sync; restore remains full replacement and is blocked while active/revoked/UNVERIFIED sharing exists. SAF picker export/import and cross-version device upgrades remain manual |
+| Schema & backup/restore | Non-destructive migrations, backup v8 round-trip/legacy v1–v8 + web-state, sync metadata/tombstones on restore, null semantics, preview/confirm restore, CSV exports | JVM verified (`BackupManagerTest`, `BackupV7Test`, `BackupV8SyncTest` 5, `SyncRestorePlannerTest` 8, `MaintenanceCategoryTest`); instrumented `MigrationTest` **7/7** passed on 2026-12-28 (`emulator-5554`, Android emulator) including v10→v11 and v11→v12; legacy v8 shared+private restore keeps both vehicles visible via read-only UNVERIFIED placeholders then reconciles on sync; restore remains full replacement and is blocked while active/revoked/UNVERIFIED sharing exists. SAF picker export/import and cross-version device upgrades remain manual |
 | Vehicle reference data | Dataset validation, asset mirror parity, search, offline fallback, optional refresh | CI asset validation + `diff -r`; JVM verified search/repository. Device online/offline refresh behavior still belongs in the manual pass |
 | App update check & About/links | Stable-only metadata, URL allow-list, throttling, offline/error states, external link hand-offs | JVM verified (`AppUpdate*`, `UpdateMetadataParserTest`, `FeedbackSupportTest`); v5.5.0 device smoke checked update state + share sheet. Signed releases are not installed over the debug build (signature mismatch would require data-deleting uninstall), so signed-install update check remains outstanding |
 | Feedback, diagnostics & support | Preview/consent, opt-outs, redaction, 2×64 KiB log cap, GitHub/email/share/clipboard/UPI hand-offs | JVM verified (`FeedbackSupportTest`); UI flows and external app hand-offs have no instrumented tests and require manual verification |
@@ -754,7 +788,9 @@ ledger entry. See the old README's relocated command set.
   compatibility is supported by `minSdk 26`/`targetSdk 35` and JVM/compile
   checks, but older Android releases are not individually device-tested yet.
 - **CI is JVM-only.** No connected/instrumented tests run in CI, and there are
-  no instrumented Compose UI tests. Only `MigrationTest` (6 tests) exists;
+  no instrumented Compose UI tests. `MigrationTest` has 7 tests; all 7 passed
+  on `emulator-5554` on 2026-12-28 including the new v11→v12 case; schema v12
+  adds vehicle full-charge/calibration metadata. Only `MigrationTest` exists;
   migration coverage for pre-v6 paths is historical/unit/manual rather than a
   full instrumented chain. Firestore rules tests (25) run locally/emulator-only
   and are not part of `scripts/verify.sh` or Android CI. Do not run connected
@@ -765,8 +801,8 @@ ledger entry. See the old README's relocated command set.
 - **Sharing runtime verification is partial (same-device two-account).**
   `app/google-services.json` is supplied only locally (gitignored), and the
   deployed rules/indexes were verified byte-identical to local
-  `firestore.rules` on `fleetpulse-b9735` (latest redeploy 2026-12-26:
-  ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes, 25/25 emulator
+  `firestore.rules` on `fleetpulse-b9735` (latest redeploy 2026-12-28:
+  ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, 25/25 emulator
   tests). Real Google sign-in and same-device owner/editor
   sharing/invitation/removal/transfer/stop/re-share flows passed on 2026-12-24,
   but two separate physical devices (live listener refresh, concurrent conflict
@@ -812,7 +848,7 @@ ledger entry. See the old README's relocated command set.
 - **Room is one device-level cache, not per-account encrypted storage.**
   `SyncVisibility` hides another signed-in account's private rows and its
   pending/failed shared edits from UI, snapshots, and backups, and schema v11
-  keys `shared_vehicles` by `(vehicleSyncId, memberUid)` so same-device accounts
+  keys `shared_vehicles` by `(vehicleSyncId, memberUid)` (unchanged in v12) so same-device accounts
   keep separate roles/statuses. Sign-out still keeps all local rows for guest
   use, and rows remain in the single local database. The singleton `settings`
   row is shared device-wide. See [CLOUD_SYNC.md](CLOUD_SYNC.md) §7.
@@ -821,19 +857,21 @@ ledger entry. See the old README's relocated command set.
   recovery mechanism. Schema version 1 is the only cloud payload version
   implemented/validated; future payload fields require a version bump, rule
   update, and compatible decoding.
-- **Remaining release verification gates.** FleetPulse v5.8.0 is a
-  backwards-compatible minor release on v5.7.2/v5.7.1/v5.7.0 adding
-  usage-import selection/provenance and canonical vehicle display references on
-  top of the optional-account/Firebase foundation, personal cloud sync,
-  multi-user vehicle sharing, and Chunk 3–5 work (schema v11 / backup v8).
+- **Remaining release verification gates.** FleetPulse v5.9.0 is a
+  backwards-compatible minor release adding ageing-aware Full Charge
+  observations and optional confirmed adaptive calibration on top of
+  v5.8.0/v5.7.2/v5.7.1/v5.7.0's optional-account/Firebase foundation, personal
+  cloud sync, multi-user vehicle sharing, and Chunk 3–5 work (schema v12 /
+  backup v8).
   `app/google-services.json` is not committed; fresh clones and
   Android CI remain guest-only, while v5.7.1+ public release artifacts
-  (including v5.7.2/v5.8.0) are built with the encrypted
+  (including v5.7.2/v5.8.0/v5.9.0) are built with the encrypted
   `FIREBASE_GOOGLE_SERVICES_JSON` secret (the historical v5.7.0 release was
   guest-only). Real multi-device live refresh/concurrent conflicts, cross-app
   deep-link/share-sheet hand-off, runtime viewer role, configured account
-  deletion, full multi-device personal-sync/conflict flows, and device/manual
-  verification of the v5.8.0 import picker/display labels remain unverified
+  deletion, full multi-device personal-sync/conflict flows, a full acceptance
+  pass, and device/manual verification of the v5.8.0 import picker/display
+  labels remain unverified
   and must not be described as production-verified. See [SHARING.md](SHARING.md)
   and [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 - **Release workflows depend on maintainer secrets.** The Release workflow

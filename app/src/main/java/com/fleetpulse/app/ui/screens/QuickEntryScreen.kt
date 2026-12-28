@@ -62,6 +62,7 @@ import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.BatterySoc
 import com.fleetpulse.app.domain.EngineState
@@ -371,7 +372,9 @@ fun QuickEntryScreen(
                 else -> null
             },
             voltsBefore = if (isEv && energyMode == "voltage" && !isRideOnly) NumberText.parse(voltsBefore) else null,
-            voltsAfter = if (isEv && energyMode == "voltage" && !isRideOnly && !isFull) NumberText.parse(voltsAfter) else null,
+            // Keep an ending-voltage observation for a confirmed Full Charge too.
+            // It never sets SoC below 100% and never changes calibration on its own.
+            voltsAfter = if (isEv && energyMode == "voltage" && !isRideOnly) NumberText.parse(voltsAfter) else null,
             socBefore = if (isEv && energyMode == "voltage" && socSupported && !isRideOnly) {
                 NumberText.parse(socBefore)
             } else {
@@ -416,13 +419,22 @@ fun QuickEntryScreen(
     val socValidation = if (isEv && socSupported && !isRideOnly) {
         BatterySoc.validate(
             before = NumberText.parse(socBefore),
-            after = NumberText.parse(socAfter),
+            // Full Charge hides the after-% field and is 100% by definition;
+            // ignore any leftover hidden text instead of rejecting it.
+            after = if (isFull) null else NumberText.parse(socAfter),
             isFullCharge = isFull,
         )
     } else {
         null
     }
     val socValuesValid = socValidation?.errors.isNullOrEmpty()
+    val observedFullChargeVoltage = if (isEv && isFull && energyMode == "voltage") {
+        NumberText.parse(voltsAfter)
+    } else {
+        null
+    }
+    val fullChargeVoltageBelowReference = observedFullChargeVoltage != null &&
+        AdaptiveCalibration.isBelowFullReference(vehicleId, observedFullChargeVoltage, state.calibration)
     val hasBatteryInput = NumberText.parse(voltsBefore) != null ||
         (socSupported && NumberText.parse(socBefore) != null)
     val canSave = !saving && (odoValue != null || (vehicleUsesHours && hoursValue != null)) && !duplicateOdo &&
@@ -671,12 +683,46 @@ fun QuickEntryScreen(
                                 suffix = "V",
                                 placeholder = "e.g. 54.0",
                             )
-                            if (!isFull) {
-                                DecimalField(
-                                    "Volts after charge", voltsAfter,
-                                    { voltsAfter = it }, suffix = "V",
-                                    placeholder = "e.g. 67.3",
+                            DecimalField(
+                                if (isFull) "Volts after charge (full-charge observation)" else "Volts after charge",
+                                voltsAfter,
+                                { voltsAfter = it },
+                                suffix = "V",
+                                placeholder = "e.g. 67.3",
+                            )
+                            if (isFull) {
+                                Text(
+                                    "Optional observation. A confirmed Full Charge is always recorded as 100%; " +
+                                        "this reading is not a calibration change unless you review and confirm one.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                if (fullChargeVoltageBelowReference) {
+                                    Card(
+                                        Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = FleetAmber.copy(alpha = 0.12f),
+                                        ),
+                                    ) {
+                                        Column(
+                                            Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Text(
+                                                "Your battery's full-charge voltage is lower than its current " +
+                                                    "calibration reference. Since you've confirmed charging is complete, " +
+                                                    "this entry can still be recorded as a Full Charge. You may update " +
+                                                    "your battery calibration to improve future estimates.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            TextButton(onClick = onOpenCalibration) {
+                                                Text("Review Battery Calibration")
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             if (socSupported) {
                                 Text(

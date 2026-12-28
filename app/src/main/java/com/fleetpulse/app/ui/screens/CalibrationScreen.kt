@@ -46,8 +46,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
+import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
+import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
@@ -69,6 +71,9 @@ import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.theme.FleetAmber
 import com.fleetpulse.app.ui.theme.FleetGreen
 import com.fleetpulse.app.ui.theme.FleetRed
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,12 +83,14 @@ fun CalibrationScreen(
     vehicles: List<Vehicle>,
     calibration: List<CalibrationPoint>,
     evaluation: EvalResult,
+    usageEntries: List<UsageEntry>,
     selectedVehicle: String,
     onSelectVehicle: (String) -> Unit,
     onSave: (CalibrationPoint) -> Unit,
     onDelete: (String) -> Unit,
     onApplyTemplate: (String, List<CalibrationPoint>) -> Unit,
     onImportCurve: (String, List<CalibrationPoint>) -> Unit,
+    onApplyAdaptive: (String, Double) -> Unit,
     onClearCurve: (String) -> Unit,
     onBack: () -> Unit,
     vm: MainViewModel,
@@ -97,6 +104,7 @@ fun CalibrationScreen(
     var pasteText by remember { mutableStateOf("") }
     var confirmTemplate by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
+    var confirmAdaptive by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<List<CalibrationPoint>?>(null) }
 
     val vehicleId = if (selectedVehicle != "ALL" && evVehicles.any { it.id == selectedVehicle }) {
@@ -105,6 +113,12 @@ fun CalibrationScreen(
         evVehicles.firstOrNull()?.id ?: "ALL"
     }
     val points = calibration.filter { it.vehicleId == vehicleId }.sortedBy { it.voltage }
+    val selectedEvVehicle = evVehicles.firstOrNull { it.id == vehicleId }
+    val adaptiveStatus = selectedEvVehicle?.let { vehicle ->
+        remember(vehicle, points, usageEntries) {
+            AdaptiveCalibration.analyze(vehicle, points, usageEntries)
+        }
+    }
     val vehicleName = evVehicles.firstOrNull { it.id == vehicleId }?.name ?: vehicleId
     val checks = evaluation.calibrationChecks.filter { it.point.vehicleId == vehicleId }
         .associateBy { it.point.id }
@@ -171,6 +185,96 @@ fun CalibrationScreen(
                 onSelect = onSelectVehicle,
                 includeAll = false,
             )
+        }
+
+        val status = adaptiveStatus
+        if (status != null) {
+            item {
+                SectionCard(
+                    title = "Battery Calibration Status",
+                    subtitle = "Configured curve vs observed full-charge voltage",
+                ) {
+                    CalibrationStatusRow(
+                        label = "Original calibration reference (100%)",
+                        value = status.originalReferenceFullVoltage
+                            ?.let { "${formatNum(it, 1)} V" }
+                            ?: "Not recorded",
+                    )
+                    CalibrationStatusRow(
+                        label = "Current configured 100% voltage",
+                        value = status.currentConfiguredFullVoltage
+                            ?.let { "${formatNum(it, 1)} V" }
+                            ?: "No calibration curve configured",
+                    )
+                    CalibrationStatusRow(
+                        label = "Latest confirmed full-charge observation",
+                        value = status.lastObservedFullChargeVoltage?.let { voltage ->
+                            "${formatNum(voltage, 1)} V" +
+                                (status.lastObservedFullChargeAt?.let { " · ${formatCalibrationTime(it)}" } ?: "")
+                        } ?: "No confirmed full-charge voltage recorded",
+                    )
+                    CalibrationStatusRow(
+                        label = "Adjustment suggested",
+                        value = if (status.adjustmentRecommended && status.recommendedVoltage != null) {
+                            "Yes — ${formatNum(status.recommendedVoltage, 1)} V (needs your confirmation)"
+                        } else {
+                            "No"
+                        },
+                    )
+                    CalibrationStatusRow(
+                        label = "Last calibration update",
+                        value = status.lastCalibrationUpdatedAt?.let {
+                            "${formatCalibrationTime(it)} · revision ${status.calibrationRevision}"
+                        } ?: "Not updated in this app yet",
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        status.recommendationReason,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = when {
+                            status.conflict != null -> FleetRed
+                            status.adjustmentRecommended -> FleetAmber
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    if (status.conflict != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Automatic replacement was not applied: ${status.conflict}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FleetRed,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "A full-charge voltage is an observation, not a verified calibration change. " +
+                            "Nothing here updates the curve until you explicitly confirm it. " +
+                            "Your historical logs and full-to-full calculations are never rewritten.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val replacement = status.replacementPoints
+                    val suggested = status.recommendedVoltage
+                    if (status.adjustmentRecommended && replacement != null && suggested != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Proposed update: set the 100% point to ${formatNum(suggested, 1)} V and keep " +
+                                "${pointCount((replacement.size - 1).coerceAtLeast(0))} unchanged. " +
+                                "Existing usage entries stay exactly as recorded.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { confirmAdaptive = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text("Review & update 100% calibration")
+                        }
+                    }
+                }
+            }
         }
 
         item {
@@ -594,7 +698,62 @@ fun CalibrationScreen(
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } },
         )
     }
+
+    val adaptive = adaptiveStatus
+    if (confirmAdaptive && adaptive?.recommendedVoltage != null &&
+        adaptive.adjustmentRecommended && adaptive.replacementPoints != null
+    ) {
+        AlertDialog(
+            onDismissRequest = { confirmAdaptive = false },
+            title = { Text("Update 100% battery calibration?") },
+            text = {
+                Text(
+                    "Set the 100% voltage for $vehicleName from " +
+                        "${adaptive.currentConfiguredFullVoltage?.let { "${formatNum(it, 1)} V" } ?: "unset"} " +
+                        "to ${formatNum(adaptive.recommendedVoltage, 1)} V.\n\n" +
+                        "Only the 100% point changes; lower/middle points and all historical entries " +
+                        "remain unchanged. This is based on " +
+                        "${adaptive.recentObservations.size} consistent lower full-charge observations " +
+                        "and is applied only because you confirmed it.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onApplyAdaptive(vehicleId, adaptive.recommendedVoltage)
+                    confirmAdaptive = false
+                }) { Text("Update calibration") }
+            },
+            dismissButton = { TextButton(onClick = { confirmAdaptive = false }) { Text("Cancel") } },
+        )
+    }
 }
+
+@Composable
+private fun CalibrationStatusRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1.1f),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+private fun formatCalibrationTime(at: Long): String =
+    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(at))
 
 private fun pointCount(count: Int): String = "$count point${if (count == 1) "" else "s"}"
 
