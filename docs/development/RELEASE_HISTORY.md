@@ -34,6 +34,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.7.1 | `v5.7.1` | `816f2c9` | 2026-12-25 | [CHANGELOG](../../CHANGELOG.md) | Patch rebuild of 5.7.0 with the same behavior/schema v11/backup v8; Release workflow requires/injects encrypted `FIREBASE_GOOGLE_SERVICES_JSON` and verifies Firebase APK resources; configured public APK/AAB (historical 5.7.0 assets remain guest-only) |
 | 5.7.2 | `v5.7.2` | `0165a02` | 2026-12-26 | [CHANGELOG](../../CHANGELOG.md) | Patch release of sync/restore/archive fixes: settings excluded from first-sync counts, vehicle payload/archive rules expression budget, full-replacement v8 restore with `UNVERIFIED` shared placeholders, restored shared-row adoption/reconciliation; JVM 417 tests, rules 25/25; signed configured public APK/AAB |
 | 5.8.0 | `v5.8.0` | `c81fe4b` | 2026-12-27 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: usage-log import vehicle selection, explicit `fleetpulse.usage.v2` fill-type provenance (legacy v1 readable), canonical short vehicle display references, shared-calibration coverage; JVM 425 tests / 44 files, unchanged rules 25/25; signed configured public APK/AAB |
+| 5.9.0 | `v5.9.0` | `a87cc5c` | 2026-12-28 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: ageing-aware Full Charge observations (confirmed Full Charge stays 100% with lower observed voltage) and optional user-confirmed adaptive 100% calibration update preserving lower/middle points and history; Quick Entry warning/action, Battery Calibration Status, schema v12 / backup v8 optional metadata, rules metadata allowlist/validation; JVM 443 tests / 45 files, rules 25/25 and redeployed, MigrationTest 7/7; signed configured public APK/AAB |
 
 ## Facts agents frequently need
 
@@ -43,7 +44,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) and defined in
   `data/db/FleetDatabase.kt` / `data/backup/BackupManager.kt`.
 - `BackupManager.VERSION` is currently **8** and imports versions 1–8 (plus legacy v4 web-state).
-- Room schema version is currently **11** with migrations 1→2 … 10→11.
+- Room schema version is currently **12** with migrations 1→2 … 11→12.
 - Tags are immutable once published; ship a patch instead of moving a tag.
 - Pre-release verification for 5.6.0 (from CHANGELOG): 254 unit tests green;
   `verify.sh` and the tag workflow's `lintRelease assembleRelease
@@ -67,6 +68,45 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   `bash -n`; missing-secret simulation refused publication and the local
   config validated. Secret `FIREBASE_GOOGLE_SERVICES_JSON` was set without
   printing its contents.
+- Pre-release verification for 5.9.0 (2026-12-28): `./scripts/verify.sh`
+  green (2m 29s; **443 JVM tests across 45 files**, 0 failures/errors/skipped,
+  lint 0 errors/29 warnings, debug APK built) on the version-bumped tree;
+  local `:app:lintRelease :app:assembleRelease :app:bundleRelease` green
+  (14m 18s). Rules emulator suite **25/25** (re-run with optional vehicle
+  metadata allowlist/validation cases); rules and indexes redeployed to
+  `fleetpulse-b9735` on 2026-12-28 and verified byte-identical to local
+  `firestore.rules` (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`,
+  39,713 bytes, SHA-256
+  `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`).
+  Instrumented `MigrationTest` **7/7** passed on `emulator-5554` including
+  v11→v12. A configured debug 5.9.0/22 build updated 5.8.0 on the POCO F5
+  (`25ab73eb`, Android 17) with `install -r` preserving data and passed
+  targeted manual verification of the Quick Entry lower-voltage Full Charge
+  warning/action, lower-voltage Full Charge save, Battery Calibration Status
+  card, conflict explanation, confirmed adaptive 100% update with lower/middle
+  points unchanged, partial-charge non-promotion, and clean logcat; test
+  entries and curve were removed afterward without uninstalling or clearing
+  data.
+- Published `v5.9.0` assets: `FleetPulse-5.9.0-release.apk` (4,879,157 bytes,
+  SHA-256 `15276200e9b6cb09481fb026fc909765b1e4ef4dfb1c7c4e8ca57c42eeaa1621`),
+  `FleetPulse-5.9.0-release.aab` (9,716,286 bytes, SHA-256
+  `38166ab70bb2700939fc73ffcfedc2dcf5bf25df32796db19d05942e100d7466`) and
+  `SHA256SUMS` (194 bytes, SHA-256
+  `766da028d8ae09b86fb68fa22806c03a21c24da8153def9d525531d9395ea05d`);
+  downloaded assets matched `SHA256SUMS` byte-for-byte. APK verifies with APK
+  Signature Scheme v2, signer `CN=FleetPulse Release` (`SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  key as 5.5.0–5.8.0. `aapt2` confirmed `string/google_app_id` and
+  `string/default_web_client_id` in the published APK and badging `5.9.0` /
+  versionCode `22`. Release workflow run `52218400510` (push tag `v5.9.0`,
+  ~6m 12s) and Android CI run `52218385554` (push `main`) both succeeded;
+  publication was `2026-12-28T03:45:05Z`, built from commit
+  `a87cc5cf9b0552b7debe0ffd6aa2fea3ad7ef2af`, non-draft/non-prerelease/
+  `latest`. The published signed APK was verified offline with
+  checksums/signature/resources; the targeted device pass used the configured
+  debug 5.9.0 build, so the release-signed artifact was not installed on the
+  phone this pass (no uninstall or data clear was performed). Historical
+  v5.8.0 and earlier tags/assets remain unchanged.
 - Pre-release verification for 5.8.0 (2026-12-27): `./scripts/verify.sh`
   green (6m 3s incremental; 425 JVM tests across 44 files, 0 failures/errors/
   skipped, lint 0 errors (29 warnings), debug APK built) on the version-bumped
