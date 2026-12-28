@@ -35,6 +35,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.7.2 | `v5.7.2` | `0165a02` | 2026-12-26 | [CHANGELOG](../../CHANGELOG.md) | Patch release of sync/restore/archive fixes: settings excluded from first-sync counts, vehicle payload/archive rules expression budget, full-replacement v8 restore with `UNVERIFIED` shared placeholders, restored shared-row adoption/reconciliation; JVM 417 tests, rules 25/25; signed configured public APK/AAB |
 | 5.8.0 | `v5.8.0` | `c81fe4b` | 2026-12-27 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: usage-log import vehicle selection, explicit `fleetpulse.usage.v2` fill-type provenance (legacy v1 readable), canonical short vehicle display references, shared-calibration coverage; JVM 425 tests / 44 files, unchanged rules 25/25; signed configured public APK/AAB |
 | 5.9.0 | `v5.9.0` | `a87cc5c` | 2026-12-28 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: ageing-aware Full Charge observations (confirmed Full Charge stays 100% with lower observed voltage) and optional user-confirmed adaptive 100% calibration update preserving lower/middle points and history; Quick Entry warning/action, Battery Calibration Status, schema v12 / backup v8 optional metadata, rules metadata allowlist/validation; JVM 443 tests / 45 files, rules 25/25 and redeployed, MigrationTest 7/7; signed configured public APK/AAB |
+| 5.10.0 | `v5.10.0` | `8d91534` | 2026-12-28 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: EV-vs-petrol break-even redesigned into actual-use payback in days (running-cost difference × actual logged daily average distance; EV cost without double-counting battery wear; legacy `bepHorizonMonths` preserved but ignored); JVM 448 tests / 45 files, lint 0 errors/29 warnings; schema v12 / backup v8 / rules unchanged; signed configured public APK/AAB |
 
 ## Facts agents frequently need
 
@@ -107,6 +108,47 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   debug 5.9.0 build, so the release-signed artifact was not installed on the
   phone this pass (no uninstall or data clear was performed). Historical
   v5.8.0 and earlier tags/assets remain unchanged.
+- Pre-release verification for 5.10.0 (2026-12-28): fast-forward merged
+  `agent/20261227-bep-02` into `main` at `23d0d3f` and committed release prep
+  at `8d91534` (`chore(release): version 5.10.0`; `versionCode 23`). On the
+  version-bumped tree `./scripts/verify.sh` was green (**BUILD SUCCESSFUL in
+  4m 57s; 448 JVM tests across 45 files**, 0 failures/errors/skipped, lint
+  **0 errors / 29 warnings**, debug APK 26,789,331 bytes). No Room schema
+  (remains v12), backup format (remains v8), Firestore rules/indexes, or
+  calculation formulas outside the actual-use payback redesign changed.
+  Historical `v5.9.0` (`dead0def…` tag object) and `v5.8.0` (`d8470e1b…` tag
+  object) and their assets remain untouched.
+- Published `v5.10.0` assets: `FleetPulse-5.10.0-release.apk` (4,895,545 bytes,
+  SHA-256 `f1410bab48eee884bbeddf7da2b04f8f9f33ed4e76c41486db72d210242b9936`),
+  `FleetPulse-5.10.0-release.aab` (9,714,852 bytes, SHA-256
+  `0605e36b0ffaab82e797477927125d38b8e94b0e9b1913344ac4ff1eda3369d2`) and
+  `SHA256SUMS` (196 bytes, SHA-256
+  `21e67c09b0d308035070c989a396d23f938529aac7d48a278fe276200f556ff7`);
+  downloaded assets to `/tmp/opencode/release-510` matched `SHA256SUMS`
+  byte-for-byte. APK verifies with APK Signature Scheme v2, signer
+  `CN=FleetPulse Release` (`SHA-256
+  eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`), the same
+  key as 5.5.0–5.9.0. `aapt2` confirmed `string/google_app_id` and
+  `string/default_web_client_id` in the published APK and badging `5.10.0` /
+  versionCode `23`. Annotated tag `v5.10.0` (tag object
+  `1d9aa968bb7ae5ed49aa93428f57a19b36a94fc0`) points at release commit
+  `8d915341d42ca7dfc6cda3c3ca9753be120b08b1`. Release workflow run
+  `52228008261` (push tag `v5.10.0`, 04:58:34Z–05:04:21Z, ~5m 47s) and Android CI
+  run `52228003928` (push `main`) both succeeded; publication was `2026-12-28T05:04:18Z`,
+  non-draft/non-prerelease/`latest`, release body matches the CHANGELOG 5.10.0
+  section and records commit `8d915341d42ca7dfc6cda3c3ca9753be120b08b1` (the
+  post-release verification wording was aligned with this document; tag,
+  commit, and published assets unchanged).
+  Device check: the POCO F5 (`127.0.0.1:5555`) had FleetPulse 5.9.0 /
+  versionCode 22 installed, signed `CN=Android Debug` (`SHA-256
+  06c58c7b5c5ee96031f1f318879fb06511005c84823482233c4da6ae3b32d065`). The
+  locally built debug APK uses another debug key (`CN=Android Debug`,
+  `SHA-256 dcdaa8c1e708d0fd720f11497e2e9b4e489e5f7a34916b446253cbb56b6578a3`),
+  so its `install -r` failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; the
+  published release-signed APK likewise cannot update over the existing app
+  and was not installed. No uninstall, data clearing, or UI interaction was
+  performed. Payback Compose UI flows remain device/manual pending. Historical
+  `v5.8.0`/`v5.9.0` tags and assets remain unchanged.
 - Pre-release verification for 5.8.0 (2026-12-27): `./scripts/verify.sh`
   green (6m 3s incremental; 425 JVM tests across 44 files, 0 failures/errors/
   skipped, lint 0 errors (29 warnings), debug APK built) on the version-bumped

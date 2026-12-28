@@ -32,12 +32,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   / 29 warnings, and debug APK built. No Room schema (remains v12), backup
   format (remains v8), Firestore rules, or calculation-formula changes outside
   the payback redesign.
-- Local phone-hosted `install -r` smoke of the debug APK was blocked by the
-  expected debug/release signing-key mismatch with the installed release-signed
-  5.9.0 app (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); no uninstall or data
-  clearing was performed. Published release-signed artifact verification and
-  any device install of that artifact are recorded in
-  [docs/VERIFICATION.md](docs/VERIFICATION.md) and
+- The published release-signed assets/checksums/v2 signature/Firebase
+  resources were verified offline. No APK was installed on the POCO F5: the
+  on-phone 5.9.0/22 package is debug-signed with a different debug key
+  (`CN=Android Debug`, SHA-256 `06c58c7b…b32d065`) than the local debug APK
+  (`CN=Android Debug`, SHA-256 `dcdaa8c1…f6578a3`); its `install -r` failed
+  with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, and the release-signed APK would
+  likewise require uninstalling/clearing data (not performed). Full publication
+  evidence is in [docs/VERIFICATION.md](docs/VERIFICATION.md) and
   [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md);
   Compose UI flows remain device/manual verification items.
 
