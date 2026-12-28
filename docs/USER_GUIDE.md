@@ -118,7 +118,7 @@ Use the manual card on **Find**, or **Enter this vehicle manually** from an empt
 - **Reference data** is read-only and comes from the catalogue record.
 - **Your values** holds the name, registration, purchase date, odometer or operating hours, and EV wear inputs.
 - EV wear inputs (replacement rate, expected life, charge cycles, daily km) are required and prefilled with editable defaults. Rated range is prefilled from the record and stays optional for manual EVs.
-- **Summary** at the end repeats every value that will be saved, including the electric-vehicle wear and break-even inputs you set. Check it before saving; you can edit everything later.
+- **Summary** at the end repeats every value that will be saved, including the electric-vehicle wear and payback inputs you set. Check it before saving; you can edit everything later.
 - Validation messages appear above the buttons, and the form scrolls to them.
 - Saving a catalogue vehicle records its reference id, database version, and raw record so later edits keep their provenance. Manual vehicles store no reference data.
 
@@ -163,15 +163,17 @@ Relinking never changes the vehicle ID, name, registration, odometer or any usag
 
 Battery wear is an allowance based on these values; it is not a real replacement invoice.
 
-### Break-even planning (electric vehicles)
+### Payback planning (electric vehicles)
 
-Three optional fields — **Vehicle purchase price**, **Comparable petrol vehicle (km/L)** and **Break-even horizon (months)** — enable a planning estimate. While you type them in the add-vehicle wizard, a **Break-even preview** shows:
+Two optional fields — **EV vehicle cost** (purchase price) and **Comparable petrol mileage (km/L)** — enable a payback estimate. The add-vehicle wizard shows a **Payback preview** for the values you enter:
 
-- petrol cost per km and electric cost per km (electric cost includes battery wear and states whether it uses your verified average or the rated figure);
-- the break-even distance: how many kilometres recover the purchase premium;
-- the suggested daily average over your chosen horizon.
+- petrol running cost per km and EV running cost per km (EV cost includes electricity plus battery wear and states whether it uses your verified average or the rated figure);
+- the actual daily average from your logged distance readings (with the logged distance and day span used);
+- the EV vehicle cost, saving per km and per day, payback in days, and the distance to recover.
 
-The estimate appears only when every input plus an effective electricity and petrol tariff is present — FleetPulse names exactly what is missing instead of inventing numbers. If the comparable petrol vehicle is not more expensive per kilometre, the screen says the premium is never recovered rather than showing a meaningless figure. The vehicle's Dashboard card shows the same estimate once it is computable.
+Battery wear is already included in the EV running cost, so battery cost is not added again to the EV vehicle cost. The estimate appears only when every input plus an effective electricity and petrol tariff and an actual daily average are present — FleetPulse names exactly what is missing instead of inventing numbers. If the comparable petrol vehicle does not cost more per kilometre, the screen says the EV vehicle cost is never recovered rather than showing a meaningless figure. Payback is shown in days only; there is no horizon input or year/month display. The vehicle's Dashboard card shows the same estimate once it is computable.
+
+The actual daily average uses eligible logged distance on dated non-Ride-only records between the first and last dates; Ride-only records do not add distance or extend the span. It updates as you log readings. Older saved horizon values remain stored for compatibility but are no longer used or shown.
 
 These are planning figures: the **Analysis** screen's EV-vs-petrol savings use your actual logged costs and can differ.
 
@@ -292,7 +294,7 @@ Home is ordered so the next action is always obvious:
    running cost).
 6. **Mileage & efficiency** — verified full-to-full results first; provisional
    values are labelled. Fuel vehicles also show the reserve-to-reserve
-   alternative; EVs show the break-even line with its explainer.
+   alternative; EVs show the EV-vs-petrol payback line with its explainer.
 7. **Detailed analytics** — links to the Analysis tabs and the full usage log.
 
 Home draws no empty charts. If the selected period has no records, the summary
@@ -322,11 +324,11 @@ on **Mileage** by default.
   enough the card says **Not available** and explains what to log instead of
   showing a made-up percentage. **Range retention** is a separate calculated
   comparison with rated range; it is not battery health.
-- **Break-even explainer.** The info action beside the EV break-even line on
-  Home opens a plain-language explanation: what the estimate means, which
-  electricity, battery-wear and petrol costs are included, the formula, the
-  exact efficiency basis and tariffs used, and the assumptions. The numbers come
-  from the same calculation as the summary.
+- **Payback explainer.** The info action beside the EV-vs-petrol payback line
+  on Home opens a plain-language explanation: what the estimate means, which
+  electricity, battery-wear and petrol costs are included, the actual logged
+  daily average, the formula, the exact efficiency basis and tariffs used, and
+  the assumptions. The numbers come from the same calculation as the summary.
 - **Reserve-to-reserve (fuel vehicles).** On Home, record the odometer each time
   the vehicle reaches reserve with the **Record/Readings** action. Two readings
   and at least one eligible refill between them produce an **alternative

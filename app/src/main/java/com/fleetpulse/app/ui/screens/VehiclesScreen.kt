@@ -682,7 +682,6 @@ fun VehicleEditorDialog(
     var dailyKm by remember { mutableStateOf(existing?.dailyKmPlan?.let { NumberText.plain(it) } ?: "") }
     var acquisitionPrice by remember { mutableStateOf(existing?.acquisitionPriceInr?.let { NumberText.plain(it) } ?: "") }
     var comparableKmL by remember { mutableStateOf(existing?.comparablePetrolKmL?.let { NumberText.plain(it) } ?: "") }
-    var bepHorizon by remember { mutableStateOf(existing?.bepHorizonMonths?.let { NumberText.plain(it) } ?: "") }
     var tank by remember { mutableStateOf(existing?.tankCapacity?.let { NumberText.plain(it) } ?: "") }
     var notes by remember { mutableStateOf(existing?.notes ?: "") }
     var color by remember { mutableStateOf(existing?.color ?: "#2563EB") }
@@ -749,7 +748,6 @@ fun VehicleEditorDialog(
                                     dailyKmPlan = if (source == SOURCE_ELECTRICITY) NumberText.parse(dailyKm) else existing?.dailyKmPlan,
                                     acquisitionPriceInr = if (source == SOURCE_ELECTRICITY) NumberText.parse(acquisitionPrice) else existing?.acquisitionPriceInr,
                                     comparablePetrolKmL = if (source == SOURCE_ELECTRICITY) NumberText.parse(comparableKmL) else existing?.comparablePetrolKmL,
-                                    bepHorizonMonths = if (source == SOURCE_ELECTRICITY) NumberText.parse(bepHorizon) else existing?.bepHorizonMonths,
                                     tankCapacity = if (source == SOURCE_PETROL) NumberText.parse(tank) else existing?.tankCapacity,
                                     tankCapacityLiters = NumberText.parse(tankCapacityLiters),
                                     cargoCapacityLiters = NumberText.parse(cargoCapacityLiters),
@@ -784,7 +782,6 @@ fun VehicleEditorDialog(
                                     dailyKmPlan = if (source == SOURCE_ELECTRICITY) NumberText.parse(dailyKm) else null,
                                     acquisitionPriceInr = if (source == SOURCE_ELECTRICITY) NumberText.parse(acquisitionPrice) else null,
                                     comparablePetrolKmL = if (source == SOURCE_ELECTRICITY) NumberText.parse(comparableKmL) else null,
-                                    bepHorizonMonths = if (source == SOURCE_ELECTRICITY) NumberText.parse(bepHorizon) else null,
                                     tankCapacity = if (source == SOURCE_PETROL) NumberText.parse(tank) else null,
                                     tankCapacityLiters = NumberText.parse(tankCapacityLiters),
                                     cargoCapacityLiters = NumberText.parse(cargoCapacityLiters),
@@ -933,23 +930,19 @@ fun VehicleEditorDialog(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        FormSection("Break-even planning (optional)") {
+                        FormSection("Payback planning (optional)") {
                             DecimalField(
-                                "Vehicle purchase price", acquisitionPrice,
+                                "EV vehicle cost", acquisitionPrice,
                                 { acquisitionPrice = it }, suffix = "₹",
                             )
                             DecimalField(
-                                "Comparable petrol vehicle", comparableKmL,
+                                "Comparable petrol mileage", comparableKmL,
                                 { comparableKmL = it }, suffix = "km/L",
                             )
-                            DecimalField(
-                                "Break-even horizon", bepHorizon,
-                                { bepHorizon = it }, suffix = "months",
-                            )
                             Text(
-                                "FleetPulse estimates how far you must ride daily for the purchase premium " +
-                                    "to be recovered through lower running cost. Fill these in to see the " +
-                                    "estimate on the vehicle's dashboard card.",
+                                "Payback uses the EV-vs-petrol running-cost saving and the actual daily " +
+                                    "average from logged distance readings. Battery wear is already in " +
+                                    "running cost, so battery cost is not added again to the EV vehicle cost.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

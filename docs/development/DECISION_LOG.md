@@ -96,7 +96,7 @@ Do not record routine implementation choices.
 - **Consequences:** new cost logic must use `CalcEngine.getEffectivePrice`/`currentTariffs`, not "the latest price"; sample tariffs are retained while genuine usage still depends on them.
 - **Evidence:** [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Price and entry cost"; commit `cd6fb70`; `TariffCoverageTest`.
 
-### D-009 — Break-even planning is prospective and conservative
+### D-009 — Break-even planning is prospective and conservative (historical; superseded by D-019)
 - **Date:** 5.3.0
 - **Context:** users want to know when an EV's premium pays off; measured savings and prospective planning are different questions.
 - **Options considered:** dashboard-only measured savings; a separate prospective model; reusing measured data for planning.
@@ -204,3 +204,12 @@ Do not record routine implementation choices.
 - **Reason:** preserves one canonical shared vehicle/history while making same-device account switching role-correct and preventing cross-account uploads without wiping local data.
 - **Consequences / limitations:** Room remains one device-level unencrypted cache; schema migration adds a v10→v11 instrumented test (6/6 total on `emulator-5554`); same-device flows are verified but two-device live refresh/cross-app hand-off/viewer runtime/account deletion remain open gates. `MigrationTest` now has 6 instrumented tests.
 - **Evidence:** `FleetDatabase.kt` (`MIGRATION_10_11`), `SharingEntities.kt`, `SyncVisibility.kt`, `SyncEngine.kt`, `SyncManager.kt`, `SyncWriteHook.kt`, `FleetRepository.kt`, `SharingStore.kt`/`SharingManager.kt`, `FirestoreSyncGateway.kt`, `firestore.rules`, `SharingTest` (23), `SyncManagerTest` (9), `MigrationTest` (6), [../SHARING.md](../SHARING.md).
+
+### D-019 — Break-even payback uses actual logged daily average, not a horizon
+- **Date:** 2026-12-27 (unreleased Milestone 2)
+- **Context:** The horizon-based break-even plan was hard to understand. The user asked for the EV-vs-comparable-petrol running-cost difference multiplied by actual daily average running kilometres, divided into the EV vehicle cost to show how long the EV takes to recover its cost. Battery wear is already part of running cost, so battery cost must not be double-counted. No year/month horizon display is wanted.
+- **Options considered:** keep the prospective horizon planner and add a second payback figure; replace the planner in place using logged daily distance and keep legacy storage untouched; add a new schema field for actual daily average.
+- **Decision:** `CalcEngine.breakEvenPlan` computes EV running cost/km = effective electricity tariff ÷ efficiency + existing battery wear/km, petrol running cost/km = effective petrol tariff ÷ comparable km/L, saving per day = (petrol − EV) ₹/km × actual daily average km, and payback days = EV vehicle cost (purchase price, no added battery cost) ÷ saving per day. Actual daily average = eligible mileage distance ÷ day span between the first and last dated non-Ride-only usage readings; it requires a positive span and positive distance and is unavailable otherwise. Missing inputs are named and non-positive savings return `NotViable`. UI shows payback in days only, with no horizon input or year/month display. `bepHorizonMonths` remains nullable and untouched in Room/backup/sync for compatibility but is ignored by the formula and UI; no schema, backup-format or sync-rule change.
+- **Reason:** matches the requested formula, uses actual logged use instead of arbitrary planning horizons, keeps battery wear counted once, remains honest when data is missing, and preserves existing data and backups.
+- **Consequences:** legacy saved horizon values are preserved but invisible; payback is unavailable until dated distance readings with a positive span exist; calculation remains separate from measured EV-vs-petrol savings.
+- **Evidence:** `CalcEngine.kt` (`VehicleAllTimeStats.actualDailyAvgKm`, `breakEvenPlan`); [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) "Break-even / payback planning"; [../USER_GUIDE.md](../USER_GUIDE.md) "Payback planning"; `BreakEvenTest` (14).

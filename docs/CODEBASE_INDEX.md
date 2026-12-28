@@ -102,7 +102,7 @@ touch the database. Reads are reactive: DAO `Flow` → `FleetRepository.state`
 |---|---|---|---|---|
 | Dashboard | `snapshot`, `setVehicleFilter`, `setPeriodFilter`, `setCustomRange` | `state` | all (combined) | all |
 | Vehicles | `nextVehicleId`, `saveVehicle`, `setVehicleArchived`, `deleteVehicleCascade`, `startCreateVehicle`, `setCreating` | `saveVehicle`, `setVehicleArchived`, `deleteVehicle`, `vehicleCount` | `VehicleDao` | `Vehicle` → `vehicles` |
-| Setup wizard | `startCreateVehicle`, `setCreating`, `saveVehicle`, break-even preview via `snapshot`/engine | `saveVehicle` | `VehicleDao` | `Vehicle` |
+| Setup wizard | `startCreateVehicle`, `setCreating`, `saveVehicle`, payback preview via `snapshot`/engine | `saveVehicle` | `VehicleDao` | `Vehicle` |
 | Quick entry | `saveUsage`, `deleteUsage`, `isDuplicateOdometer`, `previousFullEntry`, `currentOdometer`, `setLastEntryMode` | `saveUsage`, `deleteUsage` | `UsageDao` | `UsageEntry` → `usage_entries` |
 | Usage log | `snapshot`, `deleteUsage` | `saveUsage`, `deleteUsage` | `UsageDao` | `UsageEntry` |
 | Analysis | `snapshot` (engine output) | `state` | all | derived |
@@ -145,7 +145,7 @@ Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
 | `interpolateVoltage(...)` | Calibration curve lookup (`VoltageResult`) |
 | `getEffectivePrice(...)` | Date-effective tariff lookup |
 | `currentTariffs(...)`, `missingTariffSources(...)` | Tariff-in-force snapshot + coverage warnings (5.3.1) |
-| `breakEvenPlan(...)` | Prospective EV break-even (`BreakEvenPlan`, `Insufficient`, `NotViable`) |
+| `breakEvenPlan(...)` | EV-vs-petrol payback from running-cost difference and actual logged daily average (`BreakEvenPlan`, `Insufficient`, `NotViable`); legacy horizon ignored |
 | `fleetTotals(stats)` | Fleet aggregates + EV-vs-petrol savings |
 | `monthWindow(startMonth, count)` | Chart month slots |
 | `jsRound2(value)` | JS-compatible 2-decimal rounding — **the** cost rounding rule |
@@ -214,7 +214,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `data/update/AppVersionTest.kt` | 7 | Semantic-version parsing, ordering, prereleases |
 | `data/update/UpdateMetadataParserTest.kt` | 11 | Stable-only metadata, malformed JSON, URL allow-list, truncation |
 | `data/update/AppUpdateRepositoryTest.kt` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttle and cache replay |
-| `domain/BreakEvenTest.kt` | 9 | Break-even arithmetic, guards, tariff resolution |
+| `domain/BreakEvenTest.kt` | 14 | Payback arithmetic, actual daily average, guards, tariff resolution, legacy horizon ignored |
 | `domain/EntryDefaultsTest.kt` | 13 | Quick Entry vehicle fallback and date-scoped tariff write decisions |
 | `domain/BatterySocTest.kt` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and engine energy derivation |
 | `domain/VehicleSpecsTest.kt` | 6 | Vehicle-specific range, partial-fill scaling, fallback and 5–10 partial sequences |

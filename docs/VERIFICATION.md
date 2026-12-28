@@ -50,6 +50,20 @@ were verified; the published APK updated v5.7.2 on the POCO F5 with
 `install -r` preserving vehicles/data and launching cleanly. Device/manual
 verification of the new import picker and display labels remains pending.
 
+**Unreleased working tree (2026-12-27, Milestone 2 — uncommitted):** the
+EV-vs-petrol break-even redesign replaces the horizon-based planning estimate
+with actual-use payback in days (running-cost saving per km × actual logged
+daily average, divided into EV vehicle cost; battery wear stays in running
+cost; legacy `bepHorizonMonths` ignored by formula/UI but preserved in storage,
+backups and sync). `./scripts/verify.sh` after the change succeeded
+(2026-12-27, `BUILD SUCCESSFUL in 15m 39s`): **430 JVM tests across 44 files**,
+0 failures/errors/skipped (`BreakEvenTest` expanded from 9 to 14, including
+legacy-horizon-ignored coverage), lint **0 errors / 29 warnings** (unchanged
+non-blocking warnings), and `assembleDebug` green. These changes are **not**
+part of published v5.8.0 and are not yet committed, tagged, released, or
+device/manual verified; no Room schema, backup format, sync rule, or published
+artifact was changed.
+
 The previous stable **v5.7.2** release (published 2026-12-26) had **417 JVM
 tests across 43 files** and shipped the fixes for fresh-install sync record
 counts, the vehicle archive/payload rules expression budget, full-replacement
@@ -125,7 +139,7 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | `CalcEngineTest` | 29 | Workbook parity, full-to-full state machine, eligibility, battery wear, maintenance, tariffs, calibration, period metrics |
 | `AdaptiveCalibrationTest` | 16 | Confirmed Full Charge stays 100% with lower/out-of-order observations; partial never auto-promoted; single observation no auto-update; ≥2 consistent lower observations suggest only; confirmed adaptive update keeps lower/middle points; conflict rejection; missing curve; metered kWh authority; historical logs unchanged; Full→Partial→Full intervals; Ride-only exclusion; genuine ERROR invalidation; original-reference reset on manual top change |
 | `BatterySocTest` | 6 | Optional dashboard SoC support, 0–100 validation, full-charge rule, energy derivation |
-| `BreakEvenTest` | 9 | Prospective break-even arithmetic, guards, tariff resolution |
+| `BreakEvenTest` | 14 | Actual-use payback arithmetic (running-cost difference × logged daily average), battery-wear non-double-count, guards, tariff resolution, legacy horizon ignored |
 | `Chunk2InsightsTest` | 17 | Estimated SoH confidence/unavailable states, OCV limits, reserve-to-reserve, low-efficiency hint, next-event reliability, break-even formula reconciliation |
 | `EntryDefaultsTest` | 13 | Quick Entry vehicle fallback and date-scoped default-tariff decisions |
 | `NumberTextTest` | 3 | Locale-safe editable-number parsing/formatting |
@@ -552,11 +566,12 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
 This checklist separates implemented/JVM-verified behavior from complete
 device acceptance. Use the ledger and the relevant `CHANGELOG.md` Verification
 section to record any new run. Statuses below reflect evidence recorded in this
-repository as of 2026-12-22; update them when a real device/emulator run
+repository as of 2026-12-27; update them when a real device/emulator run
 changes the evidence.
 
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
+| Milestone 2 payback redesign (unreleased, uncommitted) | EV-vs-petrol running-cost difference × actual logged daily average; payback in days only (no horizon/year-month input or display); battery wear counted once in running cost and not added again to EV vehicle cost; actual daily average from eligible dated non-Ride-only readings (unavailable when span/distance missing); legacy `bepHorizonMonths` preserved but ignored | JVM verified: `BreakEvenTest` (14), `Chunk2InsightsTest`, `RideOnlyExclusionTest`; full `./scripts/verify.sh` green on 2026-12-27 (430 tests / 44 files, 0 failures; lint 0 errors / 29 warnings; debug APK). No schema/backup/sync-rule change. UI flows (wizard, editor, AI setup, dashboard card, payback explainer) remain device/manual pending; not committed, tagged, or released |
 | v5.8.0 enhancements (released 2026-12-27) | Usage-import vehicle picker limits prompt/rows to selected vehicles; v2 explicit fill-type provenance blocks unverified/guessed values while legacy v1 parses; canonical short vehicle display reference is stable across owner/member without ID migration; shared calibration owner writes propagate and non-owner writes are rejected | JVM verified: `UsageImportTest` (13), `VehicleDisplayIdentityTest` (3), `SharingTest` (28, including calibration propagation/rejection/replacement); `./scripts/verify.sh` green on release prep (425 tests / 44 files, lint 0 errors/29 warnings, debug APK). No schema/backup/formula changes. Published signed v5.8.0 assets/checksums/signature/Firebase resources verified; `install -r` update over v5.7.2 on POCO F5 preserved data and launched cleanly. Compose import picker, new display labels, and device flows remain manual/pending |
 | Ageing-aware calibration (v5.9.0, schema v12, 2026-12-28) | Confirmed Full Charge stays 100% with lower observed voltage; Quick Entry contextual warning does not block save and offers Review Battery Calibration; status card shows original/current/latest/update; ≥2 consistent lower observations suggest only; explicit confirm replaces only 100% point via `replaceCalibration`, conflicts rejected; history/metered energy/Ride-only/ERROR semantics preserved; backup/sync/shared-owner metadata behavior | JVM verified: `AdaptiveCalibrationTest` (16), `VerificationSuiteTest`, `BackupV8SyncTest` (5), `SyncEntityMapperTest` (6), `SharingTest` (28); full suite **443/45**, `./scripts/verify.sh` green, `lintRelease`+`assembleRelease`+`bundleRelease` green; rules emulator **25/25** including metadata allowlist/validation and redeployed byte-identical on 2026-12-28. `MigrationTest` **7/7** on `emulator-5554` including v11→v12. Targeted device manual pass on POCO F5 (configured debug 5.9.0): Quick Entry lower-voltage warning/action, lower-voltage Full Charge save, status card, conflict explanation, confirmed adaptive update with lower/middle points unchanged, partial-charge non-promotion, clean logcat. Published signed v5.9.0 assets/checksums/v2 signature/Firebase resources verified (Release run `52218400510`, Android CI `52218385554`). No instrumented Compose UI tests; full acceptance pass remains pending |
 | Build, JVM, lint (v5.9.0) | Unit tests, lintDebug, debug APK compile | Verified 2026-12-28 for v5.9.0 release prep: **443 tests / 45 files**, 0 failures; verify.sh green; lint 0 errors/29 warnings; debug + release lint/build/bundle green. Prior v5.8.0 release prep 2026-12-27: 425 tests / 44 files, 0 failures; v5.7.2 release prep 2026-12-26: 417 tests / 43 files, 0 failures |
@@ -926,7 +941,9 @@ ledger entry. See the old README's relocated command set.
   deletion, full multi-device personal-sync/conflict flows, a full acceptance
   pass, and device/manual verification of the v5.8.0 import picker/display
   labels remain unverified
-  and must not be described as production-verified. See [SHARING.md](SHARING.md)
+  and must not be described as production-verified. The unreleased Milestone 2
+  payback redesign is also device/manual unverified and not yet part of any
+  published release. See [SHARING.md](SHARING.md)
   and [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 - **Release workflows depend on maintainer secrets.** The Release workflow
   fails without `FIREBASE_GOOGLE_SERVICES_JSON`, so a guest-only release is not

@@ -179,7 +179,6 @@ fun VehicleSetupWizard(
     var ratedPrefillModelId by rememberSaveable { mutableStateOf("") }
     var acquisitionPrice by rememberSaveable { mutableStateOf("") }
     var comparablePetrolKmL by rememberSaveable { mutableStateOf("") }
-    var bepHorizonMonths by rememberSaveable { mutableStateOf("") }
 
     var nickname by rememberSaveable { mutableStateOf("") }
     var regNo by rememberSaveable { mutableStateOf("") }
@@ -565,7 +564,6 @@ fun VehicleSetupWizard(
                     dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
                     acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
                     comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
-                    bepHorizonMonths = if (electric) positive(bepHorizonMonths) else null,
                 ),
             )
             return
@@ -612,7 +610,6 @@ fun VehicleSetupWizard(
                 dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
                 acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
                 comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
-                bepHorizonMonths = if (electric) positive(bepHorizonMonths) else null,
                 tankCapacity = record?.fuelTankLiters,
                 tankCapacityLiters = record?.fuelTankLiters,
                 powerKw = record?.powerKw,
@@ -917,10 +914,10 @@ fun VehicleSetupWizard(
                         }
 
                         SetupStep.Details.index -> {
-                            // Live break-even preview from the values being
-                            // typed. A new vehicle has no history yet, so the
-                            // estimate uses the rated efficiency until valid
-                            // charges exist.
+                            // Live payback preview from the values being typed.
+                            // A new vehicle has no history yet, so the actual
+                            // daily average is reported as missing until
+                            // distance readings are logged.
                             val bepPreview = if (!isElectricSelection) {
                                 null
                             } else {
@@ -940,7 +937,6 @@ fun VehicleSetupWizard(
                                             dailyKmPlan = positive(dailyKmPlan),
                                             acquisitionPriceInr = positive(acquisitionPrice),
                                             comparablePetrolKmL = positive(comparablePetrolKmL),
-                                            bepHorizonMonths = positive(bepHorizonMonths),
                                         ),
                                         allTime = null,
                                         priceHistory = snap.state.priceHistory,
@@ -964,7 +960,6 @@ fun VehicleSetupWizard(
                                 dailyKmPlan = dailyKmPlan,
                                 acquisitionPrice = acquisitionPrice,
                                 comparablePetrolKmL = comparablePetrolKmL,
-                                bepHorizonMonths = bepHorizonMonths,
                                 bepPreview = bepPreview,
                                 nickname = nickname,
                                 regNo = regNo,
@@ -990,7 +985,6 @@ fun VehicleSetupWizard(
                                 onDailyKmPlan = { dailyKmPlan = it },
                                 onAcquisitionPrice = { acquisitionPrice = it },
                                 onComparablePetrolKmL = { comparablePetrolKmL = it },
-                                onBepHorizonMonths = { bepHorizonMonths = it },
                             )
                         }
                     }
@@ -1111,7 +1105,6 @@ private fun LazyListScope.detailsStep(
     dailyKmPlan: String,
     acquisitionPrice: String,
     comparablePetrolKmL: String,
-    bepHorizonMonths: String,
     bepPreview: BreakEvenResult?,
     nickname: String,
     regNo: String,
@@ -1134,7 +1127,6 @@ private fun LazyListScope.detailsStep(
     onDailyKmPlan: (String) -> Unit,
     onAcquisitionPrice: (String) -> Unit,
     onComparablePetrolKmL: (String) -> Unit,
-    onBepHorizonMonths: (String) -> Unit,
 ) {
     val entryEnergy = when {
         record?.propulsion == "bev" || record?.fuelType == "electric" ||
@@ -1280,24 +1272,17 @@ private fun LazyListScope.detailsStep(
                     enabled = !isSaving,
                 )
                 DecimalField(
-                    label = "Vehicle purchase price (optional)",
+                    label = "EV vehicle cost / purchase price (optional)",
                     value = acquisitionPrice,
                     onValueChange = onAcquisitionPrice,
                     suffix = "₹",
                     enabled = !isSaving,
                 )
                 DecimalField(
-                    label = "Comparable petrol vehicle (optional)",
+                    label = "Comparable petrol vehicle mileage (optional)",
                     value = comparablePetrolKmL,
                     onValueChange = onComparablePetrolKmL,
                     suffix = "km/L",
-                    enabled = !isSaving,
-                )
-                DecimalField(
-                    label = "Break-even horizon (optional)",
-                    value = bepHorizonMonths,
-                    onValueChange = onBepHorizonMonths,
-                    suffix = "months",
                     enabled = !isSaving,
                 )
             }
@@ -1393,13 +1378,10 @@ private fun LazyListScope.detailsStep(
                         add("Planned daily use" to formatNum(it, 1) + " km/day")
                     }
                     positive(acquisitionPrice)?.let {
-                        add("Purchase price" to formatINR(it, 0))
+                        add("EV vehicle cost" to formatINR(it, 0))
                     }
                     positive(comparablePetrolKmL)?.let {
                         add("Comparable petrol" to formatNum(it, 1) + " km/L")
-                    }
-                    positive(bepHorizonMonths)?.let {
-                        add("Break-even horizon" to formatNum(it, 0) + " months")
                     }
                 }
             },
@@ -1792,48 +1774,53 @@ private fun iconForCategory(category: VehicleCategoryOption): ImageVector = when
 @Composable
 private fun BreakEvenPreviewCard(result: BreakEvenResult) {
     SectionCard(
-        title = "Break-even preview",
-        subtitle = "Planning estimate — measured savings on the dashboard can differ",
+        title = "Payback preview",
+        subtitle = "Uses the actual logged daily average once distance readings exist",
     ) {
         when (result) {
             is BreakEvenResult.Plan -> {
                 val p = result.plan
                 LabelValueRow(
-                    "Petrol cost",
+                    "Petrol running cost",
                     formatINR(p.petrolCostPerKm, 2) + "/km · " + formatNum(p.petrolKmL, 1) + " km/L",
                 )
                 LabelValueRow(
-                    "Electric cost",
+                    "EV running cost",
                     formatINR(p.evCostPerKm, 2) + "/km · " + p.evEfficiencyBasis,
                 )
                 if (p.batteryWearPerKm > 0) {
                     LabelValueRow("…of which battery wear", formatINR(p.batteryWearPerKm, 2) + "/km")
                 }
-                LabelValueRow("Break-even distance", formatNum(p.bepDistanceKm, 0) + " km")
                 LabelValueRow(
-                    "Suggested average",
-                    formatNum(p.suggestedDailyKm, 1) + " km/day over " +
-                        formatNum(p.horizonMonths, 0) + " months",
+                    "Actual daily average",
+                    formatNum(p.actualDailyAvgKm, 1) + " km/day (" +
+                        formatNum(p.dailyDistanceKm, 0) + " km over " + p.dailySpanDays + " days)",
                 )
+                LabelValueRow("EV vehicle cost", formatINR(p.evVehicleCost, 0))
+                LabelValueRow(
+                    "Payback",
+                    if (p.paybackDays < 1) "<1 day" else formatNum(p.paybackDays, 0) + " days",
+                )
+                LabelValueRow("Distance to recover", formatNum(p.bepDistanceKm, 0) + " km")
                 Text(
                     "Assumes " + formatINR(p.electricityPrice, 2) + "/kWh, " + formatINR(p.petrolPrice, 2) +
-                        "/L and a purchase price of " + formatINR(p.pricePremium, 0) +
-                        ". Electric cost uses the " + p.evEfficiencyBasis.lowercase() +
-                        " figure and the same battery-wear model as running cost.",
+                        "/L and an EV vehicle cost of " + formatINR(p.evVehicleCost, 0) +
+                        ". Battery wear is already in the EV running cost, so battery cost is not added again.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             is BreakEvenResult.Insufficient -> Text(
                 "Add " + namedJoin(result.missing) +
-                    " to see when this vehicle pays for itself. No estimate is invented while data is missing.",
+                    ". Distance readings on at least two dates set the actual daily average; " +
+                    "no payback estimate is invented while data is missing.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             is BreakEvenResult.NotViable -> Text(
                 "At these inputs the electric vehicle costs " + formatINR(result.evCostPerKm, 2) +
                     "/km versus " + formatINR(result.petrolCostPerKm, 2) +
-                    "/km for the comparable petrol vehicle, so the purchase premium is never recovered " +
+                    "/km for the comparable petrol vehicle, so the EV vehicle cost is never recovered " +
                     "through running-cost savings.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

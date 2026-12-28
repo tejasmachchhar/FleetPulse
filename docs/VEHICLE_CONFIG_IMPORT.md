@@ -283,9 +283,11 @@ Saving converts the validated draft into the existing `Vehicle` entity and a can
   so existing `ReferenceSpecs`, `ServiceSchedule` and `VehicleSpecs` consumers work
   without changes;
 - Electric planning columns (`batteryCapacity`, `batteryRate`, `batteryLifeYears`,
-  `chargeCycles`, `ratedKmPerCharge`, `dailyKmPlan`, acquisition price, comparable
-  petrol km/L, break-even horizon) are set only for `Electricity` vehicles; defaults
-  for replacement rate/life/cycles/daily km are editable prefilled planning values;
+  `chargeCycles`, `ratedKmPerCharge`, `dailyKmPlan`, EV vehicle cost, comparable
+  petrol km/L) are set only for `Electricity` vehicles; defaults for replacement
+  rate/life/cycles/daily km are editable prefilled planning values. The legacy
+  `bepHorizonMonths` field is not collected or displayed; existing stored values
+  remain untouched for compatibility;
 - Tank, power, displacement, torque, cargo, seating, wheel count, axle configuration
   and engine oil grade come from the reviewed spec values;
 - Registration, purchase date, initial odometer and operating hours are validated and

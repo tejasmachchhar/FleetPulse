@@ -2,6 +2,7 @@ package com.fleetpulse.app.domain
 
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
+import com.fleetpulse.app.data.db.FILL_PARTIAL_CHARGE
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -141,10 +142,11 @@ class RideOnlyExclusionTest {
     fun `ride-only history cannot create a break-even efficiency`() {
         val result = CalcEngine.evaluate(
             state(
-                listOf(ev().copy(acquisitionPriceInr = 60_000.0, comparablePetrolKmL = 40.0, bepHorizonMonths = 24.0)),
+                listOf(ev().copy(acquisitionPriceInr = 60_000.0, comparablePetrolKmL = 40.0)),
                 listOf(
                     UsageEntry("a", "2026-11-01", "E1", 0.0, FILL_FULL_CHARGE, 2.0),
                     UsageEntry("r", "2026-11-02", "E1", 200.0, FILL_RIDE_ONLY, null),
+                    UsageEntry("b", "2026-11-11", "E1", 210.0, FILL_PARTIAL_CHARGE, 0.5),
                 ),
             ),
             EvalOptions(referenceDate = ref),

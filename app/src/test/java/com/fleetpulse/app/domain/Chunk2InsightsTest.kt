@@ -385,18 +385,43 @@ class Chunk2InsightsTest {
             ratedKmPerCharge = 100.0,
             acquisitionPriceInr = 60_000.0,
             comparablePetrolKmL = 40.0,
-            bepHorizonMonths = 24.0,
+        )
+        val stats = VehicleAllTimeStats(
+            vehicle = vehicle,
+            currentOdometer = 0.0,
+            validStretchesCount = 0,
+            latestValidMileage = null,
+            latestValidEfficiency = null,
+            latestValidBasis = null,
+            avgLast5Mileage = null,
+            last5Count = 0,
+            allTimeAvgKmPerCharge = null,
+            batteryPrice = 0.0,
+            kmPerChargeUsed = 0.0,
+            kmPerChargeSource = "",
+            maxRunningCapacityKm = 0.0,
+            distanceOverBatteryLifeKm = 0.0,
+            distanceConsideredKm = 0.0,
+            batteryWearCostPerKm = 0.0,
+            actualDailyAvgKm = 20.0,
+            actualDailyDistanceKm = 200.0,
+            actualDailySpanDays = 10,
         )
         val result = CalcEngine.breakEvenPlan(
             vehicle = vehicle,
-            allTime = null,
+            allTime = stats,
             electricityPrice = 10.0,
             petrolPrice = 100.0,
         )
         val plan = (result as BreakEvenResult.Plan).plan
 
         assertEquals(plan.petrolCostPerKm - plan.evCostPerKm, plan.savingsPerKm, 1e-9)
-        assertEquals(plan.pricePremium / plan.savingsPerKm, plan.bepDistanceKm, 1e-6)
+        assertEquals(plan.evVehicleCost / plan.savingsPerKm, plan.bepDistanceKm, 1e-6)
+        assertEquals(
+            plan.evVehicleCost / (plan.savingsPerKm * plan.actualDailyAvgKm),
+            plan.paybackDays,
+            1e-6,
+        )
         assertTrue(plan.evCostPerKm > 0)
         assertTrue(plan.petrolCostPerKm > plan.evCostPerKm)
     }

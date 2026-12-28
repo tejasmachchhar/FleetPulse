@@ -1164,15 +1164,22 @@ private fun MileageVehicleBlock(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "EV vs petrol break-even",
+                    "EV vs petrol payback",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     when (bep) {
-                        is BreakEvenResult.Plan ->
-                            "${formatNum(bep.plan.suggestedDailyKm, 1)} km/day · " +
-                                "${formatNum(bep.plan.bepDistanceKm, 0)} km to recover the premium"
+                        is BreakEvenResult.Plan -> {
+                            val plan = bep.plan
+                            val days = if (plan.paybackDays < 1) {
+                                "<1 day"
+                            } else {
+                                "${formatNum(plan.paybackDays, 0)} days"
+                            }
+                            "$days to recover · ${formatINR(plan.savingsPerKm, 2)}/km saving · " +
+                                "${formatNum(plan.actualDailyAvgKm, 1)} km/day actual"
+                        }
                         is BreakEvenResult.Insufficient -> "Not available yet — the info action lists what is missing"
                         is BreakEvenResult.NotViable -> "Not recovered at the current prices and efficiency"
                     },

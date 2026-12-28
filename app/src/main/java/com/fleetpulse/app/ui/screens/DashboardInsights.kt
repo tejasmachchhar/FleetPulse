@@ -428,7 +428,7 @@ private fun nextEventHeadline(prediction: NextEventPrediction.Prediction): Strin
 }
 
 /* ------------------------------------------------------------------------- */
-/* Break-even explainer                                                      */
+/* Payback explainer                                                         */
 /* ------------------------------------------------------------------------- */
 
 @Composable
@@ -440,7 +440,7 @@ fun BreakEvenExplainerButton(
     IconButton(onClick = { show = true }, modifier = Modifier.size(28.dp)) {
         Icon(
             Icons.Default.Info,
-            contentDescription = "How break-even is calculated",
+            contentDescription = "How payback is calculated",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
@@ -458,26 +458,28 @@ fun BreakEvenExplainerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("How break-even is calculated") },
+        title = { Text("How payback is calculated") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Break-even estimates how much the ${vehicle.name} must be used for lower running " +
-                        "cost to repay the extra purchase price compared with the petrol alternative.",
+                    "Payback estimates how many days of lower running cost it takes the ${vehicle.name} " +
+                        "to recover its EV vehicle cost compared with a comparable petrol vehicle.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text("What is included", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "• EV energy: electricity tariff ÷ EV efficiency in km/kWh\n" +
-                        "• EV battery wear: battery price ÷ (rated cycles × km per charge)\n" +
-                        "• Petrol energy: petrol price ÷ petrol km/L\n" +
+                    "• EV running cost: electricity cost per km + battery wear per km\n" +
+                        "• Petrol running cost: petrol price ÷ petrol km/L\n" +
+                        "• Daily saving: (petrol ₹/km − EV ₹/km) × actual daily average km\n" +
+                        "• EV vehicle cost: purchase price. Battery wear is already in running cost, " +
+                        "so battery cost is not added again.\n" +
                         "Maintenance, insurance, resale value and charging losses are not included.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text("Formula", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "break-even km = price premium ÷ (petrol ₹/km − EV ₹/km)",
+                    "payback days = EV vehicle cost ÷ (saving ₹/km × actual km/day)",
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                 )
@@ -487,16 +489,29 @@ fun BreakEvenExplainerDialog(
                         LabelValueRow("EV running cost", "${formatINR(plan.evCostPerKm, 2)}/km")
                         LabelValueRow("Petrol running cost", "${formatINR(plan.petrolCostPerKm, 2)}/km")
                         LabelValueRow("Saving per km", "${formatINR(plan.savingsPerKm, 2)}/km")
-                        LabelValueRow("Price premium", formatINR(plan.pricePremium, 0))
-                        LabelValueRow("Break-even distance", "${formatNum(plan.bepDistanceKm, 0)} km")
-                        LabelValueRow("At current use", "${formatNum(plan.suggestedDailyKm, 1)} km/day")
+                        LabelValueRow(
+                            "Actual daily average",
+                            "${formatNum(plan.actualDailyAvgKm, 1)} km/day " +
+                                "(${formatNum(plan.dailyDistanceKm, 0)} km over ${plan.dailySpanDays} days)",
+                        )
+                        LabelValueRow(
+                            "Saving per day",
+                            formatINR(plan.savingsPerKm * plan.actualDailyAvgKm, 2) + "/day",
+                        )
+                        LabelValueRow("EV vehicle cost", formatINR(plan.evVehicleCost, 0))
+                        LabelValueRow(
+                            "Payback",
+                            if (plan.paybackDays < 1) "<1 day" else "${formatNum(plan.paybackDays, 0)} days",
+                        )
+                        LabelValueRow("Distance to recover", "${formatNum(plan.bepDistanceKm, 0)} km")
                         Text("Assumptions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "• EV efficiency: ${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh (${plan.evEfficiencyBasis})\n" +
+                            "• EV electricity: ${formatINR(plan.electricityCostPerKm, 2)}/km " +
+                                "(${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh, ${plan.evEfficiencyBasis})\n" +
+                                "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km\n" +
                                 "• Electricity tariff: ${formatINR(plan.electricityPrice, 2)}/kWh\n" +
-                                "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L\n" +
-                                "• Petrol reference: ${formatNum(plan.petrolKmL, 1)} km/L\n" +
-                                "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km",
+                                "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L at " +
+                                "${formatNum(plan.petrolKmL, 1)} km/L",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -520,16 +535,16 @@ fun BreakEvenExplainerDialog(
                             )
                         }
                         Text(
-                            "The result also depends on usage and price history: verified charges or the rated " +
-                                "range set the EV efficiency, and the effective electricity and petrol tariffs " +
-                                "come from the date-scoped tariff list.",
+                            "The actual daily average uses eligible logged distance between the first and " +
+                                "last dated readings. Verified charges or the rated range set the EV efficiency, " +
+                                "and the effective electricity and petrol tariffs come from the dated tariff list.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     is BreakEvenResult.NotViable -> {
                         Text(
-                            "The premium is not recovered",
+                            "The EV vehicle cost is not recovered",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = FleetAmber,
@@ -538,13 +553,13 @@ fun BreakEvenExplainerDialog(
                         LabelValueRow("Petrol running cost", "${formatINR(result.petrolCostPerKm, 2)}/km")
                         Text(
                             "At these prices and efficiencies the EV does not save money per kilometre, so " +
-                                "there is no break-even distance. No figure is invented.",
+                                "there is no payback time. No figure is invented.",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
                 Text(
-                    "The result changes whenever usage, tariffs, efficiency or the price premium changes. " +
+                    "The result changes whenever logged use, tariffs, efficiency or the EV vehicle cost changes. " +
                         "It is only shown when every input is available; missing data yields no estimate " +
                         "rather than a guessed one.",
                     style = MaterialTheme.typography.labelSmall,

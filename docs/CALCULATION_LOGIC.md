@@ -60,7 +60,8 @@ When the vehicle has neither wizard fields nor reference data for the needed val
 - Its energy is `0`, its basis is `null`, and its **mileage-eligible distance is `0`**.
 - It never opens or closes a full-to-full interval and never creates a verified or provisional efficiency by itself.
 - The odometer gap it represents is absorbed by the next non-Ride-only reading, so a full-to-full stretch that contains a Ride-only row keeps the physically correct distance. The row simply does not add an independent ratio point.
-- Km/L, km/kWh, full-to-full mileage, running cost per km, break-even efficiency, and measured EV-vs-petrol savings all use the mileage-eligible distance, not the displayed total.
+- Km/L, km/kWh, full-to-full mileage, running cost per km, payback efficiency, and measured EV-vs-petrol savings all use the mileage-eligible distance, not the displayed total.
+- The actual daily average distance used by payback uses eligible dated non-Ride-only readings; Ride-only rows neither contribute distance nor widen the date span.
 
 ## Energy or fuel per entry
 
@@ -273,51 +274,66 @@ If battery capacity, replacement rate, charge cycles, expected life, or daily km
 
 `maxRunningCapacityKm` is the cycles capacity. `distanceOverBatteryLifeKm` is the age capacity. `distanceConsideredKm` is their minimum. The UI can therefore explain which limit drives the wear rate.
 
-## Break-even planning
+## Break-even / payback planning
 
-The break-even estimate answers one question: how far must an EV be ridden on
-average for its purchase premium over a comparable petrol vehicle to be
-recovered through lower running cost? It is **prospective** — a planning
-estimate built from the vehicle's configured inputs and the effective tariffs —
-and is deliberately distinct from the dashboard's measured EV-vs-petrol
-savings, which use actual logged costs.
+The payback estimate answers one question: at actual logged use, how many days
+does the EV's lower running cost take to recover its EV vehicle cost compared
+with a comparable petrol vehicle? It is a planning estimate built from the
+vehicle's configured inputs, the effective tariffs and the actual logged daily
+distance. It is deliberately distinct from the dashboard's measured
+EV-vs-petrol savings, which use actual logged costs.
 
 Inputs (all required; nothing is invented):
 
-- vehicle purchase price (`acquisitionPriceInr`);
+- EV vehicle cost / purchase price (`acquisitionPriceInr`);
 - the comparable petrol vehicle's economy (`comparablePetrolKmL`);
-- the horizon in months (`bepHorizonMonths`);
 - battery capacity and an efficiency figure — the engine's `kmPerChargeUsed`
   (verified all-time average when valid stretches exist, rated otherwise) over
   the pack capacity;
 - an effective electricity tariff and petrol price
-  (`getEffectivePrice` at the reference date).
+  (`getEffectivePrice` at the reference date);
+- the actual daily average distance (`actualDailyAvgKm`): eligible logged
+  mileage distance ÷ the day span between the first and last dated,
+  non-Ride-only usage readings. Ride-only rows contribute no distance and do
+  not widen the span. At least two distinct dates with a positive span and
+  positive distance are required; otherwise the average is unavailable.
 
 Formulas:
 
 ```text
-efficiency km/kWh   = kmPerChargeUsed / batteryCapacity
-EV cost per km      = electricity price / efficiency + battery wear cost per km
-petrol cost per km  = petrol price / comparablePetrolKmL
-saving per km       = petrol cost per km - EV cost per km
-break-even distance = purchase price / saving per km
-suggested daily km  = break-even distance / (horizon months * 30.4)
+efficiency km/kWh        = kmPerChargeUsed / batteryCapacity
+EV electricity cost/km   = electricity price / efficiency
+EV running cost/km       = EV electricity cost/km + battery wear cost/km
+petrol running cost/km   = petrol price / comparablePetrolKmL
+saving per km            = petrol running cost/km - EV running cost/km
+saving per day           = saving per km × actual daily average km
+payback days             = EV vehicle cost / (saving per km × actual daily average km)
+distance to recover      = EV vehicle cost / saving per km
 ```
 
-The same battery-wear model as the running-cost calculation feeds the EV term,
-so the estimate never disagrees with the dashboard about what a kilometre
-costs. If the saving per km is zero or negative, the result is "not viable":
-the purchase premium is never recovered through running cost. If any input is
-missing, the UI names every missing item instead of showing a number. When a
-valid all-time average exists, the result labels the efficiency basis as
-`Actual (N valid charges)`; otherwise `Rated (no valid charge yet)`.
+The EV vehicle cost is the purchase price. Battery wear is already included in
+the EV running cost through the shared wear model, so battery cost is not added
+again to the EV vehicle cost. The same battery-wear model as the running-cost
+calculation feeds the EV term, so the estimate never disagrees with the dashboard
+about what a kilometre costs.
+
+If the saving per km is zero or negative, the result is "not viable": the EV
+vehicle cost is never recovered through running cost. If any input is missing,
+the UI names every missing item instead of showing a number. When a valid
+all-time average exists, the result labels the efficiency basis as
+`Actual (N valid charges)`; otherwise `Rated (no valid charge yet)`. Payback is
+displayed in days only, with no year/month horizon display.
+
+The legacy schema v5 field `bepHorizonMonths` remains nullable and is preserved
+through Room, backups and sync for compatibility, but the formula, wizard,
+vehicle editor, AI setup and dashboard no longer read, request or display it.
 
 The dashboard shows the same plan and an **info** action. That dialog restates
 the meaning, the included EV and petrol terms, the formula above, the exact
-efficiency basis, tariff, petrol reference and battery-wear figures used, and
-the assumptions (maintenance, insurance, resale and charging losses are
-excluded). It is explanatory only: the numbers come from `breakEvenPlan`, so
-the dialog can never drift from the calculation.
+efficiency basis, tariff, petrol reference, actual daily average and
+battery-wear figures used, and the assumptions (maintenance, insurance, resale
+and charging losses are excluded). It is explanatory only: the numbers come
+from `breakEvenPlan`, so the dialog can never drift from the calculation.
 
 ## Battery health (estimated SoH)
 

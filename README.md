@@ -81,7 +81,7 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
 
 ### Fleet comparison, maintenance and insights
 
-- Compare actual running cost per kilometre across active vehicles, measured EV-versus-petrol savings, and a separate prospective break-even estimate when its inputs exist.
+- Compare actual running cost per kilometre across active vehicles, measured EV-versus-petrol savings, and a separate EV-vs-petrol payback estimate in days using logged daily average distance when its inputs exist.
 - Never hide missing or insufficient data behind zeroes: unavailable metrics are shown as unavailable, with their missing inputs named.
 - Keep per-entry quality visible with **OK**, **CHECK**, and **ERROR** states; new entries that would be ERROR are blocked, while existing records stay visible to fix or delete.
 - Record service history with date and odometer reminders. The latest service in each category retires older same-category reminders as **Completed**; states are **Overdue**, **Due Soon**, **OK**, and **Logged**. A daily local WorkManager check posts optional notifications, and km reminders use the latest logged odometer.

@@ -963,24 +963,17 @@ private fun ReviewOwnershipCard(
                 enabled = enabled,
             )
             DecimalField(
-                label = "Vehicle purchase price (optional)",
+                label = "EV vehicle cost (optional)",
                 value = draft.acquisitionPriceInr,
                 onValueChange = { onChange(draft.copy(acquisitionPriceInr = it)) },
                 suffix = "₹",
                 enabled = enabled,
             )
             DecimalField(
-                label = "Comparable petrol vehicle (optional)",
+                label = "Comparable petrol mileage (optional)",
                 value = draft.comparablePetrolKmL,
                 onValueChange = { onChange(draft.copy(comparablePetrolKmL = it)) },
                 suffix = "km/L",
-                enabled = enabled,
-            )
-            DecimalField(
-                label = "Break-even horizon (optional)",
-                value = draft.bepHorizonMonths,
-                onValueChange = { onChange(draft.copy(bepHorizonMonths = it)) },
-                suffix = "months",
                 enabled = enabled,
             )
         }

@@ -76,9 +76,9 @@ by requiring confirmation and by keeping at least one vehicle in the fleet.
 | `chargeCycles` | `INTEGER` | yes | Expected full-charge cycles |
 | `ratedKmPerCharge` | `REAL` | yes | Manufacturer/rated km per charge |
 | `dailyKmPlan` | `REAL` | yes | Planned daily km for age-capacity modelling |
-| `acquisitionPriceInr` | `REAL` | yes | EV purchase price for break-even planning |
-| `comparablePetrolKmL` | `REAL` | yes | km/L of the petrol vehicle used for comparison |
-| `bepHorizonMonths` | `REAL` | yes | Months over which the premium should be recovered |
+| `acquisitionPriceInr` | `REAL` | yes | EV vehicle cost (purchase price) for payback planning |
+| `comparablePetrolKmL` | `REAL` | yes | km/L of the petrol vehicle used for payback comparison |
+| `bepHorizonMonths` | `REAL` | yes | Legacy break-even horizon; persisted for compatibility but unused by payback |
 | `tankCapacity` | `REAL` | yes | Petrol tank capacity in litres (legacy field) |
 | `tankCapacityLiters` | `REAL` | yes | Petrol/CNG tank capacity in litres |
 | `cargoCapacityLiters` | `REAL` | yes | Cargo volume for commercial vehicles |
@@ -346,7 +346,7 @@ Nullable; existing users default to `null` and keep their previous behaviour. Th
 
 ### Version 4 → 5
 
-Break-even planning inputs for electric vehicles — `acquisitionPriceInr`, `comparablePetrolKmL`, `bepHorizonMonths` on `vehicles`:
+Payback planning inputs for electric vehicles — `acquisitionPriceInr`, `comparablePetrolKmL`, and the legacy `bepHorizonMonths` — on `vehicles`:
 
 ```sql
 ALTER TABLE vehicles ADD COLUMN acquisitionPriceInr REAL;
@@ -354,7 +354,7 @@ ALTER TABLE vehicles ADD COLUMN comparablePetrolKmL REAL;
 ALTER TABLE vehicles ADD COLUMN bepHorizonMonths REAL;
 ```
 
-All nullable: existing vehicles keep working unchanged, and the break-even estimate only appears once every input and tariff is present.
+All nullable: existing vehicles keep working unchanged, and the payback estimate only appears once the inputs, tariffs and actual logged daily average are present. `bepHorizonMonths` is legacy data preserved for schema, backup and sync compatibility; the payback formula and UI no longer read or display it, and no migration removes it.
 
 ### Version 5 → 6
 

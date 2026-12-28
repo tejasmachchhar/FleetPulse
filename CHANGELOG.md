@@ -8,6 +8,20 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Changed
+
+- **Break-even planning redesigned into actual-use payback.** The estimate now
+  uses the EV-vs-comparable-petrol running-cost difference (electricity plus
+  existing battery wear versus petrol) multiplied by the actual logged daily
+  average distance, and divides the EV vehicle cost by that daily saving to show
+  payback in days. Battery wear is already in running cost, so battery cost is
+  no longer added again. The horizon-in-months input, suggested daily km, and
+  year/month display are removed from the wizard, vehicle editor, AI setup and
+  dashboard; the actual daily average comes from eligible dated non-Ride-only
+  readings and is named as missing until enough data exists. Legacy stored
+  `bepHorizonMonths` values remain untouched for compatibility, with no Room
+  schema, backup-format or sync-rule changes.
+
 ## [5.9.0] - 2026-12-28
 
 ### Added

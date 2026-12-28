@@ -85,7 +85,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 | Tariff coverage warnings (Settings + entry form) | ✅ | `CalcEngine.kt` (`missingTariffSources`), `ui/screens/SettingsScreen.kt`, `ui/screens/QuickEntryScreen.kt`, `ui/MainViewModel.kt` | `TariffCoverageTest` (7), `TariffPrefillTest` | Entry stays saveable with zero cost + warning; new logs prefill the effective tariff, overrides stay per-entry, missing history stays blank |
 | Battery % inputs (optional dashboard SoC for EV charging) | ✅ | `domain/BatterySoc.kt`, `ui/screens/QuickEntryScreen.kt`, `domain/CalcEngine.kt` | `BatterySocTest` | 0–100 validation, after ≥ before, full charge = 100%; dashboard value overrides voltage estimate; stored `null` when not entered |
 | Vehicle-specific plausible distance (tank × rated km/L, rated EV range, partial-fill scaling) | ✅ | `domain/VehicleSpecs.kt`, `domain/CalcEngine.kt` | `VehicleSpecsTest` | 5–10 partial refills widen the allowance; missing specs fall back to `settings.maxPlausibleDistance` with an explicit message |
-| Break-even planning (prospective) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (9) | Missing inputs named; "not viable" guard; distinct from measured savings |
+| Break-even / payback planning (EV vs petrol, actual-use payback) | ✅ | `CalcEngine.kt` (`breakEvenPlan`, `BreakEvenPlan`) | `BreakEvenTest` (14) | Running-cost difference × actual logged daily average; payback in days only (no horizon/year-month); battery wear stays in running cost; missing inputs named; "not viable" guard; distinct from measured savings; legacy `bepHorizonMonths` stored but ignored |
 | Battery health / estimated SoH (metered wide charges, confidence, honest unavailable state) | ✅ | `domain/BatteryHealth.kt`, `domain/CalcEngine.kt` (`batteryHealthByVehicle`) | `Chunk2InsightsTest` | Voltage/OCV cannot measure capacity; median of ≥40-point metered cycles; range retention is calculated and separate |
 | Reserve-to-reserve mileage (alternative estimate, never mixed with full-to-full) | ✅ | `domain/ReserveMileage.kt`, `domain/CalcEngine.kt` (`reserveByVehicle`) | `Chunk2InsightsTest` | Separate `reserve_events` table; disjoint refill windows; cost fallback only when no verified interval exists |
 | Low-efficiency maintenance hint (rated vs last 3 verified stretches) | ✅ | `domain/EfficiencyAlert.kt`, `domain/VehicleSpecs.kt` | `Chunk2InsightsTest` | Configurable 20% default; needs 3 verified stretches; framed as "inspect", not "service required" |
@@ -222,7 +222,7 @@ invariants agents most often break:
 9. Km reminders use the latest logged odometer; never calendar-estimated.
 10. Latest service record per category retires older reminders as Completed.
 11. `last_30`/`last_90` windows include both endpoints.
-12. Break-even uses the same wear model and effective tariffs as the dashboard; nothing invented.
+12. Payback uses the same wear model and effective tariffs as the dashboard plus the actual logged daily average; nothing invented, and legacy `bepHorizonMonths` is ignored.
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
