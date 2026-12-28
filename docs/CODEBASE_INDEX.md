@@ -1,9 +1,10 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-28 against the v5.9.0 release
-(ageing-aware full-charge observation/adaptive calibration plus `v5.8.0`
-usage-import selection/provenance, canonical vehicle display references, and
+2026-12-28 against v5.10.0 release prep
+(actual-use payback redesign plus `v5.9.0` ageing-aware full-charge
+observation/adaptive calibration, `v5.8.0` usage-import
+selection/provenance, canonical vehicle display references, and
 shared-calibration coverage: Release 3 multi-user vehicle sharing,
 Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
 and Chunks 3–5). If code moves, update this file (see
@@ -127,7 +128,7 @@ Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.k
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
 `ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
-`FleetDatabase` version = **11**; migrations `MIGRATION_1_2`…`MIGRATION_10_11`
+`FleetDatabase` version = **12**; migrations `MIGRATION_1_2`…`MIGRATION_11_12`
 registered in `FleetPulseApp`. Column-level detail:
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
@@ -235,7 +236,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **448** | 45 files on local BEP branch rebased onto v5.9.0 (2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **448** | 45 files in v5.10.0 release prep (2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
@@ -248,7 +249,7 @@ the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the c
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.9.0 / versionCode 22, minSdk 26,
+`app/build.gradle.kts` (versionName 5.10.0 / versionCode 23, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

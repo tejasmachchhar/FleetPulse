@@ -386,7 +386,7 @@ newer cloud revision.
 ## 7. Backup, restore, and recovery
 
 - Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
-  v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
+  v5.10.0 release prep and v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
   adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
@@ -627,11 +627,11 @@ Design keeps Firestore reads/writes incremental and bounded:
   settings excluded from fresh-install local/cloud counts, sign-out, switching,
   deletion detach, disable, failure/retry, pending count),
   `SyncRestorePlannerTest` (8: legacy shared restore placeholders, visibility,
-  account isolation), `SyncEntityMapperTest` (6 in v5.9.0; 5 at v5.8.0),
-  `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (5 in v5.9.0;
+  account isolation), `SyncEntityMapperTest` (6 in v5.10.0 release prep / v5.9.0; 5 at v5.8.0),
+  `SyncVisibilityTest` (2), and backup tests `BackupV8SyncTest` (5 in v5.10.0 release prep / v5.9.0;
   4 at v5.8.0: includes `sharedVehicleId` round-trip and optional full-charge /
   calibration metadata round-trip plus legacy defaults).
-- Release 3 sharing adds `SharingTest` (28 JVM tests in v5.9.0/v5.8.0 — 27 at
+- Release 3 sharing adds `SharingTest` (28 JVM tests in v5.10.0 release prep/v5.9.0/v5.8.0 — 27 at
   v5.7.2 release — with cloud/local doubles, including
   shared-calibration owner-only writes, same-device multi-account
   role/visibility/isolation, restored shared rows without cloud access
@@ -640,12 +640,13 @@ Design keeps Firestore reads/writes incremental and bounded:
   [SHARING.md](SHARING.md) §10.
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **443 JVM tests
-  / 45 files** and lint 0 errors in v5.9.0 (2026-12-28; debug + release
-  lint/build/bundle green, rules emulator 25/25 and rules/indexes redeployed
-  byte-identical; `MigrationTest` 7/7 on `emulator-5554` including v11→v12).
-  v5.8.0 release 2026-12-27: 425 JVM tests / 44 files; v5.7.2 release:
-  417 / 43; 408 at v5.7.1 release.
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **448 JVM tests
+  / 45 files** and lint 0 errors in v5.10.0 release prep (2026-12-28; payback
+  redesign only, no schema/backup/rules changes; v5.9.0 had 443 tests / 45
+  files with debug + release lint/build/bundle green, rules emulator 25/25,
+  rules/indexes redeployed byte-identical, and `MigrationTest` 7/7 on
+  `emulator-5554` including v11→v12). v5.8.0 release 2026-12-27: 425 JVM tests
+  / 44 files; v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
 - Instrumented: `MigrationTest` (7 tests; **7/7 passed** on `emulator-5554` on
   2026-12-28 for v7→v11 and v11→v12)
   requires a connected device/emulator and is not part of `scripts/verify.sh` or CI.

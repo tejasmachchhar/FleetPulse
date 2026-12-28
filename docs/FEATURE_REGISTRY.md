@@ -8,12 +8,12 @@ limitations. This is the authoritative answer to "what is implemented?".
 - Formulas: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) · Schema: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Release notes: [../CHANGELOG.md](../CHANGELOG.md)
 
-> **Current release (v5.9.0, 2026-12-28, schema v12, backup v8, rules redeployed):** ageing-aware EV full-charge observations and optional user-confirmed adaptive 100% calibration updates; **443 JVM tests across 45 files** (425 at v5.8.0), 25/25 local Firestore rules tests (new optional metadata cases; rules/indexes redeployed to `fleetpulse-b9735` byte-identical on 2026-12-28 as ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes), migration **7/7** on `emulator-5554` including v11→v12, lint 0 errors, debug/release builds green; targeted device UI pass completed on the POCO F5 (Quick Entry warning/action, lower-voltage Full Charge save, Battery Calibration Status, conflict explanation, confirmed adaptive update, partial-charge non-promotion, clean logcat).
+> **Current release line (v5.10.0, 2026-12-28, release prep; schema v12, backup v8, rules unchanged from v5.9.0):** EV-vs-petrol break-even redesigned into actual-use payback in days (running-cost difference × actual logged daily average distance, EV vehicle cost without double-counting battery wear, legacy `bepHorizonMonths` stored but ignored); **448 JVM tests across 45 files** (443 at v5.9.0), lint 0 errors / 29 warnings, debug APK built; no Room schema, backup-format, or Firestore-rule changes from v5.9.0. Local phone-hosted debug `install -r` over the installed release-signed 5.9.0 app failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (no uninstall/data clearing), so payback Compose flows remain device/manual pending unless later release-signed verification is recorded. v5.9.0's ageing-aware Full Charge/adaptive calibration, schema v12, 7/7 migration, 25/25 rules and targeted device pass remain intact.
 >
-> **Last reviewed: 2026-12-28 (FleetPulse v5.9.0 stable; local BEP branch rebased onto v5.9.0 has 448 JVM tests / 45 files; v5.9.0 release at 443 JVM tests / 45 files; v5.8.0 release at 425 JVM tests; v5.7.2 release at 417).**
+> **Last reviewed: 2026-12-28 (FleetPulse v5.10.0 release prep; 448 JVM tests / 45 files; v5.9.0 release at 443 JVM tests / 45 files; v5.8.0 release at 425 JVM tests; v5.7.2 release at 417).**
 > Verification level per
-> feature is stated explicitly; "JVM-verified" means the JVM unit suite (443
-> tests in v5.9.0 on 2026-12-28; 425 in v5.8.0 on 2026-12-27; 417 at the v5.7.2
+> feature is stated explicitly; "JVM-verified" means the JVM unit suite (448
+> tests in v5.10.0 release prep on 2026-12-28; 443 in v5.9.0 on 2026-12-28; 425 in v5.8.0 on 2026-12-27; 417 at the v5.7.2
 > release after the 2026-12-26 sync/restore/archive fixes;
 > 408 at the v5.7.1 release after the 2026-12-24 Release 3/same-device work; 384
 > after Release 2; 346 after Release 1; 254 in v5.6.0; 200 in 5.5.0; 141 at the
@@ -27,12 +27,15 @@ limitations. This is the authoritative answer to "what is implemented?".
 > [VERIFICATION.md](VERIFICATION.md). Update this file whenever a
 > feature's behaviour or status changes.
 >
-> **Release scope:** the current stable release **v5.9.0** (2026-12-28) adds
-> ageing-aware confirmed Full Charge handling (always 100% SoC with lower
-> observed ending voltage stored as an observation) and optional user-confirmed
-> adaptive 100% calibration after repeated consistent lower observations,
-> preserving lower/middle points, history, metered energy, and full-to-full
-> semantics. It builds on **v5.8.0** (2026-12-27), a backwards-compatible minor
+> **Release scope:** the current release **v5.10.0** (2026-12-28) redesigns
+> EV-vs-petrol break-even into actual-use payback using the actual logged daily
+> average distance and running-cost difference, shown in days only, with
+> legacy `bepHorizonMonths` preserved but ignored. It builds on **v5.9.0**
+> (2026-12-28), which adds ageing-aware confirmed Full Charge handling (always
+> 100% SoC with lower observed ending voltage stored as an observation) and
+> optional user-confirmed adaptive 100% calibration after repeated consistent
+> lower observations, preserving lower/middle points, history, metered energy,
+> and full-to-full semantics. That in turn builds on **v5.8.0** (2026-12-27), a backwards-compatible minor
 > release on **v5.7.2**/**v5.7.1**/**v5.7.0** adding usage-log import vehicle
 > selection, `fleetpulse.usage.v2` explicit fill-type provenance (legacy v1
 > readable), canonical short vehicle display references, and
@@ -68,7 +71,7 @@ limitations. This is the authoritative answer to "what is implemented?".
 ## Verification levels
 
 1. **Source-verified** — compiles (`assembleDebug`).
-2. **JVM-verified** — covered by `:app:testDebugUnitTest` (443 tests in v5.9.0 on 2026-12-28; 425 in v5.8.0 on 2026-12-27; 417 at v5.7.2 release on 2026-12-26; 408 at v5.7.1 release; 384 after Release 2; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
+2. **JVM-verified** — covered by `:app:testDebugUnitTest` (448 tests in v5.10.0 release prep on 2026-12-28; 443 in v5.9.0 on 2026-12-28; 425 in v5.8.0 on 2026-12-27; 417 at v5.7.2 release on 2026-12-26; 408 at v5.7.1 release; 384 after Release 2; 254 in 5.6.0; 200 at the 5.5.0 release; 141 as of v5.4.0).
 3. **Lint-verified** — `:app:lintDebug` clean (non-blocking warnings only).
 4. **Device-verified** — exercised on a real device/emulator (the honest bar for UI, intents, notifications).
 
@@ -226,7 +229,7 @@ invariants agents most often break:
 13. Calibration replacement is one transaction; imports are cleaned before writing.
 14. Sample rows are flagged `isSample` and removed without touching genuine data.
 
-## Known issues & gaps (2026-12-28, FleetPulse 5.9.0)
+## Known issues & gaps (2026-12-28, FleetPulse 5.10.0 release prep)
 
 - ⚠️ `app/google-services.json` is not committed/ignored; fresh clones and CI remain guest-only, and unconfigured builds perform no Firestore I/O. Published v5.7.1+ release artifacts are built with the config injected from the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` Actions secret (the historical v5.7.0 release is guest-only). In the local test workspace it was supplied for `fleetpulse-b9735`, rules/indexes were deployed, and a configured debug build verified real Google sign-in plus same-device two-account owner/editor sharing, offline queueing, removal/preservation, invitation denials, transfer both ways, stop/re-share, and restore/delete guards. **Still unverified against real Firebase:** two physically separate devices (live listener refresh/concurrent conflicts), cross-app `fleetpulse://invite` deep-link/share-sheet hand-off, runtime viewer role, configured account deletion, and full multi-device personal-sync/conflict flows. Never fabricate or commit config.
 - ⚠️ Multi-user sharing is rules-only (no Cloud Functions): invitation delivery is manual via link/code/share sheet (optional email is only an acceptance match, not sent), audit entries are transaction-written by clients under rules validation, the audit viewer is not implemented, and record creates are not separately audited. Shared calculations use each device's private tariffs/settings, so costs can differ across members. Backup restore is blocked while an active, revoked or restored-UNVERIFIED shared vehicle exists on the device; restore is a full replacement, and restored shared rows stay read-only as `UNVERIFIED` placeholders until cloud sync verifies membership or marks them revoked/failed. Shared-vehicle deletion is blocked until stop sharing. Account deletion does not clean `/sharedVehicles` ownership/memberships. See [SHARING.md](SHARING.md).
@@ -238,5 +241,5 @@ invariants agents most often break:
 - ⚠️ A signed release cannot be installed over the debug build without uninstalling (which deletes data); signed-install update-check/upgrade behavior for v5.7.0 remains an outstanding manual check.
 - ⚠️ The historical public v5.7.0 release is guest-only because `app/google-services.json` is not committed; v5.7.1+ public release artifacts include Firebase configuration injected from the repository secret at build time. Fresh clones and Android CI artifacts still require local configuration for sign-in/sync/sharing. The remaining multi-device/viewer/deep-link/account-deletion gates above are still open.
 - ⚠️ The v5.7.2 fixes (2026-12-26: fresh-install settings count, archive/payload rules expression budget, full-replacement restore with UNVERIFIED shared placeholders, restored shared-row adoption/reconciliation) are included in the published release-signed v5.7.2 build and are verified by JVM tests, lint, debug build, the 25/25 rules emulator suite, deployed-rules byte verification, the Release workflow, and published-asset checks. The published APK installed with `install -r` over v5.7.1 on the POCO F5 preserving data and launching cleanly; individual device re-check of the four fixes remains open and is recorded with the other runtime gates in [VERIFICATION.md](VERIFICATION.md) and the task ledger. Historical published v5.7.1 and immutable v5.7.0 tags/assets remain unchanged.
-- ⚠️ **Unreleased BEP payback redesign (local branch `agent/20261227-bep-02`, rebased onto v5.9.0):** JVM/lint/build verified with **448 tests / 45 files** and `./scripts/verify.sh` green on 2026-12-28; no schema/backup/sync-rule change (legacy `bepHorizonMonths` preserved but ignored). A phone-hosted `install -r` smoke attempt failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` because the existing installed 5.9.0 uses a different key; no uninstall/data clearing was done. Compose UI flows remain device/manual pending; not merged/pushed, tagged, or released.
+- ⚠️ **BEP payback redesign (v5.10.0 release prep, 2026-12-28):** JVM/lint/build verified with **448 tests / 45 files** and `./scripts/verify.sh` green on the version-bumped tree; no Room schema (v12), backup-format (v8), or sync-rule changes (legacy `bepHorizonMonths` preserved but ignored). A phone-hosted debug `install -r` attempt failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` because the existing installed 5.9.0 is release-signed; no uninstall or data clearing was done. Compose UI flows (wizard, editor, AI setup, dashboard card, payback explainer) remain device/manual pending unless later release-signed verification is recorded.
 - ⚠️ The v5.8.0 enhancements (usage-import vehicle picker and v2 provenance, canonical short vehicle display references, shared-calibration coverage) are JVM/lint/build verified (425 tests / 44 files), with no Room schema, backup, Firestore rule, or formula changes. The published signed v5.8.0 release assets/checksums/signature/Firebase resources and `install -r` update over v5.7.2 on the POCO F5 (data preserved, clean launch) were verified; device/manual checks of the new Compose import picker and display labels remain pending.

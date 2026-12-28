@@ -8,6 +8,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.10.0] - 2026-12-28
+
 ### Changed
 
 - **Break-even planning redesigned into actual-use payback.** The estimate now
@@ -21,6 +23,23 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   readings and is named as missing until enough data exists. Legacy stored
   `bepHorizonMonths` values remain untouched for compatibility, with no Room
   schema, backup-format or sync-rule changes.
+
+### Verification
+
+- `./scripts/verify.sh` green on the version-bumped v5.10.0 tree: **448 JVM
+  tests across 45 files**, 0 failures/errors/skipped (`BreakEvenTest` expanded
+  from 9 to 14, alongside v5.9.0's `AdaptiveCalibrationTest` 16), lint 0 errors
+  / 29 warnings, and debug APK built. No Room schema (remains v12), backup
+  format (remains v8), Firestore rules, or calculation-formula changes outside
+  the payback redesign.
+- Local phone-hosted `install -r` smoke of the debug APK was blocked by the
+  expected debug/release signing-key mismatch with the installed release-signed
+  5.9.0 app (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); no uninstall or data
+  clearing was performed. Published release-signed artifact verification and
+  any device install of that artifact are recorded in
+  [docs/VERIFICATION.md](docs/VERIFICATION.md) and
+  [docs/development/RELEASE_HISTORY.md](docs/development/RELEASE_HISTORY.md);
+  Compose UI flows remain device/manual verification items.
 
 ## [5.9.0] - 2026-12-28
 
@@ -986,7 +1005,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.10.0...HEAD
+[5.10.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.10.0
 [5.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.5.0
 [5.4.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.4.0
 [5.3.1]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.3.1

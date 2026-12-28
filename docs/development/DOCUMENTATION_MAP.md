@@ -4,8 +4,9 @@ Which document is authoritative for which kind of information, what must be
 updated when the code changes, and how documentation is kept trustworthy.
 Part of the agent coordination system: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md).
 
-Last structural review: **2026-12-28** (FleetPulse 5.9.0 minor release
-`AGENT-20261228-REL-590`, following FleetPulse 5.8.0 minor release
+Last structural review: **2026-12-28** (FleetPulse 5.10.0 minor release
+`AGENT-20261228-REL-510`, following FleetPulse 5.9.0 minor release
+`AGENT-20261228-REL-590`, FleetPulse 5.8.0 minor release
 `AGENT-20261227-REL-580`, FleetPulse 5.7.2 patch-release publication
 `AGENT-20261226-REL-572`, FleetPulse 5.7.1 configured-release publication
 `AGENT-20261225-REL-571`, and FleetPulse 5.7.0 release publication
@@ -15,7 +16,7 @@ Release 3 multi-user vehicle sharing `AGENT-20261223-SHARE-01`, Release 2
 personal cloud sync `AGENT-20261223-SYNC-01`, and Release 1 optional
 account/Firebase foundation `AGENT-20261223-AUTH-01`; previous restructuring
 2026-12-22 Chunk 6 `AGENT-20261222-CHUNK6`, all in
-[AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against v5.9.0.
+[AGENT_TASK_LEDGER.md](AGENT_TASK_LEDGER.md)), against v5.10.0.
 
 ## 1. Authoritative sources
 
@@ -24,13 +25,13 @@ account/Firebase foundation `AGENT-20261223-AUTH-01`; previous restructuring
 | What the app is, features overview, install | [README.md](../../README.md) | First impression; links down, never duplicates detail |
 | Agent behaviour rules (device + coordination) | [../../AGENTS.md](../../AGENTS.md) | Concise; points into `docs/` for detail |
 | Architecture, layers, data flow, navigation | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Update when structure or flow changes |
-| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values; release scope note distinguishes v5.6.0 vs current v5.9.0 |
+| Formulas & business rules | [../CALCULATION_LOGIC.md](../CALCULATION_LOGIC.md) | The contract for `CalcEngine`; tests enforce the reference values; release scope note distinguishes v5.6.0 vs current v5.10.0 |
 | Database schema, migrations, backup format | [../DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) | The contract for entities/migrations/backups |
 | Build, test, style, device testing, phone+PC setup | [../DEVELOPMENT.md](../DEVELOPMENT.md) | Toolchain, commands, architecture/module layout, conventions, schema/backup workflow, "Working from multiple machines" (local files, signing parity, Git sync discipline), PC smoke/migration commands |
 | Device target selection, smoke and migration runner | [../../scripts/android-test.mjs](../../scripts/android-test.mjs) + [../DEVELOPMENT.md](../DEVELOPMENT.md#hybrid-device-workflow-phone-when-available-emulator-otherwise) | Code is authoritative for flags; hybrid policy: authorized physical phone when available, emulator fallback only when no phone is attached |
 | Firebase CLI automation (status, SHA-1/SHA-256 fingerprints, config refresh, rules deploy) | [../../scripts/firebase-project.mjs](../../scripts/firebase-project.mjs) + [../FIREBASE_SETUP.md](../FIREBASE_SETUP.md#21-project-local-firebase-cli-automation) | Root `package.json` pins `firebase-tools` 13.35.1; ids resolve from gitignored `app/google-services.json`; interactive `firebase login` only, never commits credentials |
 | Verification status, test inventory, device checklist, CI/release evidence | [../VERIFICATION.md](../VERIFICATION.md) | What is checked, how, what remains manual/deferred; screenshots provenance and capture |
-| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer, with v5.6.0 vs current v5.9.0 scope |
+| Feature status per feature | [../FEATURE_REGISTRY.md](../FEATURE_REGISTRY.md) | Statuses + file paths; the "what is implemented" answer, with v5.6.0 vs current v5.10.0 scope |
 | Code navigation (routes, layers, symbols) | [../CODEBASE_INDEX.md](../CODEBASE_INDEX.md) | Fast path from question → file |
 | How to release | [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md) | Rules and checklists |
 | Which releases exist | [development/RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Index only; notes live in CHANGELOG |
@@ -51,6 +52,7 @@ account/Firebase foundation `AGENT-20261223-AUTH-01`; previous restructuring
 
 ## 2. Documents audited / restructured
 
+- **FleetPulse 5.10.0 actual-use payback release prep (2026-12-28, `AGENT-20261228-REL-510`):** merged the rebased BEP payback branch fast-forward into `main` at `23d0d3f`; bumped to 5.10.0 / versionCode 23; dated CHANGELOG 5.10.0; updated README, USER_GUIDE, CALCULATION_LOGIC, DATABASE_SCHEMA, DEVELOPMENT, CODEBASE_INDEX, ARCHITECTURE, FEATURE_REGISTRY, VERIFICATION (448/45 release-prep evidence, schema v12/backup v8/rules unchanged), DECISION_LOG D-019 status, CLOUD_SYNC, SHARING, FIREBASE_SETUP, this map, and the task ledger. Historical v5.9.0/v5.8.0/v5.7.2/v5.7.1 and immutable v5.7.0 tags/assets remain untouched; publication/device evidence is added after the tag workflow completes.
 - **Published FleetPulse 5.9.0 minor release (2026-12-28, `AGENT-20261228-REL-590`):** bumped to 5.9.0 / versionCode 22; committed feature at `a87cc5c` (`feat(calibration): add ageing-aware full-charge observations`), pushed `main`, and published annotated tag `v5.9.0`; added dated CHANGELOG section; updated README, USER_GUIDE, VERIFICATION (v5.9.0 scope/current-release publication, 443/45 tests, schema v12, 7/7 MigrationTest, 25/25 rules, redeployed ruleset, Release run `52218400510` and Android CI `52218385554`, published asset hashes/v2 signature/Firebase resources, configured-debug POCO F5 pass, historical v5.8.0 preserved), FEATURE_REGISTRY, FIREBASE_SETUP, ARCHITECTURE, CALCULATION_LOGIC, CODEBASE_INDEX, DATABASE_SCHEMA, DEVELOPMENT, CLOUD_SYNC, SHARING, SECURITY, PRIVACY, RELEASE_HISTORY (5.9.0 row/artifacts), this map, and the task ledger while preserving published v5.8.0/v5.7.2/v5.7.1 and immutable v5.7.0 tags/assets. No Compose/instrumented UI tests; targeted configured-debug device pass completed, full acceptance pass and prior unverified gates remain pending.
 - **FleetPulse 5.9.0 ageing-aware calibration release (2026-12-28, `AGENT-20261227-ADAPT-CAL-01`, tagged `v5.9.0`):** added `domain/AdaptiveCalibration.kt` and `AdaptiveCalibrationTest` (16), Room schema v12 (`MIGRATION_11_12`, `12.json`) with optional vehicle observation/calibration metadata, guarded repository observation refresh and calibration metadata updates through transactional `replaceCalibration`, `MainViewModel` owner-only observation/adaptive guards, Quick Entry full-charge lower-voltage contextual warning and **Review Battery Calibration** action, Calibration screen **Battery Calibration Status** card/confirmation dialog, backup v8/sync payload/shared propagation support, and `firestore.rules`/rules-test metadata allowlist/validation. Updated CALCULATION_LOGIC, DATABASE_SCHEMA, USER_GUIDE, FEATURE_REGISTRY, VERIFICATION (443/45 tests, schema v12, 25/25 rules, `MigrationTest` 7/7 on `emulator-5554`, rules/indexes redeployed byte-identical, POCO F5 targeted device pass), CLOUD_SYNC, SHARING, CODEBASE_INDEX, DEVELOPMENT, ARCHITECTURE, SECURITY, PRIVACY, README, CHANGELOG, `firestore-tests/README.md`, this map, and the task ledger. Verified `./scripts/verify.sh`, `:app:testDebugUnitTest` 443/45, `:app:lintRelease :app:assembleRelease :app:bundleRelease`, and `npm test` in `firestore-tests` 25/25; rules/indexes redeployed to `fleetpulse-b9735` (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`) and verified byte-identical; targeted POCO F5 configured-debug manual pass completed with test data cleaned up. No Compose/instrumented UI tests; full acceptance pass remains pending.
 - **Hybrid phone-first/emulator-fallback device workflow guide (2026-12-27, `AGENT-20261227-HYBRID-01`):** codified the desktop/laptop hybrid policy (authorized physical phone when available; emulator fallback otherwise) in DEVELOPMENT ("Hybrid device workflow: phone when available, emulator otherwise"), VERIFICATION (device testing intro, signature-mismatch preconditions, smoke automation paragraph), AGENTS (desktop target rule), and the `android-test.mjs` signature-mismatch hint (check secondary Android users/profiles before concluding the phone app is uninstalled). No app source, schema, or device-tool behavior changed.

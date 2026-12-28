@@ -17,8 +17,10 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 
 - **Implemented in FleetPulse 5.7.0; unchanged in the 5.7.1 patch rebuild;
   included in FleetPulse 5.7.2 (2026-12-26), FleetPulse 5.8.0 (2026-12-27),
-  and FleetPulse 5.9.0 (2026-12-28, optional vehicle calibration metadata
-  propagation only, no sharing schema/rule-model changes):** Room schema **v12**
+  FleetPulse 5.9.0 (2026-12-28, optional vehicle calibration metadata
+  propagation only, no sharing schema/rule-model changes), and FleetPulse
+  5.10.0 release prep (2026-12-28, payback redesign only, no sharing schema/
+  rule-model changes):** Room schema **v12**
   (v11 makes shared membership rows per account; v12 adds additive vehicle
   full-charge/calibration metadata), backup format **v8**
   (optional `sharedVehicleId` metadata), sharing
@@ -45,6 +47,14 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **v5.10.0 release prep verification (2026-12-28):**
+  `./scripts/verify.sh` green with **448 JVM tests in 45 files** (payback
+  redesign only; `SharingTest` 28 unchanged). Room schema stays **v12**,
+  backup format stays **v8**, Firestore rules/indexes are unchanged from
+  v5.9.0. A phone-hosted debug `install -r` over the release-signed 5.9.0
+  package failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; no uninstall or
+  data clearing was performed, so payback UI flows remain device/manual
+  pending. See [VERIFICATION.md](VERIFICATION.md).
 - **v5.9.0 verification (2026-12-28):**
   `./scripts/verify.sh` green with **443 JVM tests in 45 files**
   (`SharingTest` 28 still, now including owner-confirmed calibration metadata
@@ -413,7 +423,7 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v12** in FleetPulse 5.9.0 (exported as
+Room schema is **v12** in FleetPulse 5.10.0 and 5.9.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/12.json`); schema v12
 adds nullable/defaulted vehicle full-charge-observation/calibration metadata
 columns without touching existing tables or rows, and `MIGRATION_11_12` is
@@ -534,7 +544,7 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.9.0, 2026-12-28): **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.10.0 release prep, 2026-12-28): **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
 | Firestore rules emulator (`firestore-tests`) | **25/25 pass** (re-run 2026-12-28 with optional metadata allowlist/validation cases; 2026-12-26: 25/25; 24/24 on 2026-12-24). Rules/indexes redeployed 2026-12-28 and verified byte-identical |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **7/7 pass** including v10→v11 and v11→v12 (2026-12-28) |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules and indexes redeployed and verified byte-identical to local `firestore.rules` on 2026-12-28 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`); prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) and 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |
@@ -566,7 +576,7 @@ cd firestore-tests
    ledger/VERIFICATION. — Rules/index deployment and emulator suite done; denial
    scenarios were also exercised through real invitation/role/removal UI flows.
 6. Only then release/tag a version including Release 3. — **Done** for v5.7.0
-   and all subsequent releases (v5.7.1, v5.7.2, v5.8.0, v5.9.0); no push/tag
+   and all subsequent releases (v5.7.1, v5.7.2, v5.8.0, v5.9.0, and v5.10.0 release prep); no push/tag
    without explicit user authorization.
 
 ## 13. Known limitations

@@ -55,9 +55,22 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261228-REL-510 — Publish FleetPulse 5.10.0 actual-use payback minor release
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-28, release v5.10.0; user explicitly authorized push, merge, and release with tag)
+- **Status:** In progress — BEP branch fast-forward merged into `main` at `23d0d3f`; version bumped to 5.10.0 / versionCode 23; release-prep docs updated; running verification before release commit/tag/publication
+- **Started:** 2026-12-28 (UTC)
+- **Branch:** `main` (baseline `ed545f1` v5.9.0; merged `agent/20261227-bep-02` commits `0824455`/`4cb4e30`/`4b42636`/`23d0d3f`)
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`, `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`, `docs/USER_GUIDE.md`, `docs/CALCULATION_LOGIC.md`, `docs/DATABASE_SCHEMA.md`, `docs/DEVELOPMENT.md`, `docs/CODEBASE_INDEX.md`, `docs/ARCHITECTURE.md`, `docs/CLOUD_SYNC.md`, `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`, `docs/development/RELEASE_HISTORY.md`, `docs/development/DOCUMENTATION_MAP.md`, `docs/development/DECISION_LOG.md`, `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** integrate the rebased BEP actual-use payback feature, bump to 5.10.0 / versionCode 23, run release verification, commit release prep, push `main`, publish annotated tag `v5.10.0`, verify workflow runs and GitHub Release assets/checksums/signature/Firebase resources, and record honest post-release/device evidence.
+- **Depends on:** `AGENT-20261227-BEP-02`, `AGENT-20261228-REL-590` (v5.9.0 baseline)
+- **Latest commit:** `23d0d3f` (fast-forward merged into `main`); release-prep commit pending verification
+- **Tests/verification:** Pre-release rebased branch: 448 JVM tests / 45 files, `./scripts/verify.sh` green, lint 0 errors / 29 warnings; debug `install -r` on POCO F5 blocked by expected `INSTALL_FAILED_UPDATE_INCOMPATIBLE` against release-signed 5.9.0 (no uninstall/data clearing). Version-bumped `main` release-prep tree on 2026-12-28: `./scripts/verify.sh` → BUILD SUCCESSFUL in 4m 57s; **448 tests / 45 files**, 0 failures/errors/skipped; debug lint 0 errors / 29 warnings; debug APK 26,789,331 bytes. Publication/tag workflow verification pending.
+- **Docs updated:** release scope/version docs, README, CHANGELOG 5.10.0, VERIFICATION/FEATURE_REGISTRY/USER_GUIDE/CALCULATION_LOGIC/DATABASE_SCHEMA/DEVELOPMENT/CODEBASE_INDEX/ARCHITECTURE/CLOUD_SYNC/SHARING/FIREBASE_SETUP, DECISION_LOG D-019 status, DOCUMENTATION_MAP, this ledger; RELEASE_HISTORY/post-release evidence pending tag workflow.
+- **Outstanding risks / notes:** Preserve published tags/assets `v5.8.0` and `v5.9.0` and never move/delete/force-push tags or `main`. Release workflow requires existing `FIREBASE_GOOGLE_SERVICES_JSON` and signing secrets. Room schema remains v12, backup v8, Firestore rules unchanged; legacy `bepHorizonMonths` preserved but ignored. Do not uninstall app or clear data on POCO F5; release-signed artifact could be tested with `install -r` only if signature matches existing install. Return focus to OpenCode Mobile after any phone interaction.
+
 ### AGENT-20261227-BEP-02 — Milestone 2: simplify break-even planning
 - **Agent/session:** OpenCode session (2026-12-27, Milestone 2 BEP redesign; rebased onto v5.9.0 on 2026-12-28)
-- **Status:** Awaiting review — rebased onto `main` `ed545f1` (v5.9.0) on local branch `agent/20261227-bep-02`; tests/verify green; merge/push/tag/release await explicit user authorization
+- **Status:** Completed — rebased onto `main` `ed545f1` (v5.9.0), fast-forward merged into `main` at `23d0d3f`; tests/verify green; publication tracked under `AGENT-20261228-REL-510`
 - **Started:** 2026-12-27 (UTC)
 - **Branch:** `agent/20261227-bep-02` (rebased onto `ed545f1` / v5.9.0; original commits `f09ea79`/`fd55902` were based on v5.8.0 `f1ce778`)
 - **Files in scope:** `app/src/main/java/com/fleetpulse/app/domain/CalcEngine.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardScreen.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/DashboardInsights.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/VehicleSetupWizard.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/VehiclesScreen.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/AiVehicleSetupScreen.kt`, `app/src/main/java/com/fleetpulse/app/domain/VehicleConfigImport.kt`, `app/src/test/java/com/fleetpulse/app/domain/BreakEvenTest.kt`, `app/src/test/java/com/fleetpulse/app/domain/Chunk2InsightsTest.kt`, `app/src/test/java/com/fleetpulse/app/domain/RideOnlyExclusionTest.kt`, relevant docs and this ledger
