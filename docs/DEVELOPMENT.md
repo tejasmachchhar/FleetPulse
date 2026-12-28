@@ -178,7 +178,7 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 │       │       ├── notifications/       ReminderWorker, channel setup, Done action
 │       │       ├── support/             SupportConfig links, diagnostics, redaction, intents
 │       │       └── ui/                  MainViewModel, sharing dialogs/models, components, theme, screens (incl. AccountScreen, SharingDialogs)
-│       ├── test/                        45 JVM test files (443 tests in v5.9.0; 425 at v5.8.0; 417 at v5.7.2 release; 408 at v5.7.1 release)
+│       ├── test/                        45 JVM test files (448 on local BEP branch rebased onto v5.9.0; 443 in v5.9.0; 425 at v5.8.0; 417 at v5.7.2 release; 408 at v5.7.1 release)
 │       └── androidTest/                 MigrationTest (7 instrumented Room tests compiled; 6 previously run on emulator)
 ├── docs/                                Architecture, formulas, schema, verification, cloud-sync guides
 ├── firebase.json, firestore.rules, firestore.indexes.json   Firestore rules/indexes for Release 2–3 sync + sharing
@@ -239,7 +239,7 @@ The JVM suite is the main safety net:
 ./gradlew :app:testDebugUnitTest
 ```
 
-v5.9.0 has **443 tests in 45 files** (verified 2026-12-28; adds `AdaptiveCalibrationTest`, one `BackupV8SyncTest`, one `SyncEntityMapperTest`). The v5.8.0 minor release has **425 tests in 44 files** (verified 2026-12-27); the v5.7.2 release has **417 tests in 43 files** (verified 2026-12-26 for the sync/archive/restore fixes); published v5.7.1 had **408 tests in 43 files** (verified 2026-12-24 for the Release 3/v5.7.0 work, re-run for v5.7.1 release prep 2026-12-25); the Release 2 baseline had 384 in 42 files, the Release 1 baseline 346 in 36, v5.6.0 had 254 in 26 files, 5.5.0 had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
+v5.9.0 has **443 tests in 45 files** (verified 2026-12-28; adds `AdaptiveCalibrationTest`, one `BackupV8SyncTest`, one `SyncEntityMapperTest`). The unreleased local BEP branch rebased onto v5.9.0 has **448 tests in 45 files** (verified 2026-12-28; `BreakEvenTest` 14). The v5.8.0 minor release has **425 tests in 44 files** (verified 2026-12-27); the v5.7.2 release has **417 tests in 43 files** (verified 2026-12-26 for the sync/archive/restore fixes); published v5.7.1 had **408 tests in 43 files** (verified 2026-12-24 for the Release 3/v5.7.0 work, re-run for v5.7.1 release prep 2026-12-25); the Release 2 baseline had 384 in 42 files, the Release 1 baseline 346 in 36, v5.6.0 had 254 in 26 files, 5.5.0 had 200, and v5.4.0 had 141. The full per-suite inventory and verification levels are maintained in [VERIFICATION.md](VERIFICATION.md#jvm-unit-test-inventory); file paths are indexed in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 
 Test areas:
 
