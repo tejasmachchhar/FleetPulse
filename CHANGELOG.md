@@ -8,6 +8,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+## [5.11.0] - 2026-12-29
+
 ### Added
 
 - **Scrollable, inset-safe dialogs.** Long and multi-action dialogs now share a
@@ -60,14 +62,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- `./scripts/verify.sh` green on the uncommitted Milestone 3 + Milestone 4
-  working tree (2026-12-29): **498 JVM tests across 50 files**, 0
-  failures/errors/skipped (including new `UpdateManifestParserTest` 12,
-  `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, and
-  expanded `UpdateMetadataParserTest` 14), lint 0 errors / 29 warnings, debug
-  APK built (28,194,748 bytes). No Room schema (remains v12), backup format
-  (remains v8), Firestore rules/indexes, calculation formulas or sync semantics
-  changed.
+- `./scripts/verify.sh` green on the version-bumped v5.11.0 tree (2026-12-29):
+  **498 JVM tests across 50 files**, 0 failures/errors/skipped (including new
+  `UpdateManifestParserTest` 12, `AppUpdateManifestRepositoryTest` 8,
+  `UpdateApkDownloaderTest` 19, and expanded `UpdateMetadataParserTest` 14),
+  lint 0 errors / 29 warnings, debug APK 26,871,987 bytes (`BUILD SUCCESSFUL in
+  4m`). No Room schema (remains v12),
+  backup format (remains v8), Firestore rules/indexes, calculation formulas or
+  sync semantics changed.
 - Release-manifest generation was simulated in a temporary directory from
   `scripts/release-notes.sh` and the workflow's manifest Python snippet: valid
   schema-1 JSON with changelog-derived release notes.
@@ -78,10 +80,11 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   check, and showed the periodic WorkManager check scheduled. Focus was returned
   to OpenCode Mobile; screenshots are in `.opencode/screenshots/m4-*.png`.
 - Real end-to-end download and Android installer hand-off of a newer signed
-  release remain unverified: the published `v5.10.0` release predates the
-  manifest and no newer release tag has been published. Milestone 3
-  dialog/theme/tooltip/chip flows were not separately device-verified. No app
-  data was cleared or app uninstalled.
+  release remain unverified: `v5.11.0` is the first release publishing a
+  manifest, so exercising an in-app update needs a later manifest-backed
+  release. The prior published `v5.10.0` release predates the manifest and keeps
+  release-page-only behavior. Milestone 3 dialog/theme/tooltip/chip flows were
+  not separately device-verified. No app data was cleared or app uninstalled.
 
 ## [5.10.0] - 2026-12-28
 
@@ -1082,7 +1085,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.10.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.11.0...HEAD
+[5.11.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.11.0
 [5.10.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.10.0
 [5.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.5.0
 [5.4.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.4.0

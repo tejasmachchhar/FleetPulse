@@ -1,11 +1,10 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-29 against uncommitted Milestone 3 UI/usability and Milestone 4
-in-app update changes on v5.10.0
-(actual-use payback redesign plus `v5.9.0` ageing-aware full-charge
-observation/adaptive calibration, `v5.8.0` usage-import
-selection/provenance, canonical vehicle display references, and
+2026-12-29 against FleetPulse v5.11.0 (UI/usability polish and manifest-driven
+app updates on top of v5.10.0's actual-use payback redesign, `v5.9.0`
+ageing-aware full-charge observation/adaptive calibration, `v5.8.0`
+usage-import selection/provenance, canonical vehicle display references, and
 shared-calibration coverage: Release 3 multi-user vehicle sharing,
 Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
 and Chunks 3–5). If code moves, update this file (see
@@ -246,7 +245,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **498** | 50 files on uncommitted Milestone 3 + 4 (2026-12-29; 456 / 47 Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **498** | 50 files in v5.11.0 (2026-12-29; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
@@ -259,7 +258,7 @@ the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the c
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.10.0 / versionCode 23, minSdk 26,
+`app/build.gradle.kts` (versionName 5.11.0 / versionCode 24, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

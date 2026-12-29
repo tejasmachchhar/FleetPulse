@@ -386,7 +386,7 @@ newer cloud revision.
 ## 7. Backup, restore, and recovery
 
 - Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
-  v5.10.0 release and v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
+  v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
   adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
@@ -640,13 +640,15 @@ Design keeps Firestore reads/writes incremental and bounded:
   [SHARING.md](SHARING.md) §10.
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **448 JVM tests
-  / 45 files** and lint 0 errors in v5.10.0 release (2026-12-28; payback
-  redesign only, no schema/backup/rules changes; v5.9.0 had 443 tests / 45
-  files with debug + release lint/build/bundle green, rules emulator 25/25,
-  rules/indexes redeployed byte-identical, and `MigrationTest` 7/7 on
-  `emulator-5554` including v11→v12). v5.8.0 release 2026-12-27: 425 JVM tests
-  / 44 files; v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
+  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **498 JVM tests
+  / 50 files** and lint 0 errors in v5.11.0 (2026-12-29; UI/usability and
+  app-update changes only, no schema/backup/rules/firestore changes). v5.10.0
+  release had **448 JVM tests / 45 files** (2026-12-28; payback redesign only,
+  no schema/backup/rules changes); v5.9.0 had 443 tests / 45 files with debug +
+  release lint/build/bundle green, rules emulator 25/25, rules/indexes
+  redeployed byte-identical, and `MigrationTest` 7/7 on `emulator-5554`
+  including v11→v12. v5.8.0 release 2026-12-27: 425 JVM tests / 44 files;
+  v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
 - Instrumented: `MigrationTest` (7 tests; **7/7 passed** on `emulator-5554` on
   2026-12-28 for v7→v11 and v11→v12)
   requires a connected device/emulator and is not part of `scripts/verify.sh` or CI.

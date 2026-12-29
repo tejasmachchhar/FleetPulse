@@ -63,7 +63,7 @@ A debug build is published as a prerelease and is never described as a signed pr
 
 #### In-app update manifest (`update-manifest.json`)
 
-Since the uncommitted Milestone 4 workflow change (2026-12-29), every release includes a schema-v1 update manifest as a GitHub Release asset:
+Since v5.11.0 (2026-12-29), every release includes a schema-v1 update manifest as a GitHub Release asset:
 
 ```json
 {

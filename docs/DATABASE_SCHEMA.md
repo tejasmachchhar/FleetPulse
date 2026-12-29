@@ -549,10 +549,10 @@ Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 5.10.0"
+"app": "FleetPulse Android 5.11.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.10.0 build (v5.10.0 keeps the same backup format and schema as v5.9.0 — v8 backup / Room v12, including the optional vehicle metadata fields — and no schema/backup migration was added for the payback redesign); backups remain traceable to the version that wrote them.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.11.0 build (v5.11.0 keeps the same backup format and schema as v5.10.0/v5.9.0 — v8 backup / Room v12, including the optional vehicle metadata fields — and no schema/backup migration was added for UI polish or app updates); backups remain traceable to the version that wrote them.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 
