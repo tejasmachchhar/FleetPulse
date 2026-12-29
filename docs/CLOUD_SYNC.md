@@ -386,8 +386,10 @@ newer cloud revision.
 ## 7. Backup, restore, and recovery
 
 - Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
-  v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle full-charge/calibration metadata),
-  adding optional
+  v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle
+  full-charge/calibration metadata; unreleased Milestone 5 adds optional
+  `settings.reservePercent` with safe default 15% when absent, non-numeric or
+  out of 0–50), adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
   payload hash, and (Release 3) optional `sharedVehicleId`. Tombstones are not
@@ -556,7 +558,7 @@ Release 3 and same-device multi-account safety:
   rows are adopted read-only on sync and reconciled against real membership
   (see Section 7).
 
-## 9. Schema migration (Room v8 → v12)
+## 9. Schema migration (Room v8 → v13)
 
 `MIGRATION_8_9` is additive:
 
@@ -582,8 +584,15 @@ tables, validated against exported `10.json`) and `MIGRATION_10_11` (per-account
 `shared_vehicles` composite primary key `(vehicleSyncId, memberUid)`, validated
 against exported `11.json`); v5.9.0 adds `MIGRATION_11_12` (additive
 vehicle full-charge/calibration metadata columns, validated against exported
-`12.json`); all 7 instrumented tests passed on `emulator-5554` on 2026-12-28.
-See
+`12.json`); unreleased Milestone 5 adds `MIGRATION_12_13` (additive
+`app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`, validated against
+exported `13.json`). The first 7 instrumented tests passed on `emulator-5554`
+on 2026-12-28; the v12→v13 test is compiled but was not run on a connected
+device here. The sync settings payload (schema version 1) carries optional
+`reservePercent` inside its existing settings JSON, encoded/decoded by
+`SyncEntityMapper` with 15% fallback for legacy or invalid values; Firestore
+rules allowlist `settings.reservePercent` and require null or numeric 0–50 (not
+deployed). See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage

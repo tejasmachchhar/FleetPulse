@@ -8,6 +8,40 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Added
+
+- **Configurable range reserve (Milestone 5).** Settings now has a reserve
+  percentage (default **15%**, validated **0–50%**) and each vehicle shows its
+  estimated **total remaining range**, **reserved range**, **usable range** and
+  **recommended charge/refuel odometer** from one shared calculation
+  (`RangeRecommendation`). Estimates distinguish full-battery/full-tank range
+  from remaining range at the current charge level, label rated-efficiency or
+  estimated-voltage fallbacks, apply reliable measured battery health once, and
+  never invent a recommendation when data is missing.
+- **Consistent reserve-aware forecasts and trip planning.** Next charge/refuel
+  forecasts use the reserve-adjusted usable range directly (never subtracting
+  reserve twice); the Trip estimate screen shows full-battery range, the shared
+  range card, reserve-adjusted charge-needed status and reserve assumptions.
+- **Room schema v13 (`MIGRATION_12_13`).** Adds `app_settings.reservePercent
+  REAL NOT NULL DEFAULT 15.0` additively with a new committed schema file
+  (`13.json`) and an instrumented migration test; existing settings and history
+  are preserved. Backup format v8 and sync payload schema version 1 carry the
+  optional field with a safe default of 15%, and `firestore.rules` validates
+  `reservePercent` as null or numeric 0–50.
+
+### Verification
+
+- Verified locally on this unreleased tree (2026-12-29): `./scripts/verify.sh`
+  succeeded (`BUILD SUCCESSFUL in 5m 26s`) with **510 JVM tests across 51
+  files** (0 failures/errors/skipped), debug lint **0 errors / 29 warnings**,
+  and debug APK built (27,007,912 bytes; version remains 5.11.0 / versionCode
+  24). `RangeRecommendationTest` (11), expanded `BackupManagerTest` (21), and
+  `SyncEntityMapperTest` (6) pass.
+- Not run in this pass: connected `MigrationTest` v12→v13 (compiled as 8 total
+  tests), updated Firestore rules emulator tests, and device/Compose UI flows.
+  Firestore rules were not deployed. No app version bump, release tag, published
+  artifact, push, or historical release was modified.
+
 ## [5.11.0] - 2026-12-29
 
 ### Added

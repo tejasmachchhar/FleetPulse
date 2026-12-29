@@ -58,6 +58,10 @@ service cloud.firestore {
       return value == null || (value >= 0 && value <= 100);
     }
 
+    function reservePercentOrNull(value) {
+      return value == null || (isNum(value) && value >= 0 && value <= 50);
+    }
+
     function stringOrNull(value) {
       return value == null || value is string;
     }
@@ -268,7 +272,7 @@ service cloud.firestore {
           'chargerEfficiency', 'maxPlausibleDistance', 'excludeImplausible',
           'warnDays', 'warnKm', 'chartStartMonth', 'evPlausibleMin',
           'evPlausibleMax', 'petrolPlausibleMin', 'petrolPlausibleMax',
-          'lowEfficiencyWarningPct', 'maintenanceCategories'
+          'lowEfficiencyWarningPct', 'reservePercent', 'maintenanceCategories'
         ]) &&
         p.keys().hasAll([
           'chargerEfficiency', 'maxPlausibleDistance', 'excludeImplausible',
@@ -285,6 +289,7 @@ service cloud.firestore {
         percentOrNull(p.get('petrolPlausibleMin', null)) &&
         percentOrNull(p.get('petrolPlausibleMax', null)) &&
         percentOrNull(p.get('lowEfficiencyWarningPct', null)) &&
+        reservePercentOrNull(p.get('reservePercent', null)) &&
         p.maintenanceCategories is string && p.maintenanceCategories.size() <= 4000;
     }
 

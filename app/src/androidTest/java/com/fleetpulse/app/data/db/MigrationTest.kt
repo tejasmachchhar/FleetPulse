@@ -19,6 +19,8 @@ import org.junit.runner.RunWith
  * v8→v9: adds `sync_records` only, backfills a stable UUID for every non-sample
  * user row plus the fixed `settings` document, excludes sample rows, and keeps
  * all existing entity rows untouched.
+ * v12→v13: adds `reservePercent` to `app_settings` with default 15.0 and keeps
+ * every existing setting untouched.
  */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
@@ -411,6 +413,47 @@ class MigrationTest {
                 assertEquals(66.4, cursor.getDouble(0), 1e-9)
                 assertEquals("Full charge", cursor.getString(1))
                 assertEquals(555L, cursor.getLong(2))
+            }
+        }
+    }
+
+    @Test
+    fun migrate12To13_addsReservePercentWithDefaultAndKeepsSettings() {
+        helper.createDatabase(TEST_DB, 12).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO app_settings (
+                    id, chargerEfficiency, maxPlausibleDistance, excludeImplausible,
+                    warnDays, warnKm, chartStartMonth, evPlausibleMin, evPlausibleMax,
+                    petrolPlausibleMin, petrolPlausibleMax, lowEfficiencyWarningPct,
+                    maintenanceCategories
+                ) VALUES (
+                    1, 91.0, 300.0, 0, 21, 150, '2026-11', 12.0, 75.0,
+                    22.0, 85.0, 25.0, 'Oil Change
+Tyres'
+                )
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, 13, true, FleetDatabase.MIGRATION_12_13,
+        ).use { db ->
+            db.query(
+                "SELECT chargerEfficiency, maxPlausibleDistance, excludeImplausible, warnDays, " +
+                    "warnKm, chartStartMonth, lowEfficiencyWarningPct, maintenanceCategories, " +
+                    "reservePercent FROM app_settings WHERE id = 1",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(91.0, cursor.getDouble(0), 1e-9)
+                assertEquals(300.0, cursor.getDouble(1), 1e-9)
+                assertEquals(0, cursor.getInt(2))
+                assertEquals(21, cursor.getInt(3))
+                assertEquals(150, cursor.getInt(4))
+                assertEquals("2026-11", cursor.getString(5))
+                assertEquals(25.0, cursor.getDouble(6), 1e-9)
+                assertEquals("Oil Change\nTyres", cursor.getString(7))
+                assertEquals(15.0, cursor.getDouble(8), 1e-9)
             }
         }
     }

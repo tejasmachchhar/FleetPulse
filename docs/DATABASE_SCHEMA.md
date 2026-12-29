@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **12**
+- Current version: **13** (unreleased Milestone 5; published v5.11.0 shipped **12**)
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `12.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `13.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -242,6 +242,7 @@ Single-row table with `id = 1`.
 | `petrolPlausibleMax` | `REAL` | no | `90.0` | Upper petrol efficiency bound, km/L |
 | `lowEfficiencyWarningPct` | `REAL` | no | `20.0` | Shortfall below rated mileage that raises the dashboard inspection hint |
 | `maintenanceCategories` | `TEXT` | no | newline list | Custom + default categories |
+| `reservePercent` | `REAL` | no | `15.0` | Range reserve percentage held back before charge/refuel recommendations; valid 0–50 (v13, unreleased Milestone 5) |
 
 The plausibility bounds compare the engine's full-to-full efficiency value: km/kWh for EV, km/L for petrol. The labels in the settings UI describe them as efficiency bands. They are not consumption-per-100-km values.
 
@@ -445,6 +446,13 @@ Ageing-aware full-charge observations and calibration metadata (all additive):
 - Existing vehicles keep null observations/reference and `calibrationRevision = 0`; usage history and calibration points are untouched, so old logs remain readable and are never recalculated.
 - `MigrationTest` adds a v11→v12 case (preserves existing curves and history, verifies defaults, validates exported `12.json`).
 
+### Version 12 → 13
+
+Configurable range reserve (unreleased Milestone 5, additive):
+
+- Adds `reservePercent REAL NOT NULL DEFAULT 15.0` to `app_settings` (`MIGRATION_12_13` guards with `columnExists` before `ALTER TABLE`). Existing settings, vehicles, history and sync metadata keep their values; every existing settings row defaults to 15%.
+- `MigrationTest` adds a v12→v13 case (`migrate12To13_addsReservePercentWithDefaultAndKeepsSettings`) that preserves existing settings and checks the default; it validates exported `13.json` and is compiled but was not run on a connected device here. The earlier 7 tests last passed on `emulator-5554` on 2026-12-28.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -461,12 +469,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_9_10,
         FleetDatabase.MIGRATION_10_11,
         FleetDatabase.MIGRATION_11_12,
+        FleetDatabase.MIGRATION_12_13,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 7 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, and v11→v12; all 7 passed on `emulator-5554` on 2026-12-28; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 8 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, and Milestone 5 v12→v13; the first 7 passed on `emulator-5554` on 2026-12-28, and the v12→v13 test is compiled but was not run on a connected device here; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.

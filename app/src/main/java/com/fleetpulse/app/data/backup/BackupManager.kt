@@ -377,6 +377,8 @@ object BackupManager {
             lowEfficiencyWarningPct = s?.optDouble("lowEfficiencyWarningPct", 20.0)
                 ?.takeIf { it in 1.0..95.0 } ?: 20.0,
             maintenanceCategories = categories.joinToString("\n"),
+            reservePercent = s?.optDouble("reservePercent", 15.0)
+                ?.takeIf { it in 0.0..50.0 } ?: 15.0,
         )
 
         fun validDate(value: String): Boolean = runCatching { LocalDate.parse(value) }.isSuccess
@@ -581,6 +583,7 @@ object BackupManager {
         put("excludeImplausible", s.excludeImplausible)
         put("warnDays", s.warnDays); put("warnKm", s.warnKm)
         put("lowEfficiencyWarningPct", s.lowEfficiencyWarningPct)
+        put("reservePercent", s.reservePercent)
         put("chartStartMonth", s.chartStartMonth)
         put("plausibleBounds", JSONObject().apply {
             put("Electricity", JSONObject().apply {

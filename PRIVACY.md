@@ -28,7 +28,7 @@ The app stores the information you enter:
 - maintenance dates, odometers, categories, descriptions, amounts, next-due dates/km, and remarks;
 - historical electricity and petrol tariffs;
 - calibration points and notes;
-- calculation/validation settings and maintenance categories;
+- calculation/validation settings, maintenance categories, and range reserve percentage (default 15%);
 - theme, onboarding completion, and notification preference;
 - if you use Release 3 sharing: shared-vehicle membership/roles, owner/member display names, invitations (random single-use token, role, optional email, timestamps, status), sharing status, and audit entries (actor UID, action, target ID, timestamps).
 

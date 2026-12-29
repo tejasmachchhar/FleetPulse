@@ -295,7 +295,16 @@ Home is ordered so the next action is always obvious:
 6. **Mileage & efficiency** — verified full-to-full results first; provisional
    values are labelled. Fuel vehicles also show the reserve-to-reserve
    alternative; EVs show the EV-vs-petrol payback line with its explainer.
-7. **Detailed analytics** — links to the Analysis tabs and the full usage log.
+7. **Range recommendation** — each vehicle card summarizes estimated remaining
+   range, the reserve held back and the reserve-adjusted usable range. The
+   detailed range card shows full-battery/full-tank range, current remaining
+   range, reserved range, recommended usable range, and the odometer at which
+   to charge or refuel. Estimates come from the same verified efficiency,
+   reliable measured battery health, dashboard/calibrated charge and recent
+   usage as the rest of the app; rated or voltage-estimated fallbacks are
+   labelled, and missing data shows an explanation instead of a fabricated
+   recommendation.
+8. **Detailed analytics** — links to the Analysis tabs and the full usage log.
 
 Home draws no empty charts. If the selected period has no records, the summary
 says so and offers **Show all time**.
@@ -309,7 +318,8 @@ says so and offers **Show all time**.
 - **Costs** — cost per km split into energy, battery wear and maintenance,
   monthly running cost, and the EV-vs-petrol comparison.
 - **Energy & battery** — battery health (SoH), battery-wear estimation, measured
-  vs estimated energy, and tariffs.
+  vs estimated energy, the shared range/reserve recommendation card, and
+  tariffs.
 
 The dashboard links open Analysis on the matching tab. The More screen opens it
 on **Mileage** by default.
@@ -405,14 +415,14 @@ Open **More → Trip estimate** before a ride.
 
 1. Pick the vehicle (a horizontally scrollable chip row appears when you have more than one; selected chips scroll into view and an arrow/cue shows when more vehicles are off to the side) and enter the trip distance.
 2. For an electric vehicle, optionally enter the current pack voltage. The field is prefilled from your latest reading, so change it to the voltage right now.
-3. Read the estimate: energy needed at the plug (and from the battery for an EV), estimated cost, the efficiency used and its basis, the charge before the trip, the energy left in the battery, and a status.
+3. Read the estimate: energy needed at the plug (and from the battery for an EV), estimated cost, the efficiency used and its basis, the charge before the trip, the energy left in the battery, the full-battery/full-tank range, the shared range/reserve card, and a status.
 
 The efficiency basis is chosen in this order:
 
 - **Electric:** the last verified full-to-full stretch, then the all-time charge average, then the rated range.
 - **Petrol:** the last verified full-to-full refill, then the all-time average.
 
-The status is **Enough charge for this trip**, **Charge needed before this trip**, or **Charge left not estimated** when no voltage or calibration curve exists. Energy and cost come from the same verified data and date-effective tariff as the rest of the app.
+The status compares the trip's pack energy with the **reserve-adjusted usable energy**: **Enough charge for this trip**, **Charge needed before this trip**, or **Charge left not estimated** when no voltage or calibration curve exists. The trip source table shows the reserve percentage and the energy held back. Energy and cost come from the same verified data and date-effective tariff as the rest of the app; a reliable measured battery health estimate adjusts EV capacity once and is named in the assumptions.
 
 If a required input is missing, the screen names it instead of showing a zero: a distance, a battery capacity, a rated range or verified charge (EV), or a verified full-to-full refill (petrol). Add the missing record and return.
 
@@ -509,6 +519,7 @@ Settings contains:
 - **Behaviour** — charger efficiency, max plausible km between readings, exclude implausible efficiency.
 - **Plausible efficiency band** — EV min/max in km/kWh; petrol min/max in km/L.
 - **Low-mileage maintenance hint** — how far below rated mileage (default 20%) raises the dashboard inspection card. It needs three verified stretches and never claims a service is required.
+- **Range reserve** — percentage of estimated remaining range held back before a charge/refuel recommendation (default **15%**, valid **0–50%**). Reserved and usable range and the recommended odometer update everywhere from this single setting; the reserve is subtracted once and never applied twice.
 - **Reminders** — warning days and warning km.
 - **Chart start month** — the first month shown in charts.
 - **Maintenance categories** — one category per line.
@@ -525,7 +536,7 @@ Open **More → Data Management**.
 
 Backups contain your vehicles, usage, maintenance, tariffs, calibration, reserves, settings, and optional sync metadata. Export while signed in excludes rows hidden as belonging to another account. Treat backup files as personal data.
 
-Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. FleetPulse 5.9.0 writes format v8 (unchanged from 5.8.0/5.7.2/5.7.1/5.7.0, including optional sync metadata with optional `sharedVehicleId`); v5.6.0 wrote v6. The backup contains vehicles, usage, maintenance (including `parts`), maintenance schedules, prices, calibration, reserve readings, and settings. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings, maintenance schedules/completion parts, and the low-efficiency threshold are included. Optional vehicle ageing/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) is exported with backups and defaults safely to null/0 when restoring older files. Older backups (v1–v7) and legacy v4 web-state files still import; absent newer fields use safe defaults (empty reserve/schedule lists, null parts/timestamps, 20% threshold) while existing values are preserved. Backup restore is blocked while an active, revoked, or restored-unverified shared vehicle exists on the device (sync to verify restored access, stop sharing, or export instead).
+Choose a destination through Android's file picker. The suggested name is `fleetpulse-backup-yyyy-MM-dd-HH-mm.json`, stamped to the minute so repeated exports never overwrite each other. FleetPulse 5.9.0 writes format v8 (unchanged from 5.8.0/5.7.2/5.7.1/5.7.0, including optional sync metadata with optional `sharedVehicleId`); v5.6.0 wrote v6. The backup contains vehicles, usage, maintenance (including `parts`), maintenance schedules, prices, calibration, reserve readings, and settings. `includeInMileage`, the optional `socBefore` / `socAfter` readings, calibration timestamps, reserve odometer readings, maintenance schedules/completion parts, the low-efficiency threshold, and the range reserve percentage (`reservePercent`, defaulting to 15% when an older backup omits it or stores an out-of-range value) are included. Optional vehicle ageing/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) is exported with backups and defaults safely to null/0 when restoring older files. Older backups (v1–v7) and legacy v4 web-state files still import; absent newer fields use safe defaults (empty reserve/schedule lists, null parts/timestamps, 20% threshold) while existing values are preserved. Backup restore is blocked while an active, revoked, or restored-unverified shared vehicle exists on the device (sync to verify restored access, stop sharing, or export instead).
 
 Back up regularly. A local database can be lost if the phone is lost, reset, or the app is uninstalled.
 

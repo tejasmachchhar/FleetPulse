@@ -25,6 +25,10 @@ data class TripEstimateInputs(
     val date: String,
     /** Wall-to-pack efficiency, as used for cost elsewhere in the app. */
     val chargerEfficiencyPercent: Double = 89.0,
+    /** Range reserve percentage; defaults to the app-wide 15%. */
+    val reservePercent: Double = RangeRecommendation.DEFAULT_RESERVE_PERCENT,
+    /** Reliable measured battery health, when CalcEngine has one. */
+    val batteryHealth: BatteryHealth.Estimate? = null,
 )
 
 sealed interface TripEstimateResult {
@@ -45,6 +49,11 @@ sealed interface TripEstimateResult {
         val remainingEnergy: Double?,
         val status: TripStatus,
         val assumptions: List<String>,
+        /** Estimated range at 100% charge / a full tank, when known. */
+        val fullRangeKm: Double? = null,
+        val reservePercent: Double = RangeRecommendation.DEFAULT_RESERVE_PERCENT,
+        /** Shared remaining/reserve/usable range model (electric only when SoC is known). */
+        val range: RangeRecommendation.Result? = null,
     ) : TripEstimateResult
 
     /** Nothing is shown as zero: the named inputs are required first. */
@@ -107,6 +116,13 @@ object TripEstimator {
         }
         if (missing.isNotEmpty()) return TripEstimateResult.Insufficient(missing)
 
+        val reservePercent = RangeRecommendation.sanitizeReservePercent(input.reservePercent)
+        val healthCapacity = input.batteryHealth
+            ?.takeIf { it.hasEstimate && it.confidence != BatteryHealth.Confidence.INSUFFICIENT }
+            ?.capacityKwh
+            ?.takeIf { it > 0.0 }
+        val effectiveCapacity = healthCapacity ?: capacity
+        val fullRange = effectiveCapacity?.let { it * efficiency / chargerEfficiency }
         val wallEnergy = input.distanceKm / efficiency
         val packEnergy = wallEnergy * chargerEfficiency
         val price = CalcEngine.getEffectivePrice(vehicle.energySource, input.date, input.priceHistory)
@@ -114,10 +130,12 @@ object TripEstimator {
 
         val assumptions = mutableListOf<String>()
         var soc: Double? = null
+        var outOfRange = false
         val voltage = input.currentVoltage?.takeIf { it > 0.0 }
         if (voltage != null) {
             val interpolated = CalcEngine.interpolateVoltage(vehicle.id, voltage, input.calibration)
             soc = interpolated.percent
+            outOfRange = interpolated.outOfRange
             if (soc == null) {
                 assumptions += "Add calibration points to estimate the charge left."
             } else if (interpolated.outOfRange) {
@@ -126,11 +144,42 @@ object TripEstimator {
         } else {
             assumptions += "Enter the current pack voltage to see the charge left."
         }
-        val remaining = if (soc != null && capacity != null) capacity * soc / 100.0 else null
+        val remaining = if (soc != null && effectiveCapacity != null) effectiveCapacity * soc / 100.0 else null
+        val usableEnergy = remaining?.let { it * (1.0 - RangeRecommendation.reserveFraction(reservePercent)) }
         val status = when {
-            soc == null || remaining == null -> TripStatus.UNKNOWN
-            packEnergy <= remaining -> TripStatus.ENOUGH_CHARGE
+            soc == null || remaining == null || usableEnergy == null -> TripStatus.UNKNOWN
+            packEnergy <= usableEnergy -> TripStatus.ENOUGH_CHARGE
             else -> TripStatus.CHARGE_NEEDED
+        }
+        val remainingRange = if (soc != null && fullRange != null) fullRange * soc / 100.0 else null
+        val rangeResult: RangeRecommendation.Result = if (
+            soc != null && fullRange != null && remainingRange != null && !outOfRange
+        ) {
+            RangeRecommendation.compute(
+                kind = NextEventPrediction.Kind.CHARGE,
+                fullRangeKm = fullRange,
+                remainingRangeKm = remainingRange,
+                reservePercent = reservePercent,
+                currentOdometerKm = input.allTimeStats?.currentOdometer,
+                usedRatedEfficiency = basis.startsWith("rated"),
+                estimatedLevel = false,
+                basis = "Trip planning: full battery range ${fmt1(fullRange)} km from ${fmt1(effectiveCapacity ?: 0.0)} kWh " +
+                    "usable × ${fmt2(efficiency)} km/kWh ($basis). At ${fmt1(soc)}% charge, remaining range is an estimate, " +
+                    "not a guarantee.",
+            )
+        } else {
+            RangeRecommendation.Result.Unavailable(
+                kind = NextEventPrediction.Kind.CHARGE,
+                reservePercent = reservePercent,
+                reason = "Enter a valid pack voltage and calibration curve to estimate remaining range.",
+            )
+        }
+        if (remaining != null) {
+            val reservedEnergy = remaining * RangeRecommendation.reserveFraction(reservePercent)
+            val usableForTrip = remaining - reservedEnergy
+            assumptions +=
+                "A ${fmt0(reservePercent)}% reserve (${fmt1(reservedEnergy)} kWh) is held back; the trip is compared " +
+                    "with ${fmt1(usableForTrip)} kWh usable energy, not the full remaining charge."
         }
         if (cost == null) {
             assumptions += "No electricity tariff is effective on ${input.date}; cost is not estimated."
@@ -151,6 +200,9 @@ object TripEstimator {
             remainingEnergy = remaining,
             status = status,
             assumptions = assumptions,
+            fullRangeKm = fullRange,
+            reservePercent = reservePercent,
+            range = rangeResult,
         )
     }
 
@@ -170,6 +222,8 @@ object TripEstimator {
         val basis = if (latest != null) "verified last refill" else "all-time average refill"
         val litres = input.distanceKm / efficiency
         val price = CalcEngine.getEffectivePrice(vehicle.energySource, input.date, input.priceHistory)
+        val reservePercent = RangeRecommendation.sanitizeReservePercent(input.reservePercent)
+        val fullRange = VehicleSpecs.tankLiters(vehicle)?.takeIf { it > 0.0 }?.times(efficiency)
         val assumptions = mutableListOf(
             "Energy is based on the $basis. Petrol level is not tracked, so refuel before the trip " +
                 "if the tank is low.",
@@ -190,6 +244,18 @@ object TripEstimator {
             remainingEnergy = null,
             status = TripStatus.UNKNOWN,
             assumptions = assumptions,
+            fullRangeKm = fullRange,
+            reservePercent = reservePercent,
+            range = RangeRecommendation.Result.Unavailable(
+                kind = NextEventPrediction.Kind.REFUEL,
+                reservePercent = reservePercent,
+                reason = "Petrol level is not tracked, so remaining range and a refuel odometer cannot be estimated from a trip distance.",
+            ),
         )
     }
+
+    private fun fmt0(v: Double): String = "%.0f".format(java.util.Locale.US, v)
+    private fun fmt1(v: Double): String = "%.1f".format(java.util.Locale.US, v)
+    private fun fmt2(v: Double): String = "%.2f".format(java.util.Locale.US, v)
+
 }

@@ -321,6 +321,12 @@ data class SettingsEntity(
     val lowEfficiencyWarningPct: Double = 20.0,
     /** Newline separated custom + default maintenance categories. */
     val maintenanceCategories: String = DEFAULT_CATEGORY_TEXT,
+    /**
+     * Percentage of estimated remaining range held back as reserve before a
+     * charge/refuel recommendation (v13). Defaults to 15%; valid 0–50%.
+     */
+    @ColumnInfo(defaultValue = "15.0")
+    val reservePercent: Double = 15.0,
 )
 
 val DEFAULT_CATEGORY_TEXT = listOf(

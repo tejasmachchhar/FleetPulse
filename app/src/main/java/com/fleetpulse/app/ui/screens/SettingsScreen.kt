@@ -98,6 +98,8 @@ fun SettingsScreen(
     var petrolMin by remember(settings) { mutableStateOf(NumberText.plain(settings.petrolPlausibleMin)) }
     var petrolMax by remember(settings) { mutableStateOf(NumberText.plain(settings.petrolPlausibleMax)) }
     var lowEfficiencyPct by remember(settings) { mutableStateOf(NumberText.plain(settings.lowEfficiencyWarningPct)) }
+    var reservePct by remember(settings) { mutableStateOf(NumberText.plain(settings.reservePercent)) }
+    var reserveError by remember { mutableStateOf<String?>(null) }
     var categories by remember(settings) { mutableStateOf(settings.categoryList()) }
     var newCategory by remember { mutableStateOf("") }
     var priceEditor by remember { mutableStateOf<PriceEntry?>(null) }
@@ -130,6 +132,12 @@ fun SettingsScreen(
             return
         }
         chartStartError = null
+        val reserveValue = reservePct.toDoubleOrNull()
+        if (reserveValue == null || reserveValue !in 0.0..50.0) {
+            reserveError = "Use a reserve between 0 and 50% (default 15)"
+            return
+        }
+        reserveError = null
         onSaveSettings(
             settings.copy(
                 chargerEfficiency = efficiency.toDoubleOrNull()?.takeIf { it > 0 } ?: settings.chargerEfficiency,
@@ -145,6 +153,7 @@ fun SettingsScreen(
                 lowEfficiencyWarningPct = lowEfficiencyPct.toDoubleOrNull()
                     ?.takeIf { it in 1.0..95.0 } ?: settings.lowEfficiencyWarningPct,
                 maintenanceCategories = categories.joinToString("\n"),
+                reservePercent = reserveValue,
             ),
         )
     }
@@ -179,6 +188,38 @@ fun SettingsScreen(
                 Text(
                     "Charger efficiency converts wall energy to battery energy for voltage-based estimates: " +
                         "battery % change × capacity ÷ efficiency.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item {
+            SectionCard(
+                title = "Range reserve",
+                subtitle = "Held back from remaining range before recommending a charge or refill",
+            ) {
+                DecimalField(
+                    "Reserve percentage",
+                    reservePct,
+                    {
+                        reservePct = it
+                        reserveError = null
+                    },
+                    suffix = "%",
+                )
+                if (reserveError != null) {
+                    Text(
+                        reserveError!!,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = FleetTheme.statusColors.danger,
+                    )
+                }
+                Text(
+                    "Reserved range = estimated remaining range × reserve %. " +
+                        "Usable range = remaining range − reserved range. " +
+                        "Recommended charging odometer = current odometer + usable range. " +
+                        "Default 15%; valid range 0–50%. The reserve is applied once and never subtracted twice.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

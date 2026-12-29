@@ -114,6 +114,7 @@ function payloadFor(collection) {
         excludeImplausible: true,
         warnDays: 14,
         warnKm: 200,
+        reservePercent: 15,
         chartStartMonth: '2026-10',
         maintenanceCategories: 'Oil Change\nTyres',
       };
@@ -389,6 +390,9 @@ test('payload fields and values are validated per collection', async () => {
     ['settings', { evPlausibleMin: -1 }],
     ['settings', { evPlausibleMin: '10' }],
     ['settings', { lowEfficiencyWarningPct: 101 }],
+    ['settings', { reservePercent: 50.1 }],
+    ['settings', { reservePercent: -1 }],
+    ['settings', { reservePercent: '15' }],
     ['priceHistory', { price: -1 }],
     ['priceHistory', { effectiveFrom: '2026/01/01' }],
     ['calibrationPoints', { percent: 101 }],

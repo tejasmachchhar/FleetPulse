@@ -48,6 +48,15 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **Unreleased Milestone 5 (range reserve, 2026-12-29):** settings
+  `reservePercent` (default 15%, 0–50) is part of existing private settings sync
+  encode/decode (v1 payload schema, optional field with legacy/invalid fallback
+  15). Firestore rules allowlist and range-validate `settings.reservePercent`
+  (null or numeric 0–50) with local emulator cases added to
+  `firestore-tests/rules.test.js`; rules were not deployed and those updated
+  emulator cases were not run in this pass. JVM coverage includes
+  `SyncEntityMapperTest` and `RangeRecommendationTest`; no shared-vehicle
+  formula semantics or permissions change.
 - **v5.11.0 release verification (2026-12-29):**
   `./scripts/verify.sh` green with **498 JVM tests in 50 files** (UI/usability
   polish and app-update work; `SharingTest` 28 unchanged). Room schema stays
@@ -463,7 +472,10 @@ clears the four sharing mirror tables transactionally and recreates read-only
 verifies active membership or reconciles absent access to REVOKED/failed.
 `MigrationTest` covers v11→v12 (additive vehicle metadata defaults) in addition
 to v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11 (7 instrumented tests;
-all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12).
+all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12). Unreleased
+Milestone 5 adds `MIGRATION_12_13` (`app_settings.reservePercent`, default
+15.0) and an eighth test compiled but not run on a device here; shared-vehicle
+schemas and private/settings sharing boundaries are otherwise unchanged.
 
 ## 9. Files changed (Release 3)
 

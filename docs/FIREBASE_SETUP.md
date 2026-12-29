@@ -55,7 +55,7 @@ verification are in [SHARING.md](SHARING.md).
 | SHA-1 / SHA-256 fingerprints | Debug and release SHA-1/SHA-256 registered for `com.fleetpulse.app` in `fleetpulse-b9735` (release fingerprints added 2026-12-25; local `google-services.json` refreshed with Android OAuth clients) | Firebase Console → Project settings → Your apps → Android → Add fingerprint (debug and release) |
 | Google sign-in provider | Enabled in the test workspace | Firebase Console → Build → Authentication → Sign-in method → Google → Enable |
 | Web client ID (`default_web_client_id`) | Generated only from the Firebase/Google Services config after Google sign-in is set up | Enable Google provider; keep the generated Web client (`client_type: 3`) in `google-services.json`; re-download the file if it was downloaded before enabling Google sign-in |
-| Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index); rules/indexes redeployed 2026-12-28 with optional vehicle full-charge/calibration metadata allowlist/validation (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`; prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes) | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
+| Firestore database and rules | Created in production mode; `firestore.rules` and `firestore.indexes.json` deployed to `fleetpulse-b9735` (verified byte-identical to local rules, including the `members.uid` collection-group index); rules/indexes redeployed 2026-12-28 with optional vehicle full-charge/calibration metadata allowlist/validation (ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, SHA-256 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`; prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`, 38,655 bytes); unreleased Milestone 5 adds local `settings.reservePercent` validation not yet deployed | Firebase Console → Build → Firestore Database → Create database (Production mode), then deploy `firestore.rules` / `firestore.indexes.json` |
 | Real-device Google sign-in, sync, and sharing verification | **Partially run**: 2026-12-24 configured debug build verified real Google sign-in, personal-path writes, and same-device two-account owner/editor sharing/revocation/transfer/stop-sharing; 2026-12-25 configured release-signed v5.7.0 build verified real Google sign-in on the POCO F5 over `install -r`; the published configured v5.7.1 APK then installed with `install -r` preserving data and the signed-in session (Account showed Signed in / Cloud sync enabled; merge choice left pending, no upload/merge). Fresh sign-in on the published v5.7.1 asset was not separately repeated. Two-device live refresh, deep-link hand-off, runtime viewer role, and configured account deletion remain unverified; details in [VERIFICATION.md](VERIFICATION.md) | Complete the remaining steps below and the checklist in Section 6 |
 
 The repository **already contains** the app-side foundation:
@@ -283,9 +283,11 @@ sync/sharing on a device.
    workspace the rules and indexes were deployed to `fleetpulse-b9735` and the
    latest deployed ruleset (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713
    bytes, redeployed 2026-12-28 with optional vehicle full-charge/calibration
-   metadata allowlist/validation) was verified byte-identical to local
-   `firestore.rules`. Full vehicle payload create/archive updates are covered
-   within the 1,000-expression rules budget.
+   metadata allowlist/validation) was verified byte-identical to the v5.11.0 local `firestore.rules` (2026-12-28).
+   Full vehicle payload create/archive updates are covered within the
+   1,000-expression rules budget. The unreleased Milestone 5 tree locally adds
+   `settings.reservePercent` null-or-0–50 validation and bad-value test cases;
+   those updated rules/tests were not run or deployed in this pass.
 
 > `.firebaserc` is not committed. Do not commit service-account JSON files or
 > CI tokens used by the Firebase CLI.
@@ -395,6 +397,16 @@ Run `./scripts/verify.sh` plus the local rules tests
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 
+> **Unreleased Milestone 5 range/reserve work (2026-12-29, branch on `3f3c96a`):**
+> `./scripts/verify.sh` passed locally on this tree (**510 JVM tests / 51 files**,
+> lint 0 errors / 29 warnings, debug APK built). Room schema v13 adds additive
+> `app_settings.reservePercent`; backup v8 and sync payload schema version 1
+> carry it as an optional field defaulting to 15%. Local `firestore.rules` adds
+> `settings.reservePercent` allowlist/type/range validation plus three bad-value
+> cases in `firestore-tests/rules.test.js`; these updated rules/tests were **not
+> run or deployed** here. No version bump, tag, publication, or app-config
+> change was made; published v5.11.0 and earlier assets are untouched.
+>
 > **v5.11.0 minor release (2026-12-29):** `./scripts/verify.sh` passed
 > (**498 JVM tests / 50 files**, lint 0 errors / 29 warnings, debug APK built);
 > UI/usability polish plus manifest-driven app updates, with no Firebase

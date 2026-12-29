@@ -76,6 +76,7 @@ class FleetPulseApp : Application() {
                 FleetDatabase.MIGRATION_9_10,
                 FleetDatabase.MIGRATION_10_11,
                 FleetDatabase.MIGRATION_11_12,
+                FleetDatabase.MIGRATION_12_13,
             )
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()

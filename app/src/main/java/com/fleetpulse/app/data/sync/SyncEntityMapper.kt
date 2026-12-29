@@ -283,6 +283,7 @@ object SyncEntityMapper {
         put("petrolPlausibleMin", s.petrolPlausibleMin)
         put("petrolPlausibleMax", s.petrolPlausibleMax)
         put("lowEfficiencyWarningPct", s.lowEfficiencyWarningPct)
+        put("reservePercent", s.reservePercent)
         put("maintenanceCategories", s.maintenanceCategories)
     }
 
@@ -301,6 +302,8 @@ object SyncEntityMapper {
         lowEfficiencyWarningPct = o.optDouble("lowEfficiencyWarningPct", 20.0)
             .takeUnless { it.isNaN() } ?: 20.0,
         maintenanceCategories = o.optString("maintenanceCategories", SettingsEntity().maintenanceCategories),
+        reservePercent = o.optDouble("reservePercent", 15.0)
+            .takeIf { it.isFinite() && it in 0.0..50.0 } ?: 15.0,
     )
 
     // Serialization helpers -------------------------------------------

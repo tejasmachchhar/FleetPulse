@@ -39,6 +39,7 @@ import com.fleetpulse.app.domain.BatteryHealth
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.EfficiencyAlert
 import com.fleetpulse.app.domain.NextEventPrediction
+import com.fleetpulse.app.domain.RangeRecommendation
 import com.fleetpulse.app.domain.ReserveMileage
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
@@ -336,6 +337,101 @@ fun ReserveEventDialog(
 }
 
 /* ------------------------------------------------------------------------- */
+/* Range, reserve and recommended charge/refuel odometer                      */
+/* ------------------------------------------------------------------------- */
+
+/**
+ * The shared range model rendered identically everywhere it appears. Every
+ * number comes from [RangeRecommendation]; the UI never recalculates reserve.
+ */
+@Composable
+fun RangeEstimateCard(
+    vehicle: Vehicle,
+    range: RangeRecommendation.Result?,
+) {
+    val isEv = vehicle.isElectric
+    SectionCard(
+        title = "Range & reserve · ${vehicle.name}",
+        subtitle = "Estimated range, not a guarantee",
+        trailing = {
+            HelpTooltipIcon(
+                contentDescription = "About range and reserve",
+                tooltip = "Full-battery (or full-tank) range is at 100%. Remaining range is " +
+                    "that range at the current charge or fuel level. Reserve is the configured " +
+                    "percentage of remaining range held back; usable range is remaining minus reserve.",
+            )
+        },
+    ) {
+        when (range) {
+            is RangeRecommendation.Result.Available -> {
+                LabelValueRow(
+                    if (isEv) "Full-battery range" else "Full-tank range",
+                    "≈ ${formatNum(range.fullRangeKm, 1)} km",
+                )
+                LabelValueRow(
+                    "Estimated remaining range",
+                    "≈ ${formatNum(range.remainingRangeKm, 1)} km" +
+                        if (range.estimatedLevel) " (calibrated estimate)" else "",
+                )
+                LabelValueRow(
+                    "Reserve (${formatNum(range.reservePercent, 0)}%)",
+                    "≈ ${formatNum(range.reservedRangeKm, 1)} km",
+                )
+                LabelValueRow(
+                    "Usable range after reserve",
+                    "≈ ${formatNum(range.usableRangeKm, 1)} km",
+                )
+                range.recommendedOdometerKm?.let { odo ->
+                    LabelValueRow(
+                        if (isEv) "Recommended charging odometer" else "Recommended refuel odometer",
+                        "${formatNum(odo, 0)} km" +
+                            (range.currentOdometerKm?.let { " (now ${formatNum(it, 0)} km)" } ?: ""),
+                    )
+                }
+                Text(
+                    range.basis,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (range.usedRatedEfficiency) {
+                    Text(
+                        "Efficiency basis is rated range because no verified full-to-full result exists yet; " +
+                            "treat this recommendation as rough.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = FleetTheme.statusColors.warning,
+                    )
+                }
+                Text(
+                    "Reserve is applied once to estimated remaining range and is never subtracted twice. " +
+                        "Next-event dates use usable range directly.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            is RangeRecommendation.Result.Unavailable -> {
+                Text(
+                    "Range recommendation not available: ${range.reason}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "No range or recommended odometer is invented when the inputs are missing.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            null -> {
+                Text(
+                    "Range recommendation is not available yet. Log current charge/fuel data first.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/* ------------------------------------------------------------------------- */
 /* Expected next refuel / charge                                             */
 /* ------------------------------------------------------------------------- */
 
@@ -386,13 +482,34 @@ fun NextEventCard(
                                 NextEventPrediction.Status.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
-                        prediction.remainingRangeKm?.let {
+                        val range = prediction.range as? RangeRecommendation.Result.Available
+                        if (range != null) {
                             Text(
-                                "Remaining range ≈ ${formatNum(it, 0)} km · " +
-                                    "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                                "Remaining ≈ ${formatNum(range.remainingRangeKm, 1)} km · " +
+                                    "reserve ${formatNum(range.reservePercent, 0)}% ≈ " +
+                                    "${formatNum(range.reservedRangeKm, 1)} km · usable ≈ " +
+                                    "${formatNum(range.usableRangeKm, 1)} km",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            range.recommendedOdometerKm?.let { odo ->
+                                Text(
+                                    "Recommended ${if (prediction.kind == NextEventPrediction.Kind.CHARGE) "charging" else "refuel"} " +
+                                        "odometer ≈ ${formatNum(odo, 0)} km (now ${formatNum(range.currentOdometerKm ?: 0.0, 0)} km) · " +
+                                        "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            prediction.remainingRangeKm?.let {
+                                Text(
+                                    "Remaining range ≈ ${formatNum(it, 0)} km · " +
+                                        "recent use ${formatNum(prediction.avgDailyKm ?: 0.0, 1)} km/day",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Text(
                             prediction.detail,

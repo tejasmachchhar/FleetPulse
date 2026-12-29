@@ -1,6 +1,6 @@
 package com.fleetpulse.app.domain
 
-import com.fleetpulse.app.data.db.FILL_FULL_TANK
+import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.Vehicle
 import java.time.LocalDate
@@ -17,18 +17,18 @@ import kotlin.math.sqrt
  * 1. **Average daily distance** from the last 60 days of eligible readings.
  *    Fewer than three readings, less than 50 km, a span under two weeks, a
  *    stale log or under 1 km/day all return "unavailable" instead of a date.
- * 2. **Remaining range.** EV: latest dashboard SoC × verified km per full
- *    charge (rated range when no verified charge exists, clearly labelled).
- *    ICE: tank capacity minus fuel consumed since the last full tank, plus
- *    eligible litres added since then, clamped to the tank. No fuel-level
- *    sensor is assumed.
+ * 2. **Usable range.** [RangeRecommendation] produces the shared estimated
+ *    remaining range, reserve amount and usable range. The forecast uses the
+ *    reserve-adjusted usable range directly, so the reserve is never
+ *    subtracted twice. EV full-to-full efficiency, battery health when
+ *    reliable, dashboard/calibrated state of charge, and ICE fuel estimates
+ *    are handled there.
  * 3. **Usage regularity.** A high day-to-day coefficient of variation widens
  *    the answer into a rough range; a long horizon is never shown as a precise
  *    date.
  *
- * EV and ICE paths are separate and never share a formula. Everything is
- * recomputed from the current usage log, so adding a valid entry updates the
- * card on the next Room emission.
+ * Everything is recomputed from the current usage log, so adding a valid entry
+ * updates the card on the next Room emission.
  */
 object NextEventPrediction {
 
@@ -43,10 +43,13 @@ object NextEventPrediction {
         val earliestDays: Int?,
         val latestDays: Int?,
         val date: LocalDate?,
+        /** Total estimated remaining range before reserve. */
         val remainingRangeKm: Double?,
         val avgDailyKm: Double?,
         val basis: String,
         val detail: String,
+        /** Shared range/reserve recommendation used for this forecast. */
+        val range: RangeRecommendation.Result? = null,
     ) {
         val available: Boolean get() = status != Status.UNAVAILABLE
     }
@@ -56,6 +59,10 @@ object NextEventPrediction {
         allTime: VehicleAllTimeStats?,
         usage: List<EvaluatedUsage>,
         today: LocalDate = LocalDate.now(),
+        reservePercent: Double = RangeRecommendation.DEFAULT_RESERVE_PERCENT,
+        calibration: List<CalibrationPoint> = emptyList(),
+        batteryHealth: BatteryHealth.Estimate? = null,
+        precomputedRange: RangeRecommendation.Result? = null,
     ): Prediction {
         val kind = if (vehicle.energySource == SOURCE_ELECTRICITY) Kind.CHARGE else Kind.REFUEL
         if (vehicle.isOperatingHoursBasis) {
@@ -86,25 +93,35 @@ object NextEventPrediction {
         if (avgDaily < 1.0) return unavailable(kind, "Recent usage is under 1 km/day, so no reliable date can be projected.")
 
         val irregular = coefficientOfVariation(readings)?.let { it > 0.9 } ?: false
-        val range = when (kind) {
-            Kind.CHARGE -> evRemainingRange(vehicle, allTime, usage)
-            Kind.REFUEL -> iceRemainingRange(vehicle, allTime, usage, today)
-        } ?: return unavailable(
-            kind,
-            if (kind == Kind.CHARGE) {
-                "No recent dashboard Battery % reading. Log a charge with a battery percentage."
-            } else {
-                "Needs a full-tank reading plus tank capacity and an efficiency figure."
-            },
+        val rangeResult = precomputedRange ?: RangeRecommendation.evaluate(
+            vehicle = vehicle,
+            allTime = allTime,
+            usage = usage,
+            today = today,
+            reservePercent = reservePercent,
+            calibration = calibration,
+            batteryHealth = batteryHealth,
         )
+        val range = rangeResult as? RangeRecommendation.Result.Available
+            ?: return unavailable(
+                kind,
+                (rangeResult as? RangeRecommendation.Result.Unavailable)?.reason ?: if (kind == Kind.CHARGE) {
+                    "No recent dashboard Battery % reading. Log a charge with a battery percentage."
+                } else {
+                    "Needs a full-tank reading plus tank capacity and an efficiency figure."
+                },
+            )
 
-        val days = range.remainingKm / avgDaily
+        // Usable range already excludes the configured reserve once.
+        val days = range.usableRangeKm / avgDaily
         val rounded = days.roundToInt().coerceAtLeast(0)
         val rough = irregular || range.usedRatedEfficiency || days > 60 || range.estimatedLevel
         val detail = buildString {
             append("Based on ${fmt1(avgDaily)} km/day over the last 60 days ")
             append("(${fmt1(total)} km, ${readings.size} readings). ")
             append(range.basis)
+            append(" Reserve ${fmt0(range.reservePercent)}% (${fmt1(range.reservedRangeKm)} km) is held back; ")
+            append("usable range ${fmt1(range.usableRangeKm)} km.")
             if (irregular) append(" Usage is irregular, so the date is a wide estimate.")
             if (range.usedRatedEfficiency) append(" Efficiency is the rated figure because no verified stretch exists.")
         }
@@ -117,10 +134,11 @@ object NextEventPrediction {
                 earliestDays = null,
                 latestDays = null,
                 date = null,
-                remainingRangeKm = range.remainingKm,
+                remainingRangeKm = range.remainingRangeKm,
                 avgDailyKm = avgDaily,
                 basis = "More than two months at current usage",
                 detail = detail + " No precise date is shown beyond 60 days.",
+                range = range,
             )
         }
 
@@ -132,90 +150,11 @@ object NextEventPrediction {
             earliestDays = if (rough) (rounded - buffer).coerceAtLeast(0) else rounded,
             latestDays = if (rough) rounded + buffer else rounded,
             date = if (rough) null else today.plusDays(rounded.toLong()),
-            remainingRangeKm = range.remainingKm,
+            remainingRangeKm = range.remainingRangeKm,
             avgDailyKm = avgDaily,
             basis = if (rough) "Rough estimate" else "Reliable estimate",
             detail = detail,
-        )
-    }
-
-    private data class Remaining(
-        val remainingKm: Double,
-        val basis: String,
-        val usedRatedEfficiency: Boolean,
-        val estimatedLevel: Boolean,
-    )
-
-    private fun evRemainingRange(
-        vehicle: Vehicle,
-        allTime: VehicleAllTimeStats?,
-        usage: List<EvaluatedUsage>,
-    ): Remaining? {
-        val latestSoc = usage
-            .filter { it.entry.vehicleId == vehicle.id && it.status != "ERROR" && it.pctAfter != null }
-            .maxWithOrNull(compareBy({ it.entry.date }, { it.entry.createdAt }))
-            ?: return null
-        val soc = latestSoc.pctAfter!!.coerceIn(0.0, 100.0)
-        val actualKmPerCharge = allTime?.kmPerChargeUsed?.takeIf { it > 0 }
-        val rated = VehicleSpecs.ratedElectricRangeKm(vehicle)?.takeIf { it > 0 }
-        val perCharge = actualKmPerCharge ?: rated ?: return null
-        val basis = if (actualKmPerCharge != null) {
-            "Remaining range: ${fmt1(perCharge)} km per full charge (${allTime?.kmPerChargeSource ?: "actual"}) × ${fmt0(soc)}% state of charge."
-        } else {
-            "Remaining range uses the rated ${fmt1(perCharge)} km per full charge × ${fmt0(soc)}% state of charge."
-        }
-        return Remaining(
-            remainingKm = perCharge * soc / 100.0,
-            basis = basis,
-            usedRatedEfficiency = actualKmPerCharge == null,
-            estimatedLevel = false,
-        )
-    }
-
-    private fun iceRemainingRange(
-        vehicle: Vehicle,
-        allTime: VehicleAllTimeStats?,
-        usage: List<EvaluatedUsage>,
-        today: LocalDate,
-    ): Remaining? {
-        val tank = VehicleSpecs.tankLiters(vehicle)?.takeIf { it > 0 } ?: return null
-        val actual = allTime?.allTimeAvgKmPerCharge?.takeIf { it > 0 }
-        val rated = VehicleSpecs.ratedKmL(vehicle)?.takeIf { it > 0 }
-        val kmPerLiter = actual ?: rated ?: return null
-        val lastFull = usage
-            .filter {
-                it.entry.vehicleId == vehicle.id &&
-                    it.status != "ERROR" &&
-                    it.entry.fillType == FILL_FULL_TANK &&
-                    it.entry.odometer != null &&
-                    runCatching { LocalDate.parse(it.entry.date) }.getOrNull()?.isAfter(today) != true
-            }
-            .maxWithOrNull(compareBy({ it.entry.date }, { it.entry.createdAt }))
-            ?: return null
-        val current = allTime?.currentOdometer ?: return null
-        val distance = current - lastFull.entry.odometer!!
-        if (distance < 0) return null
-
-        val added = usage
-            .filter {
-                it.entry.vehicleId == vehicle.id &&
-                    it.status != "ERROR" &&
-                    it.entry.includeInMileage &&
-                    it.entry.id != lastFull.entry.id &&
-                    it.entry.date > lastFull.entry.date &&
-                    it.energyUsed > 0
-            }
-            .sumOf { it.energyUsed }
-        val consumed = distance / kmPerLiter
-        val remainingFuel = (tank - consumed + added).coerceIn(0.0, tank)
-        val basis = "Estimated fuel: ${fmt1(tank)} L tank − ${fmt1(consumed)} L used since the last full tank" +
-            (if (added > 0) " + ${fmt1(added)} L added in partial refills" else "") +
-            " = ${fmt1(remainingFuel)} L × ${fmt1(kmPerLiter)} km/L."
-        return Remaining(
-            remainingKm = remainingFuel * kmPerLiter,
-            basis = basis,
-            usedRatedEfficiency = actual == null,
-            estimatedLevel = true,
+            range = range,
         )
     }
 
@@ -246,6 +185,7 @@ object NextEventPrediction {
         avgDailyKm = null,
         basis = "Not enough reliable data",
         detail = reason,
+        range = null,
     )
 
     private fun fmt1(v: Double): String = "%.1f".format(java.util.Locale.US, v)

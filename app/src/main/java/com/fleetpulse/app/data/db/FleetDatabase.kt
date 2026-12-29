@@ -286,7 +286,7 @@ interface SyncDao {
         SharedInvitationEntity::class,
         SharedSyncCursorEntity::class,
     ],
-    version = 12,
+    version = 13,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -742,6 +742,18 @@ abstract class FleetDatabase : RoomDatabase() {
                 }
                 if (!columnExists(db, "vehicles", "originalFullChargeVoltage")) {
                     db.execSQL("ALTER TABLE vehicles ADD COLUMN originalFullChargeVoltage REAL")
+                }
+            }
+        }
+
+        /**
+         * Adds the configurable range reserve percentage. Additive only: all
+         * existing settings rows keep their values and default to 15%.
+         */
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                if (!columnExists(db, "app_settings", "reservePercent")) {
+                    db.execSQL("ALTER TABLE app_settings ADD COLUMN reservePercent REAL NOT NULL DEFAULT 15.0")
                 }
             }
         }

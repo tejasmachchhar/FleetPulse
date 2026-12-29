@@ -71,6 +71,7 @@ import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvaluatedMaintenance
 import com.fleetpulse.app.domain.PeriodFilter
 import com.fleetpulse.app.domain.PeriodStats
+import com.fleetpulse.app.domain.RangeRecommendation
 import com.fleetpulse.app.domain.VehicleAllTimeStats
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.components.ConfirmDialog
@@ -265,6 +266,7 @@ fun DashboardScreen(
                     vehicle = vehicle,
                     stats = eval.periodStatsByVehicle[vehicle.id],
                     allTime = eval.vehicleAllTimeStats[vehicle.id],
+                    range = eval.rangeByVehicle[vehicle.id],
                     reminder = eval.nearestReminderByVehicle[vehicle.id],
                     servicePlan = eval.servicePlanByVehicle[vehicle.id],
                     hasUsage = state.usageEntries.any { it.vehicleId == vehicle.id },
@@ -740,6 +742,7 @@ private fun VehicleHomeCard(
     vehicle: Vehicle,
     stats: PeriodStats?,
     allTime: VehicleAllTimeStats?,
+    range: RangeRecommendation.Result?,
     reminder: EvaluatedMaintenance?,
     servicePlan: com.fleetpulse.app.domain.ServiceSchedule.Plan?,
     hasUsage: Boolean,
@@ -847,6 +850,28 @@ private fun VehicleHomeCard(
                 },
                 fontWeight = if (latestEfficiency != null) FontWeight.SemiBold else FontWeight.Normal,
             )
+
+            val rangeAvailable = range as? RangeRecommendation.Result.Available
+            if (rangeAvailable != null) {
+                val isEv = vehicle.energySource == SOURCE_ELECTRICITY
+                Text(
+                    "Estimated range ≈ ${formatNum(rangeAvailable.remainingRangeKm, 1)} km remaining " +
+                        "of ≈ ${formatNum(rangeAvailable.fullRangeKm, 1)} km " +
+                        (if (isEv) "full-battery" else "full-tank") +
+                        " · usable ≈ ${formatNum(rangeAvailable.usableRangeKm, 1)} km",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Reserve ${formatNum(rangeAvailable.reservePercent, 0)}% ≈ " +
+                        "${formatNum(rangeAvailable.reservedRangeKm, 1)} km" +
+                        rangeAvailable.recommendedOdometerKm?.let { odo ->
+                            " · ${if (isEv) "charge" else "refuel"} by ≈ ${formatNum(odo, 0)} km"
+                        }.orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             if (serviceWarning != null || scheduleWarning != null) {
                 val warningStatus = serviceWarning?.status ?: scheduleWarning?.status.orEmpty()

@@ -7,7 +7,8 @@ ageing-aware full-charge observation/adaptive calibration, `v5.8.0`
 usage-import selection/provenance, canonical vehicle display references, and
 shared-calibration coverage: Release 3 multi-user vehicle sharing,
 Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
-and Chunks 3–5). If code moves, update this file (see
+and Chunks 3–5). The unreleased Milestone 5 tree adds `domain/RangeRecommendation.kt`
+and Room schema v13 (`reservePercent`). If code moves, update this file (see
 [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
 
 Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` below).
@@ -30,7 +31,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/data/db/` | Entities, DAOs, database, migrations, sync metadata entity/collection names, Release 3 sharing mirror tables | `Entities.kt`, `FleetDatabase.kt`, `SyncEntities.kt`, `SharingEntities.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Update system: version/manifest validation, throttled checks/cache, periodic worker, resumable verified APK download, system installer hand-off | `AppVersion`, `ReleaseInfo`, `UpdateApkInfo`, `UpdateMetadataParser`, `UpdateManifestParser`, `AppUpdateRepository`/`UrlConnectionUpdateHttpClient`/`DataStoreUpdateCheckCache`, `UpdateCheckWorker`/`UpdateCheckScheduler`, `UpdateArtifact`, `UpdateDownloadState`, `UpdateDownloadOutcome`, `UpdateApkDownloader`, `UpdateDownloadClient`/`UrlConnectionUpdateDownloadClient`, `UpdateApkInspector`/`AndroidApkInspector`, `UpdateInstallLauncher`, `UpdatePresentation.kt` (`summarizeUpdateNotes`) |
-| `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
+| `…/domain/RangeRecommendation.kt` | Shared range/reserve model: full/remaining/reserved/usable range and recommended charge/refuel odometer (unreleased Milestone 5) | `RangeRecommendation.evaluate`, `compute`, `sanitizeReservePercent`, `Result` |
+| `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis, reserve-adjusted status and shared range card | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
 | `…/domain/AdaptiveCalibration.kt` | Ageing-aware full-charge observation analysis, adaptive 100% voltage suggestion, curve replacement validation, calibration metadata derivation (pure; no automatic writes) | `AdaptiveCalibration.analyze`, `buildUpdatedCurve`, `metadataAfterCalibrationChange`, `currentFullVoltage`, `isBelowFullReference`, `Status`, `CurveUpdate` |
@@ -40,7 +42,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/BatteryHealth.kt` | Estimated EV state of health from metered wide charge cycles, with confidence and honest unavailable state | `BatteryHealth.estimate`, `Estimate`, `Confidence` |
 | `…/domain/ReserveMileage.kt` | Reserve-to-reserve alternative mileage for fuel vehicles; disjoint refill windows | `ReserveMileage.evaluate`, `Summary`, `Interval` |
 | `…/domain/EfficiencyAlert.kt` | Rated-vs-verified low-efficiency inspection hint (last 3 stretches) | `EfficiencyAlert.evaluate`, `Result` |
-| `…/domain/NextEventPrediction.kt` | Expected next refuel/charge with reliability gates and separate EV/ICE paths | `NextEventPrediction.predict`, `Prediction`, `Status` |
+| `…/domain/NextEventPrediction.kt` | Expected next refuel/charge with reliability gates and separate EV/ICE paths; uses `RangeRecommendation` usable range without double-subtracting reserve | `NextEventPrediction.predict`, `Prediction`, `Status` |
 | `…/domain/ServiceSchedule.kt` | Reference/user service interval → next due km/date/hours with honest missing-baseline reasons | `ServiceInterval`, `ServiceSchedule.plan` |
 | `…/domain/MaintenanceReminderPlanner.kt` | Unified manual + derived reminder list, suppression, signature dedupe and cancel dispatch | `MaintenanceReminderPlanner.plan`, `dispatch` |
 | `…/domain/ReferenceSpecs.kt` | Read-only reference specs from the vehicle's own stored record; completion parts prefill | `ReferenceSpecs.sheet`, `interval`, `completionParts` |
@@ -130,9 +132,10 @@ Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.k
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
 `ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
-`FleetDatabase` version = **12**; migrations `MIGRATION_1_2`…`MIGRATION_11_12`
-registered in `FleetPulseApp`. Column-level detail:
-[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+`FleetDatabase` version = **13** (unreleased Milestone 5; v5.11.0 shipped **12**);
+migrations `MIGRATION_1_2`…`MIGRATION_12_13` registered in `FleetPulseApp`; exported
+schemas through `13.json` (v13 adds additive `app_settings.reservePercent`
+default `15.0`). Column-level detail: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
 `maintenance_schedules`, `calibration_points`, `reserve_events`
@@ -155,6 +158,7 @@ Cascade deletes: `vehicles` → `usage_entries`, `maintenance_entries`,
 
 Siblings: `domain/PetrolPricing.kt` (two-of-three), `domain/NumberText.kt`
 (parsing/formatting), `domain/VerificationSuite.kt` (in-app parity suite),
+`domain/RangeRecommendation.kt` (shared range/reserve recommendation),
 `domain/TripEstimator.kt` (pre-trip planning estimate),
 `domain/EntryDefaults.kt` (Quick Entry vehicle/tariff defaults),
 `domain/BatteryHealth.kt` (estimated SoH),
@@ -197,11 +201,11 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 |---|---:|---|
 | `domain/CalcEngineTest.kt` | 29 | Workbook parity, stretches, eligibility, wear, maintenance, tariffs, periods |
 | `domain/AdaptiveCalibrationTest.kt` | 16 | Confirmed full charge 100% at lower observed voltage, partial never promoted, single vs repeated consistent observations, confirmed adaptive curve replacement keeping lower/middle points, conflict rejection, missing curve, metered energy authority, history unchanged, Full→Partial→Full interval, Ride-only exclusion, genuine ERROR invalidation, original-reference/reset behavior |
-| `data/backup/BackupManagerTest.kt` | 20 | round-trip, legacy import, null semantics, rejection |
+| `data/backup/BackupManagerTest.kt` | 21 | round-trip, legacy import, null semantics, rejection, Milestone 5 reserve default/round-trip |
 | `data/backup/BackupV7Test.kt` | 6 | v7 parts + schedules round-trip, legacy array fallback, validation |
 | `data/backup/BackupV8SyncTest.kt` | 5 | v8 sync metadata round-trip, filtering, legacy v7 compatibility, `sharedVehicleId` round-trip, optional full-charge/calibration metadata round-trip and legacy defaults |
 | `data/sync/SyncEngineTest.kt` | 14 | first guest upload, cloud download, merge/duplicate adoption, offline/retry/idempotency, multi-device, conflicts, tombstones, clock skew, interruption, isolation, orphan deferral |
-| `data/sync/SyncEntityMapperTest.kt` | 6 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics, vehicle full-charge/calibration metadata encoding and legacy default decoding |
+| `data/sync/SyncEntityMapperTest.kt` | 6 | entity payload mapping, canonical JSON/hash, three-way merge, null semantics, vehicle full-charge/calibration metadata encoding and legacy default decoding, Milestone 5 settings `reservePercent` roundtrip/default/invalid fallback |
 | `data/sync/SyncManagerTest.kt` | 11 | initial decisions incl. empty-account first-sync shared discovery and settings excluded from local/cloud counts, sign-out/switch, deleted-account detach, enable/disable, failure/retry, pending count, restored shared reconciliation |
 | `data/sync/SyncRestorePlannerTest.kt` | 8 | restore ID preservation, dropped-row tombstones, fixed settings, ownership isolation, legacy restored shared UNVERIFIED placeholders/visibility/account isolation |
 | `data/sync/SyncVisibilityTest.kt` | 2 | signed-in visibility filter and guest/full-dataset behavior |
@@ -231,6 +235,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/VehicleConfigImportTest.kt` | 24 | Prompt/schema parity, valid/partial/invalid JSON, file reading, provenance edits, duplicate detection, manual fallback and preservation |
 | `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
+| `domain/RangeRecommendationTest.kt` | 11 | Shared reserve math/default/clamp, unavailable data, EV health/recent efficiency, calibrated voltage, ICE last-full-tank/partial refills, no double subtraction, cross-module consistency, reserve-aware TripEstimator (Milestone 5) |
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
@@ -245,15 +250,15 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **498** | 50 files in v5.11.0 (2026-12-29; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **510** | 51 files in unreleased Milestone 5 (2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
-(7 tests compiled: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, and v11→v12; all 7 passed on `emulator-5554` on 2026-12-28). It requires a connected
+(8 tests compiled: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, and Milestone 5 v12→v13; the first 7 passed on `emulator-5554` on 2026-12-28, while v12→v13 was compiled but not run on a device here). It requires a connected
 device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 Firestore rules tests live separately in `firestore-tests/` and run against the
 local Firestore emulator (25 tests; see `firestore-tests/README.md`), or from
-the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the deployed ruleset checked on 2026-12-28 (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes) was byte-identical to `firestore.rules` (including optional full-charge/calibration metadata allowlist/validation; local emulator 25/25).
+the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the deployed ruleset checked on 2026-12-28 (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes) was byte-identical to `firestore.rules` (including optional full-charge/calibration metadata allowlist/validation; local emulator 25/25). Unreleased Milestone 5 adds local `settings.reservePercent` allowlist/range/type cases to `firestore-tests/rules.test.js`; those updated rules/tests were not run or deployed here.
 
 ## 8. Build & verification command reference
 

@@ -206,12 +206,26 @@ class SyncEntityMapperTest {
 
     @Test
     fun `settings and schedule map with fixed schema fields and defaults`() {
-        val s = SettingsEntity(warnDays = 7, warnKm = 300, maintenanceCategories = "Oil Change\nTyres")
+        val s = SettingsEntity(
+            warnDays = 7,
+            warnKm = 300,
+            maintenanceCategories = "Oil Change\nTyres",
+            reservePercent = 22.5,
+        )
         val encodedSettings = SyncEntityMapper.encodeSettings(s)
+        assertEquals(22.5, encodedSettings.getDouble("reservePercent"), 1e-9)
         val decodedSettings = SyncEntityMapper.decodeSettings(JSONObject(encodedSettings.toString()))
         assertEquals(7, decodedSettings.warnDays)
         assertEquals(300, decodedSettings.warnKm)
         assertEquals("Oil Change\nTyres", decodedSettings.maintenanceCategories)
+        assertEquals(22.5, decodedSettings.reservePercent, 1e-9)
+
+        val legacy = JSONObject(encodedSettings.toString())
+        legacy.remove("reservePercent")
+        assertEquals(15.0, SyncEntityMapper.decodeSettings(legacy).reservePercent, 1e-9)
+
+        val invalid = JSONObject(encodedSettings.toString()).put("reservePercent", 75.0)
+        assertEquals(15.0, SyncEntityMapper.decodeSettings(invalid).reservePercent, 1e-9)
 
         val schedule = com.fleetpulse.app.data.db.MaintenanceSchedule(
             vehicleId = "Vh1",

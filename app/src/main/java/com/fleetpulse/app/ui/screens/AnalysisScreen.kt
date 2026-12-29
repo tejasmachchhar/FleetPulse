@@ -686,6 +686,12 @@ fun AnalysisScreen(
         }
 
         if (tab == "energy") {
+            items(vehicles, key = { "range-" + it.id }) { v ->
+                RangeEstimateCard(
+                    vehicle = v,
+                    range = eval.rangeByVehicle[v.id],
+                )
+            }
             vehicles.filter { it.energySource == SOURCE_ELECTRICITY }.forEach { v ->
                 val health = eval.batteryHealthByVehicle[v.id]
                 if (health != null) {

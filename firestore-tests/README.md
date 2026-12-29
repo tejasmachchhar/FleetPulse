@@ -13,6 +13,13 @@ verified byte-identical to local `firestore.rules` (ruleset
 prior 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655
 bytes).
 
+**Unreleased Milestone 5 (2026-12-29, branch on `3f3c96a`):** local
+`firestore.rules` adds `settings.reservePercent` as an allowlisted optional
+field validated as null or numeric 0–50; the existing payload-validation test
+gains `reservePercent` 50.1, -1, and string `"15"` bad-value cases (suite stays
+**25 tests**). These updated rules/tests were **not run or deployed** in this
+pass; the deployed ruleset remains the 2026-12-28 baseline below.
+
 **FleetPulse 5.9.0 (2026-12-28):** local `firestore.rules` adds the
 optional vehicle full-charge observation/calibration metadata fields
 (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`,

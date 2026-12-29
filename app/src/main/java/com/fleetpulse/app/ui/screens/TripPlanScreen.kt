@@ -134,6 +134,7 @@ fun TripPlanScreen(
         state.calibration,
         evaluation,
         state.settings.chargerEfficiency,
+        state.settings.reservePercent,
     ) {
         TripEstimator.estimate(
             TripEstimateInputs(
@@ -145,6 +146,8 @@ fun TripPlanScreen(
                 priceHistory = state.priceHistory,
                 date = LocalDate.now().toString(),
                 chargerEfficiencyPercent = state.settings.chargerEfficiency,
+                reservePercent = state.settings.reservePercent,
+                batteryHealth = evaluation.batteryHealthByVehicle[vehicle.id],
             ),
         )
     }
@@ -228,6 +231,12 @@ fun TripPlanScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Text(
+                    "Range reserve: ${formatNum(state.settings.reservePercent, 0)}% " +
+                        "(change in Settings → Range reserve). Applied once to remaining range.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
@@ -275,6 +284,12 @@ fun TripPlanScreen(
                             "${formatNum(estimate.efficiency, if (vehicle.isElectric) 2 else 1)} " +
                                 "${if (vehicle.isElectric) "km/kWh" else "km/L"} · ${estimate.efficiencyBasis}",
                         )
+                        estimate.fullRangeKm?.let { range ->
+                            LabelValueRow(
+                                if (vehicle.isElectric) "Full-battery range (100%)" else "Full-tank range",
+                                "≈ ${formatNum(range, 1)} km (estimate, not a guarantee)",
+                            )
+                        }
                         if (vehicle.isElectric) {
                             estimate.packEnergyNeeded?.let { energy ->
                                 LabelValueRow("Energy needed from the battery", "${formatNum(energy, 2)} kWh")
@@ -291,6 +306,9 @@ fun TripPlanScreen(
 
                 if (vehicle.isElectric) {
                     item {
+                        RangeEstimateCard(vehicle = vehicle, range = estimate.range)
+                    }
+                    item {
                         val (label, color) = when (estimate.status) {
                             TripStatus.ENOUGH_CHARGE -> "Enough charge for this trip" to statusColors.success
                             TripStatus.CHARGE_NEEDED -> "Charge needed before this trip" to statusColors.warning
@@ -301,8 +319,16 @@ fun TripPlanScreen(
                             if (estimate.status == TripStatus.UNKNOWN) {
                                 Text(
                                     "Enter the current pack voltage and keep a calibration curve for this " +
-                                        "vehicle to see whether the trip fits in the remaining charge.",
+                                        "vehicle to see whether the trip fits in the usable charge after reserve.",
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            } else {
+                                Text(
+                                    "Trip fit is judged against usable energy after the " +
+                                        "${formatNum(estimate.reservePercent, 0)}% reserve; " +
+                                        "estimated remaining and usable range are shown above.",
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

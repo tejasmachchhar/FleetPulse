@@ -6,6 +6,7 @@ import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.domain.NextEventPrediction
+import com.fleetpulse.app.domain.RangeRecommendation
 import com.fleetpulse.app.domain.ServiceSchedule
 import com.fleetpulse.app.domain.VehicleAllTimeStats
 import java.time.LocalDate
@@ -144,7 +145,13 @@ object DashboardPresentation {
                     title = "Next $noun ≈ ${prettyDate(prediction.date.toString())} · ${vehicle.name}",
                     detail = buildString {
                         append("${prediction.days} days at recent use")
-                        prediction.remainingRangeKm?.let { append(" · ≈${fmt0(it)} km left") }
+                        val range = prediction.range as? RangeRecommendation.Result.Available
+                        if (range != null) {
+                            append(" · ≈${fmt0(range.usableRangeKm)} km usable")
+                            append(" (${fmt0(range.reservedRangeKm)} km reserve held back)")
+                        } else {
+                            prediction.remainingRangeKm?.let { append(" · ≈${fmt0(it)} km left") }
+                        }
                     },
                     action = Action.LOG_ENTRY,
                     actionLabel = "Log",

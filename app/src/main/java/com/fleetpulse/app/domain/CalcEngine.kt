@@ -198,6 +198,8 @@ data class EvalResult(
     val batteryHealthByVehicle: Map<String, BatteryHealth.Estimate> = emptyMap(),
     val reserveByVehicle: Map<String, ReserveMileage.Summary> = emptyMap(),
     val efficiencyAlertsByVehicle: Map<String, EfficiencyAlert.Result> = emptyMap(),
+    /** Shared range/reserve/recommended-odometer model per vehicle (Milestone 5). */
+    val rangeByVehicle: Map<String, RangeRecommendation.Result> = emptyMap(),
     val nextEventByVehicle: Map<String, NextEventPrediction.Prediction> = emptyMap(),
     /** Derived service schedule per vehicle (v8); independent of manual reminders. */
     val servicePlanByVehicle: Map<String, ServiceSchedule.Plan> = emptyMap(),
@@ -1236,25 +1238,41 @@ object CalcEngine {
         // stats as every other figure; no separate calculation path is created.
         val batteryHealthByVehicle = LinkedHashMap<String, BatteryHealth.Estimate>()
         val efficiencyAlertsByVehicle = LinkedHashMap<String, EfficiencyAlert.Result>()
+        val rangeByVehicle = LinkedHashMap<String, RangeRecommendation.Result>()
         val nextEventByVehicle = LinkedHashMap<String, NextEventPrediction.Prediction>()
         for (v in vehicles) {
-            batteryHealthByVehicle[v.id] = BatteryHealth.estimate(
+            val health = BatteryHealth.estimate(
                 vehicle = v,
                 usage = evaluatedUsage,
                 calibration = state.calibration,
                 settings = state.settings,
                 allTime = vehicleAllTimeStats[v.id],
             )
+            batteryHealthByVehicle[v.id] = health
             efficiencyAlertsByVehicle[v.id] = EfficiencyAlert.evaluate(
                 vehicle = v,
                 evaluatedUsage = evaluatedUsage,
                 settings = state.settings,
             )
+            val range = RangeRecommendation.evaluate(
+                vehicle = v,
+                allTime = vehicleAllTimeStats[v.id],
+                usage = evaluatedUsage,
+                today = refDate,
+                reservePercent = state.settings.reservePercent,
+                calibration = state.calibration,
+                batteryHealth = health,
+            )
+            rangeByVehicle[v.id] = range
             nextEventByVehicle[v.id] = NextEventPrediction.predict(
                 vehicle = v,
                 allTime = vehicleAllTimeStats[v.id],
                 usage = evaluatedUsage,
                 today = refDate,
+                reservePercent = state.settings.reservePercent,
+                calibration = state.calibration,
+                batteryHealth = health,
+                precomputedRange = range,
             )
         }
 
@@ -1284,6 +1302,7 @@ object CalcEngine {
             batteryHealthByVehicle = batteryHealthByVehicle,
             reserveByVehicle = reserveByVehicle,
             efficiencyAlertsByVehicle = efficiencyAlertsByVehicle,
+            rangeByVehicle = rangeByVehicle,
             nextEventByVehicle = nextEventByVehicle,
             servicePlanByVehicle = servicePlanByVehicle,
         )

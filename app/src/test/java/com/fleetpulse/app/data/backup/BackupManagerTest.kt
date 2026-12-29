@@ -47,6 +47,24 @@ class BackupManagerTest {
         assertEquals(89.0, parsed.settings.chargerEfficiency, 0.0001)
         assertEquals("2026-10", parsed.settings.chartStartMonth)
         assertEquals(original.settings.maintenanceCategories, parsed.settings.maintenanceCategories)
+        assertEquals(15.0, parsed.settings.reservePercent, 0.0)
+    }
+
+    @Test
+    fun `reserve percent round trips and legacy backups default to 15`() {
+        val input = sampleInput().copy(settings = SampleData.settings().copy(reservePercent = 27.5))
+        val json = BackupManager.buildJson(input)
+        assertEquals(27.5, dataOf(json).getJSONObject("settings").getDouble("reservePercent"), 1e-9)
+        val parsed = BackupManager.parse(json).getOrThrow()
+        assertEquals(27.5, parsed.settings.reservePercent, 1e-9)
+
+        val legacy = dataOf(sampleNativeJson())
+        legacy.getJSONObject("settings").remove("reservePercent")
+        assertEquals(15.0, BackupManager.parse(legacy.toString()).getOrThrow().settings.reservePercent, 1e-9)
+
+        val invalid = dataOf(sampleNativeJson())
+        invalid.getJSONObject("settings").put("reservePercent", 75.0)
+        assertEquals(15.0, BackupManager.parse(invalid.toString()).getOrThrow().settings.reservePercent, 1e-9)
     }
 
     @Test

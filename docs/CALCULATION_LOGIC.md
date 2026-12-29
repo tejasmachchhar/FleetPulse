@@ -1,8 +1,8 @@
 # Calculation Logic
 
-This document describes the behaviour implemented by `domain/CalcEngine.kt`, `domain/PetrolPricing.kt`, `domain/NumberText.kt`, and the pure sibling modules (`TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, and `VerificationSuite`). It is intentionally more precise than the summary in [README.md](../README.md). Companion documents: [DEVELOPMENT.md](DEVELOPMENT.md) (build/toolchain), [VERIFICATION.md](VERIFICATION.md) (what is tested and what remains device-only), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md).
+This document describes the behaviour implemented by `domain/CalcEngine.kt`, `domain/PetrolPricing.kt`, `domain/NumberText.kt`, and the pure sibling modules (`RangeRecommendation`, `TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, and `VerificationSuite`). It is intentionally more precise than the summary in [README.md](../README.md). Companion documents: [DEVELOPMENT.md](DEVELOPMENT.md) (build/toolchain), [VERIFICATION.md](VERIFICATION.md) (what is tested and what remains device-only), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md).
 
-**Release scope (2026-12-29):** the formulas below cover FleetPulse **v5.11.0**, which keeps **v5.10.0**'s actual-use payback redesign unchanged (EV-vs-petrol break-even in days using the actual logged daily average distance and running-cost difference; battery wear remains in running cost; legacy `bepHorizonMonths` is preserved but ignored) and adds UI/usability polish plus manifest-driven app updates with no formula changes. It builds on **v5.9.0**, which adds ageing-aware confirmed Full Charge handling (ending SoC 100% even when observed ending voltage is below the configured 100% point) and optional user-confirmed adaptive upper calibration after repeated consistent lower observations, and on **v5.8.0**/**v5.7.2**/**v5.7.1**/**v5.7.0** with the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
+**Release scope (2026-12-29):** the published **v5.11.0** formulas keep **v5.10.0**'s actual-use payback redesign unchanged (EV-vs-petrol break-even in days using the actual logged daily average distance and running-cost difference; battery wear remains in running cost; legacy `bepHorizonMonths` is preserved but ignored) and add UI/usability polish plus manifest-driven app updates with no formula changes. The **unreleased Milestone 5** work on this branch adds the shared `RangeRecommendation` model and configurable reserve across Dashboard, forecasts, Trip estimate and Vehicle analytics. It builds on **v5.9.0**, which adds ageing-aware confirmed Full Charge handling (ending SoC 100% even when observed ending voltage is below the configured 100% point) and optional user-confirmed adaptive upper calibration after repeated consistent lower observations, and on **v5.8.0**/**v5.7.2**/**v5.7.1**/**v5.7.0** with the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
 
 The engine is pure Kotlin. It has no Android dependencies and is exercised by JVM tests and by the in-app Calculation Verification screen.
 
@@ -460,20 +460,105 @@ Reliability gates (returned as `Unavailable` with the reason shown):
 
 ```text
 average daily km = recent distance ÷ calendar span
-remaining range (EV)  = latest Battery% × km per full charge
-remaining range (ICE) = estimated fuel × efficiency
-estimated days        = remaining range ÷ average daily km
+remaining range (EV)  = latest Battery% × full range (RangeRecommendation)
+remaining range (ICE) = estimated fuel × efficiency (RangeRecommendation)
+usable range          = remaining range − reserved range
+estimated days        = usable range ÷ average daily km
 ```
 
-EV remaining range uses the engine's verified km/charge when available and the
-rated range otherwise (labelled). ICE remaining fuel is estimated from tank
-capacity minus fuel consumed since the last full tank plus eligible litres
-added since then, clamped to the tank; the app has no fuel-level sensor. The
-estimate is marked **Rough** — and shows a day range instead of a date — when
-day-to-day usage is irregular (coefficient of variation > 0.9), when rated
-efficiency or an estimated fuel level was used, or when the horizon exceeds 60
-days. Beyond 60 days no precise date is shown. Adding a valid entry changes
-the inputs and the card recomputes on the next Room emission.
+EV and ICE remaining range come from the shared
+[`RangeRecommendation`](#range-and-reserve-recommendations-milestone-5-unreleased)
+model, which uses the engine's verified km/charge when available (and a
+reliable measured battery health ratio once) or the rated range otherwise
+(labelled); ICE remaining fuel is estimated from tank capacity minus fuel
+consumed since the last full tank plus eligible litres added since then,
+clamped to the tank, because the app has no fuel-level sensor. The forecast
+divides **usable range** by average daily km, so the configured reserve is
+subtracted once and never a second time. The estimate is marked **Rough** —
+and shows a day range instead of a date — when day-to-day usage is irregular
+(coefficient of variation > 0.9), when rated efficiency or an estimated
+voltage-derived charge level was used, or when the horizon exceeds 60 days.
+Beyond 60 days no precise date is shown. Adding a valid entry changes the
+inputs and the card recomputes on the next Room emission.
+
+## Range and reserve recommendations (Milestone 5, unreleased)
+
+`domain/RangeRecommendation.kt` is the single source of truth for estimated
+full/remaining range, reserved range, usable range and the recommended
+charge/refuel odometer. `CalcEngine.evaluate` exposes its result as
+`rangeByVehicle`; Dashboard cards, the attention list, Analysis, Next
+refuel/charge forecasts and the Trip estimate screen all consume that model
+rather than recomputing range independently.
+
+### Reserve setting
+
+```text
+reservePercent = finite input ? clamp(input, 0%, 50%) : 15%
+reserved range = remaining range × reservePercent / 100
+usable range   = remaining range − reserved range
+recommended odometer = current odometer + usable range
+```
+
+The default **15%** is stored in `app_settings.reservePercent` (Room schema
+v13), backup v8 `settings.reservePercent`, and sync settings payload; older
+payloads/backups default to 15% and out-of-range or non-numeric values fall
+back to 15%. The reserve is percentage-based only.
+
+### EV range inputs
+
+- **Full range** uses the latest verified full-to-full `km/charge`; if none,
+  the all-time average of verified stretches; if none, the rated range
+  (labelled as a rated fallback). A reliable measured `BatteryHealth` estimate
+  (not `INSUFFICIENT`, estimated SoH clamped to 40–100%) is applied **once** to
+  the rated-capacity-normalised km/charge basis, never multiplied into an
+  already-adjusted range twice. Voltage cannot measure capacity, so
+  voltage-only charges never create a health ratio.
+- **Current charge (SoC)** uses the latest eligible evaluated row with a
+  battery percentage. A confirmed `Full Charge` is 100% and not estimated; a
+  supported dashboard `socAfter` reading is not estimated; other percentages
+  (voltage-derived, or the latest voltage plus calibration curve when no row
+  carries a percentage) are marked `estimatedLevel = true` and named
+  `calibrated ... V ≈ ...%` in the basis.
+- **Remaining range** = full range × SoC / 100. The basis states the full
+  range, the charge-level source, and that the result is an estimate, not a
+  guarantee. The dashboard distinction between full-battery range and
+  remaining range at the current charge level is therefore explicit.
+
+### ICE range inputs
+
+```text
+full range      = tank capacity × efficiency
+remaining fuel  = clamp(tank − km since last full tank ÷ efficiency
+                        + eligible partial refills, 0, tank)
+remaining range = remaining fuel × efficiency
+```
+
+Efficiency uses the latest verified full-to-full refill (km/L), then the
+all-time average, then rated km/L. Partial refills count only when eligible
+(`includeInMileage`) and dated after the last full tank. A current odometer
+reading at or above the last full-tank odometer is required; otherwise the
+model returns an explicit unavailable reason instead of a made-up range.
+
+### Unavailable states and shared use
+
+`Result.Unavailable` carries the reserve percentage and a plain-language
+reason when a vehicle uses operating hours, no eligible SoC/calibration curve
+exists, no efficiency or tank/full-tank data exists, numbers are non-finite,
+or the current odometer is missing/inconsistent. `compute` also rejects
+non-positive full range or negative remaining range. No caller invents a zero
+range for missing data.
+
+- **Next charge/refuel forecast:** uses `usableRangeKm` directly for
+  `estimated days`; `remainingRangeKm` stays available for display. The card
+  detail reports both the reserve amount/percent and usable range.
+- **Trip estimate:** EV full range scales capacity by the reliable measured
+  battery health estimate when available; the status compares the trip's pack
+  energy with reserve-adjusted usable remaining energy, and the shared range
+  card appears when voltage and a calibration curve estimate SoC (outside-curve
+  readings show an unavailable range reason). Petrol trips show full-tank range
+  but no remaining range/refuel odometer because fuel level is not tracked.
+- **Dashboard/Analysis/Vehicle cards:** show remaining, reserved, usable and
+  recommended odometer from the same result, with rated/estimated labels.
 
 ## Trip estimate
 
@@ -498,16 +583,24 @@ shows no number.
 ```text
 energy needed (wall kWh) = distance / efficiency
 pack energy needed       = energy needed × charger efficiency
-remaining pack energy    = battery capacity × SoC% / 100
+effective capacity       = reliable measured battery-health capacity, else rated capacity
+full range               = effective capacity × efficiency / charger efficiency
+remaining pack energy    = effective capacity × SoC% / 100
+reserved pack energy     = remaining pack energy × reservePercent / 100
+usable pack energy       = remaining pack energy − reserved pack energy
 cost                     = energy needed × effective tariff
 ```
 
 `SoC%` comes from `interpolateVoltage` when a voltage and calibration curve
 exist. The status is **Enough charge** when the pack energy needed is at most
-the remaining energy, **Charge needed before this trip** otherwise, and
-**Charge left not estimated** when the voltage or curve is missing. A missing
-tariff leaves cost empty rather than zero. Battery wear, maintenance, traffic,
-temperature and charging time are explicitly excluded from the estimate.
+the **usable** pack energy (after the configured reserve is held back),
+**Charge needed before this trip** otherwise, and **Charge left not estimated**
+when the voltage or curve is missing. When SoC is known and inside the curve,
+the screen also shows the shared `RangeRecommendation` remaining/reserved/usable
+range card; the full-battery range (scaled by reliable measured battery health
+when available) is shown for both EV and petrol. A missing tariff leaves cost
+empty rather than zero. Battery wear, maintenance, traffic, temperature and
+charging time are explicitly excluded from the estimate.
 
 ## Period metrics
 
