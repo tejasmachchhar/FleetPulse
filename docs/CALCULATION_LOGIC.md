@@ -2,7 +2,7 @@
 
 This document describes the behaviour implemented by `domain/CalcEngine.kt`, `domain/PetrolPricing.kt`, `domain/NumberText.kt`, and the pure sibling modules (`RangeRecommendation`, `TripEstimator`, `BatteryHealth`, `ReserveMileage`, `EfficiencyAlert`, `NextEventPrediction`, `ServiceSchedule`, `MaintenanceReminderPlanner`, and `VerificationSuite`). It is intentionally more precise than the summary in [README.md](../README.md). Companion documents: [DEVELOPMENT.md](DEVELOPMENT.md) (build/toolchain), [VERIFICATION.md](VERIFICATION.md) (what is tested and what remains device-only), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md).
 
-**Release scope (2026-12-29):** the published **v5.11.0** formulas keep **v5.10.0**'s actual-use payback redesign unchanged (EV-vs-petrol break-even in days using the actual logged daily average distance and running-cost difference; battery wear remains in running cost; legacy `bepHorizonMonths` is preserved but ignored) and add UI/usability polish plus manifest-driven app updates with no formula changes. The **unreleased Milestone 5** work on this branch adds the shared `RangeRecommendation` model and configurable reserve across Dashboard, forecasts, Trip estimate and Vehicle analytics. It builds on **v5.9.0**, which adds ageing-aware confirmed Full Charge handling (ending SoC 100% even when observed ending voltage is below the configured 100% point) and optional user-confirmed adaptive upper calibration after repeated consistent lower observations, and on **v5.8.0**/**v5.7.2**/**v5.7.1**/**v5.7.0** with the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
+**Release scope (2026-12-29):** the published **v5.12.0** formulas add the shared `RangeRecommendation` model and configurable reserve (default 15%, valid 0–50%) across Dashboard, forecasts, Trip estimate and Vehicle analytics, on top of **v5.11.0**'s UI/usability polish and manifest-driven app updates (no formula changes from v5.10.0) and **v5.10.0**'s actual-use payback redesign (EV-vs-petrol break-even in days using the actual logged daily average distance and running-cost difference; battery wear remains in running cost; legacy `bepHorizonMonths` is preserved but ignored). It builds on **v5.9.0**, which adds ageing-aware confirmed Full Charge handling (ending SoC 100% even when observed ending voltage is below the configured 100% point) and optional user-confirmed adaptive upper calibration after repeated consistent lower observations, and on **v5.8.0**/**v5.7.2**/**v5.7.1**/**v5.7.0** with the engine through Chunk 1–2, the guided Home redesign, derived reference-driven service schedules (Chunk 3), and the post-5.6.0 additions. The previous stable **v5.6.0** APK shipped the engine through Chunk 1–2 and the guided Home redesign. See [VERIFICATION.md](VERIFICATION.md) for release/verification status.
 
 The engine is pure Kotlin. It has no Android dependencies and is exercised by JVM tests and by the in-app Calculation Verification screen.
 
@@ -467,7 +467,7 @@ estimated days        = usable range ÷ average daily km
 ```
 
 EV and ICE remaining range come from the shared
-[`RangeRecommendation`](#range-and-reserve-recommendations-milestone-5-unreleased)
+[`RangeRecommendation`](#range-and-reserve-recommendations-milestone-5-v5120)
 model, which uses the engine's verified km/charge when available (and a
 reliable measured battery health ratio once) or the rated range otherwise
 (labelled); ICE remaining fuel is estimated from tank capacity minus fuel
@@ -481,7 +481,7 @@ voltage-derived charge level was used, or when the horizon exceeds 60 days.
 Beyond 60 days no precise date is shown. Adding a valid entry changes the
 inputs and the card recomputes on the next Room emission.
 
-## Range and reserve recommendations (Milestone 5, unreleased)
+## Range and reserve recommendations (Milestone 5, v5.12.0)
 
 `domain/RangeRecommendation.kt` is the single source of truth for estimated
 full/remaining range, reserved range, usable range and the recommended

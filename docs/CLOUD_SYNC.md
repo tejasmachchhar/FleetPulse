@@ -387,7 +387,7 @@ newer cloud revision.
 
 - Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
   v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle
-  full-charge/calibration metadata; unreleased Milestone 5 adds optional
+  full-charge/calibration metadata; v5.12.0 adds optional
   `settings.reservePercent` with safe default 15% when absent, non-numeric or
   out of 0–50), adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
@@ -584,7 +584,7 @@ tables, validated against exported `10.json`) and `MIGRATION_10_11` (per-account
 `shared_vehicles` composite primary key `(vehicleSyncId, memberUid)`, validated
 against exported `11.json`); v5.9.0 adds `MIGRATION_11_12` (additive
 vehicle full-charge/calibration metadata columns, validated against exported
-`12.json`); unreleased Milestone 5 adds `MIGRATION_12_13` (additive
+`12.json`); v5.12.0 adds `MIGRATION_12_13` (additive
 `app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`, validated against
 exported `13.json`). The first 7 instrumented tests passed on `emulator-5554`
 on 2026-12-28; the v12→v13 test is compiled but was not run on a connected
@@ -592,7 +592,7 @@ device here. The sync settings payload (schema version 1) carries optional
 `reservePercent` inside its existing settings JSON, encoded/decoded by
 `SyncEntityMapper` with 15% fallback for legacy or invalid values; Firestore
 rules allowlist `settings.reservePercent` and require null or numeric 0–50 (not
-deployed). See
+deployed in this pass). See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
@@ -649,17 +649,15 @@ Design keeps Firestore reads/writes incremental and bounded:
   [SHARING.md](SHARING.md) §10.
 - Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
   13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. `./scripts/verify.sh` is green with **498 JVM tests
-  / 50 files** and lint 0 errors in v5.11.0 (2026-12-29; UI/usability and
-  app-update changes only, no schema/backup/rules/firestore changes). v5.10.0
+  `firebase-tools` 13.35.1. v5.12.0 release has **510 JVM tests / 51 files** and lint 0 errors (2026-12-29; adds range/reserve model, optional `settings.reservePercent` in backup/sync schema 1 and schema v13 with local-only rules validation); v5.11.0 had **498 JVM tests / 50 files** (2026-12-29; UI/usability and app-update changes only, no schema/backup/rules/firestore changes). v5.10.0
   release had **448 JVM tests / 45 files** (2026-12-28; payback redesign only,
   no schema/backup/rules changes); v5.9.0 had 443 tests / 45 files with debug +
   release lint/build/bundle green, rules emulator 25/25, rules/indexes
   redeployed byte-identical, and `MigrationTest` 7/7 on `emulator-5554`
   including v11→v12. v5.8.0 release 2026-12-27: 425 JVM tests / 44 files;
   v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
-- Instrumented: `MigrationTest` (7 tests; **7/7 passed** on `emulator-5554` on
-  2026-12-28 for v7→v11 and v11→v12)
+- Instrumented: `MigrationTest` (8 tests compiled incl. v5.12.0 v12→v13; **7/7 passed** on `emulator-5554` on
+  2026-12-28 for v7→v11 and v11→v12; v12→v13 not run there)
   requires a connected device/emulator and is not part of `scripts/verify.sh` or CI.
 - Full build/verification results and the configured real-project run are
   recorded in [VERIFICATION.md](VERIFICATION.md), [SHARING.md](SHARING.md), and

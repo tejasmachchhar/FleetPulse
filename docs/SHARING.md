@@ -48,7 +48,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
-- **Unreleased Milestone 5 (range reserve, 2026-12-29):** settings
+- **v5.12.0 range reserve verification (2026-12-29):** settings
   `reservePercent` (default 15%, 0–50) is part of existing private settings sync
   encode/decode (v1 payload schema, optional field with legacy/invalid fallback
   15). Firestore rules allowlist and range-validate `settings.reservePercent`
@@ -56,7 +56,10 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   `firestore-tests/rules.test.js`; rules were not deployed and those updated
   emulator cases were not run in this pass. JVM coverage includes
   `SyncEntityMapperTest` and `RangeRecommendationTest`; no shared-vehicle
-  formula semantics or permissions change.
+  formula semantics or permissions change. Release verification: **510 JVM
+  tests in 51 files**, lint 0 errors / 29 warnings, debug APK built; Room schema
+  **v13** (additive `app_settings.reservePercent` + compiled v12→v13 test),
+  backup format **v8** with optional field.
 - **v5.11.0 release verification (2026-12-29):**
   `./scripts/verify.sh` green with **498 JVM tests in 50 files** (UI/usability
   polish and app-update work; `SharingTest` 28 unchanged). Room schema stays
@@ -442,7 +445,9 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v12** in FleetPulse 5.11.0, 5.10.0, and 5.9.0 (exported as
+Room schema is **v13** in FleetPulse 5.12.0 (exported as
+`app/schemas/com.fleetpulse.app.data.db.FleetDatabase/13.json`; v13 adds additive
+`app_settings.reservePercent` default 15.0); schema v12 was used in FleetPulse 5.11.0, 5.10.0, and 5.9.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/12.json`); schema v12
 adds nullable/defaulted vehicle full-charge-observation/calibration metadata
 columns without touching existing tables or rows, and `MIGRATION_11_12` is
@@ -472,10 +477,10 @@ clears the four sharing mirror tables transactionally and recreates read-only
 verifies active membership or reconciles absent access to REVOKED/failed.
 `MigrationTest` covers v11→v12 (additive vehicle metadata defaults) in addition
 to v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11 (7 instrumented tests;
-all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12). Unreleased
-Milestone 5 adds `MIGRATION_12_13` (`app_settings.reservePercent`, default
-15.0) and an eighth test compiled but not run on a device here; shared-vehicle
-schemas and private/settings sharing boundaries are otherwise unchanged.
+all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12). v5.12.0
+adds `MIGRATION_12_13` (`app_settings.reservePercent`, default 15.0) and an
+ eighth test compiled but not run on a device here; shared-vehicle schemas and
+ private/settings sharing boundaries are otherwise unchanged.
 
 ## 9. Files changed (Release 3)
 
@@ -566,7 +571,7 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.11.0 release, 2026-12-29): **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.12.0 release, 2026-12-29): **510 tests / 51 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; range/reserve model, schema v13, optional backup/sync reserve field, local-only rules validation. v5.11.0 release 2026-12-29: **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
 | Firestore rules emulator (`firestore-tests`) | **25/25 pass** (re-run 2026-12-28 with optional metadata allowlist/validation cases; 2026-12-26: 25/25; 24/24 on 2026-12-24). Rules/indexes redeployed 2026-12-28 and verified byte-identical |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **7/7 pass** including v10→v11 and v11→v12 (2026-12-28) |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules and indexes redeployed and verified byte-identical to local `firestore.rules` on 2026-12-28 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`); prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) and 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |

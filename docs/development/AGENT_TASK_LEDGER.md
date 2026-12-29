@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261229-REL-512 — Publish FleetPulse 5.12.0 range and reserve minor release
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-29, release v5.12.0; user explicitly authorized "Push, and release /tag")
+- **Status:** In progress — release prep verified; version bumped to 5.12.0 / versionCode 25, CHANGELOG dated and docs updated, ready to commit/push/tag
+- **Started:** 2026-12-29 (UTC)
+- **Branch:** `main` (baseline `61e125e` after Milestone 5 commits `94edf91` and `61e125e`)
+- **Files in scope:** `app/build.gradle.kts`; `CHANGELOG.md`; `README.md`; `SECURITY.md`; `PRIVACY.md`; `docs/USER_GUIDE.md`, `FEATURE_REGISTRY.md`, `VERIFICATION.md`, `ARCHITECTURE.md`, `CALCULATION_LOGIC.md`, `DATABASE_SCHEMA.md`, `DEVELOPMENT.md`, `CODEBASE_INDEX.md`, `CLOUD_SYNC.md`, `SHARING.md`, `FIREBASE_SETUP.md`, `firestore-tests/README.md`; `docs/development/DECISION_LOG.md`, `DOCUMENTATION_MAP.md`, `RELEASE_HISTORY.md`, `AGENT_TASK_LEDGER.md`
+- **Objective:** bump to 5.12.0 / versionCode 25, convert Milestone 5 docs/CHANGELOG to the dated release, run full version-bumped verification, commit release prep, push `main`, publish annotated tag `v5.12.0`, monitor Android CI + Release workflows, verify signed assets/checksums/update manifest/Firebase resources, and record honest post-release evidence while preserving published v5.11.0 and all older tags/assets.
+- **Depends on:** `AGENT-20261229-RANGE-05` (Milestone 5 feature), `AGENT-20261229-REL-511` (v5.11.0 baseline)
+- **Latest commit:** none yet (prep uncommitted on top of `61e125e`)
+- **Tests/verification:** version-bumped `./scripts/verify.sh` green (`BUILD SUCCESSFUL in 7m 36s`): **510 JVM tests / 51 files**, 0 failures/errors/skipped, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes with badging `5.12.0` / versionCode 25. Connected `MigrationTest` v12→v13, updated rules emulator tests, and device/Compose UI pass remain pending; rules not deployed; no uninstall/data clear.
+- **Docs updated:** converted Milestone 5 and current-release wording to v5.12.0 across CHANGELOG, README, SECURITY, PRIVACY, USER_GUIDE, FEATURE_REGISTRY, VERIFICATION, ARCHITECTURE, CALCULATION_LOGIC, DATABASE_SCHEMA, DEVELOPMENT, CODEBASE_INDEX, CLOUD_SYNC, SHARING, FIREBASE_SETUP, firestore-tests/README, DECISION_LOG D-021, DOCUMENTATION_MAP; ledger release entry.
+- **Outstanding risks / notes:** Release workflow requires Firebase and signing secrets (present in GitHub); never print secrets. Preserve `v5.11.0` and all historical tags/assets immutably. Publication evidence (release commit, tag object, Android CI run, Release workflow run, publication time, downloaded asset hashes/sizes, v2 signer, badging, manifest schema/fields/size/SHA, checksums) to be recorded after publication in VERIFICATION, RELEASE_HISTORY, README, FEATURE_REGISTRY, FIREBASE_SETUP, DOCUMENTATION_MAP, CHANGELOG if needed, and this ledger.
+
 ### AGENT-20261229-RANGE-05 — Milestone 5: range and charging recommendations
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-29, Milestone 5 range/recommendations)
 - **Status:** Completed — implemented, verified, and committed locally at `94edf91`; working tree feature commit `94edf91f70f87cf17652fc273a54e72bbec1aaff`; no push/release authorized

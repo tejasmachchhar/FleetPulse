@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.12.0] - 2026-12-29
 
 ### Added
 
@@ -31,16 +31,15 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- Verified locally on this unreleased tree (2026-12-29): `./scripts/verify.sh`
-  succeeded (`BUILD SUCCESSFUL in 5m 26s`) with **510 JVM tests across 51
-  files** (0 failures/errors/skipped), debug lint **0 errors / 29 warnings**,
-  and debug APK built (27,007,912 bytes; version remains 5.11.0 / versionCode
-  24). `RangeRecommendationTest` (11), expanded `BackupManagerTest` (21), and
-  `SyncEntityMapperTest` (6) pass.
+- Verified on the version-bumped v5.12.0 tree (2026-12-29): `./scripts/verify.sh`
+  succeeded (`BUILD SUCCESSFUL in 7m 36s`) with **510 JVM tests across 51 files**
+  (0 failures/errors/skipped), debug lint **0 errors / 29 warnings**, and debug
+  APK 26,888,371 bytes with badging `5.12.0` / versionCode 25. `RangeRecommendationTest` (11), expanded
+  `BackupManagerTest` (21), and `SyncEntityMapperTest` (6) pass.
 - Not run in this pass: connected `MigrationTest` v12→v13 (compiled as 8 total
   tests), updated Firestore rules emulator tests, and device/Compose UI flows.
-  Firestore rules were not deployed. No app version bump, release tag, published
-  artifact, push, or historical release was modified.
+  Firestore rules were not deployed. Published `v5.11.0` and all historical
+  tags/assets were preserved.
 
 ## [5.11.0] - 2026-12-29
 
@@ -1126,7 +1125,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.11.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.12.0...HEAD
+[5.12.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.12.0
 [5.11.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.11.0
 [5.10.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.10.0
 [5.5.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.5.0

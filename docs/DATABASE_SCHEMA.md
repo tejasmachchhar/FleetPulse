@@ -6,7 +6,7 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **13** (unreleased Milestone 5; published v5.11.0 shipped **12**)
+- Current version: **13** (v5.12.0; v5.11.0 shipped **12**)
 - Schema export: enabled (`exportSchema = true`)
 - Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `13.json`
 - KSP schema location: `app/schemas`
@@ -242,7 +242,7 @@ Single-row table with `id = 1`.
 | `petrolPlausibleMax` | `REAL` | no | `90.0` | Upper petrol efficiency bound, km/L |
 | `lowEfficiencyWarningPct` | `REAL` | no | `20.0` | Shortfall below rated mileage that raises the dashboard inspection hint |
 | `maintenanceCategories` | `TEXT` | no | newline list | Custom + default categories |
-| `reservePercent` | `REAL` | no | `15.0` | Range reserve percentage held back before charge/refuel recommendations; valid 0–50 (v13, unreleased Milestone 5) |
+| `reservePercent` | `REAL` | no | `15.0` | Range reserve percentage held back before charge/refuel recommendations; valid 0–50 (v13, v5.12.0) |
 
 The plausibility bounds compare the engine's full-to-full efficiency value: km/kWh for EV, km/L for petrol. The labels in the settings UI describe them as efficiency bands. They are not consumption-per-100-km values.
 
@@ -448,7 +448,7 @@ Ageing-aware full-charge observations and calibration metadata (all additive):
 
 ### Version 12 → 13
 
-Configurable range reserve (unreleased Milestone 5, additive):
+Configurable range reserve (v5.12.0, additive):
 
 - Adds `reservePercent REAL NOT NULL DEFAULT 15.0` to `app_settings` (`MIGRATION_12_13` guards with `columnExists` before `ALTER TABLE`). Existing settings, vehicles, history and sync metadata keep their values; every existing settings row defaults to 15%.
 - `MigrationTest` adds a v12→v13 case (`migrate12To13_addsReservePercentWithDefaultAndKeepsSettings`) that preserves existing settings and checks the default; it validates exported `13.json` and is compiled but was not run on a connected device here. The earlier 7 tests last passed on `emulator-5554` on 2026-12-28.
@@ -475,7 +475,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 8 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, and Milestone 5 v12→v13; the first 7 passed on `emulator-5554` on 2026-12-28, and the v12→v13 test is compiled but was not run on a connected device here; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 8 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, and v5.12.0 v12→v13; the first 7 passed on `emulator-5554` on 2026-12-28, and the v12→v13 test is compiled but was not run on a connected device here; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -530,7 +530,7 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, v10→v11 per-account shared membership, and v11→v12 vehicle metadata defaults against SQLite and exported schema JSON (7/7 on `emulator-5554`, 2026-12-28).
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, v10→v11 per-account shared membership, v11→v12 vehicle metadata defaults, and v12→v13 reserve default against SQLite and exported schema JSON (first 7 passed on `emulator-5554`, 2026-12-28; v12→v13 compiled but not run there).
 
 ## Backup mapping
 
@@ -558,10 +558,10 @@ Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 5.11.0"
+"app": "FleetPulse Android 5.12.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.11.0 build (v5.11.0 keeps the same backup format and schema as v5.10.0/v5.9.0 — v8 backup / Room v12, including the optional vehicle metadata fields — and no schema/backup migration was added for UI polish or app updates); backups remain traceable to the version that wrote them.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.12.0 build (v5.12.0 keeps backup format **v8** and adds optional `settings.reservePercent` defaulting to 15%, with Room schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 
