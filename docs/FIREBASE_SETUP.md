@@ -400,8 +400,14 @@ verify:
 > UI/usability polish plus manifest-driven app updates, with no Firebase
 > configuration, rules, indexes, or schema changes from v5.10.0. The 25/25
 > rules emulator result and deployed ruleset (`1713642f-abcd-4504-a3c2-c5a199d4feb0`,
-> 39,713 bytes) remain current. Release workflow publication and asset evidence
-> is recorded in [VERIFICATION.md](VERIFICATION.md).
+> 39,713 bytes) remain current. Release workflow run `52447002349` and Android CI
+> run `52447002566` succeeded; published assets matched checksums, the APK v2
+> signature and Firebase resources were verified offline, and the first
+> `update-manifest.json` was published and verified (schema 1, versionCode 24,
+> APK size/SHA-256 match, manifest hash in `SHA256SUMS`). The release-signed APK
+> was not installed on the POCO F5 because the on-phone fresh debug 5.10.0/23
+> package has a different key; no uninstall or data clearing was performed.
+> Publication evidence is recorded in [VERIFICATION.md](VERIFICATION.md).
 >
 > **v5.10.0 minor release (2026-12-28):** `./scripts/verify.sh` passed
 > (**448 JVM tests / 45 files**, lint 0 errors / 29 warnings, debug APK

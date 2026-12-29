@@ -75,13 +75,13 @@ Since v5.11.0 (2026-12-29), every release includes a schema-v1 update manifest a
   "apkSizeBytes": 4900000,
   "apkSha256": "<64 lowercase hex chars>",
   "htmlUrl": "https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.11.0",
-  "releaseNotes": "<trimmed CHANGELOG notes, capped at 1200 chars with …>",
+  "releaseNotes": "<trimmed CHANGELOG notes, truncated to 1200 chars + … if longer>",
   "publishedAt": "2026-01-01T00:00:00Z",
   "mandatory": false
 }
 ```
 
-- The manifest is generated from the actual built asset bytes (only the published APK/AAB/debug APK is included; the manifest hashes the matching APK, never a rebuild) and the matching `CHANGELOG.md` section obtained with `scripts/release-notes.sh "$VERSION"`. Empty changelog notes fail the job; notes longer than 1,200 characters are truncated with `…`.
+- The manifest is generated from the actual built asset bytes (only the published APK/AAB/debug APK is included; the manifest hashes the matching APK, never a rebuild) and the matching `CHANGELOG.md` section obtained with `scripts/release-notes.sh "$VERSION"`. Empty changelog notes fail the job; notes longer than 1,200 characters are truncated to their first 1,200 characters with a trailing `…` (so the field can be 1,201 characters; the app's parser also caps oversized notes with `…`). The first published manifest was v5.11.0 (1,728 bytes, SHA-256 in `SHA256SUMS`; its 1,201-character notes are the 1,200-character CHANGELOG excerpt plus `…`).
 - The app validates the manifest fail-closed before trusting it: official repository/asset/page URLs, package `com.fleetpulse.app`, semantic `versionName` matching the release tag, positive `versionCode`, positive APK size ≤ 150 MiB, 64-hex SHA-256, capped notes, and optional boolean `mandatory`. The manifest's `versionCode` is authoritative for deciding whether the release is newer than the installed app (equal/lower is up to date).
 - **Prereleases/debug builds:** debug artifacts are still published as prereleases; the in-app stable check ignores GitHub prereleases and drafts. A manifest is still generated for the release asset set so the artifact set is complete, but it is never offered as a stable update.
 - **`mandatory` policy flag:** `workflow_dispatch` adds an optional boolean input `mandatory` (default `false`); tag pushes always produce `mandatory: false`. Set `mandatory: true` only for a genuine security-critical or compatibility-required update, e.g. `gh workflow run release.yml --ref main -f tag=v5.11.0 -f mandatory=true` for an unpublished existing tag. Mandatory updates cannot be dismissed in the Home chip, but they still rely on Android's system confirmation, do not bypass the unknown-apps permission, and never disable offline app use.
@@ -226,7 +226,7 @@ Check:
 - Release is marked as a prerelease only when it is a debug/development build.
 - The APK/AAB filenames and checksums match the release notes.
 - `update-manifest.json` is present in the release assets and listed in `SHA256SUMS`; `sha256sum -c SHA256SUMS` passes for it.
-- Manifest fields match the release: `schemaVersion` 1, `packageName` `com.fleetpulse.app`, `versionName` matches the tag without `v`, positive `versionCode` matches `app/build.gradle.kts` and APK badging, `apkUrl`/`htmlUrl` point to the official repository/tag, `apkSizeBytes` and `apkSha256` match the published APK, `releaseNotes` match the changelog summary and are capped at 1,200 characters, and `mandatory` matches the intended dispatch input.
+- Manifest fields match the release: `schemaVersion` 1, `packageName` `com.fleetpulse.app`, `versionName` matches the tag without `v`, positive `versionCode` matches `app/build.gradle.kts` and APK badging, `apkUrl`/`htmlUrl` point to the official repository/tag, `apkSizeBytes` and `apkSha256` match the published APK, `releaseNotes` are drawn from the matching changelog summary (first 1,200 characters + `…` when longer), and `mandatory` matches the intended dispatch input.
 - Releases without a manifest (legacy releases) still open only the release page in-app; never patch old release assets to add one.
 - The release notes match `CHANGELOG.md`.
 - The workflow run is green and its artifacts are present.

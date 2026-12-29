@@ -72,7 +72,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   sync semantics changed.
 - Release-manifest generation was simulated in a temporary directory from
   `scripts/release-notes.sh` and the workflow's manifest Python snippet: valid
-  schema-1 JSON with changelog-derived release notes.
+  schema-1 JSON with changelog-derived release notes. The signed stable release
+  was published on 2026-12-29 (`2026-12-29T04:21:12Z`; Release workflow run
+  `52447002349`, Android CI run `52447002566`): downloaded APK/AAB/`SHA256SUMS`/
+  `update-manifest.json` matched checksums, and the APK v2 signature and
+  Firebase resources were verified offline. The manifest matched the published
+  APK's size/SHA-256 and versionCode 24, and its SHA-256 is listed in
+  `SHA256SUMS`; the release-signed APK was not installed over the phone's
+  debug-signed package (no uninstall/data clearing).
 - Phone-hosted smoke on the POCO F5 (`127.0.0.1:5555`, Android 17) installed the
   fresh debug APK with `install -r` (no prior app package), launched cleanly
   with no FATAL/ANR, completed onboarding, rendered the empty Home state and
