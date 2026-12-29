@@ -10,6 +10,11 @@ on:
         description: Existing version tag to release, for example v4.3.0
         required: true
         type: string
+      mandatory:
+        description: Mark this release as a required security update in the in-app update manifest
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -59,6 +64,11 @@ jobs:
             exit 1
           fi
           version_name="$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -n 1)"
+          version_code="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p' app/build.gradle.kts | head -n 1)"
+          if [[ -z "$version_code" || "$version_code" -le 0 ]]; then
+            echo "::error::app/build.gradle.kts must define a positive integer versionCode."
+            exit 1
+          fi
           if [[ "v$version_name" != "$TAG" && "$TAG" != "v$version_name"-* ]]; then
             echo "::error::Tag '$TAG' does not match app versionName '$version_name'."
             exit 1
@@ -68,6 +78,7 @@ jobs:
             exit 1
           fi
           echo "version=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
         id: meta
 
       - name: Require Firebase configuration
@@ -234,11 +245,74 @@ jobs:
             else
               echo "- \`FleetPulse-${VERSION}-debug.apk\` — debug development APK"
             fi
+            echo "- \`update-manifest.json\` — in-app update metadata (version code, APK URL, size, SHA-256)"
             echo "- \`SHA256SUMS\` — SHA-256 checksums for every asset"
             echo
             echo "Built from commit \`${source_commit}\` by GitHub Actions."
           } > release-notes.md
           cat release-notes.md
+
+      - name: Generate in-app update manifest
+        shell: bash
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          REPOSITORY: ${{ github.repository }}
+          MANDATORY: ${{ github.event_name == 'workflow_dispatch' && inputs.mandatory || false }}
+        run: |
+          set -euo pipefail
+          changelog_notes="$(mktemp)"
+          scripts/release-notes.sh "$VERSION" > "$changelog_notes"
+          export TAG VERSION VERSION_CODE SIGNED REPOSITORY MANDATORY CHANGELOG_NOTES_FILE="$changelog_notes"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          tag = os.environ["TAG"]
+          version = os.environ["VERSION"]
+          manifest_version = tag[1:] if tag.startswith("v") else tag
+          version_code = int(os.environ["VERSION_CODE"])
+          signed = os.environ["SIGNED"] == "true"
+          repository = os.environ["REPOSITORY"]
+          mandatory = os.environ.get("MANDATORY", "false").lower() == "true"
+          apk_name = (
+              f"FleetPulse-{version}-release.apk"
+              if signed
+              else f"FleetPulse-{version}-debug.apk"
+          )
+          apk_path = Path("dist") / apk_name
+          if not apk_path.is_file():
+              raise SystemExit(f"Expected APK asset is missing: {apk_path}")
+          apk_bytes = apk_path.read_bytes()
+          notes = Path(os.environ["CHANGELOG_NOTES_FILE"]).read_text(encoding="utf-8").strip()
+          if not notes:
+              raise SystemExit("CHANGELOG release notes are empty; refusing to publish empty manifest notes.")
+          if len(notes) > 1200:
+              notes = notes[:1200].rstrip() + "…"
+          manifest = {
+              "schemaVersion": 1,
+              "packageName": "com.fleetpulse.app",
+              "versionName": manifest_version,
+              "versionCode": version_code,
+              "apkUrl": f"https://github.com/{repository}/releases/download/{tag}/{apk_name}",
+              "apkSizeBytes": len(apk_bytes),
+              "apkSha256": hashlib.sha256(apk_bytes).hexdigest(),
+              "htmlUrl": f"https://github.com/{repository}/releases/tag/{tag}",
+              "releaseNotes": notes,
+              "publishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "mandatory": mandatory,
+          }
+          Path("dist/update-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+          (cd dist && sha256sum update-manifest.json >> SHA256SUMS && cat SHA256SUMS)
 
       - name: Publish GitHub release
         shell: bash
@@ -257,7 +331,7 @@ jobs:
           else
             args+=(--prerelease)
           fi
-          files=(dist/FleetPulse-* dist/SHA256SUMS)
+          files=(dist/FleetPulse-* dist/SHA256SUMS dist/update-manifest.json)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; not recreating it."
           else

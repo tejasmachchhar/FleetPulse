@@ -40,8 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.domain.VerificationResult
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun VerificationScreen(
@@ -87,7 +86,7 @@ fun VerificationScreen(
                         Modifier
                             .fillMaxWidth()
                             .background(
-                                (if (failed == 0) FleetGreen else FleetRed).copy(alpha = 0.10f),
+                                (if (failed == 0) FleetTheme.statusColors.success else FleetTheme.statusColors.danger).copy(alpha = 0.10f),
                                 RoundedCornerShape(12.dp),
                             )
                             .padding(12.dp),
@@ -96,7 +95,7 @@ fun VerificationScreen(
                         Icon(
                             if (failed == 0) Icons.Default.CheckCircle else Icons.Default.Cancel,
                             null,
-                            tint = if (failed == 0) FleetGreen else FleetRed,
+                            tint = if (failed == 0) FleetTheme.statusColors.success else FleetTheme.statusColors.danger,
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
@@ -136,14 +135,14 @@ fun VerificationScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (result.pass) MaterialTheme.colorScheme.outlineVariant else FleetRed.copy(alpha = 0.6f),
+                    if (result.pass) MaterialTheme.colorScheme.outlineVariant else FleetTheme.statusColors.danger.copy(alpha = 0.6f),
                 ),
             ) {
                 Row(Modifier.padding(12.dp)) {
                     Icon(
                         if (result.pass) Icons.Default.CheckCircle else Icons.Default.Cancel,
                         contentDescription = if (result.pass) "Pass" else "Fail",
-                        tint = if (result.pass) FleetGreen else FleetRed,
+                        tint = if (result.pass) FleetTheme.statusColors.success else FleetTheme.statusColors.danger,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(10.dp))
@@ -158,7 +157,7 @@ fun VerificationScreen(
                         Text(
                             "Actual:   ${result.actual}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (result.pass) MaterialTheme.colorScheme.onSurfaceVariant else FleetRed,
+                            color = if (result.pass) MaterialTheme.colorScheme.onSurfaceVariant else FleetTheme.statusColors.danger,
                             fontFamily = FontFamily.Monospace,
                         )
                     }

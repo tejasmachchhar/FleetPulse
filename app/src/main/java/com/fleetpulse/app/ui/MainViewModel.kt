@@ -2,6 +2,7 @@ package com.fleetpulse.app.ui
 
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fleetpulse.app.FleetPulseApp
@@ -44,10 +45,19 @@ import com.fleetpulse.app.data.sync.RemoteInvitation
 import com.fleetpulse.app.data.sync.ShareInvite
 import com.fleetpulse.app.data.sync.SharedAttribution
 import com.fleetpulse.app.data.sync.SyncUiState
+import com.fleetpulse.app.data.update.AndroidApkInspector
 import com.fleetpulse.app.data.update.AppUpdateRepository
 import com.fleetpulse.app.data.update.AppUpdateUiState
 import com.fleetpulse.app.data.update.DataStoreUpdateCheckCache
+import com.fleetpulse.app.data.update.InstallLaunchResult
+import com.fleetpulse.app.data.update.ReleaseInfo
+import com.fleetpulse.app.data.update.UpdateApkDownloader
 import com.fleetpulse.app.data.update.UpdateCheckResult
+import com.fleetpulse.app.data.update.UpdateDownloadOutcome
+import com.fleetpulse.app.data.update.UpdateDownloadState
+import com.fleetpulse.app.data.update.UpdateInstallLauncher
+import com.fleetpulse.app.data.update.UrlConnectionUpdateDownloadClient
+import com.fleetpulse.app.data.update.toUpdateArtifact
 import com.fleetpulse.app.data.update.toUiState
 import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.CalcEngine
@@ -73,6 +83,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 
@@ -106,6 +117,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val appUpdate = AppUpdateRepository(
         cache = DataStoreUpdateCheckCache(application),
         currentVersion = BuildInfo.VERSION_NAME,
+        currentVersionCode = BuildInfo.VERSION_CODE.toInt(),
+        packageName = BuildInfo.PACKAGE_NAME,
     )
 
     private val _appUpdateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
@@ -113,6 +126,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     @Volatile
     private var updateCheckInFlight = false
+
+    // In-app APK download and installer hand-off ------------------------
+    private val updateApkInspector = AndroidApkInspector(application)
+    private val updateInstallLauncher = UpdateInstallLauncher(application)
+    private val _updateDownloadState = MutableStateFlow<UpdateDownloadState>(UpdateDownloadState.Idle)
+    val updateDownloadState: StateFlow<UpdateDownloadState> = _updateDownloadState
+
+    @Volatile
+    private var updateDownloadInFlight = false
+
+    @Volatile
+    private var verifiedUpdateFile: File? = null
+
+    @Volatile
+    private var verifiedUpdateVersionName: String = ""
+
+    @Volatile
+    private var verifiedUpdateVersionCode: Int = 0
+
+    @Volatile
+    private var autoLaunchInstallerOnPermission = false
 
     val preferences: StateFlow<AppPreferencesState> = app.preferences.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferencesState())
@@ -747,6 +781,163 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } finally {
                 updateCheckInFlight = false
+            }
+        }
+    }
+
+    /**
+     * Called on ON_RESUME: throttled update check plus auto-launch of a
+     * verified installer once the user grants Android's unknown-apps
+     * permission and returns to the app.
+     */
+    fun onAppResumed() {
+        checkForAppUpdate(manual = false)
+        if (autoLaunchInstallerOnPermission && updateInstallLauncher.canRequestPackageInstalls()) {
+            attemptLaunchVerifiedInstaller(autoOpenSettings = false)
+        }
+    }
+
+    fun dismissUpdate(release: ReleaseInfo) {
+        if (release.mandatory) return
+        viewModelScope.launch {
+            app.preferences.setDismissedUpdateKey(release.dismissKey())
+        }
+    }
+
+    /**
+     * Downloads the manifest-backed update APK, verifies SHA-256, package
+     * identity, version code, minimum SDK and signing certificate, then
+     * automatically opens Android's package installer when permitted.
+     */
+    fun downloadAndInstallUpdate() {
+        val available = _appUpdateState.value as? AppUpdateUiState.UpdateAvailable ?: return
+        val release = available.release
+        val artifact = release.toUpdateArtifact()
+        if (artifact == null) {
+            toast("This release has no in-app update file. Open the release page instead.")
+            return
+        }
+        if (updateDownloadInFlight) return
+        updateDownloadInFlight = true
+        val versionName = release.version.toString()
+        val versionCode = artifact.versionCode
+        viewModelScope.launch {
+            try {
+                _updateDownloadState.value = UpdateDownloadState.Downloading(
+                    versionName = versionName,
+                    versionCode = versionCode,
+                    bytesDownloaded = 0L,
+                    totalBytes = artifact.sizeBytes,
+                )
+                val downloader = UpdateApkDownloader(
+                    updatesDir = File(app.filesDir, "updates"),
+                    client = UrlConnectionUpdateDownloadClient(),
+                    inspector = updateApkInspector,
+                    currentVersionCode = BuildInfo.VERSION_CODE.toInt(),
+                    currentSignerSha256 = updateApkInspector.installedSignerSha256(),
+                    currentSdkInt = Build.VERSION.SDK_INT,
+                    expectedPackageName = BuildInfo.PACKAGE_NAME,
+                )
+                val outcome = downloader.downloadAndVerify(
+                    artifact = artifact,
+                    onProgress = { downloaded, total ->
+                        _updateDownloadState.value = UpdateDownloadState.Downloading(
+                            versionName = versionName,
+                            versionCode = versionCode,
+                            bytesDownloaded = downloaded,
+                            totalBytes = total,
+                        )
+                    },
+                    onVerifying = {
+                        _updateDownloadState.value = UpdateDownloadState.Verifying(
+                            versionName = versionName,
+                            versionCode = versionCode,
+                        )
+                    },
+                )
+                when (outcome) {
+                    is UpdateDownloadOutcome.Ready -> {
+                        verifiedUpdateFile = outcome.apkFile
+                        verifiedUpdateVersionName = versionName
+                        verifiedUpdateVersionCode = versionCode
+                        _updateDownloadState.value = UpdateDownloadState.ReadyToInstall(
+                            versionName = versionName,
+                            versionCode = versionCode,
+                            message = "Download verified. Opening Android installer…",
+                        )
+                        attemptLaunchVerifiedInstaller(autoOpenSettings = true)
+                    }
+                    is UpdateDownloadOutcome.Failed -> {
+                        _updateDownloadState.value = UpdateDownloadState.Failed(
+                            versionName = versionName,
+                            versionCode = versionCode,
+                            message = outcome.message,
+                            canRetry = outcome.retryable,
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _updateDownloadState.value = UpdateDownloadState.Failed(
+                    versionName = versionName,
+                    versionCode = versionCode,
+                    message = "Update download failed. Check your connection and retry.",
+                    canRetry = true,
+                )
+            } finally {
+                updateDownloadInFlight = false
+            }
+        }
+    }
+
+    /** Re-opens Android's unknown-apps permission screen for FleetPulse. */
+    fun openUpdateInstallSettings() {
+        if (!updateInstallLauncher.openUnknownSourcesSettings()) {
+            toast("Could not open Android's install permission settings.")
+        }
+    }
+
+    /** Manual re-open of the verified installer (for example after cancelling it). */
+    fun openVerifiedUpdateInstaller() {
+        if (verifiedUpdateFile == null) {
+            toast("The downloaded update is no longer available. Check for updates again.")
+            return
+        }
+        if (!updateInstallLauncher.canRequestPackageInstalls()) {
+            openUpdateInstallSettings()
+            return
+        }
+        attemptLaunchVerifiedInstaller(autoOpenSettings = false)
+    }
+
+    private fun attemptLaunchVerifiedInstaller(autoOpenSettings: Boolean) {
+        val file = verifiedUpdateFile ?: return
+        val versionName = verifiedUpdateVersionName
+        val versionCode = verifiedUpdateVersionCode
+        when (val result = updateInstallLauncher.launchInstaller(file)) {
+            InstallLaunchResult.Launched -> {
+                autoLaunchInstallerOnPermission = false
+                _updateDownloadState.value = UpdateDownloadState.InstallerOpened(
+                    versionName = versionName,
+                    versionCode = versionCode,
+                )
+            }
+            InstallLaunchResult.NeedsPermission -> {
+                autoLaunchInstallerOnPermission = true
+                _updateDownloadState.value = UpdateDownloadState.PermissionRequired(
+                    versionName = versionName,
+                    versionCode = versionCode,
+                )
+                if (autoOpenSettings) updateInstallLauncher.openUnknownSourcesSettings()
+            }
+            is InstallLaunchResult.Failed -> {
+                autoLaunchInstallerOnPermission = false
+                _updateDownloadState.value = UpdateDownloadState.ReadyToInstall(
+                    versionName = versionName,
+                    versionCode = versionCode,
+                    message = result.message,
+                )
             }
         }
     }

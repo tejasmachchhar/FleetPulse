@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -55,11 +54,11 @@ import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.DiagnosticToggleRow
 import com.fleetpulse.app.ui.components.FeedbackCategoryChips
 import com.fleetpulse.app.ui.components.ReportPreviewDialog
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 private data class EmailKindOption(
     val id: String,
@@ -365,7 +364,7 @@ fun EmailFeedbackScreen(
                     "No vehicle records, registration numbers, odometer readings, expenses, notes, backups, " +
                         "location or files are added automatically. The preview shows the exact email text.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
             }
         }
@@ -392,7 +391,7 @@ fun EmailFeedbackScreen(
         item {
             SectionCard(title = "Send to", subtitle = "The email app opens with this address filled in") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Email, null, tint = FleetBlue, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Email, null, tint = FleetTheme.statusColors.info, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Support email", style = MaterialTheme.typography.labelSmall)
@@ -466,41 +465,51 @@ fun EmailFeedbackScreen(
     }
 
     if (showEmailFallback && previewText != null) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { showEmailFallback = false },
-            title = { Text("No email app found") },
-            text = {
-                Column {
-                    Text(
-                        "No compatible email app was found on this device. You can copy the draft, share it " +
-                            "with another app, or copy the support address and write from a computer.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+            title = "No email app found",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { showEmailFallback = false }) { Text("Close") }
+                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
-                        copyAddress()
-                        showEmailFallback = false
-                    }) { Text("Copy support address") }
-                    TextButton(onClick = {
-                        if (SupportActions.shareText(context, previewText, "Share FleetPulse email draft")) {
+                        if (SupportActions.copyText(context, "FleetPulse email draft", previewText)) {
+                            toast("Email draft copied.")
                             showEmailFallback = false
                         } else {
-                            toast("No app is available to share this email draft.")
+                            toast("Could not copy the email draft.")
                         }
-                    }) { Text("Share draft") }
+                    }) { Text("Copy email") }
                 }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (SupportActions.copyText(context, "FleetPulse email draft", previewText)) {
-                        toast("Email draft copied.")
+        ) {
+            Text(
+                "No compatible email app was found on this device. You can copy the draft, share it " +
+                    "with another app, or copy the support address and write from a computer.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(
+                onClick = {
+                    copyAddress()
+                    showEmailFallback = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Copy support address") }
+            TextButton(
+                onClick = {
+                    if (SupportActions.shareText(context, previewText, "Share FleetPulse email draft")) {
                         showEmailFallback = false
                     } else {
-                        toast("Could not copy the email draft.")
+                        toast("No app is available to share this email draft.")
                     }
-                }) { Text("Copy email") }
-            },
-            dismissButton = { TextButton(onClick = { showEmailFallback = false }) { Text("Close") } },
-        )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Share draft") }
+        }
     }
     }
 }

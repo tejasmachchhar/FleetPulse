@@ -8,6 +8,81 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ## [Unreleased]
 
+### Added
+
+- **Scrollable, inset-safe dialogs.** Long and multi-action dialogs now share a
+  `ScrollableDialog` layout: vertically scrollable body, bounded height for
+  small screens and large fonts, system safe-drawing insets, and a fixed action
+  footer so Cancel/Save/Confirm stay reachable. Form dialogs reuse it through
+  `KeyboardAwareFormDialog`; short notices/confirmations stay compact.
+- **Contextual long-press tooltips.** Material 3 long-press tooltips and 48dp
+  help icons explain unfamiliar terms and controls such as SoH, reserve-to-reserve
+  mileage, payback, kWh/energy units and the Quick Entry calibrate action, with
+  the tooltip text exposed to accessibility services.
+- **System light/dark theme polish.** Status colours use theme-aware tonal
+  palettes across cards, dialogs, charts, navigation, chips and inputs; night
+  window resources and system-bar icon contrast follow the effective theme.
+- **Manifest-driven in-app updates.** Release tags now publish an
+  `update-manifest.json` asset (schema 1: package identity, `versionName`,
+  positive `versionCode`, APK URL/size/SHA-256, official release page/notes,
+  optional `mandatory` flag) via `.github/workflows/release.yml`, with the
+  manifest checksum added to `SHA256SUMS`. Update checks read the manifest when
+  present and treat `versionCode` as authoritative; releases without a manifest
+  keep the legacy validated release-page-only behaviour. A unique
+  network-constrained 24-hour WorkManager check shares its throttled cache with
+  startup/resume checks, and manual checks bypass the throttle; offline and
+  HTTP failures stay non-blocking.
+- **Home update chip and resumable verified APK download.** A newer compatible
+  release appears near the top of Home with the available/installed versions, a
+  short release-notes summary and release link; non-mandatory releases can be
+  dismissed for that release key, while a policy-marked mandatory/security
+  update cannot be dismissed (Android confirmation and offline app use still
+  apply). Tapping **Download & install** streams the APK into app-private
+  `filesDir/updates` storage with percentage/progress bar, HTTP Range resume
+  from a saved `.part` file, retry, and obsolete-temp cleanup. Before hand-off it
+  verifies size, SHA-256, package name, manifest/`versionCode`, minimum SDK and
+  that the APK signing certificates exactly match the installed app; then it
+  opens Android's package installer through FileProvider (`ACTION_VIEW`,
+  `REQUEST_INSTALL_PACKAGES`, unknown-apps settings when needed) and never
+  installs silently.
+
+### Changed
+
+- **Vehicle setup reference bar.** The wizard's selected-options reference bar
+  is now a horizontally scrollable row of non-truncating chips instead of a
+  clipped single-line summary.
+- **Reference specifications and relink sheets.** Content padding moved into the
+  scrollable list with bottom safe-area spacing so the final card is no longer
+  cropped.
+- **Trip vehicle chips.** All eligible vehicle chips are reachable by horizontal
+  scrolling, the selected chip is brought into view, and an overflow cue indicates
+  more vehicles; eligibility and saved selection are preserved.
+
+### Verification
+
+- `./scripts/verify.sh` green on the uncommitted Milestone 3 + Milestone 4
+  working tree (2026-12-29): **498 JVM tests across 50 files**, 0
+  failures/errors/skipped (including new `UpdateManifestParserTest` 12,
+  `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, and
+  expanded `UpdateMetadataParserTest` 14), lint 0 errors / 29 warnings, debug
+  APK built (28,194,748 bytes). No Room schema (remains v12), backup format
+  (remains v8), Firestore rules/indexes, calculation formulas or sync semantics
+  changed.
+- Release-manifest generation was simulated in a temporary directory from
+  `scripts/release-notes.sh` and the workflow's manifest Python snippet: valid
+  schema-1 JSON with changelog-derived release notes.
+- Phone-hosted smoke on the POCO F5 (`127.0.0.1:5555`, Android 17) installed the
+  fresh debug APK with `install -r` (no prior app package), launched cleanly
+  with no FATAL/ANR, completed onboarding, rendered the empty Home state and
+  About update card ("You're up to date (5.10.0)."), completed a manual update
+  check, and showed the periodic WorkManager check scheduled. Focus was returned
+  to OpenCode Mobile; screenshots are in `.opencode/screenshots/m4-*.png`.
+- Real end-to-end download and Android installer hand-off of a newer signed
+  release remain unverified: the published `v5.10.0` release predates the
+  manifest and no newer release tag has been published. Milestone 3
+  dialog/theme/tooltip/chip flows were not separately device-verified. No app
+  data was cleared or app uninstalled.
+
 ## [5.10.0] - 2026-12-28
 
 ### Changed

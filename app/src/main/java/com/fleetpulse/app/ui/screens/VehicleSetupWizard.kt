@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -121,6 +123,27 @@ internal fun wizardStepReachable(
         SetupStep.Model.index -> hasManufacturer
         SetupStep.Details.index -> hasModel
         else -> false
+    }
+}
+
+/**
+ * Compact, non-truncating selected-options reference bar content for the setup
+ * wizard. Each non-blank part becomes its own chip so long category, brand or
+ * variant names remain fully readable in the horizontally scrollable bar.
+ */
+internal fun wizardReferenceItems(
+    categoryName: String?,
+    manufacturerName: String?,
+    entry: VehicleReferenceCatalogEntry?,
+): List<String> = buildList {
+    categoryName?.takeIf { it.isNotBlank() }?.let { add(it) }
+    manufacturerName?.takeIf { it.isNotBlank() }?.let { add(it) }
+    entry?.let { selected ->
+        val modelLabel = listOfNotNull(
+            selected.model.takeIf { it.isNotBlank() },
+            selected.variant.takeIf { it.isNotBlank() },
+        ).joinToString(" ")
+        if (modelLabel.isNotBlank()) add(modelLabel)
     }
 }
 
@@ -691,24 +714,15 @@ fun VehicleSetupWizard(
                     onBack = { goBack() },
                 )
 
-                // One pinned line so the person can always see what the tabs
-                // describe, even after scrolling a long result list.
-                Text(
-                    text = listOfNotNull(
-                        category?.name,
-                        manufacturer?.name,
-                        model?.let { entry ->
-                            listOfNotNull(
-                                entry.model.takeIf { it.isNotBlank() },
-                                entry.variant.takeIf { it.isNotBlank() },
-                            ).joinToString(" ")
-                        },
-                    ).filter { it.isNotBlank() }.joinToString(" · ")
-                        .ifBlank { "New vehicle — choose a category to begin" },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                // One pinned, horizontally scrollable reference bar so the
+                // selected options stay readable even with long names and
+                // after scrolling a long result list.
+                WizardReferenceBar(
+                    items = wizardReferenceItems(
+                        categoryName = category?.name,
+                        manufacturerName = manufacturer?.name,
+                        entry = model,
+                    ),
                 )
 
                 WizardStepTabs(
@@ -1385,6 +1399,39 @@ private fun LazyListScope.detailsStep(
                     }
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun WizardReferenceBar(items: List<String>) {
+    val scrollState = rememberScrollState()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (items.isEmpty()) {
+            ReferenceBarChip("New vehicle — choose a category to begin")
+        } else {
+            items.forEach { item -> ReferenceBarChip(item) }
+        }
+    }
+}
+
+@Composable
+private fun ReferenceBarChip(text: String) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -11,8 +11,14 @@
          works fully offline without any of these succeeding. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Android 11+ package visibility for the UPI and email hand-offs. These
-         are visibility declarations, not permissions, and grant no data access. -->
+    <!-- Lets the user hand a verified in-app update APK to Android's system
+         package installer. The app never installs silently; the system always
+         shows its confirmation screen and manages the unknown-apps permission. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Android 11+ package visibility for the UPI, email and update-installer
+         hand-offs. These are visibility declarations, not permissions, and
+         grant no data access. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -21,6 +27,10 @@
         <intent>
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
         </intent>
     </queries>
 

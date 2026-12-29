@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,12 +44,10 @@ import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.support.SupportActions.UpiLaunchResult
 import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.QrCode
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun SupportFleetPulseScreen(
@@ -108,7 +105,7 @@ fun SupportFleetPulseScreen(
                     "Donations are entirely optional. Every tracking feature, backup option and calculation " +
                         "stays available without paying.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
             }
         }
@@ -139,7 +136,7 @@ fun SupportFleetPulseScreen(
                     Icon(
                         Icons.Default.AccountBalanceWallet,
                         null,
-                        tint = FleetBlue,
+                        tint = FleetTheme.statusColors.info,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -208,7 +205,7 @@ fun SupportFleetPulseScreen(
                         icon = Icons.Default.LocalCafe,
                         title = "Buy Me a Coffee",
                         subtitle = "Open the maintainer's verified support page",
-                        tint = FleetAmber,
+                        tint = FleetTheme.statusColors.warning,
                         onClick = { open(url) },
                     )
                 }
@@ -217,7 +214,7 @@ fun SupportFleetPulseScreen(
                         icon = Icons.Default.FavoriteBorder,
                         title = "GitHub Sponsors",
                         subtitle = "Sponsor through the verified GitHub profile",
-                        tint = FleetViolet,
+                        tint = FleetTheme.statusColors.accent,
                         onClick = { open(url) },
                     )
                 }
@@ -250,27 +247,37 @@ fun SupportFleetPulseScreen(
     }
 
     if (showNoUpi) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { showNoUpi = false },
-            title = { Text("No compatible UPI app found") },
-            text = {
-                Column {
-                    Text(
-                        "No compatible UPI app was found on your device. Install or configure a UPI application, " +
-                            "or use the QR code above. You can also copy the UPI ID or share the payment details.",
-                    )
-                    TextButton(onClick = {
-                        copyUpi()
-                        showNoUpi = false
-                    }) { Text("Copy UPI ID") }
-                    TextButton(onClick = {
-                        shareUpiDetails()
-                        showNoUpi = false
-                    }) { Text("Share payment details") }
+            title = "No compatible UPI app found",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { showNoUpi = false }) { Text("Close") }
                 }
             },
-            confirmButton = { TextButton(onClick = { showNoUpi = false }) { Text("Close") } },
-        )
+        ) {
+            Text(
+                "No compatible UPI app was found on your device. Install or configure a UPI application, " +
+                    "or use the QR code above. You can also copy the UPI ID or share the payment details.",
+            )
+            TextButton(
+                onClick = {
+                    copyUpi()
+                    showNoUpi = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Copy UPI ID") }
+            TextButton(
+                onClick = {
+                    shareUpiDetails()
+                    showNoUpi = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Share payment details") }
+        }
     }
     }
 }

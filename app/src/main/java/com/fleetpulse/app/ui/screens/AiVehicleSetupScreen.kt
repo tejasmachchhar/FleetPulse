@@ -64,13 +64,10 @@ import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 /**
  * State for the AI-assisted path, remembered by [VehicleSetupWizard] so
@@ -416,7 +413,7 @@ fun AiVehicleSetupScreen(
                             Text(
                                 "Tip: add a name, manufacturer or model above for a more focused answer. You can still copy the prompt now.",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = FleetAmber,
+                                color = FleetTheme.statusColors.warning,
                             )
                         }
                     }
@@ -543,7 +540,7 @@ fun AiVehicleSetupScreen(
                         Text(
                             message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = FleetRed,
+                            color = FleetTheme.statusColors.danger,
                         )
                     }
                 }
@@ -552,7 +549,7 @@ fun AiVehicleSetupScreen(
                         Text(
                             message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = FleetGreen,
+                            color = FleetTheme.statusColors.success,
                         )
                     }
                 }
@@ -875,7 +872,7 @@ private fun SourceRow(source: ConfigSource) {
             fontWeight = FontWeight.SemiBold,
         )
         Text(source.title, style = MaterialTheme.typography.bodySmall)
-        Text(source.url, style = MaterialTheme.typography.labelSmall, color = FleetBlue)
+        Text(source.url, style = MaterialTheme.typography.labelSmall, color = FleetTheme.statusColors.info)
         if (source.coversFields.isNotEmpty()) {
             Text(
                 "Covers: " + source.coversFields.joinToString(", "),
@@ -985,9 +982,9 @@ private fun StatusLabel(status: FieldStatus) {
     val (label, color) = when (status) {
         FieldStatus.UNKNOWN -> "Unknown — not imported; leave empty to save as unknown" to
             MaterialTheme.colorScheme.onSurfaceVariant
-        FieldStatus.IMPORTED_VERIFIED -> "Imported · Verified" to FleetGreen
-        FieldStatus.IMPORTED_ESTIMATED -> "Imported · Estimated" to FleetAmber
-        FieldStatus.EDITED -> "Edited by you" to FleetBlue
+        FieldStatus.IMPORTED_VERIFIED -> "Imported · Verified" to FleetTheme.statusColors.success
+        FieldStatus.IMPORTED_ESTIMATED -> "Imported · Estimated" to FleetTheme.statusColors.warning
+        FieldStatus.EDITED -> "Edited by you" to FleetTheme.statusColors.info
     }
     Text(label, style = MaterialTheme.typography.labelSmall, color = color)
 }

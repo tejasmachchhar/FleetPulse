@@ -128,9 +128,11 @@ class DataStoreUpdateCheckCache(context: Context) : UpdateCheckCache {
 class AppUpdateRepository(
     private val cache: UpdateCheckCache,
     private val currentVersion: String,
+    private val currentVersionCode: Int = 0,
     private val http: UpdateHttpClient = UrlConnectionUpdateHttpClient(),
     private val now: () -> Long = System::currentTimeMillis,
     private val minCheckIntervalMillis: Long = DEFAULT_INTERVAL_MS,
+    private val packageName: String = UpdateManifestParser.DEFAULT_PACKAGE_NAME,
 ) {
 
     suspend fun check(force: Boolean = false): UpdateCheckResult {
@@ -139,10 +141,7 @@ class AppUpdateRepository(
             return cached.toResult()
         }
         return when (val response = http.get(SupportConfig.RELEASE_API_URL)) {
-            is UpdateHttpResult.Success -> {
-                cache.write(CachedUpdateCheck(now(), response.body, null))
-                UpdateMetadataParser.evaluate(response.body, currentVersion)
-            }
+            is UpdateHttpResult.Success -> handleReleaseResponse(response.body)
             is UpdateHttpResult.HttpError -> {
                 cache.write(CachedUpdateCheck(now(), null, "http:${response.code}"))
                 failureResult(response.code)
@@ -154,6 +153,60 @@ class AppUpdateRepository(
         }
     }
 
+    private suspend fun handleReleaseResponse(releaseBody: String): UpdateCheckResult {
+        val metadata = UpdateMetadataParser.parse(releaseBody)
+        if (metadata !is ReleaseMetadata.Stable) {
+            // Keep legacy behaviour: invalid/unsupported release metadata is
+            // cached and re-evaluated (never treated as an update).
+            cache.write(CachedUpdateCheck(now(), releaseBody, null))
+            return UpdateMetadataParser.evaluate(releaseBody, currentVersion)
+        }
+        val manifestUrl = metadata.manifestUrl
+        if (manifestUrl == null) {
+            // Releases published before the update manifest existed still
+            // offer only their validated GitHub release page.
+            cache.write(CachedUpdateCheck(now(), releaseBody, null))
+            return UpdateMetadataParser.evaluate(releaseBody, currentVersion)
+        }
+        return when (val manifestResponse = http.get(manifestUrl)) {
+            is UpdateHttpResult.Success -> {
+                val result = UpdateManifestParser.evaluate(
+                    json = manifestResponse.body,
+                    currentVersion = currentVersion,
+                    currentVersionCode = currentVersionCode,
+                    expectedPackageName = packageName,
+                    expectedVersion = metadata.release.version,
+                )
+                if (result is UpdateCheckResult.InvalidMetadata) {
+                    cache.write(CachedUpdateCheck(now(), null, "invalid:${result.reason}"))
+                } else {
+                    cache.write(CachedUpdateCheck(now(), manifestResponse.body, null))
+                }
+                result
+            }
+            is UpdateHttpResult.HttpError -> {
+                cache.write(CachedUpdateCheck(now(), null, "http:${manifestResponse.code}"))
+                failureResult(manifestResponse.code)
+            }
+            UpdateHttpResult.Offline -> {
+                cache.write(CachedUpdateCheck(now(), null, "offline"))
+                UpdateCheckResult.Offline
+            }
+        }
+    }
+
+    private fun cachedMetadataResult(body: String): UpdateCheckResult =
+        if (UpdateManifestParser.isManifestJson(body)) {
+            UpdateManifestParser.evaluate(
+                json = body,
+                currentVersion = currentVersion,
+                currentVersionCode = currentVersionCode,
+                expectedPackageName = packageName,
+            )
+        } else {
+            UpdateMetadataParser.evaluate(body, currentVersion)
+        }
+
     private fun isFresh(cached: CachedUpdateCheck): Boolean {
         val age = now() - cached.checkedAtMillis
         return age in 0 until minCheckIntervalMillis
@@ -161,12 +214,14 @@ class AppUpdateRepository(
 
     private fun CachedUpdateCheck.toResult(): UpdateCheckResult {
         metadata?.let { body ->
-            return UpdateMetadataParser.evaluate(body, currentVersion)
+            return cachedMetadataResult(body)
         }
         return when {
             failure == "offline" -> UpdateCheckResult.Offline
             failure?.startsWith("http:") == true ->
                 failureResult(failure.removePrefix("http:").toIntOrNull() ?: 0)
+            failure?.startsWith("invalid:") == true ->
+                UpdateCheckResult.InvalidMetadata(failure.removePrefix("invalid:"))
             else -> UpdateCheckResult.ServiceUnavailable("No update information available")
         }
     }

@@ -2,6 +2,7 @@ package com.fleetpulse.app.ui.screens
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import com.fleetpulse.app.data.repo.VehicleReferenceCatalogEntry
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -75,5 +76,67 @@ class WizardStepNavigationTest {
         assertFalse(wizardStepReachable(99, false, true, true, true))
         // A target below Find is coerced to Find, which is always open.
         assertTrue(wizardStepReachable(-5, false, false, false, false))
+    }
+
+    private fun entry(
+        model: String,
+        variant: String,
+        brand: String = "Test",
+    ) = VehicleReferenceCatalogEntry(
+        id = "test-id",
+        manufacturer = "Test",
+        brand = brand,
+        model = model,
+        variant = variant,
+        year = 2025,
+        category = "two_wheeler",
+        subcategory = "scooter",
+        propulsion = "bev",
+        fuelType = "electric",
+        aliases = emptyList(),
+        recordPath = "records/test.json",
+    )
+
+    @Test
+    fun `reference bar keeps each selected option as a separate untruncated chip`() {
+        val items = wizardReferenceItems(
+            categoryName = "Two Wheeler",
+            manufacturerName = "A very long manufacturer display name",
+            entry = entry(
+                model = "Long Model Name",
+                variant = "Long Variant Configuration With Many Labels",
+            ),
+        )
+        assertEquals(
+            listOf(
+                "Two Wheeler",
+                "A very long manufacturer display name",
+                "Long Model Name Long Variant Configuration With Many Labels",
+            ),
+            items,
+        )
+        assertTrue(items.none { it.contains("·") })
+        assertTrue(items.none { it.endsWith("…") })
+    }
+
+    @Test
+    fun `reference bar skips blank selections and model-only variants`() {
+        assertEquals(
+            listOf("Two Wheeler", "Brand Only"),
+            wizardReferenceItems(
+                categoryName = "Two Wheeler",
+                manufacturerName = "  ",
+                entry = entry(model = "Brand Only", variant = " "),
+            ),
+        )
+        assertEquals(
+            listOf("Two Wheeler"),
+            wizardReferenceItems(
+                categoryName = "Two Wheeler",
+                manufacturerName = null,
+                entry = null,
+            ),
+        )
+        assertTrue(wizardReferenceItems(null, null, null).isEmpty())
     }
 }

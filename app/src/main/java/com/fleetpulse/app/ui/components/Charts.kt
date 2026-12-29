@@ -107,6 +107,7 @@ fun GroupedBarChart(
     val textMeasurer = rememberTextMeasurer()
     val onSurface = MaterialTheme.colorScheme.onSurfaceVariant
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val pointCenter = MaterialTheme.colorScheme.surface
     val labelStyle = TextStyle(fontSize = 9.sp, color = onSurface)
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -236,6 +237,7 @@ fun LineChart(
     val textMeasurer = rememberTextMeasurer()
     val onSurface = MaterialTheme.colorScheme.onSurfaceVariant
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val pointCenter = MaterialTheme.colorScheme.surface
     val labelStyle = TextStyle(fontSize = 9.sp, color = onSurface)
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,7 +247,7 @@ fun LineChart(
                 .fillMaxWidth()
                 .height(height),
         ) {
-            drawLineChart(labels, series, textMeasurer, labelStyle, grid)
+            drawLineChart(labels, series, textMeasurer, labelStyle, grid, pointCenter)
         }
     }
 }
@@ -256,6 +258,7 @@ private fun DrawScope.drawLineChart(
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
     gridColor: Color,
+    pointCenterColor: Color,
 ) {
     if (labels.isEmpty()) return
     val left = 42.dp.toPx()
@@ -304,7 +307,7 @@ private fun DrawScope.drawLineChart(
         s.values.forEachIndexed { i, value ->
             if (value != null) {
                 drawCircle(s.color, radius = 3.2.dp.toPx(), center = Offset(xFor(i), yFor(value)))
-                drawCircle(Color.White, radius = 1.4.dp.toPx(), center = Offset(xFor(i), yFor(value)))
+                drawCircle(pointCenterColor, radius = 1.4.dp.toPx(), center = Offset(xFor(i), yFor(value)))
             }
         }
     }

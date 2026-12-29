@@ -30,10 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.ui.components.FeedbackActionCard
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun FeedbackHubScreen(
@@ -86,7 +83,7 @@ fun FeedbackHubScreen(
                     "Never included automatically: vehicle names or registrations, odometer readings, fuel/charging " +
                         "records, expenses, notes, database contents, location, files, or account credentials.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
             }
         }
@@ -103,7 +100,7 @@ fun FeedbackHubScreen(
                 icon = Icons.Default.BugReport,
                 title = "Report a Bug",
                 subtitle = "Crashes, wrong calculations, missing data or layout issues",
-                tint = FleetRed,
+                tint = FleetTheme.statusColors.danger,
                 onClick = onBugReport,
             )
         }
@@ -112,7 +109,7 @@ fun FeedbackHubScreen(
                 icon = Icons.Default.Lightbulb,
                 title = "Suggest an Improvement",
                 subtitle = "A new feature or a better way to do something",
-                tint = FleetAmber,
+                tint = FleetTheme.statusColors.warning,
                 onClick = onFeatureRequest,
             )
         }
@@ -121,7 +118,7 @@ fun FeedbackHubScreen(
                 icon = Icons.Default.ChatBubbleOutline,
                 title = "Send General Feedback",
                 subtitle = "A short note without filling in a long form",
-                tint = FleetBlue,
+                tint = FleetTheme.statusColors.info,
                 onClick = onGeneralFeedback,
             )
         }
@@ -130,7 +127,7 @@ fun FeedbackHubScreen(
                 icon = Icons.Default.Email,
                 title = "Email Feedback & Support",
                 subtitle = "Don't use GitHub? Send a bug, idea or note by email",
-                tint = FleetGreen,
+                tint = FleetTheme.statusColors.success,
                 onClick = onEmailFeedback,
             )
         }
@@ -139,7 +136,7 @@ fun FeedbackHubScreen(
                 icon = Icons.Default.FavoriteBorder,
                 title = "Support FleetPulse",
                 subtitle = "Optional UPI or Buy Me a Coffee support",
-                tint = FleetGreen,
+                tint = FleetTheme.statusColors.success,
                 onClick = onSupport,
             )
         }

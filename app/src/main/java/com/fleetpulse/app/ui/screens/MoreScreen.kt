@@ -45,10 +45,7 @@ import com.fleetpulse.app.auth.accountSummary
 import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun MoreScreen(
@@ -88,11 +85,11 @@ fun MoreScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .background(FleetAmber.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                        .background(FleetTheme.statusColors.warning.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Default.Science, null, tint = FleetAmber)
+                    Icon(Icons.Default.Science, null, tint = FleetTheme.statusColors.warning)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Sample Mode is active", style = MaterialTheme.typography.titleSmall)
@@ -113,7 +110,7 @@ fun MoreScreen(
                     icon = Icons.Default.AccountCircle,
                     title = "Account",
                     subtitle = accountSummary(authSession),
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onAccount,
                 )
             }
@@ -126,42 +123,42 @@ fun MoreScreen(
                     title = "Refresh reference data",
                     subtitle = "Vehicle database " + (referenceDatabaseVersion ?: "bundled") +
                         " · check GitHub for a newer batch",
-                    tint = FleetViolet,
+                    tint = FleetTheme.statusColors.accent,
                     onClick = onRefreshReferenceData,
                 )
                 MenuRow(
                     icon = Icons.Default.Insights,
                     title = "Analysis",
                     subtitle = "Mileage, efficiency and cost breakdowns",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onAnalysis,
                 )
                 MenuRow(
                     icon = Icons.Default.Route,
                     title = "Trip estimate",
                     subtitle = "Energy and cost for a planned distance",
-                    tint = FleetViolet,
+                    tint = FleetTheme.statusColors.accent,
                     onClick = onTripPlan,
                 )
                 MenuRow(
                     icon = Icons.Default.Folder,
                     title = "Data Management",
                     subtitle = "Backups, CSV exports, sample data",
-                    tint = FleetGreen,
+                    tint = FleetTheme.statusColors.success,
                     onClick = onData,
                 )
                 MenuRow(
                     icon = Icons.Default.Settings,
                     title = "Settings",
                     subtitle = "Tariffs, charger efficiency, alerts and appearance",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onSettings,
                 )
                 MenuRow(
                     icon = Icons.Default.Tune,
                     title = "Calibration",
                     subtitle = "Voltage → battery % curve per EV",
-                    tint = FleetViolet,
+                    tint = FleetTheme.statusColors.accent,
                     onClick = onCalibration,
                 )
             }
@@ -173,21 +170,21 @@ fun MoreScreen(
                     icon = Icons.Default.Info,
                     title = "Getting Started",
                     subtitle = "Replay the first-time tutorial",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onGettingStarted,
                 )
                 MenuRow(
                     icon = Icons.AutoMirrored.Filled.MenuBook,
                     title = "User Guide",
                     subtitle = "How every number is calculated",
-                    tint = FleetAmber,
+                    tint = FleetTheme.statusColors.warning,
                     onClick = onGuide,
                 )
                 MenuRow(
                     icon = Icons.Default.SupportAgent,
                     title = "Feedback & Support",
                     subtitle = "Report a bug, suggest an improvement, or support the project",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onFeedback,
                 )
             }
@@ -199,14 +196,14 @@ fun MoreScreen(
                     icon = Icons.Default.Verified,
                     title = "Calculation Verification",
                     subtitle = "Run the built-in suite against reference values",
-                    tint = FleetGreen,
+                    tint = FleetTheme.statusColors.success,
                     onClick = onVerification,
                 )
                 MenuRow(
                     icon = Icons.Default.Info,
                     title = "About FleetPulse",
                     subtitle = "Version, project links, changelog and licence",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = onAbout,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -229,7 +226,7 @@ fun MoreScreen(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.CloudOff, null, tint = FleetTheme.statusColors.success, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "No account required, no analytics. Your data stays in the local Room database " +

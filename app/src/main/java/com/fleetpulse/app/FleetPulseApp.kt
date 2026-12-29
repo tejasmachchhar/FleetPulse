@@ -31,6 +31,7 @@ import com.fleetpulse.app.data.sync.SyncEngine
 import com.fleetpulse.app.data.sync.SyncManager
 import com.fleetpulse.app.data.sync.SyncScheduler
 import com.fleetpulse.app.data.sync.SyncSession
+import com.fleetpulse.app.data.update.UpdateCheckScheduler
 import com.fleetpulse.app.notifications.ReminderWorker
 import com.fleetpulse.app.support.DiagnosticsLogger
 import com.google.firebase.FirebaseApp
@@ -131,6 +132,7 @@ class FleetPulseApp : Application() {
         }
         ReminderWorker.ensureChannel(this)
         ReminderWorker.schedulePeriodic(this)
+        UpdateCheckScheduler.schedulePeriodic(this)
     }
 
     private data class FirebaseComponents(

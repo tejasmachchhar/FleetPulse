@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -219,6 +220,7 @@ private fun AppRoot(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> vm.setAppForeground(true)
+                Lifecycle.Event.ON_RESUME -> vm.onAppResumed()
                 Lifecycle.Event.ON_STOP -> vm.setAppForeground(false)
                 else -> Unit
             }
@@ -259,6 +261,22 @@ private fun AppRoot(
         "light" -> false
         "dark" -> true
         else -> androidx.compose.foundation.isSystemInDarkTheme()
+    }
+
+    // Keep system bar icons readable when the app theme is chosen manually
+    // independently of the system setting, and follow system changes by default.
+    val activity = context as? ComponentActivity
+    LaunchedEffect(darkTheme, activity) {
+        activity?.enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT,
+            ) { darkTheme },
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT,
+            ) { darkTheme },
+        )
     }
 
     FleetPulseTheme(darkTheme = darkTheme) {
@@ -540,8 +558,17 @@ private fun MainScaffold(
                 .padding(innerPadding),
         ) {
             composable("dashboard") {
+                val updateState by vm.appUpdateState.collectAsStateWithLifecycle()
+                val updateDownloadState by vm.updateDownloadState.collectAsStateWithLifecycle()
                 DashboardScreen(
                     snapshot = snapshot,
+                    updateState = updateState,
+                    updateDownloadState = updateDownloadState,
+                    dismissedUpdateKey = prefs.dismissedUpdateKey,
+                    onDownloadUpdate = vm::downloadAndInstallUpdate,
+                    onDismissUpdate = vm::dismissUpdate,
+                    onOpenInstallerSettings = vm::openUpdateInstallSettings,
+                    onOpenInstaller = vm::openVerifiedUpdateInstaller,
                     onVehicleFilter = vm::setVehicleFilter,
                     onPeriodFilter = vm::setPeriodFilter,
                     onCustomRange = vm::setCustomRange,
@@ -778,10 +805,15 @@ private fun MainScaffold(
             }
             composable("about") {
                 val updateState by vm.appUpdateState.collectAsStateWithLifecycle()
+                val updateDownloadState by vm.updateDownloadState.collectAsStateWithLifecycle()
                 AboutScreen(
                     onBack = { navController.popBackStack() },
                     updateState = updateState,
                     onCheckUpdate = { vm.checkForAppUpdate(manual = true) },
+                    downloadState = updateDownloadState,
+                    onDownloadUpdate = vm::downloadAndInstallUpdate,
+                    onOpenInstallerSettings = vm::openUpdateInstallSettings,
+                    onOpenInstaller = vm::openVerifiedUpdateInstaller,
                 )
             }
             composable("trip") {

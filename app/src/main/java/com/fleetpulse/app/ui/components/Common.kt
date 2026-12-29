@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.fleetpulse.app.ui.theme.FleetTheme
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -235,18 +237,19 @@ fun KpiCard(
 
 @Composable
 fun StatusBadge(status: String) {
+    val statusColors = FleetTheme.statusColors
     val (bg, fg) = when (status) {
-        "ERROR", "Overdue" -> Color(0xFFDC2626) to Color.White
-        "CHECK", "Due Soon" -> Color(0xFFF59E0B) to Color(0xFF1F2937)
+        "ERROR", "Overdue" -> statusColors.dangerContainer to statusColors.onDangerContainer
+        "CHECK", "Due Soon" -> statusColors.warningContainer to statusColors.onWarningContainer
         "Completed", "Logged" -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        else -> Color(0xFF059669) to Color.White
+        else -> statusColors.successContainer to statusColors.onSuccessContainer
     }
     Text(
         status,
         style = MaterialTheme.typography.labelSmall,
         color = fg,
         modifier = Modifier
-            .background(bg.copy(alpha = 0.9f), RoundedCornerShape(999.dp))
+            .background(bg, RoundedCornerShape(999.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
@@ -633,21 +636,20 @@ fun Modifier.bringIntoViewOnIme(): Modifier {
 }
 
 /**
- * Alert-dialog replacement for forms. The regular Material3 AlertDialog is a
- * small, centred window and can be covered by the keyboard. This keeps the
- * same Material styling but uses an edge-to-edge dialog, applies safeDrawing
- * (which includes the IME), scrolls the form body, and keeps the actions fixed
- * at the bottom of the card.
+ * Shared edge-to-edge scrollable dialog pattern: safe-drawing insets (which
+ * include the IME), an adaptive maximum height, a scrollable body, and an
+ * action footer that stays fixed at the bottom of the card. Long messages,
+ * forms, lists and import previews should all use this instead of a plain
+ * AlertDialog whose text/actions can be clipped or scrolled away.
  */
 @Composable
-fun KeyboardAwareFormDialog(
+fun ScrollableDialog(
     onDismissRequest: () -> Unit,
     title: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    confirmEnabled: Boolean = true,
-    dismissLabel: String = "Cancel",
-    content: @Composable () -> Unit,
+    maxWidth: Dp = 560.dp,
+    contentSpacing: Dp = 12.dp,
+    actions: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -666,7 +668,7 @@ fun KeyboardAwareFormDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 560.dp),
+                    .widthIn(max = maxWidth),
                 shape = AlertDialogDefaults.shape,
                 color = AlertDialogDefaults.containerColor,
                 tonalElevation = 6.dp,
@@ -682,23 +684,50 @@ fun KeyboardAwareFormDialog(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        content()
-                    }
-                    Spacer(Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(onClick = onDismissRequest) { Text(dismissLabel) }
-                        Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = onConfirm, enabled = confirmEnabled) { Text(confirmLabel) }
-                    }
+                        verticalArrangement = Arrangement.spacedBy(contentSpacing),
+                        content = content,
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    actions()
                 }
             }
         }
+    }
+}
+
+/**
+ * Alert-dialog replacement for forms. The regular Material3 AlertDialog is a
+ * small, centred window and can be covered by the keyboard. This keeps the
+ * same Material styling but uses an edge-to-edge dialog, applies safeDrawing
+ * (which includes the IME), scrolls the form body, and keeps the actions fixed
+ * at the bottom of the card.
+ */
+@Composable
+fun KeyboardAwareFormDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    confirmEnabled: Boolean = true,
+    dismissLabel: String = "Cancel",
+    content: @Composable () -> Unit,
+) {
+    ScrollableDialog(
+        onDismissRequest = onDismissRequest,
+        title = title,
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismissRequest) { Text(dismissLabel) }
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = onConfirm, enabled = confirmEnabled) { Text(confirmLabel) }
+            }
+        },
+    ) {
+        content()
     }
 }
 

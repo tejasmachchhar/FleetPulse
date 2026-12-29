@@ -36,22 +36,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.data.update.AppUpdateUiState
+import com.fleetpulse.app.data.update.UpdateDownloadState
 import com.fleetpulse.app.support.BuildInfo
 import com.fleetpulse.app.support.SupportActions
 import com.fleetpulse.app.support.SupportConfig
 import com.fleetpulse.app.ui.components.ProjectLinkRow
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.components.UpdateDownloadControls
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun AboutScreen(
     onBack: () -> Unit,
     updateState: AppUpdateUiState = AppUpdateUiState.Idle,
     onCheckUpdate: () -> Unit = {},
+    downloadState: UpdateDownloadState = UpdateDownloadState.Idle,
+    onDownloadUpdate: () -> Unit = {},
+    onOpenInstallerSettings: () -> Unit = {},
+    onOpenInstaller: () -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -107,7 +110,7 @@ fun AboutScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.CloudOff, null, tint = FleetTheme.statusColors.success, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "No analytics, no ads, and no account required. Optional Google sign-in is " +
@@ -130,42 +133,42 @@ fun AboutScreen(
                     icon = Icons.Default.Code,
                     title = "GitHub Repository",
                     subtitle = "Source code, issues and releases",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = { open(SupportConfig.REPOSITORY_URL) },
                 )
                 ProjectLinkRow(
                     icon = Icons.AutoMirrored.Filled.MenuBook,
                     title = "Documentation / User Guide",
                     subtitle = "Install, entries, backups and calculations",
-                    tint = FleetAmber,
+                    tint = FleetTheme.statusColors.warning,
                     onClick = { open(SupportConfig.DOCUMENTATION_URL) },
                 )
                 ProjectLinkRow(
                     icon = Icons.Default.Description,
                     title = "Changelog / Release Notes",
                     subtitle = "What changed in each published version",
-                    tint = FleetViolet,
+                    tint = FleetTheme.statusColors.accent,
                     onClick = { open(SupportConfig.CHANGELOG_URL) },
                 )
                 ProjectLinkRow(
                     icon = Icons.Default.NewReleases,
                     title = "Latest Release",
                     subtitle = "Download the latest APK and checksums",
-                    tint = FleetBlue,
+                    tint = FleetTheme.statusColors.info,
                     onClick = { open(SupportConfig.RELEASES_URL) },
                 )
                 ProjectLinkRow(
                     icon = Icons.Default.PrivacyTip,
                     title = "Privacy Information",
                     subtitle = "What stays local and what a report contains",
-                    tint = FleetGreen,
+                    tint = FleetTheme.statusColors.success,
                     onClick = { open(SupportConfig.PRIVACY_URL) },
                 )
                 ProjectLinkRow(
                     icon = Icons.Default.SupportAgent,
                     title = "Support & Reporting",
                     subtitle = "How to report a problem without sharing private data",
-                    tint = FleetAmber,
+                    tint = FleetTheme.statusColors.warning,
                     onClick = { open(SupportConfig.SUPPORT_URL) },
                 )
             }
@@ -207,6 +210,19 @@ fun AboutScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
+                        Text(
+                            "Installed ${state.currentVersion}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (state.release.mandatory) {
+                            Text(
+                                "This release is marked as a required update by the release policy. " +
+                                    "Android still asks for your confirmation and FleetPulse keeps working offline.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         if (state.release.title != "FleetPulse ${state.release.tagName}") {
                             Text(state.release.title, style = MaterialTheme.typography.bodySmall)
                         }
@@ -222,11 +238,18 @@ fun AboutScreen(
                                 notes,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 6,
+                                maxLines = 8,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Button(onClick = { open(state.release.htmlUrl) }) {
+                        UpdateDownloadControls(
+                            release = state.release,
+                            downloadState = downloadState,
+                            onDownloadUpdate = onDownloadUpdate,
+                            onOpenInstallerSettings = onOpenInstallerSettings,
+                            onOpenInstaller = onOpenInstaller,
+                        )
+                        OutlinedButton(onClick = { open(state.release.htmlUrl) }) {
                             Text("View release page")
                         }
                     }
@@ -257,9 +280,10 @@ fun AboutScreen(
                     )
                 }
                 Text(
-                    "FleetPulse never downloads or installs an update automatically. This button only " +
-                        "opens the official GitHub release page in your browser; you decide whether to " +
-                        "install anything.",
+                    "Updates are downloaded only when you tap Download & install. The APK is " +
+                        "verified against its release SHA-256, package identity, version code and " +
+                        "the installed app's signing certificate before Android's own installer " +
+                        "prompts for confirmation. FleetPulse never installs silently.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

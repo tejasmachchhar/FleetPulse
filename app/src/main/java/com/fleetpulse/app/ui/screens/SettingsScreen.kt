@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -61,6 +60,7 @@ import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
@@ -69,11 +69,9 @@ import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import java.time.LocalDate
 import java.util.UUID
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun SettingsScreen(
@@ -253,7 +251,7 @@ fun SettingsScreen(
                     Text(
                         "Notifications are on. Overdue and due-soon reminders are re-evaluated every day and also whenever the app opens.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = FleetGreen,
+                        color = FleetTheme.statusColors.success,
                     )
                 }
             }
@@ -290,7 +288,7 @@ fun SettingsScreen(
                             IconButton(onClick = {
                                 if (categories.size > 1) categories = categories - category
                             }) {
-                                Icon(Icons.Default.Delete, "Remove $category", tint = FleetRed)
+                                Icon(Icons.Default.Delete, "Remove $category", tint = FleetTheme.statusColors.danger)
                             }
                         }
                     }
@@ -373,7 +371,7 @@ fun SettingsScreen(
                         "No tariff is effective today for: $summary. Entries for those vehicles will not add " +
                             "a cost until a tariff is added.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = FleetAmber,
+                        color = FleetTheme.statusColors.warning,
                     )
                     Spacer(Modifier.height(8.dp))
                 }
@@ -381,7 +379,7 @@ fun SettingsScreen(
                     Text(
                         "No tariffs configured. Add at least one price per energy source, otherwise costs cannot be calculated.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = FleetAmber,
+                        color = FleetTheme.statusColors.warning,
                     )
                 }
                 prices
@@ -410,14 +408,14 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (price.isSample) {
-                                    Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetAmber)
+                                    Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetTheme.statusColors.warning)
                                 }
                             }
                             IconButton(onClick = { priceEditor = price }) {
                                 Icon(Icons.Default.Edit, "Edit tariff")
                             }
                             IconButton(onClick = { deletePriceTarget = price }) {
-                                Icon(Icons.Default.Delete, "Delete tariff", tint = FleetRed)
+                                Icon(Icons.Default.Delete, "Delete tariff", tint = FleetTheme.statusColors.danger)
                             }
                         }
                     }
@@ -450,23 +448,29 @@ fun SettingsScreen(
     }
 
     deletePriceTarget?.let { price ->
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { deletePriceTarget = null },
-            title = { Text("Delete tariff?") },
-            text = {
-                Text(
-                    "Deleting the ${price.energySource} price effective ${formatDate(price.effectiveFrom)} can change the cost " +
-                        "of historical entries that used it. Entries keep their own stored unit price when set.",
-                )
+            title = "Delete tariff?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { deletePriceTarget = null }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onDeletePrice(price.id)
+                        deletePriceTarget = null
+                    }) { Text("Delete", color = FleetTheme.statusColors.danger) }
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDeletePrice(price.id)
-                    deletePriceTarget = null
-                }) { Text("Delete", color = FleetRed) }
-            },
-            dismissButton = { TextButton(onClick = { deletePriceTarget = null }) { Text("Cancel") } },
-        )
+        ) {
+            Text(
+                "Deleting the ${price.energySource} price effective ${formatDate(price.effectiveFrom)} can change the cost " +
+                    "of historical entries that used it. Entries keep their own stored unit price when set.",
+            )
+        }
     }
 }
 

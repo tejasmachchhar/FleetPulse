@@ -81,6 +81,13 @@ data class AppVersion(
     }
 }
 
+/** Verified APK coordinates from a release update manifest. */
+data class UpdateApkInfo(
+    val url: String,
+    val sizeBytes: Long,
+    val sha256: String,
+)
+
 /** Release metadata that has passed version and URL validation. */
 data class ReleaseInfo(
     val version: AppVersion,
@@ -89,7 +96,19 @@ data class ReleaseInfo(
     val htmlUrl: String,
     val publishedAt: String?,
     val notes: String?,
-)
+    /** Present only when a release update manifest supplied APK integrity data. */
+    val versionCode: Int? = null,
+    val apk: UpdateApkInfo? = null,
+    /**
+     * Release-policy flag for security-critical updates. Even a mandatory
+     * update still uses the ordinary Android confirmation flow and never
+     * disables offline use of the installed app.
+     */
+    val mandatory: Boolean = false,
+) {
+    /** Stable dismissal key, changing whenever a different release is offered. */
+    fun dismissKey(): String = versionCode?.let { "code:$it" } ?: "version:$version"
+}
 
 /** Outcome of one update check. */
 sealed interface UpdateCheckResult {
@@ -144,7 +163,12 @@ fun UpdateCheckResult.toUiState(): AppUpdateUiState = when (this) {
 
 /** Parsed-but-untrusted release metadata. */
 sealed interface ReleaseMetadata {
-    data class Stable(val release: ReleaseInfo) : ReleaseMetadata
+    data class Stable(
+        val release: ReleaseInfo,
+        /** Validated GitHub asset URL for `update-manifest.json`, if published. */
+        val manifestUrl: String? = null,
+    ) : ReleaseMetadata
+
     data class Invalid(val reason: String) : ReleaseMetadata
     data object NoStableRelease : ReleaseMetadata
 }
@@ -165,14 +189,41 @@ object UpdateMetadataParser {
 
     fun isTrustedReleaseUrl(url: String): Boolean {
         val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+        if (!isTrustedGitHubUri(uri)) return false
+        val path = uri.path.orEmpty()
+        return path == TRUSTED_PATH_PREFIX || path.startsWith("$TRUSTED_PATH_PREFIX/")
+    }
+
+    /**
+     * Accepts only release-asset download URLs under this repository and tag,
+     * for example:
+     * `https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.11.0/update-manifest.json`.
+     */
+    fun isTrustedReleaseAssetUrl(url: String, tag: String, fileName: String): Boolean {
+        if (!isSafeAssetSegment(tag) || !isSafeAssetSegment(fileName)) return false
+        val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+        if (!isTrustedGitHubUri(uri)) return false
+        if (uri.query != null || uri.fragment != null) return false
+        val expected = "$TRUSTED_PATH_PREFIX/download/$tag/$fileName"
+        return uri.path == expected
+    }
+
+    private fun isTrustedGitHubUri(uri: URI): Boolean {
         if (!uri.scheme.equals("https", ignoreCase = true)) return false
         if (!uri.host.equals(TRUSTED_HOST, ignoreCase = true)) return false
         // Reject user-info tricks such as https://github.com@evil.example/...
         if (uri.userInfo != null) return false
         if (uri.port != -1 && uri.port != 443) return false
-        val path = uri.path.orEmpty()
-        return path == TRUSTED_PATH_PREFIX || path.startsWith("$TRUSTED_PATH_PREFIX/")
+        return true
     }
+
+    private fun isSafeAssetSegment(value: String): Boolean =
+        value.isNotBlank() &&
+            value.length <= 160 &&
+            !value.contains('/') &&
+            !value.contains('\\') &&
+            !value.contains("..") &&
+            value.all { it.isLetterOrDigit() || it in "._-" }
 
     fun parse(json: String): ReleaseMetadata {
         val root = try {
@@ -192,6 +243,22 @@ object UpdateMetadataParser {
         if (!isTrustedReleaseUrl(url)) {
             return ReleaseMetadata.Invalid("Release page is not an official FleetPulse URL")
         }
+        var manifestUrl: String? = null
+        val assets = root.optJSONArray("assets")
+        if (assets != null) {
+            for (i in 0 until assets.length()) {
+                val asset = assets.optJSONObject(i) ?: continue
+                if (asset.optString("name") != UpdateManifestParser.ASSET_NAME) continue
+                val candidate = asset.optString("browser_download_url").trim()
+                if (!isTrustedReleaseAssetUrl(candidate, tag, UpdateManifestParser.ASSET_NAME)) {
+                    return ReleaseMetadata.Invalid(
+                        "Update manifest is not an official FleetPulse release asset",
+                    )
+                }
+                manifestUrl = candidate
+                break
+            }
+        }
         val title = root.optString("name").trim().ifBlank { "FleetPulse $tag" }
         val publishedAt = root.optString("published_at").trim().ifBlank { null }
         val notes = root.optString("body").trim()
@@ -204,7 +271,7 @@ object UpdateMetadataParser {
                 }
             }
         return ReleaseMetadata.Stable(
-            ReleaseInfo(
+            release = ReleaseInfo(
                 version = version,
                 tagName = tag,
                 title = title,
@@ -212,6 +279,7 @@ object UpdateMetadataParser {
                 publishedAt = publishedAt,
                 notes = notes,
             ),
+            manifestUrl = manifestUrl,
         )
     }
 

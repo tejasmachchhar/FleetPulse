@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,10 +57,7 @@ import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun UsageLogScreen(
@@ -159,11 +155,15 @@ fun UsageLogScreen(
                             label = { Text(label, style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = when (key) {
-                                    "ERROR" -> FleetRed
-                                    "CHECK" -> FleetAmber
-                                    else -> MaterialTheme.colorScheme.primary
+                                    "ERROR" -> FleetTheme.statusColors.dangerContainer
+                                    "CHECK" -> FleetTheme.statusColors.warningContainer
+                                    else -> MaterialTheme.colorScheme.primaryContainer
                                 },
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = when (key) {
+                                    "ERROR" -> FleetTheme.statusColors.onDangerContainer
+                                    "CHECK" -> FleetTheme.statusColors.onWarningContainer
+                                    else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                },
                             ),
                         )
                     }
@@ -292,13 +292,13 @@ private fun UsageCard(
                         "${row.entry.fillType} · $vehicleReference" +
                             if (row.entry.isSample) " · [SAMPLE]" else "",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (row.entry.isSample) FleetAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (row.entry.isSample) FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (sharedStatus != null) {
                         Text(
                             sharedStatus + if (!attribution.isNullOrBlank()) " · $attribution" else "",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (sharedStatus.startsWith("Shared access")) FleetAmber else FleetBlue,
+                            color = if (sharedStatus.startsWith("Shared access")) FleetTheme.statusColors.warning else FleetTheme.statusColors.info,
                         )
                     }
                 }
@@ -330,7 +330,7 @@ private fun UsageCard(
                 Text(
                     "Mileage excluded · history and expenses retained",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetAmber,
+                    color = FleetTheme.statusColors.warning,
                 )
             }
 
@@ -347,7 +347,7 @@ private fun UsageCard(
                         }
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (row.isPlausibleStretch) FleetGreen else FleetAmber,
+                    color = if (row.isPlausibleStretch) FleetTheme.statusColors.success else FleetTheme.statusColors.warning,
                 )
             } else if (row.basis != null) {
                 Text(
@@ -361,7 +361,7 @@ private fun UsageCard(
                 Text(
                     row.checkMessage,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (row.status == "ERROR") FleetRed else Color(0xFF8A5A00),
+                    color = if (row.status == "ERROR") FleetTheme.statusColors.danger else FleetTheme.statusColors.warning,
                 )
             }
             if (row.entry.remarks.isNotBlank()) {
@@ -382,9 +382,9 @@ private fun UsageCard(
                         Text("Edit")
                     }
                     TextButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Delete, null, tint = FleetTheme.statusColors.danger, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete", color = FleetRed)
+                        Text("Delete", color = FleetTheme.statusColors.danger)
                     }
                 }
             } else if (policyHint != null) {

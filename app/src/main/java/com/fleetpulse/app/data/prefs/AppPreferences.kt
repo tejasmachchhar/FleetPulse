@@ -38,6 +38,11 @@ data class AppPreferencesState(
      * notified. Empty until the worker posts its first alert.
      */
     val notifiedReminders: String = "",
+    /**
+     * Dismissal key of the non-mandatory app update the user hid from Home.
+     * A newer release (different versionCode/key) reappears.
+     */
+    val dismissedUpdateKey: String = "",
 )
 
 class AppPreferences(private val context: Context) {
@@ -54,6 +59,7 @@ class AppPreferences(private val context: Context) {
         val lastEntryMode = stringPreferencesKey("last_entry_mode")
         val lastVehicle = stringPreferencesKey("last_vehicle_id")
         val notifiedReminders = stringPreferencesKey("notified_reminders")
+        val dismissedUpdateKey = stringPreferencesKey("dismissed_update_key")
     }
 
     val state: Flow<AppPreferencesState> = context.fleetDataStore.data.map { p ->
@@ -69,6 +75,7 @@ class AppPreferences(private val context: Context) {
             lastEntryMode = p[Keys.lastEntryMode] ?: "quick",
             lastVehicleId = p[Keys.lastVehicle] ?: "",
             notifiedReminders = p[Keys.notifiedReminders] ?: "",
+            dismissedUpdateKey = p[Keys.dismissedUpdateKey] ?: "",
             loaded = true,
         )
     }
@@ -115,5 +122,9 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setNotifiedReminders(encoded: String) {
         context.fleetDataStore.edit { it[Keys.notifiedReminders] = encoded }
+    }
+
+    suspend fun setDismissedUpdateKey(key: String) {
+        context.fleetDataStore.edit { it[Keys.dismissedUpdateKey] = key }
     }
 }

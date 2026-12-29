@@ -9,6 +9,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +32,84 @@ val FleetRed = Color(0xFFDC2626)
 
 val ElectricColor = Color(0xFF0EA5E9)
 val PetrolColor = Color(0xFFF97316)
+
+/**
+ * Theme-aware status palette used for badges, pills and attention rows.
+ * Foreground colours are tuned for the app surface; container/on-container
+ * pairs keep tonal capsules readable in both light and dark themes.
+ */
+@Immutable
+data class FleetStatusColors(
+    val success: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val warning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
+    val danger: Color,
+    val dangerContainer: Color,
+    val onDangerContainer: Color,
+    val info: Color,
+    val infoContainer: Color,
+    val onInfoContainer: Color,
+    val accent: Color,
+    val accentContainer: Color,
+    val onAccentContainer: Color,
+    val orange: Color,
+    val orangeContainer: Color,
+    val onOrangeContainer: Color,
+)
+
+internal val LightStatusColors = FleetStatusColors(
+    success = Color(0xFF047857),
+    successContainer = Color(0xFFD1FAE5),
+    onSuccessContainer = Color(0xFF064E3B),
+    warning = Color(0xFF92400E),
+    warningContainer = Color(0xFFFEF3C7),
+    onWarningContainer = Color(0xFF78350F),
+    danger = Color(0xFFB91C1C),
+    dangerContainer = Color(0xFFFEE2E2),
+    onDangerContainer = Color(0xFF7F1D1D),
+    info = FleetBlue,
+    infoContainer = Color(0xFFDBEAFE),
+    onInfoContainer = Color(0xFF1E3A8A),
+    accent = Color(0xFF6D28D9),
+    accentContainer = Color(0xFFEDE9FE),
+    onAccentContainer = Color(0xFF4C1D95),
+    orange = Color(0xFFC2410C),
+    orangeContainer = Color(0xFFFFEDD5),
+    onOrangeContainer = Color(0xFF7C2D12),
+)
+
+internal val DarkStatusColors = FleetStatusColors(
+    success = Color(0xFF34D399),
+    successContainer = Color(0xFF0B3B2E),
+    onSuccessContainer = Color(0xFFA7F3D0),
+    warning = Color(0xFFFBBF24),
+    warningContainer = Color(0xFF422B07),
+    onWarningContainer = Color(0xFFFDE68A),
+    danger = Color(0xFFF87171),
+    dangerContainer = Color(0xFF451A1A),
+    onDangerContainer = Color(0xFFFECACA),
+    info = Color(0xFF60A5FA),
+    infoContainer = Color(0xFF1E3A8A),
+    onInfoContainer = Color(0xFFDBEAFE),
+    accent = Color(0xFFA78BFA),
+    accentContainer = Color(0xFF3B1D7A),
+    onAccentContainer = Color(0xFFEDE9FE),
+    orange = Color(0xFFFB923C),
+    orangeContainer = Color(0xFF431F0B),
+    onOrangeContainer = Color(0xFFFED7AA),
+)
+
+private val LocalFleetStatusColors = staticCompositionLocalOf { LightStatusColors }
+
+object FleetTheme {
+    val statusColors: FleetStatusColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalFleetStatusColors.current
+}
 
 private val LightColors = lightColorScheme(
     primary = FleetBlue,
@@ -129,9 +211,13 @@ fun FleetPulseTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
-    MaterialTheme(
-        colorScheme = colors,
-        typography = FleetTypography,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalFleetStatusColors provides if (darkTheme) DarkStatusColors else LightStatusColors,
+    ) {
+        MaterialTheme(
+            colorScheme = colors,
+            typography = FleetTypography,
+            content = content,
+        )
+    }
 }

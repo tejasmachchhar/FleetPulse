@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,15 +42,16 @@ import com.fleetpulse.app.domain.NextEventPrediction
 import com.fleetpulse.app.domain.ReserveMileage
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
+import com.fleetpulse.app.ui.components.FleetTooltip
+import com.fleetpulse.app.ui.components.HelpTooltipIcon
 import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.theme.FleetTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -62,15 +62,16 @@ import java.time.ZoneId
 
 @Composable
 fun BatteryHealthCard(vehicle: Vehicle, estimate: BatteryHealth.Estimate) {
-    val confidenceColor = when (estimate.confidence) {
-        BatteryHealth.Confidence.HIGH -> FleetGreen
-        BatteryHealth.Confidence.MEDIUM -> FleetViolet
-        BatteryHealth.Confidence.LOW -> FleetAmber
-        BatteryHealth.Confidence.INSUFFICIENT -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
     SectionCard(
         title = "Battery health · ${vehicle.name}",
         subtitle = "Estimated state of health (SoH), not a verified measurement",
+        trailing = {
+            HelpTooltipIcon(
+                contentDescription = "About battery state of health",
+                tooltip = "SoH estimates remaining battery capacity from metered wall energy and " +
+                    "dashboard Battery % over wide charges. It is an estimate, not a verified measurement.",
+            )
+        },
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -156,6 +157,7 @@ fun EfficiencyAlertCard(
     result: EfficiencyAlert.Result,
     onOpenMaintenance: () -> Unit,
 ) {
+    val statusColors = FleetTheme.statusColors
     SectionCard(
         title = "Mileage below rated · ${vehicle.name}",
         subtitle = "A hint to inspect the vehicle, not a maintenance diagnosis",
@@ -167,7 +169,7 @@ fun EfficiencyAlertCard(
             Icon(
                 Icons.Default.Warning,
                 contentDescription = null,
-                tint = FleetAmber,
+                tint = statusColors.warning,
                 modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -205,6 +207,11 @@ fun ReserveMileageRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
+            )
+            HelpTooltipIcon(
+                contentDescription = "About reserve-to-reserve estimate",
+                tooltip = "Reserve-to-reserve estimates mileage between two reserve readings. " +
+                    "Refills logged between them are used once and never counted in full-to-full mileage.",
             )
             TextButton(onClick = onRecord) {
                 Text(if (summary.events.isEmpty()) "Record" else "Readings")
@@ -248,83 +255,84 @@ fun ReserveEventDialog(
     }
     var remarks by remember { mutableStateOf("") }
 
-    AlertDialog(
+    ScrollableDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reserve readings · ${vehicle.name}") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    "Record the odometer each time this vehicle reaches reserve. Two readings " +
-                        "make one alternative estimate. Refills logged between them are used once, " +
-                        "and never counted in full-to-full mileage.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AppDateField(label = "Reserve date", value = date, onValueChange = { date = it })
-                DecimalField(
-                    label = "Odometer at reserve",
-                    value = odometer,
-                    onValueChange = { odometer = it },
-                    suffix = "km",
-                )
-                OutlinedTextField(
-                    value = remarks,
-                    onValueChange = { remarks = it },
-                    label = { Text("Remarks (optional)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    singleLine = true,
-                )
-                if (events.isNotEmpty()) {
+        title = "Reserve readings · ${vehicle.name}",
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismiss) { Text("Close") }
+                Spacer(Modifier.width(8.dp))
+                TextButton(
+                    onClick = {
+                        val km = odometer.toDoubleOrNull() ?: return@TextButton
+                        val saved = onSave(
+                            ReserveEvent(
+                                id = "res_${System.currentTimeMillis()}",
+                                vehicleId = vehicle.id,
+                                date = date,
+                                odometer = km,
+                                remarks = remarks.trim(),
+                            ),
+                        )
+                        if (saved) onDismiss()
+                    },
+                ) { Text("Save") }
+            }
+        },
+    ) {
+        Text(
+            "Record the odometer each time this vehicle reaches reserve. Two readings " +
+                "make one alternative estimate. Refills logged between them are used once, " +
+                "and never counted in full-to-full mileage.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AppDateField(label = "Reserve date", value = date, onValueChange = { date = it })
+        DecimalField(
+            label = "Odometer at reserve",
+            value = odometer,
+            onValueChange = { odometer = it },
+            suffix = "km",
+        )
+        OutlinedTextField(
+            value = remarks,
+            onValueChange = { remarks = it },
+            label = { Text("Remarks (optional)") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            singleLine = true,
+        )
+        if (events.isNotEmpty()) {
+            Text(
+                "Recorded readings",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            events.sortedBy { it.date }.forEach { event ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        "Recorded readings",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        "${formatDate(event.date)} · ${formatNum(event.odometer, 0)} km",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
                     )
-                    events.sortedBy { it.date }.forEach { event ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                "${formatDate(event.date)} · ${formatNum(event.odometer, 0)} km",
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(
-                                onClick = { onDelete(event.id) },
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "Delete reserve reading",
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
+                    IconButton(onClick = { onDelete(event.id) }) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete reserve reading",
+                            modifier = Modifier.size(20.dp),
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val km = odometer.toDoubleOrNull() ?: return@TextButton
-                    val saved = onSave(
-                        ReserveEvent(
-                            id = "res_${System.currentTimeMillis()}",
-                            vehicleId = vehicle.id,
-                            date = date,
-                            odometer = km,
-                            remarks = remarks.trim(),
-                        ),
-                    )
-                    if (saved) onDismiss()
-                },
-            ) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
+        }
+    }
 }
 
 /* ------------------------------------------------------------------------- */
@@ -341,6 +349,7 @@ fun NextEventCard(
     }
     val unavailableCount = vehicles.size - available.size
 
+    val statusColors = FleetTheme.statusColors
     SectionCard(
         title = "Expected next refuel or charge",
         subtitle = "Estimate from recent distance, remaining range and efficiency",
@@ -372,8 +381,8 @@ fun NextEventCard(
                             nextEventHeadline(prediction),
                             style = MaterialTheme.typography.bodySmall,
                             color = when (prediction.status) {
-                                NextEventPrediction.Status.RELIABLE -> FleetGreen
-                                NextEventPrediction.Status.ROUGH -> FleetAmber
+                                NextEventPrediction.Status.RELIABLE -> statusColors.success
+                                NextEventPrediction.Status.ROUGH -> statusColors.warning
                                 NextEventPrediction.Status.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
@@ -437,13 +446,15 @@ fun BreakEvenExplainerButton(
     vehicle: Vehicle,
 ) {
     var show by remember { mutableStateOf(false) }
-    IconButton(onClick = { show = true }, modifier = Modifier.size(28.dp)) {
-        Icon(
-            Icons.Default.Info,
-            contentDescription = "How payback is calculated",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
+    FleetTooltip(text = "Explain EV payback calculation") {
+        IconButton(onClick = { show = true }) {
+            Icon(
+                Icons.Default.Info,
+                contentDescription = "How payback is calculated",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
     if (show) {
         BreakEvenExplainerDialog(result = result, vehicle = vehicle, onDismiss = { show = false })
@@ -456,117 +467,123 @@ fun BreakEvenExplainerDialog(
     vehicle: Vehicle,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    val statusColors = FleetTheme.statusColors
+    ScrollableDialog(
         onDismissRequest = onDismiss,
-        title = { Text("How payback is calculated") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    "Payback estimates how many days of lower running cost it takes the ${vehicle.name} " +
-                        "to recover its EV vehicle cost compared with a comparable petrol vehicle.",
-                    style = MaterialTheme.typography.bodySmall,
+        title = "How payback is calculated",
+        contentSpacing = 10.dp,
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onDismiss) { Text("Got it") }
+            }
+        },
+    ) {
+        Text(
+            "Payback estimates how many days of lower running cost it takes the ${vehicle.name} " +
+                "to recover its EV vehicle cost compared with a comparable petrol vehicle.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text("What is included", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            "• EV running cost: electricity cost per km + battery wear per km\n" +
+                "• Petrol running cost: petrol price ÷ petrol km/L\n" +
+                "• Daily saving: (petrol ₹/km − EV ₹/km) × actual daily average km\n" +
+                "• EV vehicle cost: purchase price. Battery wear is already in running cost, " +
+                "so battery cost is not added again.\n" +
+                "Maintenance, insurance, resale value and charging losses are not included.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text("Formula", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            "payback days = EV vehicle cost ÷ (saving ₹/km × actual km/day)",
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+        )
+        when (result) {
+            is BreakEvenResult.Plan -> {
+                val plan = result.plan
+                LabelValueRow("EV running cost", "${formatINR(plan.evCostPerKm, 2)}/km")
+                LabelValueRow("Petrol running cost", "${formatINR(plan.petrolCostPerKm, 2)}/km")
+                LabelValueRow("Saving per km", "${formatINR(plan.savingsPerKm, 2)}/km")
+                LabelValueRow(
+                    "Actual daily average",
+                    "${formatNum(plan.actualDailyAvgKm, 1)} km/day " +
+                        "(${formatNum(plan.dailyDistanceKm, 0)} km over ${plan.dailySpanDays} days)",
                 )
-                Text("What is included", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                LabelValueRow(
+                    "Saving per day",
+                    formatINR(plan.savingsPerKm * plan.actualDailyAvgKm, 2) + "/day",
+                )
+                LabelValueRow("EV vehicle cost", formatINR(plan.evVehicleCost, 0))
+                LabelValueRow(
+                    "Payback",
+                    if (plan.paybackDays < 1) "<1 day" else "${formatNum(plan.paybackDays, 0)} days",
+                )
+                LabelValueRow("Distance to recover", "${formatNum(plan.bepDistanceKm, 0)} km")
+                Text("Assumptions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "• EV running cost: electricity cost per km + battery wear per km\n" +
-                        "• Petrol running cost: petrol price ÷ petrol km/L\n" +
-                        "• Daily saving: (petrol ₹/km − EV ₹/km) × actual daily average km\n" +
-                        "• EV vehicle cost: purchase price. Battery wear is already in running cost, " +
-                        "so battery cost is not added again.\n" +
-                        "Maintenance, insurance, resale value and charging losses are not included.",
+                    "• EV electricity: ${formatINR(plan.electricityCostPerKm, 2)}/km " +
+                        "(${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh, ${plan.evEfficiencyBasis})\n" +
+                        "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km\n" +
+                        "• Electricity tariff: ${formatINR(plan.electricityPrice, 2)}/kWh\n" +
+                        "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L at " +
+                        "${formatNum(plan.petrolKmL, 1)} km/L",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Formula", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            }
+            is BreakEvenResult.Insufficient -> {
                 Text(
-                    "payback days = EV vehicle cost ÷ (saving ₹/km × actual km/day)",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
+                    "Not available yet",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = statusColors.warning,
                 )
-                when (result) {
-                    is BreakEvenResult.Plan -> {
-                        val plan = result.plan
-                        LabelValueRow("EV running cost", "${formatINR(plan.evCostPerKm, 2)}/km")
-                        LabelValueRow("Petrol running cost", "${formatINR(plan.petrolCostPerKm, 2)}/km")
-                        LabelValueRow("Saving per km", "${formatINR(plan.savingsPerKm, 2)}/km")
-                        LabelValueRow(
-                            "Actual daily average",
-                            "${formatNum(plan.actualDailyAvgKm, 1)} km/day " +
-                                "(${formatNum(plan.dailyDistanceKm, 0)} km over ${plan.dailySpanDays} days)",
-                        )
-                        LabelValueRow(
-                            "Saving per day",
-                            formatINR(plan.savingsPerKm * plan.actualDailyAvgKm, 2) + "/day",
-                        )
-                        LabelValueRow("EV vehicle cost", formatINR(plan.evVehicleCost, 0))
-                        LabelValueRow(
-                            "Payback",
-                            if (plan.paybackDays < 1) "<1 day" else "${formatNum(plan.paybackDays, 0)} days",
-                        )
-                        LabelValueRow("Distance to recover", "${formatNum(plan.bepDistanceKm, 0)} km")
-                        Text("Assumptions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "• EV electricity: ${formatINR(plan.electricityCostPerKm, 2)}/km " +
-                                "(${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh, ${plan.evEfficiencyBasis})\n" +
-                                "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km\n" +
-                                "• Electricity tariff: ${formatINR(plan.electricityPrice, 2)}/kWh\n" +
-                                "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L at " +
-                                "${formatNum(plan.petrolKmL, 1)} km/L",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    is BreakEvenResult.Insufficient -> {
-                        Text(
-                            "Not available yet",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = FleetAmber,
-                        )
-                        Text(
-                            "Every input is required before an estimate is shown. Missing:",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        result.missing.forEach { item ->
-                            Text(
-                                "• $item",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            "The actual daily average uses eligible logged distance between the first and " +
-                                "last dated readings. Verified charges or the rated range set the EV efficiency, " +
-                                "and the effective electricity and petrol tariffs come from the dated tariff list.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    is BreakEvenResult.NotViable -> {
-                        Text(
-                            "The EV vehicle cost is not recovered",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = FleetAmber,
-                        )
-                        LabelValueRow("EV running cost", "${formatINR(result.evCostPerKm, 2)}/km")
-                        LabelValueRow("Petrol running cost", "${formatINR(result.petrolCostPerKm, 2)}/km")
-                        Text(
-                            "At these prices and efficiencies the EV does not save money per kilometre, so " +
-                                "there is no payback time. No figure is invented.",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
+                Text(
+                    "Every input is required before an estimate is shown. Missing:",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                result.missing.forEach { item ->
+                    Text(
+                        "• $item",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 Text(
-                    "The result changes whenever logged use, tariffs, efficiency or the EV vehicle cost changes. " +
-                        "It is only shown when every input is available; missing data yields no estimate " +
-                        "rather than a guessed one.",
+                    "The actual daily average uses eligible logged distance between the first and " +
+                        "last dated readings. Verified charges or the rated range set the EV efficiency, " +
+                        "and the effective electricity and petrol tariffs come from the dated tariff list.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
-    )
+            is BreakEvenResult.NotViable -> {
+                Text(
+                    "The EV vehicle cost is not recovered",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = statusColors.warning,
+                )
+                LabelValueRow("EV running cost", "${formatINR(result.evCostPerKm, 2)}/km")
+                LabelValueRow("Petrol running cost", "${formatINR(result.petrolCostPerKm, 2)}/km")
+                Text(
+                    "At these prices and efficiencies the EV does not save money per kilometre, so " +
+                        "there is no payback time. No figure is invented.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        Text(
+            "The result changes whenever logged use, tariffs, efficiency or the EV vehicle cost changes. " +
+                "It is only shown when every input is available; missing data yields no estimate " +
+                "rather than a guessed one.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

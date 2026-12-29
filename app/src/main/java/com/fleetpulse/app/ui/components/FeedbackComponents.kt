@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fleetpulse.app.support.FeedbackCategory
-import com.fleetpulse.app.ui.theme.FleetAmber
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun FeedbackActionCard(
@@ -238,7 +238,7 @@ fun ReportPreviewDialog(
                     Text(
                         primaryActionHint,
                         style = MaterialTheme.typography.labelSmall,
-                        color = FleetAmber,
+                        color = FleetTheme.statusColors.warning,
                     )
                     Spacer(Modifier.height(12.dp))
                     Button(

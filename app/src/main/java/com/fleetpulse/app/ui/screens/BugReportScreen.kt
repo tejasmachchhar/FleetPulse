@@ -44,9 +44,7 @@ import com.fleetpulse.app.ui.components.ReportPreviewDialog
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun BugReportScreen(
@@ -103,7 +101,7 @@ fun BugReportScreen(
         item {
             SectionCard(title = "Where did it happen?", subtitle = "The app filled this in automatically") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.BugReport, null, tint = FleetRed)
+                    Icon(Icons.Default.BugReport, null, tint = FleetTheme.statusColors.danger)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(currentScreen, style = MaterialTheme.typography.titleSmall)
@@ -174,13 +172,13 @@ fun BugReportScreen(
                     "Vehicle names, registration numbers, odometer readings, fuel/charging records, expenses, " +
                         "notes, database contents, location and files are never collected.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
                 if (diagnostics.errorInformation.isNotBlank()) {
                     Text(
                         "A recent error was recorded locally. It will be included only if the diagnostics toggle is on.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = FleetAmber,
+                        color = FleetTheme.statusColors.warning,
                     )
                 }
             }

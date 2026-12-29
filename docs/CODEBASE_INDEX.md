@@ -1,7 +1,8 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-28 against v5.10.0 release
+2026-12-29 against uncommitted Milestone 3 UI/usability and Milestone 4
+in-app update changes on v5.10.0
 (actual-use payback redesign plus `v5.9.0` ageing-aware full-charge
 observation/adaptive calibration, `v5.8.0` usage-import
 selection/provenance, canonical vehicle display references, and
@@ -16,18 +17,20 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 
 | Path | Responsibility | Key symbols |
 |---|---|---|
-| `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, Quick Entry speed-dial FAB, onboarding gate, wizard host | `MainActivity`, `AppRoot`, `MainScaffold` |
+| `…/MainActivity.kt` | Single activity: edge-to-edge, nav host, Quick Entry speed-dial FAB, onboarding gate, wizard host, lifecycle `ON_RESUME` update check, Home chip/About update wiring | `MainActivity`, `AppRoot`, `MainScaffold` |
 | `…/ui/screens/QuickEntryDial.kt` | Single-tap four-option Quick Entry speed dial: focusable popup, primary-row styling, accessibility labels | `QuickEntrySpeedDial` |
 | `…/ui/screens/QuickEntryDialModel.kt` | Pure ordering/availability for the Quick Entry speed dial | `QuickEntryKind`, `QuickEntryDialItem`, `quickEntryDialItems` |
 | `…/ui/screens/AccountScreen.kt` | Optional account and sync UI: guest mode, unconfigured state, Google sign-in, signed-in identity, sync enable/status/pending/retry, initial local/cloud decision, sign-out, delete confirmation/reauth dialogs | `AccountScreen` |
-| `…/ui/components/Common.kt` | Shared cards, fields, empty states and the pinned sub-page frame | `SubpageScaffold`, `ScreenHeader`, `SectionCard` |
-| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily worker, conditional Firebase/auth wiring, sync gateway/worker/scheduler wiring | `FleetPulseApp` |
+| `…/ui/components/Common.kt` | Shared cards, fields, empty states, pinned sub-page frame, scrollable inset-safe dialogs | `SubpageScaffold`, `ScreenHeader`, `SectionCard`, `ScrollableDialog`, `KeyboardAwareFormDialog` |
+| `…/ui/components/Tooltips.kt` | Native Material 3 long-press tooltip wrapper and 48dp help-icon target (unreleased Milestone 3) | `FleetTooltip`, `HelpTooltipIcon` |
+| `…/ui/components/UpdateComponents.kt` | Home update availability chip and shared download/verify/installer status controls (unreleased Milestone 4) | `UpdateAvailabilityChip`, `UpdateDownloadControls` |
+| `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily reminder worker, periodic update-check worker, conditional Firebase/auth wiring, sync gateway/worker/scheduler wiring | `FleetPulseApp` |
 | `…/auth/` | Optional account boundary, Firebase/Credential Manager implementation, session observation, account-link metadata, presentation labels/errors | `AuthRepository`, `FirebaseAuthRepository`, `UnavailableAuthRepository`, `FirebaseConfig`, `FirebaseAuthGateway`, `CredentialManagerGoogleIdTokenProvider`, `PreferencesAccountLinkStore`, `PreferencesLocalDatasetIdStore`, `AuthSessionState`, `AuthError`, `AuthPresentation.kt` |
 | `…/data/cloud/` | Owned cloud-data cleanup boundary and real Firestore sync implementation | `CloudDataCleaner`, `NoCloudDataCleaner`, `FirestoreCloudDataCleaner`, `FirestoreSyncGateway` |
 | `…/data/sync/` | Release 2 sync metadata/mapping/merge engine/session manager/visibility/restore planner/WorkManager scheduling + Release 3 sharing | `SyncEntities` (`SyncRecord`), `SyncEntityMapper`, `CloudSyncGateway`, `SyncLocalStore`, `RoomSyncLocalStore`, `SyncWriteHook`, `SyncSettingsStore`, `SyncEngine`, `SyncManager`, `SyncVisibility`, `SyncRestorePlanner`, `SyncWorker`/`SyncScheduler`, `SharingModels`, `SharingStore`/`RoomSharingStore`, `SharingManager` |
 | `…/data/db/` | Entities, DAOs, database, migrations, sync metadata entity/collection names, Release 3 sharing mirror tables | `Entities.kt`, `FleetDatabase.kt`, `SyncEntities.kt`, `SharingEntities.kt` |
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
-| `…/data/update/` | Latest-release check: version comparison, metadata validation, throttled HTTP | `AppVersion`, `UpdateMetadataParser`, `AppUpdateRepository` |
+| `…/data/update/` | Update system: version/manifest validation, throttled checks/cache, periodic worker, resumable verified APK download, system installer hand-off | `AppVersion`, `ReleaseInfo`, `UpdateApkInfo`, `UpdateMetadataParser`, `UpdateManifestParser`, `AppUpdateRepository`/`UrlConnectionUpdateHttpClient`/`DataStoreUpdateCheckCache`, `UpdateCheckWorker`/`UpdateCheckScheduler`, `UpdateArtifact`, `UpdateDownloadState`, `UpdateDownloadOutcome`, `UpdateApkDownloader`, `UpdateDownloadClient`/`UrlConnectionUpdateDownloadClient`, `UpdateApkInspector`/`AndroidApkInspector`, `UpdateInstallLauncher`, `UpdatePresentation.kt` (`summarizeUpdateNotes`) |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
@@ -46,7 +49,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/VehicleConfigImport.kt` | Versioned AI vehicle-configuration import contract, schema-derived prompt, strict JSON parser/validator, duplicate detector and local file reader | `VehicleConfigImport`, `SpecField`, `SetupInputs`, `aiPrompt`, `parse`, `validateDraft`, `findLikelyDuplicates`, `readJsonFile` |
 | `…/ui/screens/AiVehicleSetupScreen.kt` | AI-first Add Vehicle guided UI: clues, copyable prompt, paste/file JSON, editable provenance review, duplicate confirm, manual fallback | `AiVehicleSetupScreen`, `AiVehicleSetupState` |
 | `…/data/backup/` | JSON backup v8 build/parse (optional sync metadata), legacy import, CSV | `BackupManager` (`VERSION = 8`) |
-| `…/data/prefs/` | DataStore preferences (plus optional account-link keys written via `auth/AccountLinkStore.kt`) | `AppPreferences`, `AppPreferencesState`, `fleetDataStore` |
+| `…/data/prefs/` | DataStore preferences incl. update dismissal key (plus optional account-link keys written via `auth/AccountLinkStore.kt`) | `AppPreferences`, `AppPreferencesState` (`dismissedUpdateKey`), `fleetDataStore` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
@@ -184,6 +187,8 @@ service, 42 calibration points; Vh1–Vh3 remain the workbook fixtures).
 - `support/DiagnosticsLogger.kt` / `DiagnosticsRedactor.kt`: local rotated logs,
   redaction rules.
 - `support/SupportActions.kt`: browser/share/clipboard/email/UPI intents.
+- `data/update/`: `UpdateManifestParser` (schema v1, `versionCode` authority, official asset/page allow-lists, 150 MiB cap), manifest-aware `AppUpdateRepository`, `UpdateCheckScheduler`/`UpdateCheckWorker` (unique 24h `fleetpulse-update-check`, connected network, 6h initial delay), `UpdateApkDownloader` (app-private `filesDir/updates`, resumable `.part`, fail-closed verification, obsolete cleanup), `AndroidApkInspector`/`UpdateInstallLauncher` (signer/package inspection and Android system installer via FileProvider + `REQUEST_INSTALL_PACKAGES`, never silent install), `UpdateComponents.kt`/`UpdatePresentation.kt`.
+- `ui/screens/DashboardScreen.kt` shows `UpdateAvailabilityChip` near the top only for `AppUpdateUiState.UpdateAvailable`; `AboutScreen.kt` shows details/download controls; `MainViewModel.kt` owns `checkForAppUpdate(manual)`, `onAppResumed()`, `dismissUpdate(release)`, `downloadAndInstallUpdate()`, `openUpdateInstallSettings()`, `openVerifiedUpdateInstaller()`.
 
 ## 7. Test file index
 
@@ -213,8 +218,11 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `ui/screens/DashboardPresentationTest.kt` | 5 | Home attention policy, honest low-data rows, mileage guidance |
 | `data/repo/VehicleReferenceRepositoryTest.kt` | 10 | Reference parsing/caching |
 | `data/update/AppVersionTest.kt` | 7 | Semantic-version parsing, ordering, prereleases |
-| `data/update/UpdateMetadataParserTest.kt` | 11 | Stable-only metadata, malformed JSON, URL allow-list, truncation |
+| `data/update/UpdateMetadataParserTest.kt` | 14 | Stable-only metadata, malformed JSON, URL allow-list, truncation, manifest-asset extraction, legacy fallback, untrusted asset rejection |
+| `data/update/UpdateManifestParserTest.kt` | 12 | Schema-v1 manifest validation, package/version/tag identity, positive version code and authority, official APK/page URLs, size/checksum limits, mandatory flag, capped notes, artifact conversion |
 | `data/update/AppUpdateRepositoryTest.kt` | 12 | Update/up-to-date/offline/HTTP/rate-limit/invalid states, throttle and cache replay |
+| `data/update/AppUpdateManifestRepositoryTest.kt` | 8 | Manifest fetch/evaluation, cached version-code re-evaluation, tag mismatch, network/server failure caching, legacy release-page fallback, untrusted asset URL rejection |
+| `data/update/UpdateApkDownloaderTest.kt` | 19 | Resumable download/range continuation, final-file reuse, cleanup, size/SHA-256/signer/package/version/minSdk rejection and deletion, pre-network guards, progress/header/hash/notes/dismiss-key helpers |
 | `domain/BreakEvenTest.kt` | 14 | Payback arithmetic, actual daily average, guards, tariff resolution, legacy horizon ignored |
 | `domain/EntryDefaultsTest.kt` | 13 | Quick Entry vehicle fallback and date-scoped tariff write decisions |
 | `domain/BatterySocTest.kt` | 6 | Dashboard SoC support, 0–100 validation, full-charge rule and engine energy derivation |
@@ -227,7 +235,9 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
-| `ui/screens/WizardStepNavigationTest.kt` | 7 | Wizard step-tab reachability and manual-entry navigation |
+| `ui/screens/WizardStepNavigationTest.kt` | 9 | Wizard step-tab reachability, manual-entry navigation and reference-bar item labels |
+| `ui/screens/TripVehicleChipsTest.kt` | 4 | Trip vehicle-chip selected index, overflow summary and availability labels |
+| `ui/theme/ThemeStatusColorsTest.kt` | 2 | Light/dark variant palette selection and status-tone contrast |
 | `ui/screens/QuickEntryDialTest.kt` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
@@ -236,7 +246,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **448** | 45 files in v5.10.0 release (2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **498** | 50 files on uncommitted Milestone 3 + 4 (2026-12-29; 456 / 47 Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
@@ -320,7 +330,8 @@ Details: [DEVELOPMENT.md](DEVELOPMENT.md#firebase-cli-tooling) and
 | `firestore.rules` | Owner-only `/users/{userId}/{collection}/{docId}`, strict envelope/payload validation, default deny; never weaken to public/test writes |
 | `domain/VehicleConfigImport.kt` | Prompt text, parser field metadata, validation rules and duplicate detection share one source of truth; update tests when adding a spec field |
 | `MainActivity.kt` | Navigation graph + wizard host; follow the single-back-stack pattern (D-012) |
-| `data/repo/VehicleReferenceRepository.kt` | One of three documented optional network paths (reference refresh, release metadata, optional configured Google sign-in); privacy-relevant (D-002) |
-| `data/update/AppUpdateRepository.kt` | Another documented network path (app-release metadata); never auto-install, validate tag + release URL, keep offline-first |
+| `data/repo/VehicleReferenceRepository.kt` | One of the documented optional network paths (reference refresh, release metadata/manifest and explicit update download, optional configured sign-in/sync/sharing); privacy-relevant (D-002) |
+| `data/update/AppUpdateRepository.kt`, `UpdateManifestParser.kt` | Documented network path (app-release metadata, manifest fetch); validate tag/asset/page URLs, schema, package/version and `versionCode` authority; keep offline-first and legacy fallback |
+| `data/update/UpdateDownload.kt`, `UrlConnectionUpdateDownloadClient.kt`, `AndroidUpdatePlatform.kt` | High-trust update path: download only on explicit tap, app-private `filesDir/updates`, resumable range handling, fail-closed size/SHA-256/package/version/minSdk/exact-signer verification, delete rejected files, hand off only via Android system installer (`REQUEST_INSTALL_PACKAGES` + `file_paths.xml` `updates/`), never silent install |
 | `vehicle-reference/` + `app/src/main/assets/vehicle-reference/` | Must stay byte-identical; CI diffs them |
 | `support/SupportConfig.kt` | Verified destinations only; unverified stays `null` (D-011) |

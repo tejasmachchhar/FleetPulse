@@ -47,7 +47,7 @@ Triggers:
 It:
 
 1. checks out the tagged revision;
-2. validates the tag shape and that it matches `app/build.gradle.kts` `versionName`;
+2. validates the tag shape and that it matches `app/build.gradle.kts` `versionName`, parses `versionCode`, requires it to be a positive integer, and confirms the tag exists locally;
 3. requires the encrypted `FIREBASE_GOOGLE_SERVICES_JSON` secret, writes it only to the gitignored `app/google-services.json` on the ephemeral runner, validates the `com.fleetpulse.app` Firebase app ID/API key/Web OAuth client, and fails rather than publishing a guest-only release if the secret is missing or invalid;
 4. detects whether the four signing secrets are present;
 5. runs tests and lint;
@@ -56,9 +56,37 @@ It:
 8. verifies the APK signature with `apksigner`;
 9. creates `SHA256SUMS`;
 10. extracts the matching `CHANGELOG.md` section and adds a note that Firebase configuration was injected from repository secrets;
-11. publishes the GitHub Release with `gh release create --verify-tag`.
+11. generates `dist/update-manifest.json` (schema v1) from the built APK and that same `CHANGELOG.md` section, appends its SHA-256 to `SHA256SUMS`, and publishes it with the APK/AAB/checksums;
+12. publishes the GitHub Release with `gh release create --verify-tag`.
 
 A debug build is published as a prerelease and is never described as a signed production release. No release (signed or debug) is published if the Firebase configuration secret is absent or invalid.
+
+#### In-app update manifest (`update-manifest.json`)
+
+Since the uncommitted Milestone 4 workflow change (2026-12-29), every release includes a schema-v1 update manifest as a GitHub Release asset:
+
+```json
+{
+  "schemaVersion": 1,
+  "packageName": "com.fleetpulse.app",
+  "versionName": "5.11.0",
+  "versionCode": 24,
+  "apkUrl": "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.11.0/FleetPulse-5.11.0-release.apk",
+  "apkSizeBytes": 4900000,
+  "apkSha256": "<64 lowercase hex chars>",
+  "htmlUrl": "https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.11.0",
+  "releaseNotes": "<trimmed CHANGELOG notes, capped at 1200 chars with …>",
+  "publishedAt": "2026-01-01T00:00:00Z",
+  "mandatory": false
+}
+```
+
+- The manifest is generated from the actual built asset bytes (only the published APK/AAB/debug APK is included; the manifest hashes the matching APK, never a rebuild) and the matching `CHANGELOG.md` section obtained with `scripts/release-notes.sh "$VERSION"`. Empty changelog notes fail the job; notes longer than 1,200 characters are truncated with `…`.
+- The app validates the manifest fail-closed before trusting it: official repository/asset/page URLs, package `com.fleetpulse.app`, semantic `versionName` matching the release tag, positive `versionCode`, positive APK size ≤ 150 MiB, 64-hex SHA-256, capped notes, and optional boolean `mandatory`. The manifest's `versionCode` is authoritative for deciding whether the release is newer than the installed app (equal/lower is up to date).
+- **Prereleases/debug builds:** debug artifacts are still published as prereleases; the in-app stable check ignores GitHub prereleases and drafts. A manifest is still generated for the release asset set so the artifact set is complete, but it is never offered as a stable update.
+- **`mandatory` policy flag:** `workflow_dispatch` adds an optional boolean input `mandatory` (default `false`); tag pushes always produce `mandatory: false`. Set `mandatory: true` only for a genuine security-critical or compatibility-required update, e.g. `gh workflow run release.yml --ref main -f tag=v5.11.0 -f mandatory=true` for an unpublished existing tag. Mandatory updates cannot be dismissed in the Home chip, but they still rely on Android's system confirmation, do not bypass the unknown-apps permission, and never disable offline app use.
+- **Legacy releases:** releases published before this workflow change (including the published `v5.10.0` and all historical tags) have no `update-manifest.json`. The app deliberately keeps release-page-only behavior for them — no in-app download button. Do not retrofit, move, or modify published tags/assets to add manifests.
+- **Integrity:** the manifest's own SHA-256 is appended to `SHA256SUMS`, and its `apkSha256`/`apkSizeBytes` must match the published APK asset. Verify both before announcing a release.
 
 ## Signing
 
@@ -144,7 +172,7 @@ Do not echo passwords into shell history or CI logs.
 
 ## Pre-release checklist
 
-- [ ] `versionCode` increased and `versionName` updated in `app/build.gradle.kts`.
+- [ ] `versionCode` increased (positive integer) and `versionName` updated in `app/build.gradle.kts`.
 - [ ] `BackupManager` `"app"` version label updated if `versionName` changed.
 - [ ] `CHANGELOG.md` has a dated section for the version with real changes only.
 - [ ] README, user guide, calculation docs, and schema docs reflect the change.
@@ -158,6 +186,7 @@ Do not echo passwords into shell history or CI logs.
 - [ ] Release notes describe only shipped changes.
 - [ ] Signing secrets are configured, or the release is intentionally a debug prerelease.
 - [ ] `FIREBASE_GOOGLE_SERVICES_JSON` secret is configured and current; the release workflow fails without it.
+- [ ] If this is a mandatory security/compatibility update, dispatch with `-f mandatory=true` only with a documented reason; otherwise leave `mandatory` false. Android confirmation and offline usability are never bypassed.
 - [ ] The locally installed/downloaded release APK contains Firebase resources (`google_app_id`, `default_web_client_id`) before claiming sign-in support.
 - [ ] Tag matches `versionName`.
 
@@ -176,7 +205,7 @@ git push origin v4.3.0
 
 The tag push starts the release workflow. Do not force-push. If the workflow fails before publishing, fix the cause and push a new tag only if the old tag was never published. Once a GitHub Release exists, publish a patch version instead.
 
-Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version. `workflow_dispatch` runs the workflow definition from the selected ref (normally `main`) while checking out the requested tag, so a CI-only workflow fix can be shipped on `main` and re-run against an existing unpublished tag without moving that tag. The generated release notes record the checked-out tag commit (`git rev-parse HEAD`), not the dispatch branch's `GITHUB_SHA`.
+Manual dispatch is available for an existing tag. Enter the tag exactly, for example `v4.3.0`; the workflow checks that it exists and matches the app version. `workflow_dispatch` also accepts an optional boolean `mandatory` input (default `false`) for marking a security-required release in the generated update manifest. `workflow_dispatch` runs the workflow definition from the selected ref (normally `main`) while checking out the requested tag, so a CI-only workflow fix can be shipped on `main` and re-run against an existing unpublished tag without moving that tag. The generated release notes record the checked-out tag commit (`git rev-parse HEAD`), not the dispatch branch's `GITHUB_SHA`. Do not set `mandatory=true` on routine releases or use it to bypass Android's confirmation; it only keeps the Home update notice non-dismissible while offline use remains available.
 
 ## Post-release verification
 
@@ -196,6 +225,9 @@ Check:
 
 - Release is marked as a prerelease only when it is a debug/development build.
 - The APK/AAB filenames and checksums match the release notes.
+- `update-manifest.json` is present in the release assets and listed in `SHA256SUMS`; `sha256sum -c SHA256SUMS` passes for it.
+- Manifest fields match the release: `schemaVersion` 1, `packageName` `com.fleetpulse.app`, `versionName` matches the tag without `v`, positive `versionCode` matches `app/build.gradle.kts` and APK badging, `apkUrl`/`htmlUrl` point to the official repository/tag, `apkSizeBytes` and `apkSha256` match the published APK, `releaseNotes` match the changelog summary and are capped at 1,200 characters, and `mandatory` matches the intended dispatch input.
+- Releases without a manifest (legacy releases) still open only the release page in-app; never patch old release assets to add one.
 - The release notes match `CHANGELOG.md`.
 - The workflow run is green and its artifacts are present.
 - The repository README badge and release link resolve.
@@ -207,9 +239,10 @@ When signing secrets are unavailable, the workflow publishes:
 ```text
 FleetPulse-<version>-debug.apk
 SHA256SUMS
+update-manifest.json
 ```
 
-It marks the GitHub Release as a prerelease and includes a prominent warning that the APK is debug-signed, not a production/Play Store build. This is an honest development artifact, not a fake signed release. The Firebase configuration secret is still required even for a debug prerelease; the workflow refuses to publish a guest-only release.
+The manifest points at the debug APK and is generated with the same schema; the GitHub Release is marked as a prerelease with a prominent warning that the APK is debug-signed, not a production/Play Store build. The in-app stable check ignores prereleases, so this manifest is not offered as a stable in-app update. This is an honest development artifact, not a fake signed release. The Firebase configuration secret is still required even for a debug prerelease; the workflow refuses to publish a guest-only release.
 
 ## Rollback policy
 
@@ -223,6 +256,14 @@ It marks the GitHub Release as a prerelease and includes a prominent warning tha
 ### `Tag does not match versionName`
 
 Update `versionName` in `app/build.gradle.kts`, commit, and create the tag again only if it was never pushed. If the tag already exists, publish the next patch.
+
+### `versionCode` is missing, non-numeric, or not positive
+
+`app/build.gradle.kts` must declare `versionCode` as a positive integer; the release workflow refuses to build or publish a manifest otherwise. Bump it for every release and never reuse a code.
+
+### Update manifest missing, empty notes, or checksum mismatch
+
+The manifest step fails if the built APK asset is missing or the matching `CHANGELOG.md` section is empty. Ensure `CHANGELOG.md` has a dated section for the exact version. If the release has already been published, do not overwrite assets/tags; publish a corrected patch release. If the app rejects a manifest, verify the official asset/page URLs, package/version/tag match, positive `versionCode`, size ≤ 150 MiB, 64-hex `apkSha256`, and capped notes.
 
 ### `FIREBASE_GOOGLE_SERVICES_JSON` missing or invalid
 

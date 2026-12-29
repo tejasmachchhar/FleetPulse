@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective date:** 2026-12-23
+**Effective date:** 2026-12-29
 
 FleetPulse is an offline-first Android application. This policy describes what the app does with data. It applies to the Android app and the source repository. It does not describe GitHub's own collection when you visit the repository; GitHub's privacy statement governs that.
 
@@ -11,7 +11,7 @@ FleetPulse is an offline-first Android application. This policy describes what t
 - If you choose **Sign in with Google**, Google and Firebase Authentication process your Google account identity. FleetPulse uses only your Firebase UID, display name, and email to show the signed-in account; it never sees or stores your Google password, and its own code does not log authentication tokens.
 - If you are signed in to a configured build, keep cloud sync enabled, and confirm the initial upload/download/merge decision, FleetPulse uploads selected personal records (vehicles, usage/charging/fuel entries, maintenance records/schedules, tariffs, calibration points, reserve readings, and settings) to Cloud Firestore under `/users/{your UID}/...`. Bundled vehicle reference data, sample demo rows, local diagnostics, backups/CSV files, and account tokens are never uploaded. Restrictive owner-only Security Rules protect the data.
 - If you explicitly share a vehicle (Release 3), that vehicle's configuration, shared usage/fuel/charging/ride-only, maintenance, expense/history, schedules, calibration points and reserve events are stored under `/sharedVehicles/{vehicleId}/...` and visible to its owner and accepted members, with immutable creator/timestamps, last-modifier attribution, member/invitation metadata (including optional invited email if you enter one), and an append-only audit trail of sharing and record changes. Account-level tariffs/settings, other personal vehicles, and backups are never shared. You can revoke invitations/remove members, transfer ownership, or stop sharing in the app.
-- Apart from optional Google sign-in and personal Firestore sync when you enable them in a configured build, FleetPulse's network uses are an optional, anonymous download of vehicle-reference database files and an optional check for the latest stable app release, both from this project's public GitHub repository.
+- Apart from optional Google sign-in and personal Firestore sync when you enable them in a configured build, FleetPulse's network uses are an optional, anonymous download of vehicle-reference database files, an optional check for the latest stable app release (including its public update manifest), and an APK download only when you explicitly tap **Download & install**, all from this project's public GitHub repository.
 - Backups and CSV exports leave the app only when **you** choose a destination through Android's system file picker.
 - Feedback reports are prepared locally. The exact text is previewed, optional diagnostics can be removed, and nothing is sent until you choose GitHub, an email app, the Android share sheet, or copy and confirm consent.
 - Local diagnostics are capped, rotated, and never uploaded automatically.
@@ -49,7 +49,7 @@ If Google sign-in is not configured in the build, no account information is coll
 ## Where data is stored
 
 - The main dataset is stored in a Room database named `fleetpulse.db` in the app's private internal storage. Release 2 adds a local `sync_records` table holding sync IDs, ownership UIDs, timestamps/authors, sync state, tombstones, revisions, and last-synced payload bases; Release 3 adds optional `sharedVehicleId` routing metadata and local sharing mirror tables (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`); schema v11 keys `shared_vehicles` by `(vehicleSyncId, memberUid)` so two signed-in accounts on one device keep independent sharing rows. Schema v12 (FleetPulse 5.9.0) adds optional vehicle full-charge observation/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) to the local vehicle row, JSON backup vehicle objects, and cloud vehicle payloads; no new tables or data categories are added.
-- UI/onboarding/account-link/sync-cursor preferences are stored in AndroidX DataStore under the app's private files.
+- UI/onboarding/account-link/sync-cursor preferences, app-update check cache/status, and a non-mandatory update dismissal key are stored in AndroidX DataStore under the app's private files. An update APK downloaded only when you tap **Download & install** is stored temporarily in the app-private `files/updates` directory (with a resumable `.part` file); verified files for a previous release are removed when a new download/cleanup runs, and the file is handed to Android's system installer through a private FileProvider URI.
 - No FleetPulse server receives the vehicle dataset. The app has no FleetPulse backend.
 - In a configured build where you sign in and enable sync, selected personal records are uploaded to your own Firebase Cloud Firestore project under `/users/{your UID}/<collection>/<docId>`. The same records are downloaded to your other signed-in devices. If you opt into Release 3 sharing, the shared vehicle and its in-scope records are stored under `/sharedVehicles/{vehicleId}/...` and readable/writable only by the owner and accepted members according to their role; remove/revoke/stop-sharing changes are enforced server-side by Security Rules. Guest mode and unconfigured builds never read or write Firestore. Firebase/Google's privacy and security terms govern Firestore and Authentication.
 - Sync uses a stable random record ID (`syncId`) as the document ID; records carry owner UID, timestamps/authors, payload, schema version, revision, content hash, and a per-install random `deviceId` (not a hardware identifier). Deleted records leave a tombstone document with an empty payload and metadata. See [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md).
@@ -64,12 +64,12 @@ The Android app declares the `INTERNET` permission for optional purposes: vehicl
 
 **Vehicle-reference updates.** When you open **More → Refresh reference data**, or opportunistically once per app start while online, the app performs anonymous HTTPS GET requests to `raw.githubusercontent.com/tejasmachchhar/FleetPulse` to download dataset files (manifest, category indexes, and vehicle records).
 
-**App-release checks.** Once per app start at most (throttled to one request per 24 hours), or when you tap **About → Check for updates**, the app performs one anonymous HTTPS GET to `api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest`. It reads public release metadata only — tag, title, publication date, release notes, and the release-page URL — and shows a link to the official release page when a newer stable version exists. Drafts and prereleases are never offered as stable updates, the tag and URL are validated before display, and the app never downloads or installs an APK. Opening the release page is your choice and happens in your browser.
+**App-release checks and updates.** Startup/resume checks and the unique 24-hour network-constrained WorkManager check share a 24-hour throttle, and **About → Check for updates** runs manually, so repeated app opens do not repeat requests. A check performs one anonymous HTTPS GET to `api.github.com/repos/tejasmachchhar/FleetPulse/releases/latest` to read public release metadata — tag, title, publication date, release notes, release-page URL, and the public `update-manifest.json` release asset when published — and validates it; drafts and prereleases are never offered as stable updates, tags and official `github.com/tejasmachchhar/FleetPulse/releases` URLs are validated before display, and `versionCode` in the manifest is authoritative when deciding whether an update is newer. The app never downloads or installs an APK automatically or silently. Only when you tap **Download & install** does it fetch the official APK asset from the validated manifest URL (resuming with HTTP Range if a partial download exists), verify its size, SHA-256, package name, version code, minimum SDK, and signing certificate against the installed app, and hand it to Android's system package installer. Android shows its own confirmation screen and may ask you to allow **Install unknown apps** for FleetPulse; granting that permission only opens the system installer, and FleetPulse still cannot install silently. Opening the release page in a browser is your choice.
 
-The vehicle-reference and release-check requests:
+The vehicle-reference, release-check, and user-triggered update requests:
 
 - carry no account, identifier, token, or cookie — only a static `User-Agent` string;
-- download public dataset files or public release metadata only;
+- download public dataset files, public release metadata/manifest, or (only after **Download & install**) the public release APK;
 - never upload any of your data;
 - are skipped entirely when the device is offline, in which case the bundled dataset and every app feature keep working unchanged.
 
@@ -139,13 +139,14 @@ The review dialog shows the exact report. A checkbox must be ticked before the G
 | Permission | Why |
 |---|---|
 | `POST_NOTIFICATIONS` (Android 13+) | Optional local service reminders. You can deny it and use the app without notifications. |
-| `INTERNET` | Optional vehicle-reference updates, latest-stable-release metadata check, optional Google sign-in, and optional personal Firestore sync when configured and enabled. Local features work offline. |
+| `INTERNET` | Optional vehicle-reference updates, latest-stable-release metadata/update-manifest checks, explicit user-triggered update APK download, optional Google sign-in, and optional personal Firestore sync when configured and enabled. Local features work offline. |
+| `REQUEST_INSTALL_PACKAGES` | Lets the app hand a verified update APK to Android's system package installer when you tap **Download & install**. Android still requires its own confirmation screen and the per-app unknown-apps permission; FleetPulse never installs silently. |
 | WorkManager merged permissions | Schedule and run the local daily reminder check and optional network-constrained sync/retry work. |
 | Google sign-in/sync library merged permissions/components | Credential Manager / Firebase Authentication / Firestore / Play services sign-in and sync. See above; vehicle data is sent to Firestore only in configured, signed-in builds with sync enabled. |
 
 The app does not request runtime location, camera, microphone, contacts, SMS, call logs, or broad storage permissions. Backup/export uses Android's Storage Access Framework, which lets you choose a file and destination without granting broad storage access. Google sign-in/credential libraries contribute the normal manifest entries `USE_BIOMETRIC`, `USE_FINGERPRINT`, and `READ_GSERVICES`; FleetPulse's own code does not invoke biometric or fingerprint APIs.
 
-The manifest contains `<queries>` declarations for the `upi` scheme and the `mailto` `SENDTO` action so the app can identify installed UPI and email handlers on Android 11+. These are package-visibility declarations, not runtime permissions, and grant no access to payment data or email contents.
+The manifest contains `<queries>` declarations for the `upi` scheme, the `mailto` `SENDTO` action, and the Android package-installer MIME type so the app can identify installed UPI, email, and installer handlers on Android 11+. These are package-visibility declarations, not runtime permissions, and grant no access to payment data, email contents, or other apps' files.
 
 ## Exports and backups
 

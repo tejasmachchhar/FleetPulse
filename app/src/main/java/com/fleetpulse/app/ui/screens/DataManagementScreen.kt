@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,18 +42,18 @@ import com.fleetpulse.app.data.backup.BackupManager
 import com.fleetpulse.app.data.backup.BackupPayload
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.ConfirmDialog
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun DataManagementScreen(
@@ -186,7 +185,7 @@ fun DataManagementScreen(
                     }
                     Column {
                         Text("Sample records", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("$sampleTotal", style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = FleetAmber)
+                        Text("$sampleTotal", style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace, color = FleetTheme.statusColors.warning)
                     }
                 }
                 if (sampleTotal > 0) {
@@ -351,74 +350,82 @@ fun DataManagementScreen(
 
     pendingImport?.let { payload ->
         val currentExists = vehicleCount > 0 || usageCount > 0
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = {
                 pendingImport = null
                 vm.clearImportPreview()
             },
-            title = { Text("Restore this backup?") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("The file was parsed successfully:")
-                    Text(
-                        "${payload.vehicles.size} vehicles · ${payload.usage.size} usage entries · " +
-                            "${payload.maintenance.size} maintenance records · ${payload.prices.size} tariffs · " +
-                            "${payload.calibration.size} calibration points",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (currentExists) {
-                        Text(
-                            "This REPLACES the current data: $vehicleCount vehicles and $usageCount usage entries " +
-                                "will be replaced in one transaction. Export a backup first if you need the current data.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = FleetAmber,
-                        )
-                    }
-                    Text(
-                        "Restore is all-or-nothing: if writing fails, your existing database is kept.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            title = "Restore this backup?",
+            contentSpacing = 8.dp,
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = {
+                        pendingImport = null
+                        vm.clearImportPreview()
+                    }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        vm.confirmImport(payload)
+                        pendingImport = null
+                    }) { Text(if (currentExists) "Replace and restore" else "Restore") }
                 }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.confirmImport(payload)
-                    pendingImport = null
-                }) { Text(if (currentExists) "Replace and restore" else "Restore") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    pendingImport = null
-                    vm.clearImportPreview()
-                }) { Text("Cancel") }
-            },
-        )
+        ) {
+            Text("The file was parsed successfully:")
+            Text(
+                "${payload.vehicles.size} vehicles · ${payload.usage.size} usage entries · " +
+                    "${payload.maintenance.size} maintenance records · ${payload.prices.size} tariffs · " +
+                    "${payload.calibration.size} calibration points",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (currentExists) {
+                Text(
+                    "This REPLACES the current data: $vehicleCount vehicles and $usageCount usage entries " +
+                        "will be replaced in one transaction. Export a backup first if you need the current data.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FleetTheme.statusColors.warning,
+                )
+            }
+            Text(
+                "Restore is all-or-nothing: if writing fails, your existing database is kept.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     importError?.let { message ->
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { importError = null },
-            title = { Text("Import failed") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(message)
-                    Text(
-                        "Your existing data was not changed. The file must be a FleetPulse JSON backup " +
-                            "(v${BackupManager.VERSION}) or a legacy v4 web-state JSON export.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            title = "Import failed",
+            contentSpacing = 8.dp,
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { importError = null }) { Text("Close") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        importError = null
+                        onReportProblem()
+                    }) { Text("Report problem") }
                 }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    importError = null
-                    onReportProblem()
-                }) { Text("Report problem") }
-            },
-            dismissButton = { TextButton(onClick = { importError = null }) { Text("Close") } },
-        )
+        ) {
+            Text(message)
+            Text(
+                "Your existing data was not changed. The file must be a FleetPulse JSON backup " +
+                    "(v${BackupManager.VERSION}) or a legacy v4 web-state JSON export.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

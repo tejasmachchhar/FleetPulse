@@ -58,9 +58,8 @@ import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.components.parseColor
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.ui.theme.ElectricColor
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
 import com.fleetpulse.app.ui.theme.PetrolColor
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun AnalysisScreen(
@@ -340,12 +339,12 @@ fun AnalysisScreen(
                             labels = months.map { it.label },
                             distance = ChartSeries(
                                 "Distance km",
-                                selected?.let { parseColor(it.color) } ?: Color(0xFF2563EB),
+                                selected?.let { parseColor(it.color) } ?: MaterialTheme.colorScheme.primary,
                                 distanceValues,
                             ),
                             cost = ChartSeries(
                                 "Cost ₹",
-                                FleetViolet,
+                                FleetTheme.statusColors.accent,
                                 costValues,
                             ),
                         )
@@ -424,7 +423,7 @@ fun AnalysisScreen(
                                 LabelValueRow(
                                     "Provisional (not full-to-full)",
                                     "${formatNum(p.efficiencyUsed, 2)} km/L",
-                                    Color(0xFFB45309),
+                                    FleetTheme.statusColors.warning,
                                 )
                             }
                             LabelValueRow(
@@ -462,7 +461,7 @@ fun AnalysisScreen(
                         "Efficiency used",
                         (p?.efficiencyUsed?.let { formatNum(it, 2) } ?: "—") +
                             " ${if (isEv) "km/kWh" else "km/L"} (${p?.efficiencyBasis ?: "—"})",
-                        if (p?.efficiencyBasis == "Provisional") Color(0xFFB45309) else MaterialTheme.colorScheme.onSurface,
+                        if (p?.efficiencyBasis == "Provisional") FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurface,
                     )
                     LabelValueRow(
                         if (isEv) "Latest verified km per charge" else "Latest verified km per litre",
@@ -577,7 +576,7 @@ fun AnalysisScreen(
                             ),
                             ChartSeries(
                                 "Battery wear ₹/km",
-                                FleetViolet,
+                                FleetTheme.statusColors.accent,
                                 stats.map { it.batteryWearCostPerKm },
                             ),
                             ChartSeries(
@@ -650,7 +649,7 @@ fun AnalysisScreen(
                         slices = listOf(
                             DonutSlice("Electricity", totals.electricitySpend, ElectricColor),
                             DonutSlice("Fuel", totals.petrolSpend, PetrolColor),
-                            DonutSlice("Battery wear (est.)", totals.batteryWear, FleetViolet),
+                            DonutSlice("Battery wear (est.)", totals.batteryWear, FleetTheme.statusColors.accent),
                         ),
                         centerLabel = "Running cost",
                         centerValue = formatINR(totals.runningCost, 0),
@@ -673,7 +672,7 @@ fun AnalysisScreen(
                         LabelValueRow(
                             "Estimated savings",
                             formatINR(totals.evSavings, 0),
-                            if (totals.evSavings >= 0) FleetGreen else MaterialTheme.colorScheme.error,
+                            if (totals.evSavings >= 0) FleetTheme.statusColors.success else MaterialTheme.colorScheme.error,
                         )
                         Text(
                             "Savings = (petrol cost/km − electric cost/km) × electric distance. " +
@@ -715,7 +714,7 @@ fun AnalysisScreen(
                     LabelValueRow(
                         "Wear cost",
                         formatINR(a?.batteryWearCostPerKm, 2) + "/km",
-                        FleetViolet,
+                        FleetTheme.statusColors.accent,
                     )
                     LabelValueRow("Charging efficiency", "${formatNum(state.settings.chargerEfficiency, 0)}%")
                     Text(
@@ -732,8 +731,8 @@ fun AnalysisScreen(
                     GroupedBarChart(
                         labels = vehicles.map { it.name },
                         series = listOf(
-                            ChartSeries("Measured", FleetGreen, stats.map { it.measuredEnergy }),
-                            ChartSeries("Estimated from voltage", Color(0xFFF59E0B), stats.map { it.estimatedEnergy }),
+                            ChartSeries("Measured", FleetTheme.statusColors.success, stats.map { it.measuredEnergy }),
+                            ChartSeries("Estimated from voltage", FleetTheme.statusColors.warning, stats.map { it.estimatedEnergy }),
                         ),
                         stacked = true,
                     )
@@ -791,7 +790,7 @@ fun AnalysisScreen(
                         Text(
                             "No tariffs configured. Add them in Settings so costs can be calculated.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFB45309),
+                            color = FleetTheme.statusColors.warning,
                         )
                     }
                 }

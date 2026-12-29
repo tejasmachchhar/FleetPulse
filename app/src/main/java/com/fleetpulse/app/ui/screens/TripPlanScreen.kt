@@ -9,16 +9,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,14 +43,29 @@ import com.fleetpulse.app.domain.TripEstimator
 import com.fleetpulse.app.domain.TripStatus
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.EmptyState
+import com.fleetpulse.app.ui.components.HelpTooltipIcon
 import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
+import com.fleetpulse.app.ui.theme.FleetTheme
 import java.time.LocalDate
+
+/**
+ * Index of the selected vehicle chip, falling back to the first eligible
+ * vehicle when a previously saved id is no longer active. Kept pure so the
+ * selection contract stays testable without Compose.
+ */
+internal fun tripVehicleChipIndex(vehicleIds: List<String>, selectedId: String?): Int {
+    if (vehicleIds.isEmpty()) return -1
+    val index = vehicleIds.indexOf(selectedId)
+    return if (index >= 0) index else 0
+}
+
+/** Small overflow cue shown above the vehicle chips when more than one exists. */
+internal fun tripVehicleOverflowSummary(vehicleCount: Int): String? =
+    if (vehicleCount > 1) "$vehicleCount vehicles · swipe to switch" else null
 
 /**
  * Pre-trip planning: distance in, energy/cost/charge-left out. The numbers
@@ -75,7 +95,17 @@ fun TripPlanScreen(
     }
 
     var selectedId by rememberSaveable { mutableStateOf(vehicles.first().id) }
-    val vehicle = vehicles.firstOrNull { it.id == selectedId } ?: vehicles.first()
+    val vehicleIds = remember(vehicles) { vehicles.map { it.id } }
+    val selectedChipIndex = tripVehicleChipIndex(vehicleIds, selectedId)
+    val vehicle = vehicles.getOrElse(selectedChipIndex) { vehicles.first() }
+    val statusColors = FleetTheme.statusColors
+    val chipListState = rememberLazyListState()
+    LaunchedEffect(selectedChipIndex, vehicles.size) {
+        if (selectedChipIndex > 0) chipListState.animateScrollToItem(selectedChipIndex)
+    }
+    val canScrollChipsForward by remember {
+        derivedStateOf { chipListState.canScrollForward }
+    }
     var distance by rememberSaveable { mutableStateOf("") }
     val lastVoltage = remember(state.usageEntries, vehicle.id) {
         state.usageEntries
@@ -131,8 +161,33 @@ fun TripPlanScreen(
     ) {
         item {
             SectionCard(title = "Vehicle & distance") {
-                if (vehicles.size > 1) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                tripVehicleOverflowSummary(vehicles.size)?.let { summary ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            summary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (canScrollChipsForward) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = "More vehicles available",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    LazyRow(
+                        state = chipListState,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(end = 16.dp),
+                    ) {
                         items(vehicles, key = { it.id }) { option ->
                             FilterChip(
                                 selected = option.id == vehicle.id,
@@ -197,7 +252,16 @@ fun TripPlanScreen(
 
             is TripEstimateResult.Estimate -> {
                 item {
-                    SectionCard(title = "Estimate for ${formatNum(estimate.distanceKm, 1)} km") {
+                    SectionCard(
+                        title = "Estimate for ${formatNum(estimate.distanceKm, 1)} km",
+                        trailing = {
+                            HelpTooltipIcon(
+                                contentDescription = "About energy units",
+                                tooltip = "kWh (kilowatt-hour) measures electrical energy. " +
+                                    "km/kWh is how many kilometres the vehicle travels per kWh.",
+                            )
+                        },
+                    ) {
                         LabelValueRow(
                             if (vehicle.isElectric) "Energy needed at the plug" else "Energy needed",
                             "${formatNum(estimate.energyNeeded, 2)} ${estimate.energyUnit}",
@@ -228,8 +292,8 @@ fun TripPlanScreen(
                 if (vehicle.isElectric) {
                     item {
                         val (label, color) = when (estimate.status) {
-                            TripStatus.ENOUGH_CHARGE -> "Enough charge for this trip" to FleetGreen
-                            TripStatus.CHARGE_NEEDED -> "Charge needed before this trip" to FleetAmber
+                            TripStatus.ENOUGH_CHARGE -> "Enough charge for this trip" to statusColors.success
+                            TripStatus.CHARGE_NEEDED -> "Charge needed before this trip" to statusColors.warning
                             TripStatus.UNKNOWN -> "Charge left not estimated" to MaterialTheme.colorScheme.onSurfaceVariant
                         }
                         SectionCard {

@@ -1,6 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,7 +75,13 @@ fun VehicleSpecsDialog(vehicle: Vehicle, onDismiss: () -> Unit) {
                 LazyColumn(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(16.dp),
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = 32.dp,
+                    ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item {
@@ -201,7 +208,13 @@ fun ReferenceRelinkDialog(
                 LazyColumn(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(16.dp),
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = 32.dp,
+                    ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item {

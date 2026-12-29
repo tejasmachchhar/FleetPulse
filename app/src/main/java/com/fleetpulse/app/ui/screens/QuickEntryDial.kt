@@ -51,11 +51,8 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.fleetpulse.app.R
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetOrange
 import com.fleetpulse.app.ui.theme.FleetRadius
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 /**
  * Single-tap quick-entry speed dial. One tap on the FAB opens the compact
@@ -179,35 +176,35 @@ private fun QuickEntryDialRow(
     when (item.kind) {
         QuickEntryKind.EV_CHARGE -> {
             icon = Icons.Default.Bolt
-            tint = FleetBlue
+            tint = FleetTheme.statusColors.info
             title = "EV charge"
             subtitle = stringResource(R.string.quick_entry_ev_subtitle)
             disabledReason = stringResource(R.string.quick_entry_no_ev)
         }
         QuickEntryKind.PETROL_FILL -> {
             icon = Icons.Default.LocalGasStation
-            tint = FleetOrange
+            tint = FleetTheme.statusColors.orange
             title = "Fuel refill"
             subtitle = stringResource(R.string.quick_entry_fuel_subtitle)
             disabledReason = stringResource(R.string.quick_entry_no_fuel)
         }
         QuickEntryKind.RIDE_ONLY -> {
             icon = Icons.Default.Speed
-            tint = FleetGreen
+            tint = FleetTheme.statusColors.success
             title = "Odometer / ride only"
             subtitle = stringResource(R.string.quick_entry_ride_subtitle)
             disabledReason = null
         }
         QuickEntryKind.MAINTENANCE -> {
             icon = Icons.Default.Build
-            tint = FleetViolet
+            tint = FleetTheme.statusColors.accent
             title = "Maintenance record"
             subtitle = stringResource(R.string.quick_entry_maintenance_subtitle)
             disabledReason = null
         }
         QuickEntryKind.ADD_VEHICLE -> {
             icon = Icons.AutoMirrored.Filled.DirectionsBike
-            tint = FleetBlue
+            tint = FleetTheme.statusColors.info
             title = stringResource(R.string.quick_entry_add_vehicle)
             subtitle = stringResource(R.string.quick_entry_add_vehicle_subtitle)
             disabledReason = null

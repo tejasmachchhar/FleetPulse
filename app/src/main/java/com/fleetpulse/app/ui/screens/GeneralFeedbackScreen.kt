@@ -40,8 +40,7 @@ import com.fleetpulse.app.ui.components.ReportPreviewDialog
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun GeneralFeedbackScreen(
@@ -84,7 +83,7 @@ fun GeneralFeedbackScreen(
         item {
             SectionCard(title = "Your feedback", subtitle = "No account, no long form") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.ChatBubbleOutline, null, tint = FleetBlue)
+                    Icon(Icons.Default.ChatBubbleOutline, null, tint = FleetTheme.statusColors.info)
                     Spacer(Modifier.width(10.dp))
                     Text(
                         "This report will be shared from $currentScreen.",
@@ -127,7 +126,7 @@ fun GeneralFeedbackScreen(
                 Text(
                     "General feedback never includes vehicle records, values, notes, logs or database contents.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
             }
         }

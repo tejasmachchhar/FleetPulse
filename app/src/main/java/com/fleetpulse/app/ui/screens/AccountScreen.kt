@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.Switch
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,14 +44,13 @@ import com.fleetpulse.app.data.sync.InitialSyncChoice
 import com.fleetpulse.app.data.sync.InitialSyncSituation
 import com.fleetpulse.app.data.sync.SyncPhase
 import com.fleetpulse.app.data.sync.SyncUiState
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.SubpageScaffold
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 /**
  * Optional account screen. Guest mode is always visible and unaffected; no
@@ -79,69 +77,77 @@ fun AccountScreen(
     var confirmDelete by remember { mutableStateOf(false) }
 
     if (confirmDelete) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { if (!busy) confirmDelete = false },
-            title = { Text("Delete FleetPulse account?") },
-            text = {
-                Text(
-                    "This deletes your optional FleetPulse sign-in account after fresh Google " +
-                        "verification. Any FleetPulse cloud data belonging to this account is deleted " +
-                        "first; if that cannot be completed, the account is not deleted. Your local " +
-                        "vehicles, usage, maintenance, settings and backups on this device are NOT " +
-                        "deleted. Deleting this sign-in does not delete your Google Account.",
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        confirmDelete = false
-                        onDeleteAccount(context)
-                    },
-                    enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = FleetRed),
+            title = "Delete FleetPulse account?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Delete account")
+                    TextButton(
+                        onClick = { confirmDelete = false },
+                        enabled = !busy,
+                    ) {
+                        Text("Cancel")
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            confirmDelete = false
+                            onDeleteAccount(context)
+                        },
+                        enabled = !busy,
+                        colors = ButtonDefaults.buttonColors(containerColor = FleetTheme.statusColors.danger),
+                    ) {
+                        Text("Delete account")
+                    }
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { confirmDelete = false },
-                    enabled = !busy,
-                ) {
-                    Text("Cancel")
-                }
-            },
-        )
+        ) {
+            Text(
+                "This deletes your optional FleetPulse sign-in account after fresh Google " +
+                    "verification. Any FleetPulse cloud data belonging to this account is deleted " +
+                    "first; if that cannot be completed, the account is not deleted. Your local " +
+                    "vehicles, usage, maintenance, settings and backups on this device are NOT " +
+                    "deleted. Deleting this sign-in does not delete your Google Account.",
+            )
+        }
     }
 
     if (deleteReauthRequired) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { if (!busy) onCancelDeleteReauth() },
-            title = { Text("Verify with Google again") },
-            text = {
-                Text(
-                    "Google requires a recent sign-in before deleting this account. Verify again " +
-                        "to finish deletion. Nothing on this device has been changed.",
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = { onDeleteAccount(context) },
-                    enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = FleetRed),
+            title = "Verify with Google again",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Verify & delete")
+                    TextButton(
+                        onClick = onCancelDeleteReauth,
+                        enabled = !busy,
+                    ) {
+                        Text("Cancel")
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        onClick = { onDeleteAccount(context) },
+                        enabled = !busy,
+                        colors = ButtonDefaults.buttonColors(containerColor = FleetTheme.statusColors.danger),
+                    ) {
+                        Text("Verify & delete")
+                    }
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = onCancelDeleteReauth,
-                    enabled = !busy,
-                ) {
-                    Text("Cancel")
-                }
-            },
-        )
+        ) {
+            Text(
+                "Google requires a recent sign-in before deleting this account. Verify again " +
+                    "to finish deletion. Nothing on this device has been changed.",
+            )
+        }
     }
 
     SubpageScaffold(
@@ -162,7 +168,7 @@ fun AccountScreen(
                     subtitle = "Always available — no account needed",
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CloudOff, null, tint = FleetGreen, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.CloudOff, null, tint = FleetTheme.statusColors.success, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             "FleetPulse works fully offline without signing in. Onboarding, vehicle " +
@@ -270,7 +276,7 @@ fun AccountScreen(
                                 Icon(
                                     Icons.Default.AccountCircle,
                                     null,
-                                    tint = FleetBlue,
+                                    tint = FleetTheme.statusColors.info,
                                     modifier = Modifier.size(34.dp),
                                 )
                                 Spacer(Modifier.width(12.dp))
@@ -340,7 +346,7 @@ fun AccountScreen(
                                 onClick = { confirmDelete = true },
                                 enabled = !busy,
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = FleetRed),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = FleetTheme.statusColors.danger),
                             ) {
                                 Icon(Icons.Default.DeleteForever, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
@@ -438,9 +444,9 @@ private fun CloudSyncCard(
                 icon,
                 null,
                 tint = when (sync.phase) {
-                    SyncPhase.FAILED -> FleetRed
-                    SyncPhase.SYNCED -> FleetGreen
-                    else -> FleetBlue
+                    SyncPhase.FAILED -> FleetTheme.statusColors.danger
+                    SyncPhase.SYNCED -> FleetTheme.statusColors.success
+                    else -> FleetTheme.statusColors.info
                 },
                 modifier = Modifier.size(20.dp),
             )
@@ -449,7 +455,7 @@ private fun CloudSyncCard(
                 status,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = if (sync.phase == SyncPhase.FAILED) FleetRed else MaterialTheme.colorScheme.onSurface,
+                color = if (sync.phase == SyncPhase.FAILED) FleetTheme.statusColors.danger else MaterialTheme.colorScheme.onSurface,
             )
         }
         if (sync.phase == SyncPhase.SYNCING || sync.phase == SyncPhase.CHECKING) {

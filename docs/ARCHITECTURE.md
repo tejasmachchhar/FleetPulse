@@ -1,6 +1,6 @@
 # Architecture
 
-FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs a daily local reminder check plus optional background sync recovery. There is no FleetPulse backend and no analytics. Vehicle/usage data stays on the device unless the user exports it, signs in with a configured Firebase build and enables optional personal Firestore synchronization (Release 2), or opts into Release 3 multi-user sharing of a specific vehicle. The app declares the `INTERNET` permission for four documented optional purposes — the vehicle-reference update check and latest-stable-release check against this project's public GitHub repository, optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in, personal Firestore sync of selected user records for that signed-in account, and shared-vehicle Firestore sync for vehicles explicitly shared with members (see [Universal vehicle support](#universal-vehicle-support), [Firebase setup](FIREBASE_SETUP.md), [Cloud sync](CLOUD_SYNC.md), [Sharing](SHARING.md), and [PRIVACY.md](../PRIVACY.md)). The app remains fully usable offline in guest mode.
+FleetPulse is a single-activity Android app written in Kotlin with Jetpack Compose. It is intentionally local-first: Room is the source of truth, DataStore holds small preferences, and WorkManager performs daily local reminder and update checks plus optional background sync recovery. There is no FleetPulse backend and no analytics. Vehicle/usage data stays on the device unless the user exports it, signs in with a configured Firebase build and enables optional personal Firestore synchronization (Release 2), or opts into Release 3 multi-user sharing of a specific vehicle. The app declares the `INTERNET` permission for documented optional purposes — the vehicle-reference update check, latest-stable-release metadata and `update-manifest.json` checks against this project's public GitHub repository plus an explicit on-tap verified APK download, optional Google sign-in when a build includes Firebase configuration and the user chooses to sign in, personal Firestore sync of selected user records for that signed-in account, and shared-vehicle Firestore sync for vehicles explicitly shared with members (see [Universal vehicle support](#universal-vehicle-support), [App update flow](#app-update-flow), [Firebase setup](FIREBASE_SETUP.md), [Cloud sync](CLOUD_SYNC.md), [Sharing](SHARING.md), and [PRIVACY.md](../PRIVACY.md)). It declares `REQUEST_INSTALL_PACKAGES` only to hand a verified update APK to Android's system package installer; FleetPulse never installs silently, Android's confirmation and unknown-apps permission always apply, and the app remains fully usable offline in guest mode.
 
 Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) (schema and backups), [CLOUD_SYNC.md](CLOUD_SYNC.md) (sync design/mapping/conflicts/security), [SHARING.md](SHARING.md) (Release 3 sharing/invitations/roles/audit), [CODEBASE_INDEX.md](CODEBASE_INDEX.md) (navigation), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) (feature status). Multi-agent working rules: [development/AGENT_WORKFLOW.md](development/AGENT_WORKFLOW.md).
 
@@ -35,15 +35,17 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 └──────────────────────────────┬───────────────────────────────┘
                                │ entities and flows
 ┌──────────────────────────────▼───────────────────────────────┐
-│ Data: Room, DataStore, backup/CSV, repository, auth + sync   │
+│ Data: Room, DataStore, backup/CSV, repository, auth+sync     │
+│       + update manifest/download/verifier                    │
 │     FleetRepository, FleetDatabase, BackupManager,           │
 │     AppPreferences, auth/AuthRepository, data/sync/*,        │
-│     data/cloud/FirestoreSyncGateway + cleaner                │
+│     data/cloud/FirestoreSyncGateway + cleaner, data/update/* │
 └──────────────────────────────┬───────────────────────────────┘
                                │ local storage (Room is truth)
 ┌──────────────────────────────▼───────────────────────────────┐
 │ Platform: Application, WorkManager, notifications, SAF,      │
-│           Firebase/Credential Manager when configured         │
+│     update installer hand-off/FileProvider, Firebase/         │
+│     Credential Manager when configured                        │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -55,8 +57,9 @@ Companion documents: [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md) (formulas), [D
 - More sub-pages use the shared `SubpageScaffold`, which pins a Material 3 top app bar (Back, title/subtitle, optional actions) above a scrolling content area. Its nested Scaffold consumes zero extra window insets so the root `safeDrawing` padding is not doubled; only content scrolls.
 - `Scaffold` uses `WindowInsets.safeDrawing`; full-screen editors use the same inset policy. Editable fields request bring-into-view when the IME inset changes.
 - Screens receive immutable data and callbacks. They do not open the database directly.
-- `ui/components/` contains shared cards, fields, empty states, and Canvas charts. No chart library is used.
-- `ui/theme/` defines the Material 3 palette, typography, dark/light handling, and vehicle colours.
+- `ui/components/` contains shared cards, fields, empty states, Canvas charts, `ScrollableDialog`/`KeyboardAwareFormDialog`, `Tooltips.kt`, and the Milestone 4 `UpdateComponents.kt` Home update chip + shared download/install status controls. No chart library is used.
+- `ui/theme/` defines the Material 3 palette, typography, dark/light handling, system-following status palettes, and vehicle colours.
+- Home (`DashboardScreen`) renders `UpdateAvailabilityChip` near the top only for a newer available release; About shows release details and the same download controls. Legacy releases without an update manifest show the release page only.
 
 ### Presentation layer
 
@@ -78,7 +81,7 @@ data class UiSnapshot(
 - One-shot messages use a `MutableSharedFlow` to avoid duplicate toasts after configuration changes.
 - Backup import is previewed in `lastImportPreview`; the write happens only after explicit confirmation.
 
-The view model also owns validation that needs the full dataset, such as duplicate odometer detection, duplicate entry detection, and the "at least one vehicle must remain" rule. Release 3 adds `sharingState` (Room sharing metadata + sync records + sync state) and policy guards/actions for share, invite, revoke, accept, roles, ownership transfer, stop sharing, and role-aware row/vehicle edits.
+The view model also owns validation that needs the full dataset, such as duplicate odometer detection, duplicate entry detection, and the "at least one vehicle must remain" rule. Release 3 adds `sharingState` (Room sharing metadata + sync records + sync state) and policy guards/actions for share, invite, revoke, accept, roles, ownership transfer, stop sharing, and role-aware row/vehicle edits. Milestone 4 adds `appUpdateState` (`Idle`/`Checking`/`UpToDate`/`UpdateAvailable`/`Offline`/`Unavailable`/`Invalid`), `updateDownloadState` (`Idle`/`Downloading`/`Verifying`/`InstallerOpened`/`PermissionRequired`/`ReadyToInstall`/`Failed`), and actions `checkForAppUpdate(manual)`, `onAppResumed()`, `dismissUpdate(release)`, `downloadAndInstallUpdate()`, `openUpdateInstallSettings()`, and `openVerifiedUpdateInstaller()`; these coordinate the update repository, downloader, and installer launcher without screens touching files or intents directly.
 
 For the optional account, `MainViewModel` exposes `authSession`, `authBusy`, `deleteReauthRequired`, sync status/decision actions (`syncState`, `retrySync`, `setCloudSyncEnabled`, `chooseInitialSync`, `syncNow`), and navigation-safe actions (`signInWithGoogle`, `signOut`, `deleteAccount`, `cancelDeleteReauth`). Screens only observe these states and call the view-model actions; they never call Firebase or Credential Manager directly. Local saves update Room immediately and enqueue coalesced sync work; sign-in/sign-out/delete never replace the local snapshot.
 
@@ -107,6 +110,7 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - `BackupManager` builds and parses the JSON v8 backup (including optional `syncRecords` metadata, including Release 3 `sharedVehicleId`), reads backups v1–v8 plus legacy v4 web-state files, preserves nullable fields (`distanceKm`, `hoursUsed`, `parts`, …) exactly as absent, and generates evaluated CSV text. Restore is a full dataset replacement locally blocked while an active, revoked, or restored-unverified shared vehicle is present across accounts so shared history/metadata isn't overwritten; sharing mirrors are cleared transactionally and restored shared rows get read-only `UNVERIFIED` placeholders until the post-restore shared sync verifies membership or marks access revoked.
 - `AppPreferences` stores theme mode, onboarding completion and setup-chip dismissal, notification enablement, last dashboard filters, last entry mode/vehicle, and notified reminder signatures in DataStore Preferences (`fleetpulse_prefs`).
 - The optional account layer stores only `linked_account_uid` and a generated `local_dataset_id` in the same DataStore via `AccountLinkStore`; these keys are not part of `AppPreferencesState` and no Room rows or backups are changed.
+- `data/update/` implements release awareness and updates: `AppVersion` (SemVer ordering), `UpdateMetadataParser` (latest-stable release validation and official manifest-asset URL extraction), `UpdateManifestParser` (schema v1 validation with `versionCode` authority), `AppUpdateRepository` + `DataStoreUpdateCheckCache` (shared 24h throttle/cache for automatic checks and manual bypass), `UpdateCheckWorker`/`UpdateCheckScheduler`, `UpdateApkDownloader`/`UrlConnectionUpdateDownloadClient` (resumable app-private APK download, verification, cleanup), `UpdatePresentation.kt` (note summary), and `AndroidUpdatePlatform.kt` (`AndroidApkInspector`, `UpdateInstallLauncher`). Update dismissal key lives in `AppPreferences` (`dismissed_update_key`). No Room schema, backup format, Firestore rule, or calculation changes are involved.
 
 ### Optional account layer
 
@@ -138,11 +142,12 @@ The engine returns immutable result types (`EvaluatedUsage`, `VehicleAllTimeStat
 - `FleetPulseApp` installs the local diagnostics logger, creates the Room database, repository, and preferences, wires the optional auth repository and (only when Firebase is configured) the Firestore sync gateway/cleaner, then creates the notification channel and schedules the unique periodic reminder work plus optional sync recovery/workers.
 - `ReminderWorker` reads the database directly, evaluates maintenance with `CalcEngine`, and posts local notifications for overdue/due-soon reminders. It returns success even when notifications are disabled or permission is missing; the worker does not retry noisily.
 - Backup export/import and CSV export use Android's Storage Access Framework through `ActivityResultContracts.CreateDocument` and `OpenDocument`.
-- `FileProvider` is declared with a private cache path for any file sharing that needs a content URI. No files are shared automatically.
+- `FileProvider` exposes app-private caches, exports, and the `updates/` files path for explicit share hand-offs and verified update APK installation. No other files are shared automatically; the update installer receives a read grant only after verification.
+- `REQUEST_INSTALL_PACKAGES` and the manifest `<queries>` APK-MIME entry allow handing a verified update file to Android's system package installer. The app never uses `PackageInstaller` or any silent-install path; Android's confirmation screen and per-app unknown-apps permission remain mandatory.
 
 ## Startup and onboarding
 
-1. `Application.onCreate()` builds the database, repository, and preferences; creates the notification channel; schedules the daily worker.
+1. `Application.onCreate()` builds the database, repository, and preferences; creates the notification channel; schedules the daily reminder worker and the unique periodic update-check worker.
 2. `MainActivity` collects `AppPreferencesState`. Until DataStore has loaded, a loading screen is shown.
 3. If onboarding is incomplete, the onboarding screen shows the four-page tutorial:
    - **Welcome** — **Get started** for a clean start, **Explore with sample data** to load the synthetic `[SAMPLE]` demo fleet, or **Skip**.
@@ -195,6 +200,50 @@ ReportPreviewDialog (exact text + consent)
 
 No automatic upload and no FleetPulse backend. The `INTERNET` permission also allows optional Google sign-in and personal Firestore sync only when a build includes Firebase configuration, the user signs in, and sync is enabled, as described in [PRIVACY.md](../PRIVACY.md), [FIREBASE_SETUP.md](FIREBASE_SETUP.md), and [CLOUD_SYNC.md](CLOUD_SYNC.md).
 ```
+
+## App update flow
+
+```text
+Startup / ON_RESUME (throttled)      UpdateCheckWorker (unique 24h, CONNECTED, 6h delay)
+             │                                      │
+             └──────────────┬───────────────────────┘
+                            ▼
+          AppUpdateRepository (shared DataStore cache/throttle)
+                            │ GET /releases/latest (api.github.com)
+                            ▼
+             UpdateMetadataParser — stable, validated, official URLs
+                            │ manifest asset present?
+              no ────────► release-page-only legacy state
+              yes ───────► fetch official update-manifest.json
+                            │ UpdateManifestParser schema v1:
+                            │ package, SemVer/tag match, positive versionCode,
+                            │ 150 MiB size cap, SHA-256, official APK/page URLs
+                            ▼
+             compare manifest versionCode with installed BuildInfo code
+                            │
+                            ▼
+             Home update chip near top + About release details
+              (dismissible per release key unless mandatory)
+                            │ explicit "Download & install" tap only
+                            ▼
+             UpdateApkDownloader → filesDir/updates
+               resumable .part via HTTP Range → size/SHA-256/package/
+               versionCode/minSdk/exact installed signer SHA-256 checks
+               bad file deleted; obsolete temp files cleaned
+                            │ verified file only
+                            ▼
+             UpdateInstallLauncher → FileProvider content URI
+               ACTION_VIEW + application/vnd.android.package-archive
+               unknown-apps permission screen if needed → auto retry/resume
+                            ▼
+             Android system package installer confirmation screen
+               (FleetPulse never installs silently; no PackageInstaller)
+```
+
+- Checks treat GitHub metadata as untrusted. Drafts/prereleases are excluded; tags, official `github.com/tejasmachchhar/FleetPulse/releases` URLs, schema, package/version matching, positive `versionCode`, size cap, and 64-hex SHA-256 are validated. `versionCode` is authoritative for availability; equal/lower code is up to date. Failures are cached as `invalid:*`, `offline`, or `http:*`, stay non-blocking/silent for automatic checks, and manual **Check again** bypasses the throttle.
+- `UpdateCheckScheduler` enqueues one unique periodic worker `fleetpulse-update-check` (`ExistingPeriodicWorkPolicy.KEEP`, `NetworkType.CONNECTED`, 24h period, 6h initial delay). Foreground startup/resume checks share the same cache, so a fresh check suppresses redundant requests. `ReleaseInfo` carries optional manifest `apk` data and `mandatory`; a release without a manifest keeps the release-page-only flow.
+- Download happens only on explicit tap, into app-private `filesDir/updates`. Partial files survive retryable network failures and resume with validated `Range`/`206 Content-Range`; a server `200` restarts cleanly. Verification failure is non-retryable, deletes the bad file, and fails closed. `AppPreferences.dismissed_update_key` remembers dismissal for one release key; mandatory releases cannot be dismissed but still require Android's confirmation and offline app use remains unaffected.
+- About shows the same update controls plus published date/notes; Home renders `UpdateAvailabilityChip` only when `appUpdateState` is `UpdateAvailable` and the non-mandatory dismissal key matches no longer. No Room schema, backup format, Firestore rule, or calculation changes are involved.
 
 ## Data flow for a saved entry
 
@@ -265,7 +314,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 
 - Room and DataStore operations are `suspend`/`Flow` based and run off the main thread.
 - The calculation engine is CPU-light and runs on the view-model's flow collector; it does not perform I/O.
-- WorkManager runs the reminder worker on its own background executor.
+- WorkManager runs the reminder worker, the unique periodic update-check worker, and sync work on its own background executor; update APK download runs on `Dispatchers.IO` and progress is posted back through the view model.
 - Compose collects state with `collectAsStateWithLifecycle` where appropriate and preserves local form state with `rememberSaveable`.
 
 ## Testing boundaries
@@ -274,7 +323,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - Backup tests use `org.json` on the JVM.
 - Petrol and number parsing tests are pure JVM.
 - `VerificationSuiteTest` executes the in-app suite so a UI parity failure also fails CI.
-- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. `AuthFoundationTest` (5 tests) and `FirebaseAuthRepositoryTest` (15 tests) cover config detection, guest-only fallback, user-safe auth messages, successful Google sign-in, cancellation, missing-account/network/invalid/expired failures, existing-session reuse, concurrent duplicate prevention, local-data preservation, sign-out, and deletion reauth/cloud-cleanup ordering with test doubles. Release 2 adds sync/backup/visibility suites with cloud/local test doubles (`SyncEngineTest` 14, `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `SyncEntityMapperTest` 6 in v5.9.0 / 5 at v5.8.0, `SyncVisibilityTest` 2, `BackupV8SyncTest` 5 in v5.9.0 / 4 at v5.8.0); Release 3 adds `SharingTest` (28 tests in v5.9.0/v5.8.0; 27 at v5.7.2) and 13 shared rules tests (25 Firestore-emulator rules tests total, re-run 2026-12-28 with optional vehicle metadata allowlist/validation cases; rules/indexes redeployed byte-identical on 2026-12-28 as ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes). v5.9.0 has **443 JVM tests** across 45 files (2026-12-28; adds `AdaptiveCalibrationTest` 16, including ageing-aware full-charge observation, suggestion/confirmation/conflict, history/ERROR/metered/Ride-only invariants, plus backup/sync/sharing metadata coverage; `./scripts/verify.sh`, lintRelease/assembleRelease/bundleRelease green; `MigrationTest` 7/7 on `emulator-5554` including v11→v12). The v5.8.0 minor release has **425 JVM tests** across 44 files (2026-12-27: usage-import vehicle selection/v2 provenance, canonical vehicle display references, and shared-calibration coverage; no schema/backup/rules/formula changes). The published v5.7.2 patch release had **417 JVM tests** across 43 files (2026-12-26 fixes: settings count exclusion, archive rules expression budget, full-replacement restore with shared placeholders, restored shared-row adoption/reconciliation; rules redeployed byte-identical at 38,655 bytes); v5.7.1 had **408** across 43 files, v5.6.0 had 254 across 26, 5.5.0 had 200, and v5.4.0 had 141. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
+- `FeedbackSupportTest` covers the central config and support email, exact UPI URI with `cu=INR`, report and email opt-outs, email subjects/bodies, GitHub URL encoding and length capping, category labels, and redaction on the JVM. `AuthFoundationTest` (5 tests) and `FirebaseAuthRepositoryTest` (15 tests) cover config detection, guest-only fallback, user-safe auth messages, successful Google sign-in, cancellation, missing-account/network/invalid/expired failures, existing-session reuse, concurrent duplicate prevention, local-data preservation, sign-out, and deletion reauth/cloud-cleanup ordering with test doubles. Release 2 adds sync/backup/visibility suites with cloud/local test doubles (`SyncEngineTest` 14, `SyncManagerTest` 11, `SyncRestorePlannerTest` 8, `SyncEntityMapperTest` 6 in v5.9.0 / 5 at v5.8.0, `SyncVisibilityTest` 2, `BackupV8SyncTest` 5 in v5.9.0 / 4 at v5.8.0); Release 3 adds `SharingTest` (28 tests in v5.9.0/v5.8.0; 27 at v5.7.2) and 13 shared rules tests (25 Firestore-emulator rules tests total, re-run 2026-12-28 with optional vehicle metadata allowlist/validation cases; rules/indexes redeployed byte-identical on 2026-12-28 as ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes). Milestone 4 adds update suites with HTTP/download/Android test doubles: `AppVersionTest` 7, `UpdateMetadataParserTest` 14, `UpdateManifestParserTest` 12, `AppUpdateRepositoryTest` 12, `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19 (resume, verification rejection/deletion, cleanup, progress/header/hash/notes/dismissal helpers); `AndroidApkInspector`/`UpdateInstallLauncher` rely on the platform and have no instrumented tests. Milestone 3 adds UI-model suites `WizardStepNavigationTest` 9, `TripVehicleChipsTest` 4, `ThemeStatusColorsTest` 2. The uncommitted Milestone 3 + 4 working tree has **498 JVM tests across 50 files** (2026-12-29; `./scripts/verify.sh` green, lint 0 errors / 29 warnings, debug APK built; no Android CI run). The published v5.10.0 release has **448 JVM tests** across 45 files (`BreakEvenTest` 14 plus v5.9.0 coverage; verified 2026-12-28), v5.9.0 has **443 JVM tests** across 45 files (2026-12-28; adds `AdaptiveCalibrationTest` 16, including ageing-aware full-charge observation, suggestion/confirmation/conflict, history/ERROR/metered/Ride-only invariants, plus backup/sync/sharing metadata coverage; `./scripts/verify.sh`, lintRelease/assembleRelease/bundleRelease green; `MigrationTest` 7/7 on `emulator-5554` including v11→v12). The v5.8.0 minor release has **425 JVM tests** across 44 files (2026-12-27: usage-import vehicle selection/v2 provenance, canonical vehicle display references, and shared-calibration coverage; no schema/backup/rules/formula changes). The published v5.7.2 patch release had **417 JVM tests** across 43 files (2026-12-26 fixes: settings count exclusion, archive rules expression budget, full-replacement restore with shared placeholders, restored shared-row adoption/reconciliation; rules redeployed byte-identical at 38,655 bytes); v5.7.1 had **408** across 43 files, v5.6.0 had 254 across 26, 5.5.0 had 200, and v5.4.0 had 141. Per-suite inventory and verification levels: [VERIFICATION.md](VERIFICATION.md).
 - Seven instrumented Room tests are compiled in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`: six cover `MIGRATION_7_8`, the v6→v8 chain, v8→v9 sync metadata, the v7→v9 chain, v9→v10 sharing metadata, and v10→v11 per-account sharing metadata, and the seventh (`migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults`) preserves curves/history and validates vehicle metadata defaults against exported `12.json`; all 7 passed on `emulator-5554` on 2026-12-28. They require a connected device/emulator and are **not** run by `scripts/verify.sh` or CI. Compose UI, notification hand-off, SAF picker, external-intent, real two-device live refresh, cross-app deep-link hand-off, runtime viewer role, and configured account deletion remain manual/device-only (see the checklist in [VERIFICATION.md](VERIFICATION.md)).
 
 ## Deliberate non-goals
@@ -284,6 +333,7 @@ Km-based reminders compare `nextDueKm` with the latest odometer in a non-error u
 - No automatic GPS trip detection.
 - No OBD-II integration.
 - No Play Store billing or subscription.
+- No silent or background APK installation: updates download only on explicit tap into app-private storage, verify fail-closed, and hand off to Android's system installer with its confirmation/unknown-apps permission.
 - No claim that estimated battery wear is an actual replacement invoice.
 
 ## Universal vehicle support

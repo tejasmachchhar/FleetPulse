@@ -76,6 +76,7 @@ import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.EmptyState
+import com.fleetpulse.app.ui.components.FleetTooltip
 import com.fleetpulse.app.ui.components.FormSection
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
@@ -84,11 +85,9 @@ import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import java.time.LocalDate
 import java.util.UUID
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -457,13 +456,15 @@ fun QuickEntryScreen(
             onBack = onDone,
             actions = {
                 if (isEv) {
-                    IconButton(onClick = onOpenCalibration) {
-                        Icon(
-                            Icons.Default.Tune,
-                            contentDescription = "Calibrate this vehicle",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
+                    FleetTooltip(text = "Open battery calibration for this vehicle") {
+                        IconButton(onClick = onOpenCalibration) {
+                            Icon(
+                                Icons.Default.Tune,
+                                contentDescription = "Calibrate this vehicle. Open battery calibration for this vehicle",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
                 IconButton(onClick = onReportProblem) {
@@ -619,12 +620,12 @@ fun QuickEntryScreen(
                             "Odometer is lower than the previous reading (${formatNum(previousOdo, 0)} km). " +
                                 "Check the entry before saving.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = FleetRed,
+                            color = FleetTheme.statusColors.danger,
                         )
                         duplicateOdo -> Text(
                             "Another entry already uses this reading. It is not saved twice.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = FleetAmber,
+                            color = FleetTheme.statusColors.warning,
                         )
                     }
                 }
@@ -702,7 +703,7 @@ fun QuickEntryScreen(
                                         Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(12.dp),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = FleetAmber.copy(alpha = 0.12f),
+                                            containerColor = FleetTheme.statusColors.warning.copy(alpha = 0.12f),
                                         ),
                                     ) {
                                         Column(
@@ -756,7 +757,7 @@ fun QuickEntryScreen(
                                     Text(
                                         message,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = FleetRed,
+                                        color = FleetTheme.statusColors.danger,
                                     )
                                 }
                             }
@@ -788,7 +789,7 @@ fun QuickEntryScreen(
                                             if (interpolation.missingCurve) append(" · add calibration points first")
                                         },
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (interpolation.missingCurve || interpolation.outOfRange) FleetAmber else FleetGreen,
+                                        color = if (interpolation.missingCurve || interpolation.outOfRange) FleetTheme.statusColors.warning else FleetTheme.statusColors.success,
                                         modifier = Modifier.weight(1f),
                                     )
                                     if (interpolation.missingCurve) {
@@ -857,7 +858,7 @@ fun QuickEntryScreen(
                                 "No ${vehicle.energySource} tariff is effective on $date, so this entry will " +
                                     "not add a cost. Enter a unit price or add a tariff in Settings.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = FleetAmber,
+                                color = FleetTheme.statusColors.warning,
                             )
                             TextButton(onClick = onOpenSettings) {
                                 Text("Open Settings")
@@ -905,19 +906,19 @@ fun QuickEntryScreen(
                             )
                         }
                         if (p.isVerifiedStretch) {
-                            Icon(Icons.Default.CheckCircle, null, tint = FleetGreen, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.CheckCircle, null, tint = FleetTheme.statusColors.success, modifier = Modifier.size(16.dp))
                             Text(
                                 "Full-to-full verified: ${formatNum(p.kmPerCharge, 1)} km/charge · " +
                                     "${formatNum(p.stretchEfficiency, 2)} ${if (isEv) "km/kWh" else "km/L"}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = FleetGreen,
+                                color = FleetTheme.statusColors.success,
                             )
                         }
                         if (!p.entry.includeInMileage) {
                             Text(
                                 "Excluded from mileage estimation. This entry still counts toward expenses.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = FleetAmber,
+                                color = FleetTheme.statusColors.warning,
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -927,8 +928,8 @@ fun QuickEntryScreen(
                                 p.checkMessage,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = when (p.status) {
-                                    "ERROR" -> FleetRed
-                                    "CHECK" -> FleetAmber
+                                    "ERROR" -> FleetTheme.statusColors.danger
+                                    "CHECK" -> FleetTheme.statusColors.warning
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 maxLines = 3,

@@ -42,9 +42,7 @@ import com.fleetpulse.app.ui.components.ReportPreviewDialog
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetViolet
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun FeatureRequestScreen(
@@ -101,7 +99,7 @@ fun FeatureRequestScreen(
         item {
             SectionCard(title = "Where did this come from?", subtitle = "Screen context only") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Lightbulb, null, tint = FleetAmber)
+                    Icon(Icons.Default.Lightbulb, null, tint = FleetTheme.statusColors.warning)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(currentScreen, style = MaterialTheme.typography.titleSmall)
@@ -187,7 +185,7 @@ fun FeatureRequestScreen(
                 Text(
                     "A feature request does not need logs, vehicle records or personal usage data.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = FleetGreen,
+                    color = FleetTheme.statusColors.success,
                 )
             }
         }

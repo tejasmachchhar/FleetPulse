@@ -3,6 +3,7 @@ package com.fleetpulse.app.data.update
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -130,5 +131,63 @@ class UpdateMetadataParserTest {
         assertEquals("FleetPulse v5.5.0", release.title)
         assertTrue(release.notes!!.length <= 1_201)
         assertTrue(release.notes!!.endsWith("…"))
+    }
+
+    private fun releaseWithAsset(
+        tag: String = "v5.5.0",
+        assetName: String = UpdateManifestParser.ASSET_NAME,
+        assetUrl: String =
+            "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.5.0/update-manifest.json",
+    ): String = JSONObject().apply {
+        put("tag_name", tag)
+        put("html_url", "https://github.com/tejasmachchhar/FleetPulse/releases/tag/$tag")
+        put("name", "FleetPulse ${tag.removePrefix("v")}")
+        put("body", "Release notes")
+        put("prerelease", false)
+        put("draft", false)
+        put("published_at", "2026-12-01T10:00:00Z")
+        put(
+            "assets",
+            org.json.JSONArray().put(
+                JSONObject().apply {
+                    put("name", assetName)
+                    put("browser_download_url", assetUrl)
+                },
+            ),
+        )
+    }.toString()
+
+    @Test
+    fun `official update manifest asset url is extracted`() {
+        val metadata = UpdateMetadataParser.parse(releaseWithAsset())
+        assertTrue(metadata is ReleaseMetadata.Stable)
+        assertEquals(
+            "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.5.0/update-manifest.json",
+            (metadata as ReleaseMetadata.Stable).manifestUrl,
+        )
+    }
+
+    @Test
+    fun `release without update manifest asset keeps legacy path`() {
+        val metadata = UpdateMetadataParser.parse(
+            releaseWithAsset(assetName = "FleetPulse-5.5.0-release.apk"),
+        )
+        assertTrue(metadata is ReleaseMetadata.Stable)
+        assertNull((metadata as ReleaseMetadata.Stable).manifestUrl)
+    }
+
+    @Test
+    fun `untrusted update manifest asset url rejects the release`() {
+        listOf(
+            "https://evil.example/tejasmachchhar/FleetPulse/releases/download/v5.5.0/update-manifest.json",
+            "http://github.com/tejasmachchhar/FleetPulse/releases/download/v5.5.0/update-manifest.json",
+            "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.4.0/update-manifest.json",
+            "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.5.0/update-manifest.json?x=1",
+            "https://github.com/attacker/FleetPulse/releases/download/v5.5.0/update-manifest.json",
+            "https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.5.0/../other.json",
+        ).forEach { url ->
+            val metadata = UpdateMetadataParser.parse(releaseWithAsset(assetUrl = url))
+            assertTrue("expected invalid for $url", metadata is ReleaseMetadata.Invalid)
+        }
     }
 }

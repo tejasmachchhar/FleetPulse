@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -64,6 +63,9 @@ import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.Vehicle
+import com.fleetpulse.app.data.update.AppUpdateUiState
+import com.fleetpulse.app.data.update.ReleaseInfo
+import com.fleetpulse.app.data.update.UpdateDownloadState
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvaluatedMaintenance
@@ -74,19 +76,17 @@ import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
+import com.fleetpulse.app.ui.components.UpdateAvailabilityChip
 import com.fleetpulse.app.ui.components.VehicleDot
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.components.parseColor
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
-import com.fleetpulse.app.ui.theme.FleetViolet
 import java.time.LocalDate
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 /**
  * Home dashboard.
@@ -118,13 +118,34 @@ fun DashboardScreen(
     onRemoveSamples: () -> Unit,
     onSaveReserve: (ReserveEvent) -> Boolean,
     onDeleteReserve: (String, String) -> Unit,
+    updateState: AppUpdateUiState = AppUpdateUiState.Idle,
+    updateDownloadState: UpdateDownloadState = UpdateDownloadState.Idle,
+    dismissedUpdateKey: String = "",
+    onDownloadUpdate: () -> Unit = {},
+    onDismissUpdate: (ReleaseInfo) -> Unit = {},
+    onOpenInstallerSettings: () -> Unit = {},
+    onOpenInstaller: () -> Unit = {},
 ) {
     val state = snapshot.state
     val eval = snapshot.evaluation
     val filter = snapshot.filter
     val activeVehicles = state.vehicles.filter { !it.archived }
+    val updateAvailable = updateState as? AppUpdateUiState.UpdateAvailable
+    val showUpdateChip = updateAvailable != null &&
+        (updateAvailable.release.mandatory ||
+            dismissedUpdateKey != updateAvailable.release.dismissKey())
     if (activeVehicles.isEmpty()) {
-        DashboardEmpty(onAddVehicle = onAddVehicle)
+        DashboardEmpty(
+            onAddVehicle = onAddVehicle,
+            showUpdateChip = showUpdateChip,
+            updateState = updateState,
+            updateDownloadState = updateDownloadState,
+            dismissedUpdateKey = dismissedUpdateKey,
+            onDownloadUpdate = onDownloadUpdate,
+            onDismissUpdate = onDismissUpdate,
+            onOpenInstallerSettings = onOpenInstallerSettings,
+            onOpenInstaller = onOpenInstaller,
+        )
         return
     }
 
@@ -198,6 +219,20 @@ fun DashboardScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (showUpdateChip) {
+                item {
+                    UpdateAvailabilityChip(
+                        updateState = updateState,
+                        downloadState = updateDownloadState,
+                        dismissedKey = dismissedUpdateKey,
+                        onDownloadUpdate = onDownloadUpdate,
+                        onDismissUpdate = onDismissUpdate,
+                        onOpenInstallerSettings = onOpenInstallerSettings,
+                        onOpenInstaller = onOpenInstaller,
+                    )
+                }
+            }
+
             if (sampleMode) {
                 item {
                     SampleModeNotice(
@@ -340,44 +375,48 @@ fun DashboardScreen(
         val flagged = eval.evaluatedUsage.filter {
             it.status != "OK" && (selectedVehicleId == "ALL" || it.entry.vehicleId == selectedVehicleId)
         }
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { showIssues = false },
-            title = { Text("Data quality") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${flagged.count { it.status == "ERROR" }} ERROR · ${flagged.count { it.status == "CHECK" }} CHECK")
-                    Text(
-                        "Tap a flagged entry to open and correct it. Records are never silently discarded.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    flagged.take(6).forEach { evaluated ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            StatusBadge(evaluated.status)
-                            Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    "${evaluated.entry.date} · ${evaluated.vehicleName}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    evaluated.checkMessage,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                )
-                            }
-                            TextButton(onClick = {
-                                showIssues = false
-                                onEditEntry(evaluated.entry.id)
-                            }) { Text("Fix") }
-                        }
-                    }
+            title = "Data quality",
+            contentSpacing = 8.dp,
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { showIssues = false }) { Text("Close") }
                 }
             },
-            confirmButton = { TextButton(onClick = { showIssues = false }) { Text("Close") } },
-        )
+        ) {
+            Text("${flagged.count { it.status == "ERROR" }} ERROR · ${flagged.count { it.status == "CHECK" }} CHECK")
+            Text(
+                "Tap a flagged entry to open and correct it. Records are never silently discarded.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            flagged.take(6).forEach { evaluated ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    StatusBadge(evaluated.status)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "${evaluated.entry.date} · ${evaluated.vehicleName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            evaluated.checkMessage,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = {
+                        showIssues = false
+                        onEditEntry(evaluated.entry.id)
+                    }) { Text("Fix") }
+                }
+            }
+        }
     }
     val reserveVehicle = reserveVehicleId?.let { id -> activeVehicles.firstOrNull { it.id == id } }
     if (reserveVehicle != null) {
@@ -428,13 +467,36 @@ private fun DashboardHeader(onOpenVehicles: (() -> Unit)?) {
 }
 
 @Composable
-private fun DashboardEmpty(onAddVehicle: () -> Unit) {
+private fun DashboardEmpty(
+    onAddVehicle: () -> Unit,
+    showUpdateChip: Boolean,
+    updateState: AppUpdateUiState,
+    updateDownloadState: UpdateDownloadState,
+    dismissedUpdateKey: String,
+    onDownloadUpdate: () -> Unit,
+    onDismissUpdate: (ReleaseInfo) -> Unit,
+    onOpenInstallerSettings: () -> Unit,
+    onOpenInstaller: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { DashboardHeader(onOpenVehicles = null) }
+        if (showUpdateChip) {
+            item {
+                UpdateAvailabilityChip(
+                    updateState = updateState,
+                    downloadState = updateDownloadState,
+                    dismissedKey = dismissedUpdateKey,
+                    onDownloadUpdate = onDownloadUpdate,
+                    onDismissUpdate = onDismissUpdate,
+                    onOpenInstallerSettings = onOpenInstallerSettings,
+                    onOpenInstaller = onOpenInstaller,
+                )
+            }
+        }
         item {
             EmptyState(
                 icon = Icons.AutoMirrored.Filled.DirectionsBike,
@@ -730,7 +792,7 @@ private fun VehicleHomeCard(
                     Text(
                         vehicle.name + if (vehicle.isSample) "  ·  SAMPLE" else "",
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
+                        color = if (vehicle.isSample) FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -781,7 +843,7 @@ private fun VehicleHomeCard(
                 color = if (!hasUsage || latestEfficiency == null) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
-                    FleetGreen
+                    FleetTheme.statusColors.success
                 },
                 fontWeight = if (latestEfficiency != null) FontWeight.SemiBold else FontWeight.Normal,
             )
@@ -793,14 +855,14 @@ private fun VehicleHomeCard(
                     Icon(
                         Icons.Default.Warning,
                         contentDescription = null,
-                        tint = if (warningStatus == "Overdue") FleetRed else FleetAmber,
+                        tint = if (warningStatus == "Overdue") FleetTheme.statusColors.danger else FleetTheme.statusColors.warning,
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "$warningStatus · $warningCategory",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (warningStatus == "Overdue") FleetRed else FleetAmber,
+                        color = if (warningStatus == "Overdue") FleetTheme.statusColors.danger else FleetTheme.statusColors.warning,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -890,9 +952,9 @@ private fun AttentionRow(
     onOpenVehicle: (String) -> Unit,
 ) {
     val tint = when (item.severity) {
-        DashboardPresentation.Severity.CRITICAL -> FleetRed
-        DashboardPresentation.Severity.WARNING -> FleetAmber
-        DashboardPresentation.Severity.INFO -> FleetBlue
+        DashboardPresentation.Severity.CRITICAL -> FleetTheme.statusColors.danger
+        DashboardPresentation.Severity.WARNING -> FleetTheme.statusColors.warning
+        DashboardPresentation.Severity.INFO -> FleetTheme.statusColors.info
     }
     val icon = when (item.action) {
         DashboardPresentation.Action.OPEN_MAINTENANCE -> Icons.Default.Build
@@ -1017,7 +1079,7 @@ private fun RunningSummaryCard(
                 label = "Battery wear",
                 value = formatINR(totals.batteryWear, 0),
                 caption = "Estimated allowance for replacement cost — not money paid this period",
-                valueColor = FleetViolet,
+                valueColor = FleetTheme.statusColors.accent,
             )
         }
 
@@ -1027,7 +1089,7 @@ private fun RunningSummaryCard(
                 value = totals.mostEconomical.vehicle.name,
                 caption = formatINR(totals.mostEconomical.runningCostPerKm, 2) +
                     "/km including estimated battery wear",
-                valueColor = FleetGreen,
+                valueColor = FleetTheme.statusColors.success,
             )
         }
 
@@ -1036,7 +1098,7 @@ private fun RunningSummaryCard(
                 label = "EV vs petrol savings",
                 value = formatINR(savings, 0),
                 caption = "Across ${formatNum(totals.evDistance, 0)} electric km at actual mixed prices",
-                valueColor = if (savings >= 0) FleetGreen else FleetRed,
+                valueColor = if (savings >= 0) FleetTheme.statusColors.success else FleetTheme.statusColors.danger,
             )
         }
 
@@ -1155,7 +1217,7 @@ private fun MileageVehicleBlock(
                 "Provisional ${formatNum(stats.efficiencyUsed, 2)} ${if (isEv) "km/kWh" else "km/L"} " +
                     "— distance ÷ energy, not a full-to-full result.",
                 style = MaterialTheme.typography.labelSmall,
-                color = FleetAmber,
+                color = FleetTheme.statusColors.warning,
             )
         }
     }
@@ -1184,7 +1246,7 @@ private fun MileageVehicleBlock(
                         is BreakEvenResult.NotViable -> "Not recovered at the current prices and efficiency"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (bep is BreakEvenResult.Plan) FleetGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (bep is BreakEvenResult.Plan) FleetTheme.statusColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             BreakEvenExplainerButton(result = bep, vehicle = vehicle)
@@ -1406,18 +1468,22 @@ private fun CustomRangeDialog(
 ) {
     var from by remember { mutableStateOf(initialFrom) }
     var to by remember { mutableStateOf(initialTo) }
-    AlertDialog(
+    ScrollableDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom date range") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                com.fleetpulse.app.ui.components.AppDateField("From", from, { from = it })
-                com.fleetpulse.app.ui.components.AppDateField("To", to, { to = it })
+        title = "Custom date range",
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = { onApply(from, to) }) { Text("Apply") }
             }
         },
-        confirmButton = {
-            TextButton(onClick = { onApply(from, to) }) { Text("Apply") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
+    ) {
+        com.fleetpulse.app.ui.components.AppDateField("From", from, { from = it })
+        com.fleetpulse.app.ui.components.AppDateField("To", to, { to = it })
+    }
 }

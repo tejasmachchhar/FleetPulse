@@ -79,12 +79,9 @@ import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import java.time.LocalDate
 import java.util.UUID
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun MaintenanceScreen(
@@ -211,9 +208,9 @@ fun MaintenanceScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryPill("Overdue", selected.count { it.status == "Overdue" }, FleetRed)
-                SummaryPill("Due Soon", selected.count { it.status == "Due Soon" }, FleetAmber)
-                SummaryPill("Pending", selected.count { it.pending }, FleetGreen)
+                SummaryPill("Overdue", selected.count { it.status == "Overdue" }, FleetTheme.statusColors.danger)
+                SummaryPill("Due Soon", selected.count { it.status == "Due Soon" }, FleetTheme.statusColors.warning)
+                SummaryPill("Pending", selected.count { it.pending }, FleetTheme.statusColors.success)
                 SummaryPill(
                     "Total spend",
                     selected.sumOf { it.entry.amount }.toInt(),
@@ -406,7 +403,7 @@ private fun MaintenanceCard(
                     Text(
                         item.entry.category + if (item.entry.isSample) "  ·  SAMPLE" else "",
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (item.entry.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
+                        color = if (item.entry.isSample) FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         "${item.vehicleName} · ${formatDate(item.entry.date)} · ${formatNum(item.entry.odometer, 0)} km",
@@ -417,7 +414,7 @@ private fun MaintenanceCard(
                         Text(
                             sharedStatus + if (!attribution.isNullOrBlank()) " · $attribution" else "",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (sharedStatus.startsWith("Shared access")) FleetAmber else FleetBlue,
+                            color = if (sharedStatus.startsWith("Shared access")) FleetTheme.statusColors.warning else FleetTheme.statusColors.info,
                         )
                     }
                 }
@@ -458,8 +455,8 @@ private fun MaintenanceCard(
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = when (item.status) {
-                            "Overdue" -> FleetRed
-                            "Due Soon" -> FleetAmber
+                            "Overdue" -> FleetTheme.statusColors.danger
+                            "Due Soon" -> FleetTheme.statusColors.warning
                             else -> MaterialTheme.colorScheme.onSurface
                         },
                     )
@@ -480,9 +477,9 @@ private fun MaintenanceCard(
                         Text("Edit")
                     }
                     TextButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Delete, null, tint = FleetTheme.statusColors.danger, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete", color = FleetRed)
+                        Text("Delete", color = FleetTheme.statusColors.danger)
                     }
                 }
             } else if (policyHint != null) {
@@ -817,7 +814,7 @@ private fun ServiceScheduleCard(
                         Text(
                             plan.unavailableReason,
                             style = MaterialTheme.typography.labelSmall,
-                            color = FleetAmber,
+                            color = FleetTheme.statusColors.warning,
                         )
                     }
                 }

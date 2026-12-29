@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Unarchive
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -77,6 +77,7 @@ import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.FormSection
 import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.MainViewModel
@@ -88,13 +89,8 @@ import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.components.parseColor
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetOrange
-import com.fleetpulse.app.ui.theme.FleetRed
-import com.fleetpulse.app.ui.theme.FleetViolet
 import java.time.LocalDate
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun VehiclesScreen(
@@ -337,41 +333,44 @@ fun VehiclesScreen(
 
     if (joinShared) {
         var code by remember { mutableStateOf("") }
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { joinShared = false },
-            title = { Text("Join a shared vehicle") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        "Paste the invitation link or code the owner sent you. " +
-                            "You need to be signed in with cloud sync enabled.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = code,
-                        onValueChange = { code = it },
-                        label = { Text("Invitation link or code") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                    )
+            title = "Join a shared vehicle",
+            contentSpacing = 10.dp,
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { joinShared = false }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            val raw = code.trim()
+                            joinShared = false
+                            onOpenInvitation(raw)
+                        },
+                        enabled = code.isNotBlank(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) { Text("Continue") }
                 }
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val raw = code.trim()
-                        joinShared = false
-                        onOpenInvitation(raw)
-                    },
-                    enabled = code.isNotBlank(),
-                    shape = RoundedCornerShape(12.dp),
-                ) { Text("Continue") }
-            },
-            dismissButton = {
-                TextButton(onClick = { joinShared = false }) { Text("Cancel") }
-            },
-        )
+        ) {
+            Text(
+                "Paste the invitation link or code the owner sent you. " +
+                    "You need to be signed in with cloud sync enabled.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = code,
+                onValueChange = { code = it },
+                label = { Text("Invitation link or code") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            )
+        }
     }
 
     if (showArchiveInfo) {
@@ -431,7 +430,7 @@ private fun VehicleCard(
                     Text(
                         vehicle.name + if (vehicle.isSample) "  ·  SAMPLE" else "",
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
+                        color = if (vehicle.isSample) FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         "$vehicleReference · ${vehicle.type} · ${vehicle.regNo.ifBlank { "No registration" }}",
@@ -447,19 +446,19 @@ private fun VehicleCard(
                                     "${sharing.members.size} member(s)"
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = FleetBlue,
+                            color = FleetTheme.statusColors.info,
                         )
                     } else if (sharing != null && sharing.isUnverified) {
                         Text(
                             "Restored shared vehicle · sync to verify access (read-only)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = FleetAmber,
+                            color = FleetTheme.statusColors.warning,
                         )
                     } else if (sharing != null && sharing.isRevoked) {
                         Text(
                             "Shared access ended · local copy preserved for review/export",
                             style = MaterialTheme.typography.labelSmall,
-                            color = FleetAmber,
+                            color = FleetTheme.statusColors.warning,
                         )
                     }
                     if (sharing != null && sharing.hasUnsyncedChanges) {
@@ -474,7 +473,7 @@ private fun VehicleCard(
                                 }
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (failed > 0) FleetRed else FleetAmber,
+                            color = if (failed > 0) FleetTheme.statusColors.danger else FleetTheme.statusColors.warning,
                         )
                     }
                 }
@@ -523,7 +522,7 @@ private fun VehicleCard(
                     LabelValueRow(
                         "Provisional period",
                         "${formatNum(period.efficiencyUsed, 1)} km/kWh",
-                        FleetAmber,
+                        FleetTheme.statusColors.warning,
                     )
                 }
             } else {
@@ -540,7 +539,7 @@ private fun VehicleCard(
                     LabelValueRow(
                         "Provisional period",
                         "${formatNum(period.efficiencyUsed, 2)} km/L",
-                        FleetAmber,
+                        FleetTheme.statusColors.warning,
                     )
                 }
             }
@@ -638,7 +637,7 @@ private fun ArchivedVehicleCard(
                 Text(
                     vehicle.name + if (vehicle.isSample) "  ·  SAMPLE" else "",
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (vehicle.isSample) FleetAmber else MaterialTheme.colorScheme.onSurface,
+                    color = if (vehicle.isSample) FleetTheme.statusColors.warning else MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     "$vehicleReference · archived",
@@ -650,7 +649,7 @@ private fun ArchivedVehicleCard(
                 Icon(Icons.Default.Unarchive, "Restore ${vehicle.name}")
             }
             IconButton(onClick = onDelete, enabled = canDelete) {
-                Icon(Icons.Default.Delete, "Delete ${vehicle.name}", tint = FleetRed)
+                Icon(Icons.Default.Delete, "Delete ${vehicle.name}", tint = FleetTheme.statusColors.danger)
             }
         }
     }
@@ -969,16 +968,17 @@ fun VehicleEditorDialog(
                                         .clickable { color = hex },
                                     contentAlignment = Alignment.Center,
                                 ) {
+                                    val swatch = parseColor(hex)
                                     Box(
                                         Modifier
                                             .size(34.dp)
-                                            .background(parseColor(hex), RoundedCornerShape(10.dp)),
+                                            .background(swatch, RoundedCornerShape(10.dp)),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (color == hex) {
                                             Text(
                                                 "✓",
-                                                color = Color.White,
+                                                color = if (swatch.luminance() < 0.5f) Color.White else Color.Black,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                         }
@@ -1012,9 +1012,9 @@ fun VehicleEditorDialog(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
                         ) {
-                            Icon(Icons.Default.Delete, null, tint = FleetRed, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Delete, null, tint = FleetTheme.statusColors.danger, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Delete vehicle permanently", color = FleetRed)
+                            Text("Delete vehicle permanently", color = FleetTheme.statusColors.danger)
                         }
                     }
                     Spacer(Modifier.height(20.dp))

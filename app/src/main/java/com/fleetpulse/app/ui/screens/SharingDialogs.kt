@@ -10,15 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,7 +22,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fleetpulse.app.auth.AuthSessionState
 import com.fleetpulse.app.data.db.SharedInvitationEntity
@@ -56,12 +50,11 @@ import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.VehicleSharingUi
 import com.fleetpulse.app.ui.components.ConfirmDialog
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.isoFromMillisUtc
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetBlue
-import com.fleetpulse.app.ui.theme.FleetRed
 import kotlinx.coroutines.launch
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 internal fun roleLabel(role: String): String = when (role) {
     SharedRoles.OWNER -> "Owner"
@@ -102,280 +95,266 @@ fun VehicleSharingDialog(
     val active = sharing?.takeIf { it.isShared }
     val syncId = sharing?.vehicleSyncId
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .heightIn(max = 660.dp),
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+    ScrollableDialog(
+        onDismissRequest = onDismiss,
+        title = vehicle.name,
+        contentSpacing = 12.dp,
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                TextButton(onClick = onDismiss) { Text("Close") }
+            }
+        },
+    ) {
+        Text(
+            when {
+                sharing == null || sharing.isStopped -> "Private vehicle · share with people you trust"
+                sharing.isUnverified -> "Restored shared vehicle · verification pending"
+                sharing.isRevoked -> "Shared access ended"
+                else -> "Shared vehicle · ${roleLabel(sharing.role)}"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        when {
+            sharing == null || sharing.isStopped -> {
+                if (sharing?.isStopped == true) {
+                    Text(
+                        "Sharing was stopped. Sharing again keeps this vehicle's existing history " +
+                            "and stable cloud identity.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text("What becomes shared", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Vehicle setup and specs · fuel and EV charging entries · odometer and " +
+                        "ride-only readings · maintenance records · expenses and shared history.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("What stays private", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Your fuel/charging tariffs, app settings, backups and every other vehicle. " +
+                        "Members never see your account data or unrelated vehicles.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "One canonical shared vehicle is used for every member; existing history is " +
+                        "migrated once and never copied into duplicate vehicles.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                when {
+                    !state.configured -> Text(
+                        "Cloud sharing isn't configured in this build. Local FleetPulse use is unchanged.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FleetTheme.statusColors.warning,
+                    )
+                    state.signedInUid == null -> Text(
+                        "Sign in with Google and enable cloud sync in Account to share a vehicle. " +
+                            "Guest mode remains fully available.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FleetTheme.statusColors.warning,
+                    )
+                    !state.syncEnabled -> Text(
+                        "Cloud sync is off. Enable it in Account before sharing this vehicle.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FleetTheme.statusColors.warning,
+                    )
+                    else -> Button(
+                        onClick = { onShareVehicle(vehicle.id, vehicle.name) },
+                        shape = RoundedCornerShape(12.dp),
+                    ) { Text("Share vehicle") }
+                }
+            }
+
+            sharing.isUnverified -> {
+                Text(
+                    "This shared vehicle was restored from a backup. Its local copy is " +
+                        "read-only until cloud sync verifies your membership. When online, " +
+                        "sync from Account; if access isn't valid, the copy stays read-only " +
+                        "for review or export.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                UnsyncedChangesNotice(sharing)
+                Text(
+                    "Export a backup from More → Data management before deleting anything.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FleetTheme.statusColors.warning,
+                )
+            }
+
+            sharing.isRevoked -> {
+                Text(
+                    "You no longer have access to this shared vehicle. The copy on this device " +
+                        "is preserved for review or export; changes saved here were not uploaded " +
+                        "and will never be uploaded under another account.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                UnsyncedChangesNotice(sharing)
+                Text(
+                    "Export a backup from More → Data management before deleting anything.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FleetTheme.statusColors.warning,
+                )
+            }
+
+            active != null -> {
+                val ownerLabel = if (active.isOwner) {
+                    "You own this shared vehicle."
+                } else {
+                    "Shared by ${active.ownerLabel}."
+                }
+                Text(
+                    "$ownerLabel ${active.members.size} active " +
+                        if (active.members.size == 1) "member." else "members.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    when (active.role) {
+                        SharedRoles.OWNER ->
+                            "Owner: manage invitations, roles, removal, ownership transfer and " +
+                                "vehicle setup, schedules, calibration and all shared records."
+                        SharedRoles.EDITOR ->
+                            "Editor: add fuel, charging, odometer, maintenance and expense entries, " +
+                                "and edit or delete your own entries. Setup, schedules and calibration " +
+                                "stay owner-only."
+                        else ->
+                            "Viewer access is read-only. You can see shared history but cannot add " +
+                                "or change records."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                UnsyncedChangesNotice(active)
+
+                if (active.isOwner) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { showInviteForm = !showInviteForm },
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text(if (showInviteForm) "Close invite form" else "Invite member") }
+                        OutlinedButton(
+                            onClick = { onRefresh(active.vehicleSyncId) },
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text("Refresh") }
+                    }
+
+                    if (showInviteForm) {
+                        Text("Invite a member", style = MaterialTheme.typography.titleSmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = inviteRole == SharedRoles.EDITOR,
+                                onClick = { inviteRole = SharedRoles.EDITOR },
+                                label = { Text("Editor") },
+                            )
+                            FilterChip(
+                                selected = inviteRole == SharedRoles.VIEWER,
+                                onClick = { inviteRole = SharedRoles.VIEWER },
+                                label = { Text("Viewer") },
+                            )
+                        }
                         Text(
-                            vehicle.name,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            when {
-                                sharing == null || sharing.isStopped -> "Private vehicle · share with people you trust"
-                                sharing.isUnverified -> "Restored shared vehicle · verification pending"
-                                sharing.isRevoked -> "Shared access ended"
-                                else -> "Shared vehicle · ${roleLabel(sharing.role)}"
+                            if (inviteRole == SharedRoles.EDITOR) {
+                                "Editors can add entries and edit or delete their own entries."
+                            } else {
+                                "Viewers can only read the shared history."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        OutlinedTextField(
+                            value = inviteEmail,
+                            onValueChange = { inviteEmail = it },
+                            label = { Text("Email (optional)") },
+                            supportingText = {
+                                Text("Leave blank for a link/code-only invitation.")
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                        )
+                        Button(
+                            onClick = {
+                                onCreateInvitation(
+                                    active.vehicleSyncId,
+                                    inviteRole,
+                                    inviteEmail,
+                                ) { invite ->
+                                    createdInvite = invite
+                                    showInviteForm = false
+                                    inviteEmail = ""
+                                }
+                            },
+                            enabled = inviteEmail.isBlank() || inviteEmail.contains("@"),
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text("Create invitation link") }
                     }
-                    TextButton(onClick = onDismiss) { Text("Close") }
+
+                    val pendingInvites = active.pendingInvitations
+                    if (pendingInvites.isNotEmpty()) {
+                        Text(
+                            "Pending invitations",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        pendingInvites.forEach { invitation ->
+                            PendingInvitationRow(
+                                invitation = invitation,
+                                onRevoke = {
+                                    onRevokeInvitation(active.vehicleSyncId, invitation.token)
+                                },
+                            )
+                        }
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { onRefresh(active.vehicleSyncId) },
+                        shape = RoundedCornerShape(12.dp),
+                    ) { Text("Refresh") }
                 }
 
-                when {
-                    sharing == null || sharing.isStopped -> {
-                        if (sharing?.isStopped == true) {
-                            Text(
-                                "Sharing was stopped. Sharing again keeps this vehicle's existing history " +
-                                    "and stable cloud identity.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text("Members", style = MaterialTheme.typography.titleSmall)
+                if (active.members.isEmpty()) {
+                    Text(
+                        "No active members are cached yet. Tap Refresh when online.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                active.members.forEach { member ->
+                    MemberRow(
+                        member = member,
+                        ownerUid = active.ownerUid,
+                        currentUid = state.signedInUid,
+                        canManage = active.isOwner,
+                        onChangeRole = { newRole ->
+                            onChangeRole(
+                                active.vehicleSyncId,
+                                member.uid,
+                                newRole,
+                                member.displayName,
                             )
-                        }
-                        Text("What becomes shared", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "Vehicle setup and specs · fuel and EV charging entries · odometer and " +
-                                "ride-only readings · maintenance records · expenses and shared history.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text("What stays private", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "Your fuel/charging tariffs, app settings, backups and every other vehicle. " +
-                                "Members never see your account data or unrelated vehicles.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            "One canonical shared vehicle is used for every member; existing history is " +
-                                "migrated once and never copied into duplicate vehicles.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        when {
-                            !state.configured -> Text(
-                                "Cloud sharing isn't configured in this build. Local FleetPulse use is unchanged.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = FleetAmber,
-                            )
-                            state.signedInUid == null -> Text(
-                                "Sign in with Google and enable cloud sync in Account to share a vehicle. " +
-                                    "Guest mode remains fully available.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = FleetAmber,
-                            )
-                            !state.syncEnabled -> Text(
-                                "Cloud sync is off. Enable it in Account before sharing this vehicle.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = FleetAmber,
-                            )
-                            else -> Button(
-                                onClick = { onShareVehicle(vehicle.id, vehicle.name) },
-                                shape = RoundedCornerShape(12.dp),
-                            ) { Text("Share vehicle") }
-                        }
-                    }
+                        },
+                        onRemove = { removeTarget = member },
+                        onTransfer = { transferTarget = member },
+                    )
+                }
 
-                    sharing.isUnverified -> {
-                        Text(
-                            "This shared vehicle was restored from a backup. Its local copy is " +
-                                "read-only until cloud sync verifies your membership. When online, " +
-                                "sync from Account; if access isn't valid, the copy stays read-only " +
-                                "for review or export.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        UnsyncedChangesNotice(sharing)
-                        Text(
-                            "Export a backup from More → Data management before deleting anything.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = FleetAmber,
-                        )
-                    }
-
-                    sharing.isRevoked -> {
-                        Text(
-                            "You no longer have access to this shared vehicle. The copy on this device " +
-                                "is preserved for review or export; changes saved here were not uploaded " +
-                                "and will never be uploaded under another account.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        UnsyncedChangesNotice(sharing)
-                        Text(
-                            "Export a backup from More → Data management before deleting anything.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = FleetAmber,
-                        )
-                    }
-
-                    active != null -> {
-                        val ownerLabel = if (active.isOwner) {
-                            "You own this shared vehicle."
-                        } else {
-                            "Shared by ${active.ownerLabel}."
-                        }
-                        Text(
-                            "$ownerLabel ${active.members.size} active " +
-                                if (active.members.size == 1) "member." else "members.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            when (active.role) {
-                                SharedRoles.OWNER ->
-                                    "Owner: manage invitations, roles, removal, ownership transfer and " +
-                                        "vehicle setup, schedules, calibration and all shared records."
-                                SharedRoles.EDITOR ->
-                                    "Editor: add fuel, charging, odometer, maintenance and expense entries, " +
-                                        "and edit or delete your own entries. Setup, schedules and calibration " +
-                                        "stay owner-only."
-                                else ->
-                                    "Viewer access is read-only. You can see shared history but cannot add " +
-                                        "or change records."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        UnsyncedChangesNotice(active)
-
-                        if (active.isOwner) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = { showInviteForm = !showInviteForm },
-                                    shape = RoundedCornerShape(12.dp),
-                                ) { Text(if (showInviteForm) "Close invite form" else "Invite member") }
-                                OutlinedButton(
-                                    onClick = { onRefresh(active.vehicleSyncId) },
-                                    shape = RoundedCornerShape(12.dp),
-                                ) { Text("Refresh") }
-                            }
-
-                            if (showInviteForm) {
-                                Text("Invite a member", style = MaterialTheme.typography.titleSmall)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilterChip(
-                                        selected = inviteRole == SharedRoles.EDITOR,
-                                        onClick = { inviteRole = SharedRoles.EDITOR },
-                                        label = { Text("Editor") },
-                                    )
-                                    FilterChip(
-                                        selected = inviteRole == SharedRoles.VIEWER,
-                                        onClick = { inviteRole = SharedRoles.VIEWER },
-                                        label = { Text("Viewer") },
-                                    )
-                                }
-                                Text(
-                                    if (inviteRole == SharedRoles.EDITOR) {
-                                        "Editors can add entries and edit or delete their own entries."
-                                    } else {
-                                        "Viewers can only read the shared history."
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                OutlinedTextField(
-                                    value = inviteEmail,
-                                    onValueChange = { inviteEmail = it },
-                                    label = { Text("Email (optional)") },
-                                    supportingText = {
-                                        Text("Leave blank for a link/code-only invitation.")
-                                    },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(14.dp),
-                                )
-                                Button(
-                                    onClick = {
-                                        onCreateInvitation(
-                                            active.vehicleSyncId,
-                                            inviteRole,
-                                            inviteEmail,
-                                        ) { invite ->
-                                            createdInvite = invite
-                                            showInviteForm = false
-                                            inviteEmail = ""
-                                        }
-                                    },
-                                    enabled = inviteEmail.isBlank() || inviteEmail.contains("@"),
-                                    shape = RoundedCornerShape(12.dp),
-                                ) { Text("Create invitation link") }
-                            }
-
-                            val pendingInvites = active.pendingInvitations
-                            if (pendingInvites.isNotEmpty()) {
-                                Text(
-                                    "Pending invitations",
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                pendingInvites.forEach { invitation ->
-                                    PendingInvitationRow(
-                                        invitation = invitation,
-                                        onRevoke = {
-                                            onRevokeInvitation(active.vehicleSyncId, invitation.token)
-                                        },
-                                    )
-                                }
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = { onRefresh(active.vehicleSyncId) },
-                                shape = RoundedCornerShape(12.dp),
-                            ) { Text("Refresh") }
-                        }
-
-                        Text("Members", style = MaterialTheme.typography.titleSmall)
-                        if (active.members.isEmpty()) {
-                            Text(
-                                "No active members are cached yet. Tap Refresh when online.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        active.members.forEach { member ->
-                            MemberRow(
-                                member = member,
-                                ownerUid = active.ownerUid,
-                                currentUid = state.signedInUid,
-                                canManage = active.isOwner,
-                                onChangeRole = { newRole ->
-                                    onChangeRole(
-                                        active.vehicleSyncId,
-                                        member.uid,
-                                        newRole,
-                                        member.displayName,
-                                    )
-                                },
-                                onRemove = { removeTarget = member },
-                                onTransfer = { transferTarget = member },
-                            )
-                        }
-
-                        if (active.isOwner) {
-                            OutlinedButton(
-                                onClick = { stopConfirm = true },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text("Stop sharing this vehicle", color = FleetRed)
-                            }
-                        }
+                if (active.isOwner) {
+                    OutlinedButton(
+                        onClick = { stopConfirm = true },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Stop sharing this vehicle", color = FleetTheme.statusColors.danger)
                     }
                 }
             }
@@ -443,7 +422,7 @@ private fun UnsyncedChangesNotice(sharing: VehicleSharingUi) {
         summary,
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.SemiBold,
-        color = if (sharing.failedCount > 0) FleetRed else FleetAmber,
+        color = if (sharing.failedCount > 0) FleetTheme.statusColors.danger else FleetTheme.statusColors.warning,
     )
     sharing.lastError?.takeIf { it.isNotBlank() }?.let { message ->
         Text(
@@ -478,7 +457,7 @@ private fun PendingInvitationRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onRevoke) { Text("Revoke", color = FleetRed) }
+            TextButton(onClick = onRevoke) { Text("Revoke", color = FleetTheme.statusColors.danger) }
         }
     }
 }
@@ -511,7 +490,7 @@ private fun MemberRow(
             Text(
                 roleLabel(member.role),
                 style = MaterialTheme.typography.labelSmall,
-                color = FleetBlue,
+                color = FleetTheme.statusColors.info,
             )
         }
         if (canManage && member.uid != ownerUid && member.role != SharedRoles.OWNER) {
@@ -525,7 +504,7 @@ private fun MemberRow(
                     Text(if (member.role == SharedRoles.EDITOR) "Make viewer" else "Make editor")
                 }
                 TextButton(onClick = onTransfer) { Text("Make owner") }
-                TextButton(onClick = onRemove) { Text("Remove", color = FleetRed) }
+                TextButton(onClick = onRemove) { Text("Remove", color = FleetTheme.statusColors.danger) }
             }
         }
     }
@@ -540,10 +519,10 @@ private fun InviteShareDialog(
     val context = LocalContext.current
     val expires = formatDate(isoFromMillisUtc(invite.expiresAt))
     val shareText = buildString {
-        append("Join my FleetPulse vehicle \"$vehicleName\" as ${roleLabel(invite.role)}.\n")
-        append("Open this link: ${invite.link}\n")
-        append("Or enter invitation code: ${invite.code}\n")
-        append("Single use · expires $expires.")
+        append("Join my FleetPulse vehicle \"$vehicleName\" as ${roleLabel(invite.role)}.")
+        append("\nOpen this link: ${invite.link}")
+        append("\nOr enter invitation code: ${invite.code}")
+        append("\nSingle use · expires $expires.")
     }
 
     fun copy(label: String, value: String) {
@@ -552,65 +531,68 @@ private fun InviteShareDialog(
         Toast.makeText(context, "$label copied.", Toast.LENGTH_SHORT).show()
     }
 
-    AlertDialog(
+    ScrollableDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Invitation ready") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    "Send this to one person. It works once, expires $expires, and cannot be reused " +
-                        "after acceptance or revocation.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    "Link",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                SelectionContainer {
-                    Text(invite.link, style = MaterialTheme.typography.bodySmall)
-                }
-                Text(
-                    "Code",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                SelectionContainer {
-                    Text(invite.code, style = MaterialTheme.typography.bodySmall)
-                }
-                Text(
-                    "Access: ${roleLabel(invite.role)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = FleetBlue,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { copy("Link", invite.link) }, shape = RoundedCornerShape(12.dp)) {
-                        Text("Copy link")
-                    }
-                    OutlinedButton(onClick = { copy("Code", invite.code) }, shape = RoundedCornerShape(12.dp)) {
-                        Text("Copy code")
-                    }
-                }
+        title = "Invitation ready",
+        contentSpacing = 10.dp,
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismiss) { Text("Done") }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "FleetPulse vehicle invitation")
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(send, "Share invitation"))
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                ) { Text("Share…") }
             }
         },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "FleetPulse vehicle invitation")
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                    context.startActivity(Intent.createChooser(send, "Share invitation"))
-                },
-                shape = RoundedCornerShape(12.dp),
-            ) { Text("Share…") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
-        },
-    )
+    ) {
+        Text(
+            "Send this to one person. It works once, expires $expires, and cannot be reused " +
+                "after acceptance or revocation.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Link",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SelectionContainer {
+            Text(invite.link, style = MaterialTheme.typography.bodySmall)
+        }
+        Text(
+            "Code",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SelectionContainer {
+            Text(invite.code, style = MaterialTheme.typography.bodySmall)
+        }
+        Text(
+            "Access: ${roleLabel(invite.role)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = FleetTheme.statusColors.info,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { copy("Link", invite.link) }, shape = RoundedCornerShape(12.dp)) {
+                Text("Copy link")
+            }
+            OutlinedButton(onClick = { copy("Code", invite.code) }, shape = RoundedCornerShape(12.dp)) {
+                Text("Copy code")
+            }
+        }
+    }
 }
 
 /**
@@ -662,118 +644,121 @@ fun InvitationAcceptDialog(
         loading = false
     }
 
-    AlertDialog(
+    ScrollableDialog(
         onDismissRequest = { if (!accepting) onDismiss() },
-        title = { Text("Shared vehicle invitation") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                when {
-                    parsed == null -> Text(
-                        "This invitation link or code isn't valid. Ask the owner for a new link.",
-                    )
-                    session is AuthSessionState.NotConfigured -> Text(
-                        "Cloud sharing isn't configured in this build, so invitations can't be " +
-                            "opened here. Local FleetPulse use is unchanged.",
-                    )
-                    session is AuthSessionState.Loading -> Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Checking account…")
-                    }
-                    !signedIn -> {
-                        Text(
-                            "Sign in with Google to accept this invitation. New users can create " +
-                                "an account during sign-in; your local FleetPulse data stays safe on " +
-                                "this device until you choose to sync.",
-                        )
-                        Button(
-                            onClick = { vm.signInWithGoogle(context) },
-                            shape = RoundedCornerShape(12.dp),
-                        ) { Text("Sign in with Google") }
-                    }
-                    !sync.enabled -> Text(
-                        "Cloud sync is off. Enable it in Account before accepting this invitation.",
-                    )
-                    loading -> Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Checking invitation…")
-                    }
-                    error != null -> {
-                        Text(
-                            error.orEmpty(),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        TextButton(onClick = { attempt++ }) { Text("Try again") }
-                    }
-                    invite != null -> {
-                        val inv = invite!!
-                        Text(
-                            "You've been invited to join a shared vehicle as " +
-                                "${roleLabel(inv.role)}.",
-                        )
-                        if (inv.invitedEmail.isNotBlank()) {
-                            Text(
-                                "Invitation for ${inv.invitedEmail}.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            "Expires ${formatDate(isoFromMillisUtc(inv.expiresAt))}. Single use only.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            if (inv.role == SharedRoles.VIEWER) {
-                                "Viewer access is read-only: you can see shared history but cannot " +
-                                    "add or change records."
-                            } else {
-                                "Editor access lets you add fuel, charging, odometer, maintenance " +
-                                    "and expense entries, and edit or delete your own entries."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            "After accepting, the shared vehicle and its history sync to this " +
-                                "account. Your private tariffs, settings and other vehicles stay private.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+        title = "Shared vehicle invitation",
+        contentSpacing = 10.dp,
+        actions = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismiss, enabled = !accepting) { Text("Close") }
+                if (invite != null && signedIn && sync.enabled) {
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        enabled = !accepting,
+                        shape = RoundedCornerShape(12.dp),
+                        onClick = {
+                            val inv = invite ?: return@Button
+                            accepting = true
+                            scope.launch {
+                                val result = vm.acceptInvitation(inv.vehicleId, inv.token)
+                                accepting = false
+                                result.onSuccess { onDismiss() }
+                                    .onFailure {
+                                        error = it.message
+                                            ?: "Could not accept this invitation. Check your connection and try again."
+                                        invite = null
+                                    }
+                            }
+                        },
+                    ) { Text(if (accepting) "Joining…" else "Accept invitation") }
                 }
             }
         },
-        confirmButton = {
-            if (invite != null && signedIn && sync.enabled) {
-                Button(
-                    enabled = !accepting,
-                    shape = RoundedCornerShape(12.dp),
-                    onClick = {
-                        val inv = invite ?: return@Button
-                        accepting = true
-                        scope.launch {
-                            val result = vm.acceptInvitation(inv.vehicleId, inv.token)
-                            accepting = false
-                            result.onSuccess { onDismiss() }
-                                .onFailure {
-                                    error = it.message
-                                        ?: "Could not accept this invitation. Check your connection and try again."
-                                    invite = null
-                                }
-                        }
-                    },
-                ) { Text(if (accepting) "Joining…" else "Accept invitation") }
+    ) {
+        when {
+            parsed == null -> Text(
+                "This invitation link or code isn't valid. Ask the owner for a new link.",
+            )
+            session is AuthSessionState.NotConfigured -> Text(
+                "Cloud sharing isn't configured in this build, so invitations can't be " +
+                    "opened here. Local FleetPulse use is unchanged.",
+            )
+            session is AuthSessionState.Loading -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text("Checking account…")
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !accepting) { Text("Close") }
-        },
-    )
+            !signedIn -> {
+                Text(
+                    "Sign in with Google to accept this invitation. New users can create " +
+                        "an account during sign-in; your local FleetPulse data stays safe on " +
+                        "this device until you choose to sync.",
+                )
+                Button(
+                    onClick = { vm.signInWithGoogle(context) },
+                    shape = RoundedCornerShape(12.dp),
+                ) { Text("Sign in with Google") }
+            }
+            !sync.enabled -> Text(
+                "Cloud sync is off. Enable it in Account before accepting this invitation.",
+            )
+            loading -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text("Checking invitation…")
+            }
+            error != null -> {
+                Text(
+                    error.orEmpty(),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                TextButton(onClick = { attempt++ }) { Text("Try again") }
+            }
+            invite != null -> {
+                val inv = invite!!
+                Text(
+                    "You've been invited to join a shared vehicle as " +
+                        "${roleLabel(inv.role)}.",
+                )
+                if (inv.invitedEmail.isNotBlank()) {
+                    Text(
+                        "Invitation for ${inv.invitedEmail}.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    "Expires ${formatDate(isoFromMillisUtc(inv.expiresAt))}. Single use only.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    if (inv.role == SharedRoles.VIEWER) {
+                        "Viewer access is read-only: you can see shared history but cannot " +
+                            "add or change records."
+                    } else {
+                        "Editor access lets you add fuel, charging, odometer, maintenance " +
+                            "and expense entries, and edit or delete your own entries."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "After accepting, the shared vehicle and its history sync to this " +
+                        "account. Your private tariffs, settings and other vehicles stay private.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }

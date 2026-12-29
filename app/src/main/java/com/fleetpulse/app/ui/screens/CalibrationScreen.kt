@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,6 +60,7 @@ import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.FormSection
 import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
 import com.fleetpulse.app.ui.components.LineChart
+import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
@@ -68,15 +68,13 @@ import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.formatNum
-import com.fleetpulse.app.ui.theme.FleetAmber
-import com.fleetpulse.app.ui.theme.FleetGreen
-import com.fleetpulse.app.ui.theme.FleetRed
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
+import com.fleetpulse.app.ui.theme.FleetTheme
 
 @Composable
 fun CalibrationScreen(
@@ -232,8 +230,8 @@ fun CalibrationScreen(
                         status.recommendationReason,
                         style = MaterialTheme.typography.bodySmall,
                         color = when {
-                            status.conflict != null -> FleetRed
-                            status.adjustmentRecommended -> FleetAmber
+                            status.conflict != null -> FleetTheme.statusColors.danger
+                            status.adjustmentRecommended -> FleetTheme.statusColors.warning
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
@@ -242,7 +240,7 @@ fun CalibrationScreen(
                         Text(
                             "Automatic replacement was not applied: ${status.conflict}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = FleetRed,
+                            color = FleetTheme.statusColors.danger,
                         )
                     }
                     Spacer(Modifier.height(6.dp))
@@ -445,7 +443,7 @@ fun CalibrationScreen(
                 }
                 if (testVoltage.isNotBlank()) {
                     if (result == null) {
-                        Text("Enter a valid voltage.", style = MaterialTheme.typography.bodySmall, color = FleetRed)
+                        Text("Enter a valid voltage.", style = MaterialTheme.typography.bodySmall, color = FleetTheme.statusColors.danger)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -469,9 +467,9 @@ fun CalibrationScreen(
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = when {
-                                result.missingCurve -> FleetRed
-                                result.outOfRange -> FleetAmber
-                                else -> FleetGreen
+                                result.missingCurve -> FleetTheme.statusColors.danger
+                                result.outOfRange -> FleetTheme.statusColors.warning
+                                else -> FleetTheme.statusColors.success
                             },
                         )
                     }
@@ -487,7 +485,7 @@ fun CalibrationScreen(
                         series = listOf(
                             ChartSeries(
                                 "Battery %",
-                                Color(0xFF2563EB),
+                                MaterialTheme.colorScheme.primary,
                                 points.map { it.percent },
                             ),
                         ),
@@ -511,9 +509,9 @@ fun CalibrationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Icon(Icons.Default.Delete, null, modifier = Modifier.size(16.dp), tint = FleetRed)
+                        Icon(Icons.Default.Delete, null, modifier = Modifier.size(16.dp), tint = FleetTheme.statusColors.danger)
                         Spacer(Modifier.width(6.dp))
-                        Text("Clear this vehicle's curve", color = FleetRed)
+                        Text("Clear this vehicle's curve", color = FleetTheme.statusColors.danger)
                     }
                 }
             }
@@ -548,14 +546,14 @@ fun CalibrationScreen(
                             },
                         )
                         if (point.isSample) {
-                            Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetAmber)
+                            Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = FleetTheme.statusColors.warning)
                         }
                     }
                     IconButton(onClick = { editingPoint = point }) {
                         Icon(Icons.Default.Edit, "Edit calibration point")
                     }
                     IconButton(onClick = { deleteTarget = point }) {
-                        Icon(Icons.Default.Delete, "Delete calibration point", tint = FleetRed)
+                        Icon(Icons.Default.Delete, "Delete calibration point", tint = FleetTheme.statusColors.danger)
                     }
                 }
             }
@@ -604,127 +602,159 @@ fun CalibrationScreen(
     }
 
     deleteTarget?.let { p ->
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete calibration point?") },
-            text = { Text("${formatNum(p.voltage, 2)} V → ${formatNum(p.percent, 1)}% will be removed from the curve.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDelete(p.id)
-                    deleteTarget = null
-                }) { Text("Delete", color = FleetRed) }
+            title = "Delete calibration point?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { deleteTarget = null }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onDelete(p.id)
+                        deleteTarget = null
+                    }) { Text("Delete", color = FleetTheme.statusColors.danger) }
+                }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
-        )
+        ) {
+            Text("${formatNum(p.voltage, 2)} V → ${formatNum(p.percent, 1)}% will be removed from the curve.")
+        }
     }
 
     if (confirmTemplate) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { confirmTemplate = false },
-            title = { Text("Apply ${selectedTemplate.label} template?") },
-            text = {
-                Text(
-                    if (points.isEmpty()) {
-                        "This adds ${pointCount(selectedTemplate.points.size)} to $vehicleName."
-                    } else {
-                        "This replaces ${pointCount(points.size)} for $vehicleName with " +
-                            "${pointCount(selectedTemplate.points.size)} from the template. " +
-                            "Existing measurements for this vehicle are discarded."
-                    },
-                )
+            title = "Apply ${selectedTemplate.label} template?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { confirmTemplate = false }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onApplyTemplate(
+                            vehicleId,
+                            selectedTemplate.points.map { (voltage, percent) ->
+                                CalibrationPoint(
+                                    id = UUID.randomUUID().toString(),
+                                    vehicleId = vehicleId,
+                                    voltage = voltage,
+                                    percent = percent,
+                                )
+                            },
+                        )
+                        confirmTemplate = false
+                    }) { Text("Apply") }
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    onApplyTemplate(
-                        vehicleId,
-                        selectedTemplate.points.map { (voltage, percent) ->
-                            CalibrationPoint(
-                                id = UUID.randomUUID().toString(),
-                                vehicleId = vehicleId,
-                                voltage = voltage,
-                                percent = percent,
-                            )
-                        },
-                    )
-                    confirmTemplate = false
-                }) { Text("Apply") }
-            },
-            dismissButton = { TextButton(onClick = { confirmTemplate = false }) { Text("Cancel") } },
-        )
+        ) {
+            Text(
+                if (points.isEmpty()) {
+                    "This adds ${pointCount(selectedTemplate.points.size)} to $vehicleName."
+                } else {
+                    "This replaces ${pointCount(points.size)} for $vehicleName with " +
+                        "${pointCount(selectedTemplate.points.size)} from the template. " +
+                        "Existing measurements for this vehicle are discarded."
+                },
+            )
+        }
     }
 
     if (confirmClear) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Clear calibration curve?") },
-            text = {
-                Text(
-                    "Delete ${pointCount(points.size)} for $vehicleName. Voltage-based entries are rejected " +
-                        "until a new curve is added.",
-                )
+            title = "Clear calibration curve?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onClearCurve(vehicleId)
+                        confirmClear = false
+                    }) { Text("Clear", color = FleetTheme.statusColors.danger) }
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    onClearCurve(vehicleId)
-                    confirmClear = false
-                }) { Text("Clear", color = FleetRed) }
-            },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
-        )
+        ) {
+            Text(
+                "Delete ${pointCount(points.size)} for $vehicleName. Voltage-based entries are rejected " +
+                    "until a new curve is added.",
+            )
+        }
     }
 
     pendingImport?.let { imported ->
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Import calibration curve?") },
-            text = {
-                Text(
-                    if (points.isEmpty()) {
-                        "Add ${pointCount(imported.size)} to $vehicleName from the pasted data."
-                    } else {
-                        "Replace ${pointCount(points.size)} for $vehicleName with " +
-                            "${pointCount(imported.size)} from the pasted data. " +
-                            "Existing measurements for this vehicle are discarded."
-                    },
-                )
+            title = "Import calibration curve?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onImportCurve(vehicleId, imported)
+                        pasteText = ""
+                        pendingImport = null
+                    }) { Text("Import") }
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    onImportCurve(vehicleId, imported)
-                    pasteText = ""
-                    pendingImport = null
-                }) { Text("Import") }
-            },
-            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel") } },
-        )
+        ) {
+            Text(
+                if (points.isEmpty()) {
+                    "Add ${pointCount(imported.size)} to $vehicleName from the pasted data."
+                } else {
+                    "Replace ${pointCount(points.size)} for $vehicleName with " +
+                        "${pointCount(imported.size)} from the pasted data. " +
+                        "Existing measurements for this vehicle are discarded."
+                },
+            )
+        }
     }
 
     val adaptive = adaptiveStatus
     if (confirmAdaptive && adaptive?.recommendedVoltage != null &&
         adaptive.adjustmentRecommended && adaptive.replacementPoints != null
     ) {
-        AlertDialog(
+        ScrollableDialog(
             onDismissRequest = { confirmAdaptive = false },
-            title = { Text("Update 100% battery calibration?") },
-            text = {
-                Text(
-                    "Set the 100% voltage for $vehicleName from " +
-                        "${adaptive.currentConfiguredFullVoltage?.let { "${formatNum(it, 1)} V" } ?: "unset"} " +
-                        "to ${formatNum(adaptive.recommendedVoltage, 1)} V.\n\n" +
-                        "Only the 100% point changes; lower/middle points and all historical entries " +
-                        "remain unchanged. This is based on " +
-                        "${adaptive.recentObservations.size} consistent lower full-charge observations " +
-                        "and is applied only because you confirmed it.",
-                )
+            title = "Update 100% battery calibration?",
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = { confirmAdaptive = false }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = {
+                        onApplyAdaptive(vehicleId, adaptive.recommendedVoltage)
+                        confirmAdaptive = false
+                    }) { Text("Update calibration") }
+                }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    onApplyAdaptive(vehicleId, adaptive.recommendedVoltage)
-                    confirmAdaptive = false
-                }) { Text("Update calibration") }
-            },
-            dismissButton = { TextButton(onClick = { confirmAdaptive = false }) { Text("Cancel") } },
-        )
+        ) {
+            Text(
+                "Set the 100% voltage for $vehicleName from " +
+                    "${adaptive.currentConfiguredFullVoltage?.let { "${formatNum(it, 1)} V" } ?: "unset"} " +
+                    "to ${formatNum(adaptive.recommendedVoltage, 1)} V.\n\n" +
+                    "Only the 100% point changes; lower/middle points and all historical entries " +
+                    "remain unchanged. This is based on " +
+                    "${adaptive.recentObservations.size} consistent lower full-charge observations " +
+                    "and is applied only because you confirmed it.",
+            )
+        }
     }
 }
 
