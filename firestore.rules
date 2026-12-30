@@ -38,11 +38,11 @@ service cloud.firestore {
     }
 
     function syncIdPattern(value) {
-      return value is string && value.matches('^[A-Za-z0-9_-]{1,80}$');
+      return value.matches('^[A-Za-z0-9_-]{1,80}$');
     }
 
     function datePattern(value) {
-      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      return value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
     // Keep payload validators inside Firestore's 1000-expression evaluation
@@ -54,32 +54,16 @@ service cloud.firestore {
       return value == null || value >= 0;
     }
 
+    function percentValue(value) {
+      return value >= 0 && value <= 100;
+    }
+
     function percentOrNull(value) {
       return value == null || (value >= 0 && value <= 100);
     }
 
     function reservePercentOrNull(value) {
-      return value == null || (isNum(value) && value >= 0 && value <= 50);
-    }
-
-    function boolOrNull(value) {
-      return value == null || value is bool;
-    }
-
-    function positiveOrNull(value) {
-      return value == null || value > 0;
-    }
-
-    function ownershipModelOrNull(value) {
-      return value == null || value in ['conventional', 'baas'];
-    }
-
-    function subscriptionFrequencyOrNull(value) {
-      return value == null || value in ['monthly', 'quarterly', 'half_yearly', 'yearly'];
-    }
-
-    function batteryResponsibilityOrNull(value) {
-      return value == null || value in ['owner', 'provider', 'shared'];
+      return value == null || (value >= 0 && value <= 50);
     }
 
     function stringOrNull(value) {
@@ -91,7 +75,7 @@ service cloud.firestore {
     }
 
     function validVehiclePayload(p) {
-      return p is map && p.keys().hasOnly([
+      return p.keys().hasOnly([
           'name', 'type', 'energySource', 'category', 'subcategory',
           'trackingBasis', 'referenceRecordId', 'referenceDatabaseVersion',
           'referenceRawJson', 'referenceOverridesJson', 'regNo', 'purchaseDate',
@@ -111,15 +95,15 @@ service cloud.firestore {
           'lastObservedFullChargeVoltage', 'lastObservedFullChargeAt',
           'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage'
         ]) &&
-        p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
-        p.type is string && p.type.size() <= 80 &&
+        p.name.size() > 0 && p.name.size() <= 120 &&
+        p.type.size() <= 80 &&
         p.energySource in ['Petrol', 'Diesel', 'CNG', 'LPG', 'Hybrid', 'Electricity'] &&
-        p.category is string && p.category.size() <= 60 &&
-        p.subcategory is string && p.subcategory.size() <= 80 &&
+        p.category.size() <= 60 &&
+        p.subcategory.size() <= 80 &&
         p.trackingBasis in ['distance_km', 'operating_hours', 'both'] &&
-        p.regNo is string && p.regNo.size() <= 40 &&
-        p.purchaseDate is string && (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
-        isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
+        p.regNo.size() <= 40 &&
+        (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
+        p.initialOdometer >= 0 &&
         stringOrNull(p.get('referenceRecordId', null)) &&
         stringOrNull(p.get('referenceDatabaseVersion', null)) &&
         stringOrNull(p.get('referenceRawJson', null)) &&
@@ -134,21 +118,21 @@ service cloud.firestore {
         nonNegativeOrNull(p.get('acquisitionPriceInr', null)) &&
         nonNegativeOrNull(p.get('comparablePetrolKmL', null)) &&
         nonNegativeOrNull(p.get('bepHorizonMonths', null)) &&
-        ownershipModelOrNull(p.get('ownershipModel', null)) &&
-        nonNegativeOrNull(p.get('batteryPurchasePriceInr', null)) &&
-        nonNegativeOrNull(p.get('batteryDepositInr', null)) &&
-        nonNegativeOrNull(p.get('subscriptionPaymentInr', null)) &&
-        subscriptionFrequencyOrNull(p.get('subscriptionFrequency', null)) &&
-        nonNegativeOrNull(p.get('subscriptionDurationMonths', null)) &&
-        batteryResponsibilityOrNull(p.get('batteryReplacementResponsibility', null)) &&
-        percentOrNull(p.get('batteryReplacementOwnerSharePct', null)) &&
-        nonNegativeOrNull(p.get('petrolReferencePriceInr', null)) &&
-        positiveOrNull(p.get('ownershipPeriodYears', null)) &&
-        nonNegativeOrNull(p.get('evElectricityPriceInr', null)) &&
-        nonNegativeOrNull(p.get('petrolPriceInr', null)) &&
-        nonNegativeOrNull(p.get('evAnnualMaintenanceInr', null)) &&
-        nonNegativeOrNull(p.get('petrolAnnualMaintenanceInr', null)) &&
-        nonNegativeOrNull(p.get('evOtherAnnualCostInr', null)) &&
+        p.get('ownershipModel', 'conventional') in ['conventional', 'baas'] &&
+        p.get('batteryPurchasePriceInr', 0) >= 0 &&
+        p.get('batteryDepositInr', 0) >= 0 &&
+        p.get('subscriptionPaymentInr', 0) >= 0 &&
+        p.get('subscriptionFrequency', '') in ['', 'monthly', 'quarterly', 'half_yearly', 'yearly'] &&
+        p.get('subscriptionDurationMonths', 0) >= 0 &&
+        p.get('batteryReplacementResponsibility', '') in ['', 'owner', 'provider', 'shared'] &&
+        percentValue(p.get('batteryReplacementOwnerSharePct', 0)) &&
+        p.get('petrolReferencePriceInr', 0) >= 0 &&
+        p.get('ownershipPeriodYears', 1) > 0 &&
+        p.get('evElectricityPriceInr', 0) >= 0 &&
+        p.get('petrolPriceInr', 0) >= 0 &&
+        p.get('evAnnualMaintenanceInr', 0) >= 0 &&
+        p.get('petrolAnnualMaintenanceInr', 0) >= 0 &&
+        p.get('evOtherAnnualCostInr', 0) >= 0 &&
         nonNegativeOrNull(p.get('tankCapacity', null)) &&
         nonNegativeOrNull(p.get('tankCapacityLiters', null)) &&
         nonNegativeOrNull(p.get('cargoCapacityLiters', null)) &&
@@ -202,23 +186,23 @@ service cloud.firestore {
         p.subcategory is string && p.subcategory.size() <= 80 &&
         p.trackingBasis in ['distance_km', 'operating_hours', 'both'] &&
         p.regNo is string && p.regNo.size() <= 40 &&
-        p.purchaseDate is string && (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
-        isNum(p.initialOdometer) && p.initialOdometer >= 0 &&
-        ownershipModelOrNull(p.get('ownershipModel', null)) &&
-        nonNegativeOrNull(p.get('batteryPurchasePriceInr', null)) &&
-        nonNegativeOrNull(p.get('batteryDepositInr', null)) &&
-        nonNegativeOrNull(p.get('subscriptionPaymentInr', null)) &&
-        subscriptionFrequencyOrNull(p.get('subscriptionFrequency', null)) &&
-        nonNegativeOrNull(p.get('subscriptionDurationMonths', null)) &&
-        batteryResponsibilityOrNull(p.get('batteryReplacementResponsibility', null)) &&
-        percentOrNull(p.get('batteryReplacementOwnerSharePct', null)) &&
-        nonNegativeOrNull(p.get('petrolReferencePriceInr', null)) &&
-        positiveOrNull(p.get('ownershipPeriodYears', null)) &&
-        nonNegativeOrNull(p.get('evElectricityPriceInr', null)) &&
-        nonNegativeOrNull(p.get('petrolPriceInr', null)) &&
-        nonNegativeOrNull(p.get('evAnnualMaintenanceInr', null)) &&
-        nonNegativeOrNull(p.get('petrolAnnualMaintenanceInr', null)) &&
-        nonNegativeOrNull(p.get('evOtherAnnualCostInr', null)) &&
+        (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
+        p.initialOdometer >= 0 &&
+        p.get('ownershipModel', 'conventional') in ['conventional', 'baas'] &&
+        p.get('batteryPurchasePriceInr', 0) >= 0 &&
+        p.get('batteryDepositInr', 0) >= 0 &&
+        p.get('subscriptionPaymentInr', 0) >= 0 &&
+        p.get('subscriptionFrequency', '') in ['', 'monthly', 'quarterly', 'half_yearly', 'yearly'] &&
+        p.get('subscriptionDurationMonths', 0) >= 0 &&
+        p.get('batteryReplacementResponsibility', '') in ['', 'owner', 'provider', 'shared'] &&
+        percentValue(p.get('batteryReplacementOwnerSharePct', 0)) &&
+        p.get('petrolReferencePriceInr', 0) >= 0 &&
+        p.get('ownershipPeriodYears', 1) > 0 &&
+        p.get('evElectricityPriceInr', 0) >= 0 &&
+        p.get('petrolPriceInr', 0) >= 0 &&
+        p.get('evAnnualMaintenanceInr', 0) >= 0 &&
+        p.get('petrolAnnualMaintenanceInr', 0) >= 0 &&
+        p.get('evOtherAnnualCostInr', 0) >= 0 &&
         p.color is string && p.color.size() <= 32 &&
         p.notes is string && p.notes.size() <= 2000 &&
         nonNegativeOrNull(p.get('lastObservedFullChargeVoltage', null)) &&
@@ -342,11 +326,11 @@ service cloud.firestore {
           'chargerEfficiency', 'maxPlausibleDistance', 'excludeImplausible',
           'warnDays', 'warnKm', 'chartStartMonth', 'maintenanceCategories'
         ]) &&
-        isNum(p.chargerEfficiency) && p.chargerEfficiency > 0 && p.chargerEfficiency <= 100 &&
-        isNum(p.maxPlausibleDistance) && p.maxPlausibleDistance > 0 &&
+        p.chargerEfficiency is number && p.chargerEfficiency > 0 && p.chargerEfficiency <= 100 &&
+        p.maxPlausibleDistance is number && p.maxPlausibleDistance > 0 &&
         p.excludeImplausible is bool &&
-        isNum(p.warnDays) && p.warnDays >= 0 &&
-        isNum(p.warnKm) && p.warnKm >= 0 &&
+        p.warnDays is number && p.warnDays >= 0 &&
+        p.warnKm is number && p.warnKm >= 0 &&
         p.chartStartMonth is string && p.chartStartMonth.matches('^[0-9]{4}-[0-9]{2}$') &&
         percentOrNull(p.get('evPlausibleMin', null)) &&
         percentOrNull(p.get('evPlausibleMax', null)) &&
@@ -354,16 +338,16 @@ service cloud.firestore {
         percentOrNull(p.get('petrolPlausibleMax', null)) &&
         percentOrNull(p.get('lowEfficiencyWarningPct', null)) &&
         reservePercentOrNull(p.get('reservePercent', null)) &&
-        boolOrNull(p.get('solarChargingEnabled', null)) &&
-        boolOrNull(p.get('solarPrimarilySolar', null)) &&
-        percentOrNull(p.get('solarSharePercent', null)) &&
-        nonNegativeOrNull(p.get('solarGridTariffInr', null)) &&
-        nonNegativeOrNull(p.get('solarCostPerKwhInr', null)) &&
+        p.get('solarChargingEnabled', false) is bool &&
+        p.get('solarPrimarilySolar', false) is bool &&
+        percentValue(p.get('solarSharePercent', 0)) &&
+        p.get('solarGridTariffInr', 0) >= 0 &&
+        p.get('solarCostPerKwhInr', 0) >= 0 &&
         p.maintenanceCategories is string && p.maintenanceCategories.size() <= 4000;
     }
 
     function validPayload(collection, p) {
-      return p is map && (
+      return (
         collection == 'vehicles' ? validVehiclePayload(p)
         : collection == 'usageEntries' ? validUsagePayload(p)
         : collection == 'maintenanceEntries' ? validMaintenancePayload(p)
@@ -384,7 +368,6 @@ service cloud.firestore {
           'createdBy', 'lastModifiedBy', 'deleted', 'deletedAt', 'revision',
           'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
         ]) &&
-        data.keys().size() == 14 &&
         data.ownerUid == uid &&
         data.entityType == collection &&
         data.payload is map &&
@@ -395,7 +378,7 @@ service cloud.firestore {
         data.deleted is bool &&
         data.revision is int && data.revision >= 1 &&
         data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
-        data.contentHash is string && data.contentHash.matches('^[0-9a-f]{64}$') &&
+        data.contentHash.matches('^[0-9a-f]{64}$') &&
         data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 128 &&
         data.serverUpdatedAt == request.time &&
         (
@@ -859,20 +842,19 @@ service cloud.firestore {
       allow get: if isOwner(userId) && knownCollection(collection) && validDocId(collection, docId);
       allow list: if isOwner(userId) && knownCollection(collection);
 
+      // validEnvelope rejects unknown collections through validPayload, so
+      // these write rules do not need a second knownCollection gate; keeping
+      // it out leaves room in Firestore's 1000-expression update budget.
       allow create: if isOwner(userId) &&
-        knownCollection(collection) &&
         validDocId(collection, docId) &&
         validEnvelope(userId, collection, request.resource.data) &&
         request.resource.data.revision == 1 &&
         request.resource.data.deleted == false;
 
       allow update: if isOwner(userId) &&
-        knownCollection(collection) &&
         validDocId(collection, docId) &&
         validEnvelope(userId, collection, request.resource.data) &&
         request.resource.data.revision == resource.data.revision + 1 &&
-        request.resource.data.ownerUid == resource.data.ownerUid &&
-        request.resource.data.entityType == resource.data.entityType &&
         request.resource.data.createdAt == resource.data.createdAt &&
         request.resource.data.createdBy == resource.data.createdBy &&
         // A tombstone is final for every collection except the singleton

@@ -55,20 +55,24 @@ object SyncEntityMapper {
         put("comparablePetrolKmL", v.comparablePetrolKmL ?: JSONObject.NULL)
         put("bepHorizonMonths", v.bepHorizonMonths ?: JSONObject.NULL)
         put("ownershipModel", v.ownershipModel)
-        put("batteryPurchasePriceInr", v.batteryPurchasePriceInr ?: JSONObject.NULL)
-        put("batteryDepositInr", v.batteryDepositInr ?: JSONObject.NULL)
-        put("subscriptionPaymentInr", v.subscriptionPaymentInr ?: JSONObject.NULL)
-        put("subscriptionFrequency", v.subscriptionFrequency ?: JSONObject.NULL)
-        put("subscriptionDurationMonths", v.subscriptionDurationMonths ?: JSONObject.NULL)
-        put("batteryReplacementResponsibility", v.batteryReplacementResponsibility ?: JSONObject.NULL)
-        put("batteryReplacementOwnerSharePct", v.batteryReplacementOwnerSharePct ?: JSONObject.NULL)
-        put("petrolReferencePriceInr", v.petrolReferencePriceInr ?: JSONObject.NULL)
-        put("ownershipPeriodYears", v.ownershipPeriodYears ?: JSONObject.NULL)
-        put("evElectricityPriceInr", v.evElectricityPriceInr ?: JSONObject.NULL)
-        put("petrolPriceInr", v.petrolPriceInr ?: JSONObject.NULL)
-        put("evAnnualMaintenanceInr", v.evAnnualMaintenanceInr ?: JSONObject.NULL)
-        put("petrolAnnualMaintenanceInr", v.petrolAnnualMaintenanceInr ?: JSONObject.NULL)
-        put("evOtherAnnualCostInr", v.evOtherAnnualCostInr ?: JSONObject.NULL)
+        // Milestone 6 nullable fields are omitted when unset. Older clients
+        // omit them too, and the rules treat absence as the legacy default
+        // while keeping full vehicle payloads inside Firestore's expression
+        // evaluation budget.
+        v.batteryPurchasePriceInr?.let { put("batteryPurchasePriceInr", it) }
+        v.batteryDepositInr?.let { put("batteryDepositInr", it) }
+        v.subscriptionPaymentInr?.let { put("subscriptionPaymentInr", it) }
+        v.subscriptionFrequency?.let { put("subscriptionFrequency", it) }
+        v.subscriptionDurationMonths?.let { put("subscriptionDurationMonths", it) }
+        v.batteryReplacementResponsibility?.let { put("batteryReplacementResponsibility", it) }
+        v.batteryReplacementOwnerSharePct?.let { put("batteryReplacementOwnerSharePct", it) }
+        v.petrolReferencePriceInr?.let { put("petrolReferencePriceInr", it) }
+        v.ownershipPeriodYears?.let { put("ownershipPeriodYears", it) }
+        v.evElectricityPriceInr?.let { put("evElectricityPriceInr", it) }
+        v.petrolPriceInr?.let { put("petrolPriceInr", it) }
+        v.evAnnualMaintenanceInr?.let { put("evAnnualMaintenanceInr", it) }
+        v.petrolAnnualMaintenanceInr?.let { put("petrolAnnualMaintenanceInr", it) }
+        v.evOtherAnnualCostInr?.let { put("evOtherAnnualCostInr", it) }
         put("tankCapacity", v.tankCapacity ?: JSONObject.NULL)
         put("tankCapacityLiters", v.tankCapacityLiters ?: JSONObject.NULL)
         put("cargoCapacityLiters", v.cargoCapacityLiters ?: JSONObject.NULL)
@@ -325,9 +329,9 @@ object SyncEntityMapper {
         put("reservePercent", s.reservePercent)
         put("solarChargingEnabled", s.solarChargingEnabled)
         put("solarPrimarilySolar", s.solarPrimarilySolar)
-        put("solarSharePercent", s.solarSharePercent ?: JSONObject.NULL)
-        put("solarGridTariffInr", s.solarGridTariffInr ?: JSONObject.NULL)
-        put("solarCostPerKwhInr", s.solarCostPerKwhInr ?: JSONObject.NULL)
+        s.solarSharePercent?.let { put("solarSharePercent", it) }
+        s.solarGridTariffInr?.let { put("solarGridTariffInr", it) }
+        s.solarCostPerKwhInr?.let { put("solarCostPerKwhInr", it) }
         put("maintenanceCategories", s.maintenanceCategories)
     }
 

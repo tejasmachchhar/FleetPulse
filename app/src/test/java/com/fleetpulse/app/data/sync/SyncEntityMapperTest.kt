@@ -192,6 +192,21 @@ class SyncEntityMapperTest {
         val decodedInvalidSettings = SyncEntityMapper.decodeSettings(invalidSettings)
         assertNull(decodedInvalidSettings.solarSharePercent)
         assertNull(decodedInvalidSettings.solarGridTariffInr)
+
+        // Unset Milestone 6 nullable fields are omitted so the Firestore rules
+        // keep full payloads inside the expression evaluation budget.
+        val unsetVehicle = SyncEntityMapper.encodeVehicle(vehicle())
+        listOf(
+            "batteryPurchasePriceInr", "batteryDepositInr", "subscriptionPaymentInr",
+            "subscriptionFrequency", "subscriptionDurationMonths",
+            "batteryReplacementResponsibility", "batteryReplacementOwnerSharePct",
+            "petrolReferencePriceInr", "ownershipPeriodYears", "evElectricityPriceInr",
+            "petrolPriceInr", "evAnnualMaintenanceInr", "petrolAnnualMaintenanceInr",
+            "evOtherAnnualCostInr",
+        ).forEach { assertFalse("expected omitted: $it", unsetVehicle.has(it)) }
+        val unsetSettings = SyncEntityMapper.encodeSettings(SettingsEntity())
+        listOf("solarSharePercent", "solarGridTariffInr", "solarCostPerKwhInr")
+            .forEach { assertFalse("expected omitted: $it", unsetSettings.has(it)) }
     }
 
     @Test
