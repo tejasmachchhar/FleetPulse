@@ -1078,8 +1078,11 @@ RGB PNGs (127-196 KB each, all under 250 KB). No mockups, re-creations, or
 retouched UI are used. Every image was checked against the live UI hierarchy
 (screen title, key labels and sample markers) and scanned for personal data
 before committing; the capture session produced no FATAL/ANR logcat entries for
-`com.fleetpulse.app`. Keep filenames stable so the README gallery links remain
-valid.
+`com.fleetpulse.app`. Keep filenames stable so the README gallery links and the
+`docs/screenshots.html` deep links remain valid. The README screenshot links
+open that self-contained swipeable gallery (touch swipe, prev/next buttons,
+keyboard arrows, thumbnails); `.github/workflows/pages.yml` publishes the
+`docs/` folder to GitHub Pages so the gallery renders as a web page.
 
 Framing notes for the 2026-12-30 refresh:
 
@@ -1124,8 +1127,8 @@ or other personal data before committing. Downscale each image to 540 px wide
 the UI. For the 2026-12-30 refresh, raw 1080×2400 captures were downscaled to
 540×1200 (LANCZOS) and recompressed as optimized RGB PNGs. After refreshing
 screenshots, update this provenance table, the README
-captions/provenance, and any affected `CHANGELOG.md` verification note and
-ledger entry. See the old README's relocated command set.
+captions/provenance, the matching titles/captions/ids in `docs/screenshots.html`,
+and any affected `CHANGELOG.md` verification note and ledger entry. See the old README's relocated command set.
 
 ## Known limitations and deferred checks
 

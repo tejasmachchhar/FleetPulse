@@ -57,6 +57,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   release-engineering notes behind the existing CHANGELOG, VERIFICATION,
   calculation and architecture links. All 16 screenshot links and every
   documentation link are preserved.
+- **Swipeable screenshot gallery.** Every screenshot in `README.md` now opens
+  `docs/screenshots.html` at that image (via GitHub Pages) instead of a single
+  image file, so viewers can swipe left/right, use the previous/next arrows,
+  keyboard arrows, or the thumbnail strip to browse all 16 captures without
+  going back. Added `.github/workflows/pages.yml` to deploy the `docs/` gallery
+  folder; screenshot PNGs are unchanged.
 
 ### Verification
 

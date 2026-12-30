@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261230-GALLERY-01 — Make README screenshots open a swipeable gallery
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, README screenshot gallery)
+- **Status:** In progress
+- **Started:** 2026-12-30 (UTC)
+- **Branch:** `main` (baseline `3529a6d`)
+- **Files in scope / changed:** new `docs/screenshots.html`, new `.github/workflows/pages.yml`, `README.md`, `CHANGELOG.md`, `docs/VERIFICATION.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** make every screenshot link in `README.md` open a self-contained swipeable gallery (touch swipe, prev/next buttons, keyboard arrows, thumbnails, deep-link per screenshot) served via GitHub Pages instead of the single-image blob/raw view, without changing the screenshot PNGs or app code.
+- **Depends on:** — (follows `AGENT-20261230-README-01`)
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** GitHub Pages is currently not enabled for the repository (`has_pages: false`), so the gallery URL requires pushing `main` and enabling/deploying Pages (workflow included). Existing uncommitted `SyncEntityMapper.kt` and `firestore.rules` changes are another task's work and were not touched.
+
 ### AGENT-20261230-COST-06 — Milestone 6: advanced cost calculations (BaaS, petrol comparison, savings, solar)
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, Milestone 6 advanced cost calculations)
 - **Status:** Completed — implemented, verified, and committed locally at `2a8e1ce`; no push/release authorized

@@ -41,22 +41,24 @@ yourself.
 
 ## Screenshots
 
+Tap any screenshot to open the swipeable gallery (swipe left/right, use the arrows, or pick a thumbnail).
+
 <table width="100%">
   <tr>
     <td align="center" width="25%">
-      <a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" width="100%" alt="FleetPulse Dashboard with filters, sample-data notice, compact vehicle cards and the What needs attention list"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#01-dashboard"><img src="docs/screenshots/01-dashboard.png" width="100%" alt="FleetPulse Dashboard with filters, sample-data notice, compact vehicle cards and the What needs attention list"></a><br>
       <sub><strong>Dashboard</strong> — guided Home with attention list and fleet summary</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/03-usage-log.png"><img src="docs/screenshots/03-usage-log.png" width="100%" alt="Usage Log showing entries with full-to-full status, basis and mileage eligibility"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#03-usage-log"><img src="docs/screenshots/03-usage-log.png" width="100%" alt="Usage Log showing entries with full-to-full status, basis and mileage eligibility"></a><br>
       <sub><strong>Usage Log</strong> — entries with full-to-full status and basis</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/07-analysis.png"><img src="docs/screenshots/07-analysis.png" width="100%" alt="Analysis Costs tab with monthly running-cost chart and cost breakdown"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#07-analysis"><img src="docs/screenshots/07-analysis.png" width="100%" alt="Analysis Costs tab with monthly running-cost chart and cost breakdown"></a><br>
       <sub><strong>Analysis</strong> — Costs tab with monthly running-cost chart</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/08-trip-estimate.png"><img src="docs/screenshots/08-trip-estimate.png" width="100%" alt="Trip estimate for a 25 km EV trip showing energy needed, cost and charge status"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#08-trip-estimate"><img src="docs/screenshots/08-trip-estimate.png" width="100%" alt="Trip estimate for a 25 km EV trip showing energy needed, cost and charge status"></a><br>
       <sub><strong>Trip estimate</strong> — 25 km planning estimate with named basis</sub>
     </td>
   </tr>
@@ -78,19 +80,19 @@ downscaled to 540 px with no retouching. Details:
 <table width="100%">
   <tr>
     <td align="center" width="25%">
-      <a href="docs/screenshots/02-vehicles.png"><img src="docs/screenshots/02-vehicles.png" width="100%" alt="Vehicles garage showing active sample vehicles and their summary cards"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#02-vehicles"><img src="docs/screenshots/02-vehicles.png" width="100%" alt="Vehicles garage showing active sample vehicles and their summary cards"></a><br>
       <sub><strong>Garage</strong> — active vehicles and summary cards</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="100%" alt="Single usage entry detail showing calculated distance, energy, cost and status"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#04-usage-detail"><img src="docs/screenshots/04-usage-detail.png" width="100%" alt="Single usage entry detail showing calculated distance, energy, cost and status"></a><br>
       <sub><strong>Entry details</strong> — calculated values for one usage record</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/05-add-usage.png"><img src="docs/screenshots/05-add-usage.png" width="100%" alt="Add usage entry form for recording an odometer reading and charge or refill"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#05-add-usage"><img src="docs/screenshots/05-add-usage.png" width="100%" alt="Add usage entry form for recording an odometer reading and charge or refill"></a><br>
       <sub><strong>Quick entry</strong> — odometer, charge or refill form</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/06-maintenance.png"><img src="docs/screenshots/06-maintenance.png" width="100%" alt="Maintenance screen showing service records and reminder states"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#06-maintenance"><img src="docs/screenshots/06-maintenance.png" width="100%" alt="Maintenance screen showing service records and reminder states"></a><br>
       <sub><strong>Maintenance</strong> — service records and reminder states</sub>
     </td>
   </tr>
@@ -101,19 +103,19 @@ downscaled to 540 px with no retouching. Details:
 <table width="100%">
   <tr>
     <td align="center" width="25%">
-      <a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="100%" alt="Vehicle edit and setup form showing energy source, odometer and battery capacity and wear fields"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#09-vehicle-setup"><img src="docs/screenshots/09-vehicle-setup.png" width="100%" alt="Vehicle edit and setup form showing energy source, odometer and battery capacity and wear fields"></a><br>
       <sub><strong>Vehicle setup</strong> — editable vehicle details</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/10-calibration.png"><img src="docs/screenshots/10-calibration.png" width="100%" alt="Voltage calibration screen mapping battery voltage to state of charge"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#10-calibration"><img src="docs/screenshots/10-calibration.png" width="100%" alt="Voltage calibration screen mapping battery voltage to state of charge"></a><br>
       <sub><strong>Calibration</strong> — voltage to battery percentage curve</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="100%" alt="Settings screen showing historical electricity and petrol tariffs with effective dates"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#11-settings"><img src="docs/screenshots/11-settings.png" width="100%" alt="Settings screen showing historical electricity and petrol tariffs with effective dates"></a><br>
       <sub><strong>Settings</strong> — dated energy tariffs</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/12-data-management.png"><img src="docs/screenshots/12-data-management.png" width="100%" alt="Data Management screen with JSON backup, CSV export and sample-data controls"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#12-data-management"><img src="docs/screenshots/12-data-management.png" width="100%" alt="Data Management screen with JSON backup, CSV export and sample-data controls"></a><br>
       <sub><strong>Data management</strong> — backups, CSV exports and sample data</sub>
     </td>
   </tr>
@@ -124,19 +126,19 @@ downscaled to 540 px with no retouching. Details:
 <table width="100%">
   <tr>
     <td align="center" width="25%">
-      <a href="docs/screenshots/13-feedback-hub.png"><img src="docs/screenshots/13-feedback-hub.png" width="100%" alt="Feedback and Support hub with reporting and support actions"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#13-feedback-hub"><img src="docs/screenshots/13-feedback-hub.png" width="100%" alt="Feedback and Support hub with reporting and support actions"></a><br>
       <sub><strong>Feedback &amp; support</strong> — reporting and assistance actions</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/14-bug-report.png"><img src="docs/screenshots/14-bug-report.png" width="100%" alt="Bug report form with optional diagnostics and report preview controls"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#14-bug-report"><img src="docs/screenshots/14-bug-report.png" width="100%" alt="Bug report form with optional diagnostics and report preview controls"></a><br>
       <sub><strong>Bug report</strong> — previewed, consent-gated diagnostics</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="100%" alt="About FleetPulse screen with update check result and 5.12.0 build details"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#15-about"><img src="docs/screenshots/15-about.png" width="100%" alt="About FleetPulse screen with update check result and 5.12.0 build details"></a><br>
       <sub><strong>About</strong> — update check and build details</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/16-verification.png"><img src="docs/screenshots/16-verification.png" width="100%" alt="Calculation Verification screen showing built-in reference suite results"></a><br>
+      <a href="https://tejasmachchhar.github.io/FleetPulse/screenshots.html#16-verification"><img src="docs/screenshots/16-verification.png" width="100%" alt="Calculation Verification screen showing built-in reference suite results"></a><br>
       <sub><strong>Verification</strong> — built-in calculation reference suite</sub>
     </td>
   </tr>
