@@ -16,6 +16,13 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   synthetic `[SAMPLE]` demo dataset in guest mode. Filenames are unchanged;
   `README.md` provenance/captions and the `docs/VERIFICATION.md` provenance
   table now reflect the 5.12.0 captures.
+- **Reorganised README for clearer guidance.** `README.md` now leads with a
+  hero and quick links, a short overview, and one screenshot gallery (4
+  featured + 12 collapsed); adds a "What's new in 5.12.0" summary, a
+  common-tasks table and a compact calculation summary; and trims detailed
+  release-engineering notes behind the existing CHANGELOG, VERIFICATION,
+  calculation and architecture links. All 16 screenshot links and every
+  documentation link are preserved.
 
 ### Verification
 
