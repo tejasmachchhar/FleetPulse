@@ -55,19 +55,6 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
-### AGENT-20261230-README-01 — Restructure README for clarity and user guidance
-- **Agent/session:** OpenCode (phone-hosted session `ses_d390c211cffeBhbM94eJ3Qp6x6`, README overhaul, user-authorized push to `main`)
-- **Status:** In progress
-- **Started:** 2026-12-30 (UTC)
-- **Branch:** `main` (baseline `d61d739a6e450899bb54212ead1c8e8e6886b920`)
-- **Files in scope:** `README.md`, `CHANGELOG.md` (`[Unreleased]` docs note only), `docs/development/AGENT_TASK_LEDGER.md`
-- **Objective:** restructure `README.md` into a concise, scannable, user-first guide (~1,300–1,500 words): hero with CTAs, "What is FleetPulse?", one unified screenshot section, Download & first run with a 3-bullet "What's new", short feature groups, a common-tasks/FAQ table, condensed "How the numbers work", privacy at a glance, compact tech stack, build/contribute/docs, and license/disclaimer. Move release-engineering detail to existing `CHANGELOG.md`, `docs/VERIFICATION.md` and `docs/development/RELEASE_HISTORY.md` links without losing information, and keep all 16 screenshot links/filenames and every doc link valid.
-- **Depends on:** — (follows `AGENT-20261230-SHOTS-01`)
-- **Latest commit:** none yet (registered against baseline `d61d739a6e450899bb54212ead1c8e8e6886b920`)
-- **Tests/verification:** pending — word/line-length budget, all 16 screenshot references intact, relative doc links/anchors resolve, external links valid, stale-claim review against 5.12.0 facts, rendered Markdown check at desktop and mobile width.
-- **Docs updated:** pending (`README.md`, `CHANGELOG.md`, this ledger)
-- **Outstanding risks / notes:** Documentation-only change; no app code, screenshots or release assets change. Screenshots are from the 5.12.0 debug build while the download is the release-signed APK — keep that provenance line explicit. The old release-status wall is trimmed, not lost: release/test evidence already lives in CHANGELOG/VERIFICATION/RELEASE_HISTORY.
-
 ### AGENT-20261229-RANGE-05 — Milestone 5: range and charging recommendations
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-29, Milestone 5 range/recommendations)
 - **Status:** Completed — implemented, verified, and committed locally at `94edf91`; working tree feature commit `94edf91f70f87cf17652fc273a54e72bbec1aaff`; no push/release authorized
@@ -621,6 +608,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 ---
 
 ## Completed / Archived
+
+### AGENT-20261230-README-01 — Restructure README for clarity and user guidance
+- **Agent/session:** OpenCode (phone-hosted session `ses_d390c211cffeBhbM94eJ3Qp6x6`, README overhaul, user-authorized push to `main`)
+- **Status:** Completed — README restructured, validated and pushed to `main` in `33e852e`; changelog and this ledger updated.
+- **Started:** 2026-12-30 (UTC); completed 2026-12-30 (UTC)
+- **Branch:** `main` (baseline `d61d739a6e450899bb54212ead1c8e8e6886b920`; ledger registration `09f4e489d7f135184146b03602e177bc98dfc8fb`; README + changelog commit `33e852ef25f79bef6b28a42b128190c7f235cd1c`)
+- **Files in scope:** `README.md`, `CHANGELOG.md` (`[Unreleased]` docs note only), `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** restructure `README.md` into a concise, scannable, user-first guide (~1,300–1,500 words): hero with CTAs, "What is FleetPulse?", one unified screenshot section, Download & first run with a 3-bullet "What's new", short feature groups, a common-tasks/FAQ table, condensed "How the numbers work", privacy at a glance, compact tech stack, build/contribute/docs, and license/disclaimer. Move release-engineering detail to existing `CHANGELOG.md`, `docs/VERIFICATION.md` and `docs/development/RELEASE_HISTORY.md` links without losing information, and keep all 16 screenshot links/filenames and every doc link valid.
+- **Depends on:** — (follows `AGENT-20261230-SHOTS-01`)
+- **Latest commit:** `33e852ef25f79bef6b28a42b128190c7f235cd1c` (`33e852e` — `docs(readme): restructure README for clearer guidance`); registration `09f4e48`; this ledger close-out is a follow-up docs commit.
+- **Tests/verification:** Documentation-only change (no app code, tests, screenshots or release assets changed), so no Gradle build was required. Metrics old → new: visible text words 3,415 → 1,625 all-inclusive (1,521 with the collapsed 12-shot gallery excluded); raw `wc -w` 3,815 → 2,112; source lines 299 → 332; longest source line 4,297 → 233 chars (gallery/badge HTML attribute lines remain naturally longer); the 4,297-char release-status wall is gone. All 16 screenshots are still referenced unchanged, each twice (href + image src), in one `## Screenshots` section: 4 featured + 12 in the existing three groups inside one `<details>`. 36 relative documentation links and 4 in-repo anchors resolve against the repository tree (`docs/DEVELOPMENT.md#build-and-verify`, `docs/VERIFICATION.md#screenshots-and-capture-procedure`, `docs/CALCULATION_LOGIC.md#verification-reference-values`); external links are unchanged release/CI/badge/repo URLs plus the GitHub Releases list. GitHub's GFM Markdown API (gfm mode, repo context) rendered 8 tables (4 HTML galleries + 4 Markdown tables), 16 screenshot images, 16 screenshot anchors and the `<details>` block intact, with no leftover `**` markers, unrendered table syntax or escaped raw HTML. Stale-claim scan found no 5.5.0/5.6.0/v5.11.0 references, old workflow IDs or internal milestone labels; version facts match 5.12.0 (versionCode 25, Room v13 / `app_settings.reservePercent`, backup v8, reserve 15% default / 0–50%). README was byte-verified against remote `main` after the commit; rendered HTML was saved locally only for inspection (not committed).
+- **Docs updated:** `README.md` (full restructure: hero + CTA row, 6 badges, short "What is FleetPulse?", unified screenshot gallery with 5.12.0 debug-build provenance, "Download & first run" with 3-bullet "What's new in 5.12.0" and three-step setup, 5 short feature groups, 9-row "Common tasks" table, 5-row "How the numbers work" summary + link, "Privacy at a glance", 7-row "Tech stack", "Build, contribute & docs" quickstart + trimmed doc table, "License & disclaimer"); `CHANGELOG.md` (new `[Unreleased]` Changed bullet describing the README reorganisation); `docs/development/AGENT_TASK_LEDGER.md` (this entry).
+- **Outstanding risks / notes:** The collapsed gallery text and HTML markup are excluded from the 1,521-word open-page count; counting collapsed captions too gives 1,625 visible words, slightly above the nominal 1,300–1,500 target but still ~half the previous 3,415. No visual browser QA was possible in this environment (OpenChamber had no controllable client), so rendering was verified via GitHub's GFM Markdown API rather than a desktop/mobile screenshot; gallery tables keep the same `width="100%"` structure that previously rendered correctly. The screenshots remain 5.12.0 debug-build captures while the download is release-signed — the README provenance line keeps that explicit. Removed README facts (release-engineering/test counts, formula detail, cloud architecture) remain covered by `CHANGELOG.md`, `docs/VERIFICATION.md`, `docs/CALCULATION_LOGIC.md`, `docs/CLOUD_SYNC.md`, `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`, `docs/FEATURE_REGISTRY.md` and `docs/development/RELEASE_HISTORY.md`, all linked from the trimmed docs table. Phone state untouched by this task.
 
 ### AGENT-20261230-SHOTS-01 — Refresh docs screenshots from FleetPulse 5.12.0 on POCO F5
 - **Agent/session:** OpenCode (phone-hosted session `ses_d390c211cffeBhbM94eJ3Qp6x6`, screenshot refresh, user-authorized push to `main`)
