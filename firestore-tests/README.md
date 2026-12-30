@@ -1,6 +1,6 @@
 # Firestore Security Rules tests
 
-This directory contains the Release 2 + Release 3 rules test suite (**25
+This directory contains the Release 2 + Release 3 + unreleased Milestone 6 rules test suite (**26
 tests**) for [`firestore.rules`](../firestore.rules). The tests run the
 repository's real rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
@@ -12,6 +12,17 @@ verified byte-identical to local `firestore.rules` (ruleset
 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`); the
 prior 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655
 bytes).
+
+**Unreleased Milestone 6 (2026-12-30):** local `firestore.rules` allowlists and
+validates optional vehicle ownership/subscription/petrol-comparison fields
+(`ownershipModel`, battery/subscription fields, replacement responsibility/share,
+petrol reference price, ownership period, EV/petrol electricity/fuel price and
+maintenance/other costs) and settings solar fields (`solarChargingEnabled`,
+`solarPrimarilySolar`, `solarSharePercent`, `solarGridTariffInr`,
+`solarCostPerKwhInr`) on personal/shared vehicle and settings payloads. A new
+rules test (`ownership, petrol comparison and solar settings fields are
+validated`) raises the suite to **26 tests**. These rules/tests were **not run
+or deployed** here; the deployed ruleset remains the 2026-12-28 baseline below.
 
 **v5.12.0 (2026-12-29):** local
 `firestore.rules` adds `settings.reservePercent` as an allowlisted optional

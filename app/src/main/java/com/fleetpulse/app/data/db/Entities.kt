@@ -35,6 +35,40 @@ const val STATUS_OK = "OK"
 const val STATUS_CHECK = "CHECK"
 const val STATUS_ERROR = "ERROR"
 
+// Ownership / subscription models (schema v14, Milestone 6).
+const val OWNERSHIP_CONVENTIONAL = "conventional"
+const val OWNERSHIP_BAAS = "baas"
+
+const val SUBSCRIPTION_MONTHLY = "monthly"
+const val SUBSCRIPTION_QUARTERLY = "quarterly"
+const val SUBSCRIPTION_HALF_YEARLY = "half_yearly"
+const val SUBSCRIPTION_YEARLY = "yearly"
+
+val SUBSCRIPTION_FREQUENCIES = listOf(
+    SUBSCRIPTION_MONTHLY,
+    SUBSCRIPTION_QUARTERLY,
+    SUBSCRIPTION_HALF_YEARLY,
+    SUBSCRIPTION_YEARLY,
+)
+
+const val BATTERY_RESPONSIBILITY_OWNER = "owner"
+const val BATTERY_RESPONSIBILITY_PROVIDER = "provider"
+const val BATTERY_RESPONSIBILITY_SHARED = "shared"
+
+val BATTERY_RESPONSIBILITIES = listOf(
+    BATTERY_RESPONSIBILITY_OWNER,
+    BATTERY_RESPONSIBILITY_PROVIDER,
+    BATTERY_RESPONSIBILITY_SHARED,
+)
+
+fun paymentsPerYear(frequency: String?): Double? = when (frequency) {
+    SUBSCRIPTION_MONTHLY -> 12.0
+    SUBSCRIPTION_QUARTERLY -> 4.0
+    SUBSCRIPTION_HALF_YEARLY -> 2.0
+    SUBSCRIPTION_YEARLY -> 1.0
+    else -> null
+}
+
 @Entity(tableName = "vehicles")
 data class Vehicle(
     @PrimaryKey val id: String,
@@ -66,6 +100,27 @@ data class Vehicle(
     val acquisitionPriceInr: Double? = null,
     val comparablePetrolKmL: Double? = null,
     val bepHorizonMonths: Double? = null,
+    // Ownership model / BaaS subscription agreement (schema v14, Milestone 6).
+    // Conventional acquisitionPriceInr is the total vehicle+battery price; for
+    // BaaS it is the vehicle-only price and the rented battery purchase price
+    // is never added to initial investment.
+    @ColumnInfo(defaultValue = "'conventional'")
+    val ownershipModel: String = OWNERSHIP_CONVENTIONAL,
+    val batteryPurchasePriceInr: Double? = null,
+    val batteryDepositInr: Double? = null,
+    val subscriptionPaymentInr: Double? = null,
+    val subscriptionFrequency: String? = null,
+    val subscriptionDurationMonths: Double? = null,
+    val batteryReplacementResponsibility: String? = null,
+    val batteryReplacementOwnerSharePct: Double? = null,
+    // Editable petrol-comparison / ownership assumptions (schema v14).
+    val petrolReferencePriceInr: Double? = null,
+    val ownershipPeriodYears: Double? = null,
+    val evElectricityPriceInr: Double? = null,
+    val petrolPriceInr: Double? = null,
+    val evAnnualMaintenanceInr: Double? = null,
+    val petrolAnnualMaintenanceInr: Double? = null,
+    val evOtherAnnualCostInr: Double? = null,
     val tankCapacity: Double? = null,
     val tankCapacityLiters: Double? = null,
     val cargoCapacityLiters: Double? = null,
@@ -327,6 +382,18 @@ data class SettingsEntity(
      */
     @ColumnInfo(defaultValue = "15.0")
     val reservePercent: Double = 15.0,
+    /**
+     * Optional rooftop-solar charging assumptions (schema v14, Milestone 6).
+     * These affect estimates only; recorded charging history is never
+     * rewritten when they change.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val solarChargingEnabled: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val solarPrimarilySolar: Boolean = false,
+    val solarSharePercent: Double? = null,
+    val solarGridTariffInr: Double? = null,
+    val solarCostPerKwhInr: Double? = null,
 )
 
 val DEFAULT_CATEGORY_TEXT = listOf(

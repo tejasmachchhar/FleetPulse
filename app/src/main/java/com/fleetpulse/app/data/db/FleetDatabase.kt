@@ -286,7 +286,7 @@ interface SyncDao {
         SharedInvitationEntity::class,
         SharedSyncCursorEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -754,6 +754,83 @@ abstract class FleetDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 if (!columnExists(db, "app_settings", "reservePercent")) {
                     db.execSQL("ALTER TABLE app_settings ADD COLUMN reservePercent REAL NOT NULL DEFAULT 15.0")
+                }
+            }
+        }
+
+        /**
+         * v14 adds Milestone 6 ownership/subscription, petrol-comparison and
+         * solar assumptions. Additive only: existing vehicle and settings rows
+         * keep every previous value, conventional ownership and solar-off are
+         * the defaults, and no historical usage row is rewritten.
+         */
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                if (!columnExists(db, "vehicles", "ownershipModel")) {
+                    db.execSQL(
+                        "ALTER TABLE vehicles ADD COLUMN ownershipModel TEXT NOT NULL DEFAULT 'conventional'",
+                    )
+                }
+                if (!columnExists(db, "vehicles", "batteryPurchasePriceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN batteryPurchasePriceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "batteryDepositInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN batteryDepositInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "subscriptionPaymentInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN subscriptionPaymentInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "subscriptionFrequency")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN subscriptionFrequency TEXT")
+                }
+                if (!columnExists(db, "vehicles", "subscriptionDurationMonths")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN subscriptionDurationMonths REAL")
+                }
+                if (!columnExists(db, "vehicles", "batteryReplacementResponsibility")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN batteryReplacementResponsibility TEXT")
+                }
+                if (!columnExists(db, "vehicles", "batteryReplacementOwnerSharePct")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN batteryReplacementOwnerSharePct REAL")
+                }
+                if (!columnExists(db, "vehicles", "petrolReferencePriceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN petrolReferencePriceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "ownershipPeriodYears")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN ownershipPeriodYears REAL")
+                }
+                if (!columnExists(db, "vehicles", "evElectricityPriceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN evElectricityPriceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "petrolPriceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN petrolPriceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "evAnnualMaintenanceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN evAnnualMaintenanceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "petrolAnnualMaintenanceInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN petrolAnnualMaintenanceInr REAL")
+                }
+                if (!columnExists(db, "vehicles", "evOtherAnnualCostInr")) {
+                    db.execSQL("ALTER TABLE vehicles ADD COLUMN evOtherAnnualCostInr REAL")
+                }
+                if (!columnExists(db, "app_settings", "solarChargingEnabled")) {
+                    db.execSQL(
+                        "ALTER TABLE app_settings ADD COLUMN solarChargingEnabled INTEGER NOT NULL DEFAULT 0",
+                    )
+                }
+                if (!columnExists(db, "app_settings", "solarPrimarilySolar")) {
+                    db.execSQL(
+                        "ALTER TABLE app_settings ADD COLUMN solarPrimarilySolar INTEGER NOT NULL DEFAULT 0",
+                    )
+                }
+                if (!columnExists(db, "app_settings", "solarSharePercent")) {
+                    db.execSQL("ALTER TABLE app_settings ADD COLUMN solarSharePercent REAL")
+                }
+                if (!columnExists(db, "app_settings", "solarGridTariffInr")) {
+                    db.execSQL("ALTER TABLE app_settings ADD COLUMN solarGridTariffInr REAL")
+                }
+                if (!columnExists(db, "app_settings", "solarCostPerKwhInr")) {
+                    db.execSQL("ALTER TABLE app_settings ADD COLUMN solarCostPerKwhInr REAL")
                 }
             }
         }

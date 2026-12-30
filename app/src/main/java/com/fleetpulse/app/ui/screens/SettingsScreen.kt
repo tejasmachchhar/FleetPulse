@@ -100,6 +100,18 @@ fun SettingsScreen(
     var lowEfficiencyPct by remember(settings) { mutableStateOf(NumberText.plain(settings.lowEfficiencyWarningPct)) }
     var reservePct by remember(settings) { mutableStateOf(NumberText.plain(settings.reservePercent)) }
     var reserveError by remember { mutableStateOf<String?>(null) }
+    var solarEnabled by remember(settings) { mutableStateOf(settings.solarChargingEnabled) }
+    var solarPrimarily by remember(settings) { mutableStateOf(settings.solarPrimarilySolar) }
+    var solarShare by remember(settings) {
+        mutableStateOf(settings.solarSharePercent?.let { NumberText.plain(it) } ?: "")
+    }
+    var solarGridTariff by remember(settings) {
+        mutableStateOf(settings.solarGridTariffInr?.let { NumberText.plain(it) } ?: "")
+    }
+    var solarCost by remember(settings) {
+        mutableStateOf(settings.solarCostPerKwhInr?.let { NumberText.plain(it) } ?: "")
+    }
+    var solarError by remember { mutableStateOf<String?>(null) }
     var categories by remember(settings) { mutableStateOf(settings.categoryList()) }
     var newCategory by remember { mutableStateOf("") }
     var priceEditor by remember { mutableStateOf<PriceEntry?>(null) }
@@ -138,6 +150,22 @@ fun SettingsScreen(
             return
         }
         reserveError = null
+        val shareValue = solarShare.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+        val gridTariffValue = solarGridTariff.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+        val solarCostValue = solarCost.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+        if (solarEnabled && (shareValue == null || shareValue !in 0.0..100.0)) {
+            solarError = "Enter the solar share of home charging between 0 and 100%"
+            return
+        }
+        if (solarEnabled && gridTariffValue != null && gridTariffValue <= 0.0) {
+            solarError = "Grid tariff must be positive, or leave blank to use the configured electricity tariff"
+            return
+        }
+        if (solarEnabled && solarCostValue != null && solarCostValue < 0.0) {
+            solarError = "Solar generation/opportunity cost cannot be negative"
+            return
+        }
+        solarError = null
         onSaveSettings(
             settings.copy(
                 chargerEfficiency = efficiency.toDoubleOrNull()?.takeIf { it > 0 } ?: settings.chargerEfficiency,
@@ -154,6 +182,11 @@ fun SettingsScreen(
                     ?.takeIf { it in 1.0..95.0 } ?: settings.lowEfficiencyWarningPct,
                 maintenanceCategories = categories.joinToString("\n"),
                 reservePercent = reserveValue,
+                solarChargingEnabled = solarEnabled,
+                solarPrimarilySolar = solarPrimarily,
+                solarSharePercent = if (solarEnabled) shareValue else settings.solarSharePercent,
+                solarGridTariffInr = if (solarEnabled) gridTariffValue else settings.solarGridTariffInr,
+                solarCostPerKwhInr = if (solarEnabled) solarCostValue else settings.solarCostPerKwhInr,
             ),
         )
     }
@@ -223,6 +256,80 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+        item {
+            SectionCard(
+                title = "Rooftop solar charging (optional)",
+                subtitle = "Applies to estimates only; recorded charging history is never rewritten",
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Do you have a home rooftop solar system?",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            "Optional home-charging assumption for EV cost estimates",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = solarEnabled, onCheckedChange = { solarEnabled = it })
+                }
+                if (solarEnabled) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Home charging is primarily solar-powered",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                "Label only; the configured solar share still drives the calculation",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(checked = solarPrimarily, onCheckedChange = { solarPrimarily = it })
+                    }
+                    DecimalField(
+                        "Share of home charging from solar",
+                        solarShare,
+                        { solarShare = it; solarError = null },
+                        suffix = "%",
+                        placeholder = "0–100",
+                    )
+                    DecimalField(
+                        "Grid electricity tariff (optional)",
+                        solarGridTariff,
+                        { solarGridTariff = it; solarError = null },
+                        suffix = "₹/kWh",
+                        placeholder = "Uses configured tariff if blank",
+                    )
+                    DecimalField(
+                        "Solar generation/opportunity cost (optional)",
+                        solarCost,
+                        { solarCost = it; solarError = null },
+                        suffix = "₹/kWh",
+                        placeholder = "0 direct payment if blank",
+                    )
+                    if (solarError != null) {
+                        Text(
+                            solarError!!,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FleetTheme.statusColors.danger,
+                        )
+                    }
+                    Text(
+                        "Estimated Charging Cost = Grid-Supplied Energy × Grid Tariff + Solar Energy × Solar Cost. " +
+                            "Actual energy consumed stays unchanged. Leaving solar cost blank shows ₹0 direct payment " +
+                            "for solar energy, which is not the same as zero economic cost (generation/opportunity cost is excluded). " +
+                            "Grid and solar shares are never double-counted.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 

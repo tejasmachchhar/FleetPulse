@@ -48,6 +48,17 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **Unreleased Milestone 6 advanced costs (2026-12-30):** vehicle ownership/BaaS
+  and petrol-comparison fields and settings solar fields sync through the
+  existing personal/shared vehicle and private settings payload mappings as
+  optional fields with safe legacy/invalid defaults; backup v8 stays format v8
+  with optional fields; `firestore.rules` allowlists/validates the new fields
+  with local emulator cases added (26 tests total; not run or deployed here).
+  JVM verification: **531 tests / 52 files**, lint 0 errors / 29 warnings,
+  debug APK built (version unchanged 5.12.0/25); Room schema v14
+  (`MIGRATION_13_14`, v13→v14 test compiled not run). Device/Compose and
+  rules-emulator verification remain pending; no shared formula semantics or
+  permissions change.
 - **v5.12.0 range reserve verification (2026-12-29):** settings
   `reservePercent` (default 15%, 0–50) is part of existing private settings sync
   encode/decode (v1 payload schema, optional field with legacy/invalid fallback
@@ -445,6 +456,9 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
+Room schema is **v14** in the unreleased Milestone 6 working tree (exported as
+`app/schemas/com.fleetpulse.app.data.db.FleetDatabase/14.json`; v14 adds additive
+vehicle ownership/subscription/petrol-comparison and settings solar columns);
 Room schema is **v13** in FleetPulse 5.12.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/13.json`; v13 adds additive
 `app_settings.reservePercent` default 15.0); schema v12 was used in FleetPulse 5.11.0, 5.10.0, and 5.9.0 (exported as
@@ -571,7 +585,7 @@ cd firestore-tests
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (v5.12.0 release, 2026-12-29): **510 tests / 51 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; range/reserve model, schema v13, optional backup/sync reserve field, local-only rules validation. v5.11.0 release 2026-12-29: **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (unreleased Milestone 6 working tree, 2026-12-30): **531 tests / 52 files, 0 failures**; lint 0 errors (29 warnings); debug APK 27,024,358 bytes; ownership/BaaS/petrol/solar estimates, schema v14, optional backup/sync fields, local-only rules validation (26 tests not run). Green (v5.12.0 release, 2026-12-29): **510 tests / 51 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; range/reserve model, schema v13, optional backup/sync reserve field, local-only rules validation. v5.11.0 release 2026-12-29: **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
 | Firestore rules emulator (`firestore-tests`) | **25/25 pass** (re-run 2026-12-28 with optional metadata allowlist/validation cases; 2026-12-26: 25/25; 24/24 on 2026-12-24). Rules/indexes redeployed 2026-12-28 and verified byte-identical |
 | Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **7/7 pass** including v10→v11 and v11→v12 (2026-12-28) |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules and indexes redeployed and verified byte-identical to local `firestore.rules` on 2026-12-28 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`); prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) and 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |

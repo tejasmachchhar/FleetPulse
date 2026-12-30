@@ -77,6 +77,8 @@ import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.FormSection
 import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.OwnershipAssumptionsFields
+import com.fleetpulse.app.ui.components.OwnershipFormState
 import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
@@ -681,6 +683,7 @@ fun VehicleEditorDialog(
     var dailyKm by remember { mutableStateOf(existing?.dailyKmPlan?.let { NumberText.plain(it) } ?: "") }
     var acquisitionPrice by remember { mutableStateOf(existing?.acquisitionPriceInr?.let { NumberText.plain(it) } ?: "") }
     var comparableKmL by remember { mutableStateOf(existing?.comparablePetrolKmL?.let { NumberText.plain(it) } ?: "") }
+    var ownershipForm by remember(existing?.id) { mutableStateOf(OwnershipFormState.from(existing)) }
     var tank by remember { mutableStateOf(existing?.tankCapacity?.let { NumberText.plain(it) } ?: "") }
     var notes by remember { mutableStateOf(existing?.notes ?: "") }
     var color by remember { mutableStateOf(existing?.color ?: "#2563EB") }
@@ -795,7 +798,12 @@ fun VehicleEditorDialog(
                                     color = color,
                                     notes = notes.trim(),
                                 )
-                                onSave(vehicle, isNew)
+                                val withOwnership = if (source == SOURCE_ELECTRICITY) {
+                                    ownershipForm.appliedTo(vehicle)
+                                } else {
+                                    vehicle
+                                }
+                                onSave(withOwnership, isNew)
                             },
                             enabled = name.isNotBlank() && id.isNotBlank(),
                         ) { Text("Save") }
@@ -931,7 +939,7 @@ fun VehicleEditorDialog(
                         }
                         FormSection("Payback planning (optional)") {
                             DecimalField(
-                                "EV vehicle cost", acquisitionPrice,
+                                "EV vehicle purchase price", acquisitionPrice,
                                 { acquisitionPrice = it }, suffix = "₹",
                             )
                             DecimalField(
@@ -940,10 +948,17 @@ fun VehicleEditorDialog(
                             )
                             Text(
                                 "Payback uses the EV-vs-petrol running-cost saving and the actual daily " +
-                                    "average from logged distance readings. Battery wear is already in " +
-                                    "running cost, so battery cost is not added again to the EV vehicle cost.",
+                                    "average from logged distance readings. For conventional ownership the " +
+                                    "price includes the battery and battery wear stays in running cost; for " +
+                                    "BaaS enter the vehicle-only price and the rented battery is excluded.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        FormSection("Ownership model & comparisons") {
+                            OwnershipAssumptionsFields(
+                                form = ownershipForm,
+                                onChange = { ownershipForm = it },
                             )
                         }
                     } else {

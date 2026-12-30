@@ -3,7 +3,11 @@ package com.fleetpulse.app.data.sync
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
+import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITIES
+import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
+import com.fleetpulse.app.data.db.OWNERSHIP_CONVENTIONAL
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.SUBSCRIPTION_FREQUENCIES
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
@@ -50,6 +54,21 @@ object SyncEntityMapper {
         put("acquisitionPriceInr", v.acquisitionPriceInr ?: JSONObject.NULL)
         put("comparablePetrolKmL", v.comparablePetrolKmL ?: JSONObject.NULL)
         put("bepHorizonMonths", v.bepHorizonMonths ?: JSONObject.NULL)
+        put("ownershipModel", v.ownershipModel)
+        put("batteryPurchasePriceInr", v.batteryPurchasePriceInr ?: JSONObject.NULL)
+        put("batteryDepositInr", v.batteryDepositInr ?: JSONObject.NULL)
+        put("subscriptionPaymentInr", v.subscriptionPaymentInr ?: JSONObject.NULL)
+        put("subscriptionFrequency", v.subscriptionFrequency ?: JSONObject.NULL)
+        put("subscriptionDurationMonths", v.subscriptionDurationMonths ?: JSONObject.NULL)
+        put("batteryReplacementResponsibility", v.batteryReplacementResponsibility ?: JSONObject.NULL)
+        put("batteryReplacementOwnerSharePct", v.batteryReplacementOwnerSharePct ?: JSONObject.NULL)
+        put("petrolReferencePriceInr", v.petrolReferencePriceInr ?: JSONObject.NULL)
+        put("ownershipPeriodYears", v.ownershipPeriodYears ?: JSONObject.NULL)
+        put("evElectricityPriceInr", v.evElectricityPriceInr ?: JSONObject.NULL)
+        put("petrolPriceInr", v.petrolPriceInr ?: JSONObject.NULL)
+        put("evAnnualMaintenanceInr", v.evAnnualMaintenanceInr ?: JSONObject.NULL)
+        put("petrolAnnualMaintenanceInr", v.petrolAnnualMaintenanceInr ?: JSONObject.NULL)
+        put("evOtherAnnualCostInr", v.evOtherAnnualCostInr ?: JSONObject.NULL)
         put("tankCapacity", v.tankCapacity ?: JSONObject.NULL)
         put("tankCapacityLiters", v.tankCapacityLiters ?: JSONObject.NULL)
         put("cargoCapacityLiters", v.cargoCapacityLiters ?: JSONObject.NULL)
@@ -95,6 +114,26 @@ object SyncEntityMapper {
         acquisitionPriceInr = o.doubleOrNull("acquisitionPriceInr"),
         comparablePetrolKmL = o.doubleOrNull("comparablePetrolKmL"),
         bepHorizonMonths = o.doubleOrNull("bepHorizonMonths"),
+        ownershipModel = o.optString("ownershipModel", OWNERSHIP_CONVENTIONAL)
+            .takeIf { it == OWNERSHIP_CONVENTIONAL || it == OWNERSHIP_BAAS }
+            ?: OWNERSHIP_CONVENTIONAL,
+        batteryPurchasePriceInr = o.doubleOrNull("batteryPurchasePriceInr"),
+        batteryDepositInr = o.doubleOrNull("batteryDepositInr"),
+        subscriptionPaymentInr = o.doubleOrNull("subscriptionPaymentInr"),
+        subscriptionFrequency = o.stringOrNull("subscriptionFrequency")
+            ?.takeIf { it in SUBSCRIPTION_FREQUENCIES },
+        subscriptionDurationMonths = o.doubleOrNull("subscriptionDurationMonths"),
+        batteryReplacementResponsibility = o.stringOrNull("batteryReplacementResponsibility")
+            ?.takeIf { it in BATTERY_RESPONSIBILITIES },
+        batteryReplacementOwnerSharePct = o.doubleOrNull("batteryReplacementOwnerSharePct")
+            ?.takeIf { it in 0.0..100.0 },
+        petrolReferencePriceInr = o.doubleOrNull("petrolReferencePriceInr"),
+        ownershipPeriodYears = o.doubleOrNull("ownershipPeriodYears")?.takeIf { it > 0.0 },
+        evElectricityPriceInr = o.doubleOrNull("evElectricityPriceInr"),
+        petrolPriceInr = o.doubleOrNull("petrolPriceInr"),
+        evAnnualMaintenanceInr = o.doubleOrNull("evAnnualMaintenanceInr"),
+        petrolAnnualMaintenanceInr = o.doubleOrNull("petrolAnnualMaintenanceInr"),
+        evOtherAnnualCostInr = o.doubleOrNull("evOtherAnnualCostInr"),
         tankCapacity = o.doubleOrNull("tankCapacity"),
         tankCapacityLiters = o.doubleOrNull("tankCapacityLiters"),
         cargoCapacityLiters = o.doubleOrNull("cargoCapacityLiters"),
@@ -284,6 +323,11 @@ object SyncEntityMapper {
         put("petrolPlausibleMax", s.petrolPlausibleMax)
         put("lowEfficiencyWarningPct", s.lowEfficiencyWarningPct)
         put("reservePercent", s.reservePercent)
+        put("solarChargingEnabled", s.solarChargingEnabled)
+        put("solarPrimarilySolar", s.solarPrimarilySolar)
+        put("solarSharePercent", s.solarSharePercent ?: JSONObject.NULL)
+        put("solarGridTariffInr", s.solarGridTariffInr ?: JSONObject.NULL)
+        put("solarCostPerKwhInr", s.solarCostPerKwhInr ?: JSONObject.NULL)
         put("maintenanceCategories", s.maintenanceCategories)
     }
 
@@ -304,6 +348,11 @@ object SyncEntityMapper {
         maintenanceCategories = o.optString("maintenanceCategories", SettingsEntity().maintenanceCategories),
         reservePercent = o.optDouble("reservePercent", 15.0)
             .takeIf { it.isFinite() && it in 0.0..50.0 } ?: 15.0,
+        solarChargingEnabled = o.optBoolean("solarChargingEnabled", false),
+        solarPrimarilySolar = o.optBoolean("solarPrimarilySolar", false),
+        solarSharePercent = o.doubleOrNull("solarSharePercent")?.takeIf { it in 0.0..100.0 },
+        solarGridTariffInr = o.doubleOrNull("solarGridTariffInr")?.takeIf { it >= 0.0 },
+        solarCostPerKwhInr = o.doubleOrNull("solarCostPerKwhInr")?.takeIf { it >= 0.0 },
     )
 
     // Serialization helpers -------------------------------------------

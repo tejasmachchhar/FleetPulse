@@ -33,12 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.BatteryHealth
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.EfficiencyAlert
 import com.fleetpulse.app.domain.NextEventPrediction
+import com.fleetpulse.app.domain.OwnershipCost
 import com.fleetpulse.app.domain.RangeRecommendation
 import com.fleetpulse.app.domain.ReserveMileage
 import com.fleetpulse.app.ui.components.AppDateField
@@ -603,6 +605,7 @@ fun BreakEvenExplainerDialog(
                 "to recover its EV vehicle cost compared with a comparable petrol vehicle.",
             style = MaterialTheme.typography.bodySmall,
         )
+        val planModel = (result as? BreakEvenResult.Plan)?.plan?.ownershipModel
         Text("What is included", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         Text(
             "• EV running cost: electricity cost per km + battery wear per km\n" +
@@ -610,6 +613,13 @@ fun BreakEvenExplainerDialog(
                 "• Daily saving: (petrol ₹/km − EV ₹/km) × actual daily average km\n" +
                 "• EV vehicle cost: purchase price. Battery wear is already in running cost, " +
                 "so battery cost is not added again.\n" +
+                if (planModel == OWNERSHIP_BAAS) {
+                    "• BaaS: rented battery purchase price is excluded from upfront cost; the battery " +
+                        "deposit and subscription are included, and battery replacement is charged only " +
+                        "to the owner's agreed share.\n"
+                } else {
+                    ""
+                } +
                 "Maintenance, insurance, resale value and charging losses are not included.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -635,7 +645,16 @@ fun BreakEvenExplainerDialog(
                     "Saving per day",
                     formatINR(plan.savingsPerKm * plan.actualDailyAvgKm, 2) + "/day",
                 )
-                LabelValueRow("EV vehicle cost", formatINR(plan.evVehicleCost, 0))
+                LabelValueRow(
+                    if (plan.ownershipModel == OWNERSHIP_BAAS) "EV upfront cost (incl. deposit)" else "EV vehicle cost",
+                    formatINR(plan.evVehicleCost, 0),
+                )
+                if (plan.subscriptionCostPerKm > 0.0) {
+                    LabelValueRow("Subscription per km", formatINR(plan.subscriptionCostPerKm, 2) + "/km")
+                }
+                if (plan.batteryReplacementCostPerKm > 0.0) {
+                    LabelValueRow("Owner battery replacement", formatINR(plan.batteryReplacementCostPerKm, 2) + "/km")
+                }
                 LabelValueRow(
                     "Payback",
                     if (plan.paybackDays < 1) "<1 day" else "${formatNum(plan.paybackDays, 0)} days",
@@ -645,13 +664,21 @@ fun BreakEvenExplainerDialog(
                 Text(
                     "• EV electricity: ${formatINR(plan.electricityCostPerKm, 2)}/km " +
                         "(${formatNum(plan.evEfficiencyKmPerKwh, 2)} km/kWh, ${plan.evEfficiencyBasis})\n" +
-                        "• Battery wear: ${formatINR(plan.batteryWearPerKm, 2)}/km\n" +
-                        "• Electricity tariff: ${formatINR(plan.electricityPrice, 2)}/kWh\n" +
+                        "• Battery wear / owner replacement: ${formatINR(plan.batteryWearPerKm, 2)}/km\n" +
+                        "• Electricity price: ${formatINR(plan.electricityPrice, 2)}/kWh" +
+                        if (plan.solarApplied) " (solar/grid blend)\n" else "\n" +
                         "• Petrol price: ${formatINR(plan.petrolPrice, 2)}/L at " +
                         "${formatNum(plan.petrolKmL, 1)} km/L",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                plan.assumptions.forEach { assumption ->
+                    Text(
+                        "• $assumption",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             is BreakEvenResult.Insufficient -> {
                 Text(
@@ -701,6 +728,196 @@ fun BreakEvenExplainerDialog(
                 "rather than a guessed one.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Estimated ownership and petrol comparison                                 */
+/* ------------------------------------------------------------------------- */
+
+@Composable
+fun SavingsComparisonCard(
+    comparison: OwnershipCost.SavingsComparison,
+    compact: Boolean = false,
+) {
+    val periodText = "${formatNum(comparison.periodYears, 1)} years" +
+        if (comparison.usedDefaultPeriod) " (default — edit in vehicle)" else " (entered assumption)"
+    val savings = comparison.estimatedTotalSavingsInr
+    SectionCard(
+        title = "Estimated savings · ${comparison.vehicleName}",
+        subtitle = "${comparison.ownershipModelLabel} · $periodText · estimate, not verified real-world savings",
+    ) {
+        if (comparison.isIncomplete) {
+            Text(
+                "Incomplete estimate — missing: ${comparison.missingInputs.joinToString("; ")}",
+                style = MaterialTheme.typography.bodySmall,
+                color = FleetTheme.statusColors.warning,
+            )
+        }
+        SavingsRow(
+            label = "Estimated total savings / loss over the period",
+            value = savings?.let { formatINR(it, 0) } ?: "Not available",
+            valueColor = savings?.let {
+                if (it >= 0) FleetTheme.statusColors.success else FleetTheme.statusColors.danger
+            } ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Includes purchase-cost difference and estimated running costs over ${formatNum(comparison.periodYears, 1)} years. " +
+                "It is a comparison estimate only, not verified real-world savings.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LabelValueRow(
+            "Purchase-cost difference (EV − petrol)",
+            comparison.purchaseCostDifferenceInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "EV recurring expenses over period",
+            comparison.evRecurringCostInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "EV total ownership cost",
+            comparison.evTotalOwnershipCostInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "Estimated petrol alternative expenses",
+            comparison.petrolAlternativeCostInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "EV energy consumed (estimate)",
+            comparison.energyKwh?.let { formatNum(it, 1) + " kWh" } ?: "—",
+        )
+        if (comparison.solarEnabled) {
+            val gridKwh = comparison.gridEnergyKwh
+            val solarKwh = comparison.solarEnergyKwh
+            LabelValueRow(
+                "Grid / solar energy split",
+                if (gridKwh != null && solarKwh != null) {
+                    "${formatNum(gridKwh, 1)} kWh grid · ${formatNum(solarKwh, 1)} kWh solar"
+                } else {
+                    "—"
+                },
+            )
+            Text(
+                "Estimated Charging Cost = Grid-Supplied Energy × Grid Tariff + Solar Energy × Solar Cost. " +
+                    "Solar share: ${comparison.solarSharePercent?.let { formatNum(it, 0) + "%" } ?: "not set"}. " +
+                    if (comparison.solarZeroDirectPayment) {
+                        "Solar energy is ₹0 direct payment only; generation/opportunity cost is not zero economic cost unless you enter it. "
+                    } else {
+                        ""
+                    } +
+                    "Changing solar settings never rewrites recorded charging entries.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        LabelValueRow(
+            "EV charging cost (estimate)",
+            comparison.evChargingCostInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "EV maintenance / other (estimated)",
+            formatINR(comparison.evMaintenanceCostInr + comparison.evOtherCostInr, 0),
+        )
+        if (comparison.ownershipModel == OWNERSHIP_BAAS) {
+            LabelValueRow(
+                "Subscription total (estimated)",
+                comparison.subscriptionTotalInr?.let { formatINR(it, 0) } ?: "—",
+            )
+            LabelValueRow(
+                "Rented battery purchase (excluded)",
+                comparison.rentedBatteryPurchasePriceInr?.let { formatINR(it, 0) + " excluded" }
+                    ?: "Not added to upfront cost",
+            )
+            LabelValueRow(
+                "Owner battery replacement (estimated)",
+                comparison.batteryReplacementOwnerCostInr?.let { formatINR(it, 0) } ?: "—",
+            )
+        } else {
+            LabelValueRow(
+                "Battery wear / replacement allowance",
+                comparison.batteryReplacementOwnerCostInr?.let { formatINR(it, 0) } ?: "—",
+            )
+        }
+        LabelValueRow(
+            "Petrol fuel (estimated)",
+            comparison.petrolFuelCostInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "Petrol maintenance (estimated)",
+            comparison.petrolMaintenanceCostInr?.let { formatINR(it, 0) } ?: "₹0 excluded (not provided)",
+        )
+
+        Text(
+            "Recorded actual expenses · ${comparison.recordedPeriodLabel} (separate from estimates)",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        LabelValueRow(
+            "Recorded EV operating expenses",
+            comparison.recordedEvOperatingExpenseInr?.let { formatINR(it, 0) } ?: "—",
+        )
+        LabelValueRow(
+            "· Recorded energy / charging spend",
+            formatINR(comparison.recordedEvEnergySpendInr, 0),
+        )
+        LabelValueRow(
+            "· Recorded maintenance spend",
+            formatINR(comparison.recordedEvMaintenanceSpendInr, 0),
+        )
+        LabelValueRow(
+            "· Recorded electric distance",
+            formatNum(comparison.recordedDistanceKm, 0) + " km",
+        )
+
+        if (!compact && comparison.assumptions.isNotEmpty()) {
+            Text(
+                "Assumptions and excluded costs",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            comparison.assumptions.forEach { assumption ->
+                Text(
+                    "• $assumption",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (compact) {
+            Text(
+                "Open Costs in Analysis or edit the vehicle to change petrol mileage/price, purchase prices, " +
+                    "electricity cost, ownership period and maintenance assumptions.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavingsRow(
+    label: String,
+    value: String,
+    valueColor: Color,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = valueColor,
         )
     }
 }

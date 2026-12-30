@@ -4,7 +4,11 @@ import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.DEFAULT_CATEGORY_TEXT
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
+import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITIES
+import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
+import com.fleetpulse.app.data.db.OWNERSHIP_CONVENTIONAL
 import com.fleetpulse.app.data.db.PriceEntry
+import com.fleetpulse.app.data.db.SUBSCRIPTION_FREQUENCIES
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.SyncEntityTypes
@@ -133,6 +137,26 @@ object BackupManager {
                 acquisitionPriceInr = o.nullableDouble("acquisitionPriceInr"),
                 comparablePetrolKmL = o.nullableDouble("comparablePetrolKmL"),
                 bepHorizonMonths = o.nullableDouble("bepHorizonMonths"),
+                ownershipModel = o.optString("ownershipModel", OWNERSHIP_CONVENTIONAL)
+                    .takeIf { it == OWNERSHIP_CONVENTIONAL || it == OWNERSHIP_BAAS }
+                    ?: OWNERSHIP_CONVENTIONAL,
+                batteryPurchasePriceInr = o.nullableDouble("batteryPurchasePriceInr"),
+                batteryDepositInr = o.nullableDouble("batteryDepositInr"),
+                subscriptionPaymentInr = o.nullableDouble("subscriptionPaymentInr"),
+                subscriptionFrequency = o.nullableString("subscriptionFrequency")
+                    ?.takeIf { it in SUBSCRIPTION_FREQUENCIES },
+                subscriptionDurationMonths = o.nullableDouble("subscriptionDurationMonths"),
+                batteryReplacementResponsibility = o.nullableString("batteryReplacementResponsibility")
+                    ?.takeIf { it in BATTERY_RESPONSIBILITIES },
+                batteryReplacementOwnerSharePct = o.nullableDouble("batteryReplacementOwnerSharePct")
+                    ?.takeIf { it in 0.0..100.0 },
+                petrolReferencePriceInr = o.nullableDouble("petrolReferencePriceInr"),
+                ownershipPeriodYears = o.nullableDouble("ownershipPeriodYears")?.takeIf { it > 0.0 },
+                evElectricityPriceInr = o.nullableDouble("evElectricityPriceInr"),
+                petrolPriceInr = o.nullableDouble("petrolPriceInr"),
+                evAnnualMaintenanceInr = o.nullableDouble("evAnnualMaintenanceInr"),
+                petrolAnnualMaintenanceInr = o.nullableDouble("petrolAnnualMaintenanceInr"),
+                evOtherAnnualCostInr = o.nullableDouble("evOtherAnnualCostInr"),
                 tankCapacity = o.nullableDouble("tankCapacity"),
                 tankCapacityLiters = o.nullableDouble("tankCapacityLiters"),
                 cargoCapacityLiters = o.nullableDouble("cargoCapacityLiters"),
@@ -379,6 +403,11 @@ object BackupManager {
             maintenanceCategories = categories.joinToString("\n"),
             reservePercent = s?.optDouble("reservePercent", 15.0)
                 ?.takeIf { it in 0.0..50.0 } ?: 15.0,
+            solarChargingEnabled = s?.optBoolean("solarChargingEnabled", false) ?: false,
+            solarPrimarilySolar = s?.optBoolean("solarPrimarilySolar", false) ?: false,
+            solarSharePercent = s?.nullableDouble("solarSharePercent")?.takeIf { it in 0.0..100.0 },
+            solarGridTariffInr = s?.nullableDouble("solarGridTariffInr")?.takeIf { it >= 0.0 },
+            solarCostPerKwhInr = s?.nullableDouble("solarCostPerKwhInr")?.takeIf { it >= 0.0 },
         )
 
         fun validDate(value: String): Boolean = runCatching { LocalDate.parse(value) }.isSuccess
@@ -484,6 +513,21 @@ object BackupManager {
         put("acquisitionPriceInr", v.acquisitionPriceInr ?: JSONObject.NULL)
         put("comparablePetrolKmL", v.comparablePetrolKmL ?: JSONObject.NULL)
         put("bepHorizonMonths", v.bepHorizonMonths ?: JSONObject.NULL)
+        put("ownershipModel", v.ownershipModel)
+        put("batteryPurchasePriceInr", v.batteryPurchasePriceInr ?: JSONObject.NULL)
+        put("batteryDepositInr", v.batteryDepositInr ?: JSONObject.NULL)
+        put("subscriptionPaymentInr", v.subscriptionPaymentInr ?: JSONObject.NULL)
+        put("subscriptionFrequency", v.subscriptionFrequency ?: JSONObject.NULL)
+        put("subscriptionDurationMonths", v.subscriptionDurationMonths ?: JSONObject.NULL)
+        put("batteryReplacementResponsibility", v.batteryReplacementResponsibility ?: JSONObject.NULL)
+        put("batteryReplacementOwnerSharePct", v.batteryReplacementOwnerSharePct ?: JSONObject.NULL)
+        put("petrolReferencePriceInr", v.petrolReferencePriceInr ?: JSONObject.NULL)
+        put("ownershipPeriodYears", v.ownershipPeriodYears ?: JSONObject.NULL)
+        put("evElectricityPriceInr", v.evElectricityPriceInr ?: JSONObject.NULL)
+        put("petrolPriceInr", v.petrolPriceInr ?: JSONObject.NULL)
+        put("evAnnualMaintenanceInr", v.evAnnualMaintenanceInr ?: JSONObject.NULL)
+        put("petrolAnnualMaintenanceInr", v.petrolAnnualMaintenanceInr ?: JSONObject.NULL)
+        put("evOtherAnnualCostInr", v.evOtherAnnualCostInr ?: JSONObject.NULL)
         put("tankCapacity", v.tankCapacity ?: JSONObject.NULL)
         put("tankCapacityLiters", v.tankCapacityLiters ?: JSONObject.NULL)
         put("cargoCapacityLiters", v.cargoCapacityLiters ?: JSONObject.NULL)
@@ -584,6 +628,11 @@ object BackupManager {
         put("warnDays", s.warnDays); put("warnKm", s.warnKm)
         put("lowEfficiencyWarningPct", s.lowEfficiencyWarningPct)
         put("reservePercent", s.reservePercent)
+        put("solarChargingEnabled", s.solarChargingEnabled)
+        put("solarPrimarilySolar", s.solarPrimarilySolar)
+        put("solarSharePercent", s.solarSharePercent ?: JSONObject.NULL)
+        put("solarGridTariffInr", s.solarGridTariffInr ?: JSONObject.NULL)
+        put("solarCostPerKwhInr", s.solarCostPerKwhInr ?: JSONObject.NULL)
         put("chartStartMonth", s.chartStartMonth)
         put("plausibleBounds", JSONObject().apply {
             put("Electricity", JSONObject().apply {

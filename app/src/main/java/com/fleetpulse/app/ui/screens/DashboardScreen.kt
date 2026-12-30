@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.R
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
+import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.update.AppUpdateUiState
 import com.fleetpulse.app.data.update.ReleaseInfo
@@ -69,6 +70,7 @@ import com.fleetpulse.app.data.update.UpdateDownloadState
 import com.fleetpulse.app.domain.BreakEvenResult
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvaluatedMaintenance
+import com.fleetpulse.app.domain.OwnershipCost
 import com.fleetpulse.app.domain.PeriodFilter
 import com.fleetpulse.app.domain.PeriodStats
 import com.fleetpulse.app.domain.RangeRecommendation
@@ -337,8 +339,42 @@ fun DashboardScreen(
                         vehicles = targetVehicles,
                         evaluation = eval,
                         priceHistory = state.priceHistory,
+                        settings = state.settings,
                         onRecordReserve = { reserveVehicleId = it },
                     )
+                }
+
+                val comparisonVehicles = targetVehicles.filter {
+                    it.energySource == SOURCE_ELECTRICITY
+                }
+                if (comparisonVehicles.isNotEmpty()) {
+                    item {
+                        Text(
+                            "Estimated ownership savings",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        Text(
+                            "Based on editable assumptions, not verified real-world savings. Recorded expenses are shown separately.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(comparisonVehicles, key = { "savings-" + it.id }) { vehicle ->
+                        SavingsComparisonCard(
+                            comparison = OwnershipCost.savingsComparison(
+                                vehicle = vehicle,
+                                allTime = eval.vehicleAllTimeStats[vehicle.id],
+                                periodStats = eval.periodStatsByVehicle[vehicle.id],
+                                priceHistory = state.priceHistory,
+                                settings = state.settings,
+                                referenceDate = LocalDate.now(),
+                                recordedPeriodLabel = eval.periodBounds.label,
+                            ),
+                            compact = true,
+                        )
+                    }
                 }
 
                 item {
@@ -1146,6 +1182,7 @@ private fun MileageSection(
     vehicles: List<Vehicle>,
     evaluation: com.fleetpulse.app.domain.EvalResult,
     priceHistory: List<com.fleetpulse.app.data.db.PriceEntry>,
+    settings: SettingsEntity,
     onRecordReserve: (String) -> Unit,
 ) {
     SectionCard(
@@ -1161,11 +1198,12 @@ private fun MileageSection(
                 stats = evaluation.periodStatsByVehicle[vehicle.id],
                 allTime = evaluation.vehicleAllTimeStats[vehicle.id],
                 bep = if (vehicle.energySource == SOURCE_ELECTRICITY) {
-                    CalcEngine.breakEvenPlan(
-                        vehicle,
-                        evaluation.vehicleAllTimeStats[vehicle.id],
-                        priceHistory,
-                        LocalDate.now(),
+                    OwnershipCost.breakEvenPlan(
+                        vehicle = vehicle,
+                        allTime = evaluation.vehicleAllTimeStats[vehicle.id],
+                        priceHistory = priceHistory,
+                        referenceDate = LocalDate.now(),
+                        settings = settings,
                     )
                 } else {
                     null

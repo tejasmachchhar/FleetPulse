@@ -1,7 +1,11 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITY_SHARED
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
+import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
+import com.fleetpulse.app.data.db.OWNERSHIP_CONVENTIONAL
+import com.fleetpulse.app.data.db.SUBSCRIPTION_QUARTERLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
@@ -89,6 +93,105 @@ class SyncEntityMapperTest {
         assertEquals(0, legacy.calibrationRevision)
         assertNull(legacy.calibrationUpdatedAt)
         assertNull(legacy.originalFullChargeVoltage)
+    }
+
+    @Test
+    fun `ownership and solar assumptions round trip and legacy payloads default safely`() {
+        val configured = vehicle().copy(
+            ownershipModel = OWNERSHIP_BAAS,
+            batteryPurchasePriceInr = 55_000.0,
+            batteryDepositInr = 4_000.0,
+            subscriptionPaymentInr = 1_200.0,
+            subscriptionFrequency = SUBSCRIPTION_QUARTERLY,
+            subscriptionDurationMonths = 24.0,
+            batteryReplacementResponsibility = BATTERY_RESPONSIBILITY_SHARED,
+            batteryReplacementOwnerSharePct = 35.0,
+            petrolReferencePriceInr = 90_000.0,
+            ownershipPeriodYears = 4.0,
+            evElectricityPriceInr = 8.5,
+            petrolPriceInr = 102.0,
+            evAnnualMaintenanceInr = 1_800.0,
+            petrolAnnualMaintenanceInr = 2_900.0,
+            evOtherAnnualCostInr = 600.0,
+        )
+        val encodedJson = SyncEntityMapper.canonicalJson(SyncEntityMapper.encodeVehicle(configured))
+        val decoded = SyncEntityMapper.decodeVehicle("local-id", JSONObject(encodedJson))
+        assertEquals(OWNERSHIP_BAAS, decoded.ownershipModel)
+        assertEquals(55_000.0, decoded.batteryPurchasePriceInr!!, 0.0)
+        assertEquals(4_000.0, decoded.batteryDepositInr!!, 0.0)
+        assertEquals(1_200.0, decoded.subscriptionPaymentInr!!, 0.0)
+        assertEquals(SUBSCRIPTION_QUARTERLY, decoded.subscriptionFrequency)
+        assertEquals(24.0, decoded.subscriptionDurationMonths!!, 0.0)
+        assertEquals(BATTERY_RESPONSIBILITY_SHARED, decoded.batteryReplacementResponsibility)
+        assertEquals(35.0, decoded.batteryReplacementOwnerSharePct!!, 0.0)
+        assertEquals(90_000.0, decoded.petrolReferencePriceInr!!, 0.0)
+        assertEquals(4.0, decoded.ownershipPeriodYears!!, 0.0)
+        assertEquals(8.5, decoded.evElectricityPriceInr!!, 0.0)
+        assertEquals(102.0, decoded.petrolPriceInr!!, 0.0)
+        assertEquals(1_800.0, decoded.evAnnualMaintenanceInr!!, 0.0)
+        assertEquals(2_900.0, decoded.petrolAnnualMaintenanceInr!!, 0.0)
+        assertEquals(600.0, decoded.evOtherAnnualCostInr!!, 0.0)
+
+        val legacy = JSONObject(encodedJson)
+        listOf(
+            "ownershipModel", "batteryPurchasePriceInr", "batteryDepositInr",
+            "subscriptionPaymentInr", "subscriptionFrequency", "subscriptionDurationMonths",
+            "batteryReplacementResponsibility", "batteryReplacementOwnerSharePct",
+            "petrolReferencePriceInr", "ownershipPeriodYears", "evElectricityPriceInr",
+            "petrolPriceInr", "evAnnualMaintenanceInr", "petrolAnnualMaintenanceInr",
+            "evOtherAnnualCostInr",
+        ).forEach { legacy.remove(it) }
+        val decodedLegacy = SyncEntityMapper.decodeVehicle("legacy", legacy)
+        assertEquals(OWNERSHIP_CONVENTIONAL, decodedLegacy.ownershipModel)
+        assertNull(decodedLegacy.batteryPurchasePriceInr)
+        assertNull(decodedLegacy.subscriptionFrequency)
+        assertNull(decodedLegacy.petrolReferencePriceInr)
+        assertNull(decodedLegacy.ownershipPeriodYears)
+
+        val invalid = JSONObject(encodedJson)
+            .put("ownershipModel", "lease")
+            .put("subscriptionFrequency", "weekly")
+            .put("batteryReplacementResponsibility", "nobody")
+            .put("batteryReplacementOwnerSharePct", 120.0)
+            .put("ownershipPeriodYears", -2.0)
+        val decodedInvalid = SyncEntityMapper.decodeVehicle("invalid", invalid)
+        assertEquals(OWNERSHIP_CONVENTIONAL, decodedInvalid.ownershipModel)
+        assertNull(decodedInvalid.subscriptionFrequency)
+        assertNull(decodedInvalid.batteryReplacementResponsibility)
+        assertNull(decodedInvalid.batteryReplacementOwnerSharePct)
+        assertNull(decodedInvalid.ownershipPeriodYears)
+
+        val settings = SettingsEntity(
+            solarChargingEnabled = true,
+            solarPrimarilySolar = true,
+            solarSharePercent = 42.5,
+            solarGridTariffInr = 9.25,
+            solarCostPerKwhInr = 1.5,
+        )
+        val encodedSettings = SyncEntityMapper.encodeSettings(settings)
+        val decodedSettings = SyncEntityMapper.decodeSettings(JSONObject(encodedSettings.toString()))
+        assertTrue(decodedSettings.solarChargingEnabled)
+        assertTrue(decodedSettings.solarPrimarilySolar)
+        assertEquals(42.5, decodedSettings.solarSharePercent!!, 0.0)
+        assertEquals(9.25, decodedSettings.solarGridTariffInr!!, 0.0)
+        assertEquals(1.5, decodedSettings.solarCostPerKwhInr!!, 0.0)
+        val legacySettings = JSONObject(encodedSettings.toString())
+        listOf(
+            "solarChargingEnabled", "solarPrimarilySolar", "solarSharePercent",
+            "solarGridTariffInr", "solarCostPerKwhInr",
+        ).forEach { legacySettings.remove(it) }
+        val decodedLegacySettings = SyncEntityMapper.decodeSettings(legacySettings)
+        assertFalse(decodedLegacySettings.solarChargingEnabled)
+        assertFalse(decodedLegacySettings.solarPrimarilySolar)
+        assertNull(decodedLegacySettings.solarSharePercent)
+        assertNull(decodedLegacySettings.solarGridTariffInr)
+        assertNull(decodedLegacySettings.solarCostPerKwhInr)
+        val invalidSettings = JSONObject(encodedSettings.toString())
+            .put("solarSharePercent", 150.0)
+            .put("solarGridTariffInr", -1.0)
+        val decodedInvalidSettings = SyncEntityMapper.decodeSettings(invalidSettings)
+        assertNull(decodedInvalidSettings.solarSharePercent)
+        assertNull(decodedInvalidSettings.solarGridTariffInr)
     }
 
     @Test

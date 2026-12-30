@@ -93,7 +93,7 @@ device-local parent keys:
 
 | Collection | Payload fields |
 |---|---|
-| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0) |
+| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0), plus unreleased Milestone 6 optional ownership/subscription/petrol-comparison fields (`ownershipModel` defaulting to `conventional`, `batteryPurchasePriceInr`, `batteryDepositInr`, `subscriptionPaymentInr`, `subscriptionFrequency`, `subscriptionDurationMonths`, `batteryReplacementResponsibility`, `batteryReplacementOwnerSharePct`, `petrolReferencePriceInr`, `ownershipPeriodYears`, `evElectricityPriceInr`, `petrolPriceInr`, `evAnnualMaintenanceInr`, `petrolAnnualMaintenanceInr`, `evOtherAnnualCostInr`) |
 | `usageEntries` | `date`, `vehicleSyncId`, `odometer`, `fillType`, `energyAdded`, `voltsBefore`, `voltsAfter`, `socBefore`, `socAfter`, `unitPrice`, `remarks`, `includeInMileage`, `createdAt`, `distanceKm`, `hoursUsed` |
 | `maintenanceEntries` | `date`, `vehicleSyncId`, `odometer`, `category`, `description`, `amount`, `nextDueDate`, `nextDueKm`, `remarks`, `createdAt`, `parts` |
 | `maintenanceSchedules` | `vehicleSyncId`, `category`, `everyKm`, `everyDays`, `everyMonths`, `baselineDate`, `baselineOdometer`, `source`, `updatedAt` |
@@ -389,7 +389,8 @@ newer cloud revision.
   v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle
   full-charge/calibration metadata; v5.12.0 adds optional
   `settings.reservePercent` with safe default 15% when absent, non-numeric or
-  out of 0–50), adding optional
+  out of 0–50; unreleased Milestone 6 adds optional vehicle ownership/petrol
+  comparison fields and settings solar fields with safe legacy defaults), adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
   payload hash, and (Release 3) optional `sharedVehicleId`. Tombstones are not
@@ -558,7 +559,7 @@ Release 3 and same-device multi-account safety:
   rows are adopted read-only on sync and reconciled against real membership
   (see Section 7).
 
-## 9. Schema migration (Room v8 → v13)
+## 9. Schema migration (Room v8 → v14)
 
 `MIGRATION_8_9` is additive:
 
@@ -586,13 +587,15 @@ against exported `11.json`); v5.9.0 adds `MIGRATION_11_12` (additive
 vehicle full-charge/calibration metadata columns, validated against exported
 `12.json`); v5.12.0 adds `MIGRATION_12_13` (additive
 `app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`, validated against
-exported `13.json`). The first 7 instrumented tests passed on `emulator-5554`
-on 2026-12-28; the v12→v13 test is compiled but was not run on a connected
-device here. The sync settings payload (schema version 1) carries optional
-`reservePercent` inside its existing settings JSON, encoded/decoded by
-`SyncEntityMapper` with 15% fallback for legacy or invalid values; Firestore
-rules allowlist `settings.reservePercent` and require null or numeric 0–50 (not
-deployed in this pass). See
+exported `13.json`). Unreleased Milestone 6 adds `MIGRATION_13_14` (additive
+vehicle ownership/subscription/petrol-comparison columns and settings solar
+columns, validated against exported `14.json`). The first 7 instrumented tests
+passed on `emulator-5554` on 2026-12-28; the v12→v13 and v13→v14 tests are
+compiled but were not run on a connected device here. The sync settings payload
+(schema version 1) carries optional `reservePercent` and solar fields inside
+its existing settings JSON, encoded/decoded by `SyncEntityMapper` with safe
+defaults for legacy or invalid values; Firestore rules allowlist and validate
+the new vehicle/settings fields locally (not run/deployed in this pass). See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
@@ -647,18 +650,28 @@ Design keeps Firestore reads/writes incremental and bounded:
   reconciling to revoked, active-membership reconciliation, guest/cloud-download
   adoption, and pure cloud download without membership); see
   [SHARING.md](SHARING.md) §10.
-- Rules: 25 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
-  13 Release 3 shared) via `@firebase/rules-unit-testing` 6.0.0 and
-  `firebase-tools` 13.35.1. v5.12.0 release has **510 JVM tests / 51 files** and lint 0 errors (2026-12-29; adds range/reserve model, optional `settings.reservePercent` in backup/sync schema 1 and schema v13 with local-only rules validation); v5.11.0 had **498 JVM tests / 50 files** (2026-12-29; UI/usability and app-update changes only, no schema/backup/rules/firestore changes). v5.10.0
+- Rules: 26 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
+  13 Release 3 shared + 1 unreleased Milestone 6 ownership/solar validation; the
+  last emulator run was 25/25 on 2026-12-28) via `@firebase/rules-unit-testing`
+  6.0.0 and `firebase-tools` 13.35.1. Unreleased Milestone 6 tree has **531 JVM
+  tests / 52 files** and lint 0 errors (2026-12-30; adds `OwnershipCostTest` 19,
+  backup/sync coverage for ownership and solar fields, schema v14 with
+  local-only rules validation); v5.12.0 release has **510 JVM tests / 51 files**
+  and lint 0 errors (2026-12-29; adds range/reserve model, optional
+  `settings.reservePercent` in backup/sync schema 1 and schema v13 with
+  local-only rules validation); v5.11.0 had **498 JVM tests / 50 files**
+  (2026-12-29; UI/usability and app-update changes only, no
+  schema/backup/rules/firestore changes). v5.10.0
   release had **448 JVM tests / 45 files** (2026-12-28; payback redesign only,
   no schema/backup/rules changes); v5.9.0 had 443 tests / 45 files with debug +
   release lint/build/bundle green, rules emulator 25/25, rules/indexes
   redeployed byte-identical, and `MigrationTest` 7/7 on `emulator-5554`
   including v11→v12. v5.8.0 release 2026-12-27: 425 JVM tests / 44 files;
   v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
-- Instrumented: `MigrationTest` (8 tests compiled incl. v5.12.0 v12→v13; **7/7 passed** on `emulator-5554` on
-  2026-12-28 for v7→v11 and v11→v12; v12→v13 not run there)
-  requires a connected device/emulator and is not part of `scripts/verify.sh` or CI.
+- Instrumented: `MigrationTest` (9 tests compiled incl. v5.12.0 v12→v13 and
+  unreleased v13→v14; **7/7 passed** on `emulator-5554` on 2026-12-28 for
+  v7→v11 and v11→v12; v12→v13 and v13→v14 not run there) requires a connected
+  device/emulator and is not part of `scripts/verify.sh` or CI.
 - Full build/verification results and the configured real-project run are
   recorded in [VERIFICATION.md](VERIFICATION.md), [SHARING.md](SHARING.md), and
   the task ledger.

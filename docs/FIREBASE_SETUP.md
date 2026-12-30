@@ -397,6 +397,8 @@ Run `./scripts/verify.sh` plus the local rules tests
 Java 17-compatible `firebase-tools` 13.35.1) before device verification. Then
 verify:
 
+Unreleased Milestone 6 (2026-12-30): `./gradlew testDebugUnitTest`, `./gradlew lintDebug assembleDebug`, and `compileDebugAndroidTestKotlin` passed on the working tree (**531 JVM tests / 52 files**, lint 0 errors / 29 warnings, debug APK 27,024,358 bytes, version unchanged `5.12.0` / versionCode 25). Room schema v14 adds additive ownership/subscription/petrol-comparison and solar columns; backup v8 and sync payload schema 1 carry them optionally with legacy defaults. Local `firestore.rules` adds ownership/petrol/solar allowlist and validation cases (`firestore-tests/rules.test.js` now 26 tests); these updated rules/tests were **not run or deployed** here, and the deployed ruleset remains the 2026-12-28 baseline. No version bump, push, or release was performed; published v5.12.0 and earlier assets remain untouched.
+
 v5.12.0 range/reserve release (2026-12-29): `./scripts/verify.sh` passed on the
 version-bumped tree (**510 JVM tests / 51 files**, lint 0 errors / 29 warnings,
 debug APK built with badging `5.12.0` / versionCode 25). Room schema v13 adds

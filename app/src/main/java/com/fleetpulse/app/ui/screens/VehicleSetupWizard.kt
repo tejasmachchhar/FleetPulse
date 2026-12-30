@@ -81,13 +81,15 @@ import com.fleetpulse.app.data.repo.VehicleReferenceCatalogEntry
 import com.fleetpulse.app.data.repo.VehicleReferenceManufacturer
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
 import com.fleetpulse.app.domain.BreakEvenResult
-import com.fleetpulse.app.domain.CalcEngine
+import com.fleetpulse.app.domain.OwnershipCost
 import com.fleetpulse.app.domain.VehicleConfigImport
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.LabelValueRow
+import com.fleetpulse.app.ui.components.OwnershipAssumptionsFields
+import com.fleetpulse.app.ui.components.OwnershipFormState
 import com.fleetpulse.app.ui.components.ScreenHeader
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.bringIntoViewOnIme
@@ -202,6 +204,7 @@ fun VehicleSetupWizard(
     var ratedPrefillModelId by rememberSaveable { mutableStateOf("") }
     var acquisitionPrice by rememberSaveable { mutableStateOf("") }
     var comparablePetrolKmL by rememberSaveable { mutableStateOf("") }
+    var ownershipForm by remember { mutableStateOf(OwnershipFormState()) }
 
     var nickname by rememberSaveable { mutableStateOf("") }
     var regNo by rememberSaveable { mutableStateOf("") }
@@ -567,28 +570,27 @@ fun VehicleSetupWizard(
                 error = evValuesError(requireRatedKm = false)
                 return
             }
-            saveVehicle(
-                Vehicle(
-                    id = vm.nextVehicleId(),
-                    name = nickname.trim(),
-                    type = selectedCategory.name,
-                    energySource = energySource,
-                    category = selectedCategory.id,
-                    trackingBasis = selectedCategory.trackingBasis,
-                    regNo = regNo,
-                    purchaseDate = purchaseDate,
-                    initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
-                    initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
-                    batteryCapacity = if (electric) capacity else null,
-                    batteryRate = if (electric) positive(batteryRate) else null,
-                    batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
-                    chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
-                    ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
-                    dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
-                    acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
-                    comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
-                ),
+            val created = Vehicle(
+                id = vm.nextVehicleId(),
+                name = nickname.trim(),
+                type = selectedCategory.name,
+                energySource = energySource,
+                category = selectedCategory.id,
+                trackingBasis = selectedCategory.trackingBasis,
+                regNo = regNo,
+                purchaseDate = purchaseDate,
+                initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
+                initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
+                batteryCapacity = if (electric) capacity else null,
+                batteryRate = if (electric) positive(batteryRate) else null,
+                batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
+                chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
+                ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
+                dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+                acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
+                comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
             )
+            saveVehicle(if (electric) ownershipForm.appliedTo(created) else created)
             return
         }
 
@@ -609,42 +611,41 @@ fun VehicleSetupWizard(
             error = evValuesError(requireRatedKm = true)
             return
         }
-        saveVehicle(
-            Vehicle(
-                id = vm.nextVehicleId(),
-                name = nickname.trim(),
-                type = selectedCategory.name,
-                energySource = energy,
-                category = selectedCategory.id,
-                subcategory = record?.subcategory ?: entry.subcategory,
-                trackingBasis = selectedCategory.trackingBasis,
-                referenceRecordId = entry.id,
-                referenceDatabaseVersion = referenceVersion,
-                referenceRawJson = record?.rawJson,
-                regNo = regNo,
-                purchaseDate = purchaseDate,
-                initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
-                initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
-                batteryCapacity = if (electric) capacity else null,
-                batteryRate = if (electric) positive(batteryRate) else null,
-                batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
-                chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
-                ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
-                dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
-                acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
-                comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
-                tankCapacity = record?.fuelTankLiters,
-                tankCapacityLiters = record?.fuelTankLiters,
-                powerKw = record?.powerKw,
-                engineDisplacementCc = record?.engineDisplacementCc,
-                torqueNm = record?.torqueNm,
-                engineOilGrade = record?.engineOilGrade,
-                cargoCapacityLiters = record?.cargoCapacityLiters,
-                seatingCapacity = record?.seatingCapacity,
-                wheelCount = record?.wheelCount,
-                axleConfiguration = record?.axleConfiguration,
-            ),
+        val created = Vehicle(
+            id = vm.nextVehicleId(),
+            name = nickname.trim(),
+            type = selectedCategory.name,
+            energySource = energy,
+            category = selectedCategory.id,
+            subcategory = record?.subcategory ?: entry.subcategory,
+            trackingBasis = selectedCategory.trackingBasis,
+            referenceRecordId = entry.id,
+            referenceDatabaseVersion = referenceVersion,
+            referenceRawJson = record?.rawJson,
+            regNo = regNo,
+            purchaseDate = purchaseDate,
+            initialOdometer = odometer.trim().toDoubleOrNull() ?: 0.0,
+            initialOperatingHours = operatingHours.trim().toDoubleOrNull(),
+            batteryCapacity = if (electric) capacity else null,
+            batteryRate = if (electric) positive(batteryRate) else null,
+            batteryLifeYears = if (electric) positive(batteryLifeYears) else null,
+            chargeCycles = if (electric) positive(chargeCycles)?.toInt() else null,
+            ratedKmPerCharge = if (electric) positive(ratedKmPerCharge) else null,
+            dailyKmPlan = if (electric) positive(dailyKmPlan) else null,
+            acquisitionPriceInr = if (electric) positive(acquisitionPrice) else null,
+            comparablePetrolKmL = if (electric) positive(comparablePetrolKmL) else null,
+            tankCapacity = record?.fuelTankLiters,
+            tankCapacityLiters = record?.fuelTankLiters,
+            powerKw = record?.powerKw,
+            engineDisplacementCc = record?.engineDisplacementCc,
+            torqueNm = record?.torqueNm,
+            engineOilGrade = record?.engineOilGrade,
+            cargoCapacityLiters = record?.cargoCapacityLiters,
+            seatingCapacity = record?.seatingCapacity,
+            wheelCount = record?.wheelCount,
+            axleConfiguration = record?.axleConfiguration,
         )
+        saveVehicle(if (electric) ownershipForm.appliedTo(created) else created)
     }
 
     fun selectSearchResult(entry: VehicleReferenceCatalogEntry) {
@@ -936,8 +937,8 @@ fun VehicleSetupWizard(
                                 null
                             } else {
                                 snapshot?.let { snap ->
-                                    CalcEngine.breakEvenPlan(
-                                        vehicle = Vehicle(
+                                    val previewVehicle = ownershipForm.appliedTo(
+                                        Vehicle(
                                             id = "preview",
                                             name = "",
                                             type = "",
@@ -952,9 +953,13 @@ fun VehicleSetupWizard(
                                             acquisitionPriceInr = positive(acquisitionPrice),
                                             comparablePetrolKmL = positive(comparablePetrolKmL),
                                         ),
+                                    )
+                                    OwnershipCost.breakEvenPlan(
+                                        vehicle = previewVehicle,
                                         allTime = null,
                                         priceHistory = snap.state.priceHistory,
                                         referenceDate = LocalDate.now(),
+                                        settings = snap.state.settings,
                                     )
                                 }
                             }
@@ -974,6 +979,7 @@ fun VehicleSetupWizard(
                                 dailyKmPlan = dailyKmPlan,
                                 acquisitionPrice = acquisitionPrice,
                                 comparablePetrolKmL = comparablePetrolKmL,
+                                ownershipForm = ownershipForm,
                                 bepPreview = bepPreview,
                                 nickname = nickname,
                                 regNo = regNo,
@@ -999,6 +1005,7 @@ fun VehicleSetupWizard(
                                 onDailyKmPlan = { dailyKmPlan = it },
                                 onAcquisitionPrice = { acquisitionPrice = it },
                                 onComparablePetrolKmL = { comparablePetrolKmL = it },
+                                onOwnershipFormChange = { ownershipForm = it },
                             )
                         }
                     }
@@ -1119,6 +1126,7 @@ private fun LazyListScope.detailsStep(
     dailyKmPlan: String,
     acquisitionPrice: String,
     comparablePetrolKmL: String,
+    ownershipForm: OwnershipFormState,
     bepPreview: BreakEvenResult?,
     nickname: String,
     regNo: String,
@@ -1141,6 +1149,7 @@ private fun LazyListScope.detailsStep(
     onDailyKmPlan: (String) -> Unit,
     onAcquisitionPrice: (String) -> Unit,
     onComparablePetrolKmL: (String) -> Unit,
+    onOwnershipFormChange: (OwnershipFormState) -> Unit,
 ) {
     val entryEnergy = when {
         record?.propulsion == "bev" || record?.fuelType == "electric" ||
@@ -1301,6 +1310,21 @@ private fun LazyListScope.detailsStep(
                 )
             }
         }
+        stickyHeader(key = "details-ownership-costs-header") {
+            WizardSectionHeader(
+                "Ownership & petrol comparison",
+                "BaaS subscription, period and editable cost assumptions",
+            )
+        }
+        item(key = "details-ownership-costs") {
+            SectionCard {
+                OwnershipAssumptionsFields(
+                    form = ownershipForm,
+                    onChange = onOwnershipFormChange,
+                    enabled = !isSaving,
+                )
+            }
+        }
         bepPreview?.let { preview ->
             item(key = "details-bep") { BreakEvenPreviewCard(preview) }
         }
@@ -1392,10 +1416,26 @@ private fun LazyListScope.detailsStep(
                         add("Planned daily use" to formatNum(it, 1) + " km/day")
                     }
                     positive(acquisitionPrice)?.let {
-                        add("EV vehicle cost" to formatINR(it, 0))
+                        val label = if (ownershipForm.ownershipModel == com.fleetpulse.app.data.db.OWNERSHIP_BAAS) {
+                            "EV vehicle price (battery excluded)"
+                        } else {
+                            "EV vehicle cost"
+                        }
+                        add(label to formatINR(it, 0))
                     }
                     positive(comparablePetrolKmL)?.let {
                         add("Comparable petrol" to formatNum(it, 1) + " km/L")
+                    }
+                    add(
+                        "Ownership model" to if (
+                            ownershipForm.ownershipModel == com.fleetpulse.app.data.db.OWNERSHIP_BAAS
+                        ) "BaaS / battery subscription" else "Conventional EV",
+                    )
+                    positive(ownershipForm.petrolReferencePrice)?.let {
+                        add("Petrol reference price" to formatINR(it, 0))
+                    }
+                    positive(ownershipForm.ownershipPeriodYears)?.let {
+                        add("Comparison period" to formatNum(it, 1) + " years")
                     }
                 }
             },
@@ -1843,7 +1883,23 @@ private fun BreakEvenPreviewCard(result: BreakEvenResult) {
                     formatNum(p.actualDailyAvgKm, 1) + " km/day (" +
                         formatNum(p.dailyDistanceKm, 0) + " km over " + p.dailySpanDays + " days)",
                 )
-                LabelValueRow("EV vehicle cost", formatINR(p.evVehicleCost, 0))
+                LabelValueRow(
+                    if (p.ownershipModel == com.fleetpulse.app.data.db.OWNERSHIP_BAAS) {
+                        "EV upfront cost (incl. deposit)"
+                    } else {
+                        "EV vehicle cost"
+                    },
+                    formatINR(p.evVehicleCost, 0),
+                )
+                if (p.subscriptionCostPerKm > 0.0) {
+                    LabelValueRow("Subscription per km", formatINR(p.subscriptionCostPerKm, 2) + "/km")
+                }
+                if (p.batteryReplacementCostPerKm > 0.0) {
+                    LabelValueRow(
+                        "Owner battery replacement",
+                        formatINR(p.batteryReplacementCostPerKm, 2) + "/km",
+                    )
+                }
                 LabelValueRow(
                     "Payback",
                     if (p.paybackDays < 1) "<1 day" else formatNum(p.paybackDays, 0) + " days",
@@ -1851,11 +1907,18 @@ private fun BreakEvenPreviewCard(result: BreakEvenResult) {
                 LabelValueRow("Distance to recover", formatNum(p.bepDistanceKm, 0) + " km")
                 Text(
                     "Assumes " + formatINR(p.electricityPrice, 2) + "/kWh, " + formatINR(p.petrolPrice, 2) +
-                        "/L and an EV vehicle cost of " + formatINR(p.evVehicleCost, 0) +
+                        "/L and an EV upfront cost of " + formatINR(p.evVehicleCost, 0) +
                         ". Battery wear is already in the EV running cost, so battery cost is not added again.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                p.assumptions.forEach { assumption ->
+                    Text(
+                        "• $assumption",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             is BreakEvenResult.Insufficient -> Text(
                 "Add " + namedJoin(result.missing) +

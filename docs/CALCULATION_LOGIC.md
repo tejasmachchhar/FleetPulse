@@ -335,6 +335,96 @@ battery-wear figures used, and the assumptions (maintenance, insurance, resale
 and charging losses are excluded). It is explanatory only: the numbers come
 from `breakEvenPlan`, so the dialog can never drift from the calculation.
 
+## Advanced ownership, petrol comparison and solar estimates (Milestone 6, unreleased)
+
+`domain/OwnershipCost.kt` extends ownership estimates without changing the
+legacy conventional payback path. `OwnershipCost.breakEvenPlan` delegates to
+`CalcEngine.breakEvenPlan` unchanged when ownership is conventional and no new
+editable price/solar assumption is set. BaaS/subscription and the savings
+comparison are clearly labelled estimates derived from entered assumptions;
+missing required inputs are named, never silently defaulted.
+
+### Ownership and BaaS inputs
+
+- Ownership model: `conventional` (default) or `baas`.
+- Vehicle purchase price (`acquisitionPriceInr`); for BaaS this is the
+  vehicle-only price and the rented `batteryPurchasePriceInr` is admitted (for
+  disclosure) but **excluded** from initial investment and payback denominator.
+- Initial battery deposit (`batteryDepositInr`, BaaS only) is added to upfront
+  cash outlay. No end-of-period refund is assumed (labelled). A missing deposit
+  is labelled as ₹0 assumed.
+- Subscription: `subscriptionPaymentInr`, `subscriptionFrequency` (`monthly`,
+  `quarterly`, `half_yearly`, `yearly`), `subscriptionDurationMonths`.
+  `monthly = payment × paymentsPerYear / 12`. Blank duration is labelled and
+  assumed to run for the full comparison period; a shorter duration is capped
+  at the active months and labelled.
+- Battery replacement responsibility (`owner` = 100% of wear allowance,
+  `provider` = 0% owner replacement, `shared` = entered owner share 0–100%).
+  Owner/shared replacement costs come from the existing battery wear model
+  (`₹/km` × distance); provider replacement is ₹0. Missing responsibility or a
+  missing shared share is reported instead of guessed.
+- Conventional ownership keeps the existing battery wear allowance in running
+  cost and does not add it to the purchase price again.
+
+BaaS payback:
+
+```text
+upfront cost             = vehicle purchase price + battery deposit
+subscription total       = monthly subscription × min(period months, duration months)
+owner replacement ₹/km   = wear ₹/km × owner share (provider = 0)
+EV cost/km               = electricity ₹/km + owner replacement ₹/km + subscription total / period distance
+payback days             = upfront cost / (saving ₹/km × actual daily average km)
+```
+
+### Editable petrol comparison and savings
+
+Vehicle inputs: petrol reference purchase price, ownership/comparison period
+(years; blank uses an explicitly labelled 5-year default), EV electricity
+₹/kWh (blank uses the effective electricity tariff), petrol ₹/L (blank uses the
+effective petrol tariff), comparable petrol km/L (existing field), and EV/petrol
+annual maintenance plus other EV annual costs (blank is labelled ₹0 excluded).
+
+```text
+period distance          = logged daily average km × 365 × period years
+                           (planned daily km may substitute, labelled)
+EV energy                = period distance / EV km/kWh
+EV charging cost         = energy × grid tariff (or solar/grid blend)
+EV battery replacement   = period distance × owner replacement ₹/km
+EV recurring cost        = charging + maintenance + other + replacement + subscription
+EV total ownership cost  = EV upfront cost + EV recurring cost
+petrol fuel cost         = period distance / petrol km/L × petrol price
+petrol alternative cost  = petrol reference purchase price + petrol fuel + petrol maintenance
+purchase-cost difference = EV upfront cost − petrol reference purchase price
+operating savings        = (petrol fuel + petrol maintenance) − EV recurring cost
+estimated total savings  = petrol alternative cost − EV total ownership cost
+```
+
+The savings card is an estimate, not verified real-world savings. Recorded
+actual EV energy and maintenance spend/distance for the selected analysis
+period are reported separately from these projected estimates and are never
+mixed into the assumed TCO. Changing assumptions recalculates estimates without
+modifying historical records.
+
+### Rooftop solar charging assumptions
+
+Settings store an optional solar switch, a primarily-solar label, solar share
+of home charging (0–100%), grid tariff, and optional solar
+generation/opportunity cost. When solar is enabled:
+
+```text
+grid energy             = total energy × (1 − solar share)
+solar energy            = total energy × solar share
+effective ₹/kWh         = grid share × grid tariff + solar share × solar cost
+estimated charging cost = grid energy × grid tariff + solar energy × solar cost
+```
+
+The total consumed energy is preserved. A blank solar cost is treated as ₹0
+**direct payment** and explicitly labelled as not zero economic cost
+(generation/opportunity cost excluded); a 100%-solar setup with no grid and no
+solar cost cannot produce a conventional payback and is reported as
+insufficient. Solar settings affect only estimates; recorded charging rows and
+their costs are never rewritten.
+
 ## Battery health (estimated SoH)
 
 `domain/BatteryHealth.kt` estimates electric-vehicle battery state of health

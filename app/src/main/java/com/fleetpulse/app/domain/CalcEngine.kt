@@ -10,6 +10,7 @@ import com.fleetpulse.app.data.db.FILL_PARTIAL_REFILL
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
+import com.fleetpulse.app.data.db.OWNERSHIP_CONVENTIONAL
 import com.fleetpulse.app.data.db.PriceEntry
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
@@ -228,6 +229,13 @@ data class BreakEvenPlan(
     val petrolPrice: Double,
     val batteryWearPerKm: Double,
     val petrolKmL: Double,
+    /** Milestone 6 ownership context; defaults preserve conventional plans. */
+    val ownershipModel: String = OWNERSHIP_CONVENTIONAL,
+    val upfrontCostInr: Double = evVehicleCost,
+    val subscriptionCostPerKm: Double = 0.0,
+    val batteryReplacementCostPerKm: Double = 0.0,
+    val solarApplied: Boolean = false,
+    val assumptions: List<String> = emptyList(),
 )
 
 sealed interface BreakEvenResult {

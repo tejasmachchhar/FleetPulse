@@ -459,6 +459,91 @@ Tyres'
     }
 
     @Test
+    fun migrate13To14_addsOwnershipAndSolarDefaultsAndPreservesExistingData() {
+        helper.createDatabase(TEST_DB, 13).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample, acquisitionPriceInr, comparablePetrolKmL, tankCapacity)
+                VALUES ('E1', 'Scooter', 'Scooter', 'Electricity', 'two_wheeler', 'scooter',
+                    'distance_km', 'KA01EV1', '2025-01-01', 100, '#2563EB', 'keep me', 0, 0,
+                    120000, 40, NULL)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType,
+                    energyAdded, remarks, isSample, createdAt)
+                VALUES ('U1', '2026-11-01', 'E1', 150, 'Full charge', 1.5, 'keep', 0, 555)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO app_settings (
+                    id, chargerEfficiency, maxPlausibleDistance, excludeImplausible,
+                    warnDays, warnKm, chartStartMonth, evPlausibleMin, evPlausibleMax,
+                    petrolPlausibleMin, petrolPlausibleMax, lowEfficiencyWarningPct,
+                    maintenanceCategories, reservePercent
+                ) VALUES (
+                    1, 91.0, 300.0, 0, 21, 150, '2026-11', 12.0, 75.0,
+                    22.0, 85.0, 25.0, 'Oil Change', 27.5
+                )
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, 14, true, FleetDatabase.MIGRATION_13_14,
+        ).use { db ->
+            db.query(
+                "SELECT name, notes, acquisitionPriceInr, comparablePetrolKmL, ownershipModel, " +
+                    "batteryPurchasePriceInr, batteryDepositInr, subscriptionPaymentInr, " +
+                    "subscriptionFrequency, subscriptionDurationMonths, " +
+                    "batteryReplacementResponsibility, batteryReplacementOwnerSharePct, " +
+                    "petrolReferencePriceInr, ownershipPeriodYears, evElectricityPriceInr, " +
+                    "petrolPriceInr, evAnnualMaintenanceInr, petrolAnnualMaintenanceInr, " +
+                    "evOtherAnnualCostInr FROM vehicles WHERE id = 'E1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Scooter", cursor.getString(0))
+                assertEquals("keep me", cursor.getString(1))
+                assertEquals(120000.0, cursor.getDouble(2), 1e-9)
+                assertEquals(40.0, cursor.getDouble(3), 1e-9)
+                assertEquals("conventional", cursor.getString(4))
+                for (i in 5..18) assertTrue("column $i should default null", cursor.isNull(i))
+            }
+            db.query(
+                "SELECT chargerEfficiency, maxPlausibleDistance, warnDays, maintenanceCategories, " +
+                    "reservePercent, solarChargingEnabled, solarPrimarilySolar, solarSharePercent, " +
+                    "solarGridTariffInr, solarCostPerKwhInr FROM app_settings WHERE id = 1",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(91.0, cursor.getDouble(0), 1e-9)
+                assertEquals(300.0, cursor.getDouble(1), 1e-9)
+                assertEquals(21, cursor.getInt(2))
+                assertEquals("Oil Change", cursor.getString(3))
+                assertEquals(27.5, cursor.getDouble(4), 1e-9)
+                assertEquals(0, cursor.getInt(5))
+                assertEquals(0, cursor.getInt(6))
+                assertTrue(cursor.isNull(7))
+                assertTrue(cursor.isNull(8))
+                assertTrue(cursor.isNull(9))
+            }
+            db.query(
+                "SELECT date, odometer, fillType, energyAdded, createdAt FROM usage_entries WHERE id = 'U1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("2026-11-01", cursor.getString(0))
+                assertEquals(150.0, cursor.getDouble(1), 1e-9)
+                assertEquals("Full charge", cursor.getString(2))
+                assertEquals(1.5, cursor.getDouble(3), 1e-9)
+                assertEquals(555L, cursor.getLong(4))
+            }
+        }
+    }
+
+    @Test
     fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
         helper.createDatabase(TEST_DB, 7).use { db ->
             db.execSQL(

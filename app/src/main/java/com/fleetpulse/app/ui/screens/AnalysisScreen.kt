@@ -57,6 +57,8 @@ import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
 import com.fleetpulse.app.ui.components.parseColor
 import com.fleetpulse.app.domain.CalcEngine
+import com.fleetpulse.app.domain.OwnershipCost
+import java.time.LocalDate
 import com.fleetpulse.app.ui.theme.ElectricColor
 import com.fleetpulse.app.ui.theme.PetrolColor
 import com.fleetpulse.app.ui.theme.FleetTheme
@@ -655,6 +657,23 @@ fun AnalysisScreen(
                         centerValue = formatINR(totals.runningCost, 0),
                     )
                 }
+            }
+            items(
+                vehicles.filter { it.energySource == SOURCE_ELECTRICITY },
+                key = { "estimated-savings-" + it.id },
+            ) { v ->
+                SavingsComparisonCard(
+                    comparison = OwnershipCost.savingsComparison(
+                        vehicle = v,
+                        allTime = eval.vehicleAllTimeStats[v.id],
+                        periodStats = eval.periodStatsByVehicle[v.id],
+                        priceHistory = state.priceHistory,
+                        settings = state.settings,
+                        referenceDate = LocalDate.now(),
+                        recordedPeriodLabel = eval.periodBounds.label,
+                    ),
+                    compact = false,
+                )
             }
             item {
                 SectionCard(title = "EV vs petrol savings", subtitle = "Distance-weighted, actual mixed prices") {

@@ -1,5 +1,9 @@
 package com.fleetpulse.app.data.backup
 
+import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITY_SHARED
+import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
+import com.fleetpulse.app.data.db.OWNERSHIP_CONVENTIONAL
+import com.fleetpulse.app.data.db.SUBSCRIPTION_QUARTERLY
 import com.fleetpulse.app.data.db.SettingsEntity
 import com.fleetpulse.app.data.db.ReserveEvent
 import com.fleetpulse.app.data.db.Vehicle
@@ -65,6 +69,87 @@ class BackupManagerTest {
         val invalid = dataOf(sampleNativeJson())
         invalid.getJSONObject("settings").put("reservePercent", 75.0)
         assertEquals(15.0, BackupManager.parse(invalid.toString()).getOrThrow().settings.reservePercent, 1e-9)
+    }
+
+    @Test
+    fun `ownership and solar assumptions round trip and older backups default safely`() {
+        val originalVehicle = SampleData.vehicles().first().copy(
+            ownershipModel = OWNERSHIP_BAAS,
+            batteryPurchasePriceInr = 60_000.0,
+            batteryDepositInr = 5_000.0,
+            subscriptionPaymentInr = 1_500.0,
+            subscriptionFrequency = SUBSCRIPTION_QUARTERLY,
+            subscriptionDurationMonths = 36.0,
+            batteryReplacementResponsibility = BATTERY_RESPONSIBILITY_SHARED,
+            batteryReplacementOwnerSharePct = 40.0,
+            petrolReferencePriceInr = 95_000.0,
+            ownershipPeriodYears = 6.0,
+            evElectricityPriceInr = 9.5,
+            petrolPriceInr = 105.0,
+            evAnnualMaintenanceInr = 2_000.0,
+            petrolAnnualMaintenanceInr = 3_500.0,
+            evOtherAnnualCostInr = 750.0,
+        )
+        val originalSettings = SampleData.settings().copy(
+            solarChargingEnabled = true,
+            solarPrimarilySolar = true,
+            solarSharePercent = 35.0,
+            solarGridTariffInr = 9.0,
+            solarCostPerKwhInr = 1.75,
+        )
+        val input = sampleInput().copy(
+            vehicles = listOf(originalVehicle) + SampleData.vehicles().drop(1),
+            settings = originalSettings,
+        )
+        val parsed = BackupManager.parse(BackupManager.buildJson(input)).getOrThrow()
+        val vehicle = parsed.vehicles.first()
+        assertEquals(OWNERSHIP_BAAS, vehicle.ownershipModel)
+        assertEquals(60_000.0, vehicle.batteryPurchasePriceInr!!, 1e-9)
+        assertEquals(5_000.0, vehicle.batteryDepositInr!!, 1e-9)
+        assertEquals(1_500.0, vehicle.subscriptionPaymentInr!!, 1e-9)
+        assertEquals(SUBSCRIPTION_QUARTERLY, vehicle.subscriptionFrequency)
+        assertEquals(36.0, vehicle.subscriptionDurationMonths!!, 1e-9)
+        assertEquals(BATTERY_RESPONSIBILITY_SHARED, vehicle.batteryReplacementResponsibility)
+        assertEquals(40.0, vehicle.batteryReplacementOwnerSharePct!!, 1e-9)
+        assertEquals(95_000.0, vehicle.petrolReferencePriceInr!!, 1e-9)
+        assertEquals(6.0, vehicle.ownershipPeriodYears!!, 1e-9)
+        assertEquals(9.5, vehicle.evElectricityPriceInr!!, 1e-9)
+        assertEquals(105.0, vehicle.petrolPriceInr!!, 1e-9)
+        assertEquals(2_000.0, vehicle.evAnnualMaintenanceInr!!, 1e-9)
+        assertEquals(3_500.0, vehicle.petrolAnnualMaintenanceInr!!, 1e-9)
+        assertEquals(750.0, vehicle.evOtherAnnualCostInr!!, 1e-9)
+        assertTrue(parsed.settings.solarChargingEnabled)
+        assertTrue(parsed.settings.solarPrimarilySolar)
+        assertEquals(35.0, parsed.settings.solarSharePercent!!, 1e-9)
+        assertEquals(9.0, parsed.settings.solarGridTariffInr!!, 1e-9)
+        assertEquals(1.75, parsed.settings.solarCostPerKwhInr!!, 1e-9)
+
+        val legacy = dataOf(BackupManager.buildJson(input))
+        val legacyVehicle = legacy.getJSONArray("vehicles").getJSONObject(0)
+        listOf(
+            "ownershipModel", "batteryPurchasePriceInr", "batteryDepositInr",
+            "subscriptionPaymentInr", "subscriptionFrequency", "subscriptionDurationMonths",
+            "batteryReplacementResponsibility", "batteryReplacementOwnerSharePct",
+            "petrolReferencePriceInr", "ownershipPeriodYears", "evElectricityPriceInr",
+            "petrolPriceInr", "evAnnualMaintenanceInr", "petrolAnnualMaintenanceInr",
+            "evOtherAnnualCostInr",
+        ).forEach { legacyVehicle.remove(it) }
+        val legacySettings = legacy.getJSONObject("settings")
+        listOf(
+            "solarChargingEnabled", "solarPrimarilySolar", "solarSharePercent",
+            "solarGridTariffInr", "solarCostPerKwhInr",
+        ).forEach { legacySettings.remove(it) }
+        val legacyParsed = BackupManager.parse(legacy.toString()).getOrThrow()
+        val legacyEv = legacyParsed.vehicles.first()
+        assertEquals(OWNERSHIP_CONVENTIONAL, legacyEv.ownershipModel)
+        assertNull(legacyEv.batteryPurchasePriceInr)
+        assertNull(legacyEv.subscriptionPaymentInr)
+        assertNull(legacyEv.petrolReferencePriceInr)
+        assertFalse(legacyParsed.settings.solarChargingEnabled)
+        assertFalse(legacyParsed.settings.solarPrimarilySolar)
+        assertNull(legacyParsed.settings.solarSharePercent)
+        assertNull(legacyParsed.settings.solarGridTariffInr)
+        assertNull(legacyParsed.settings.solarCostPerKwhInr)
     }
 
     @Test

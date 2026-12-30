@@ -6,6 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Added
+
+- **Advanced cost calculations (Milestone 6).** Electric vehicles now support
+  **Conventional EV** and **BaaS / battery subscription** ownership. The form
+  captures vehicle purchase price, battery purchase price, initial battery
+  deposit, subscription payment/frequency/duration, battery replacement
+  responsibility (owner/provider/shared owner share), and editable petrol
+  comparison assumptions (petrol reference purchase price, ownership period, EV
+  electricity price, petrol price, and annual maintenance/other costs). BaaS
+  excludes the rented battery purchase from initial investment, includes the
+  deposit and subscription payments, and applies replacement costs only to the
+  owner's agreed share; missing inputs are named as incomplete instead of being
+  guessed.
+- **Editable petrol comparison and savings dashboard.** Dashboard and Analysis
+  show an estimated ownership savings card comparing EV upfront/recurring costs
+  with a petrol alternative over the entered period, separating **recorded
+  actual EV expenses** from **assumptions/estimates** and explicitly labelling
+  it as an estimate, not verified real-world savings. Conventional payback keeps
+  the existing formula when no new assumptions are entered; BaaS payback
+  includes subscription/deposit/replacement rules.
+- **Optional rooftop solar charging assumptions.** Settings asks whether a home
+  rooftop solar system exists, whether charging is primarily solar, the solar
+  share, grid tariff, and optional solar generation/opportunity cost. Estimated
+  charging cost uses `Grid-Supplied Energy × Grid Tariff + Solar Energy × Solar
+  Cost`; consumed energy remains separate from cost, blank solar cost is labelled
+  as ₹0 direct payment (not zero economic cost), and changing solar assumptions
+  never rewrites recorded charging entries.
+- **Room schema v14 (`MIGRATION_13_14`).** Adds additive vehicle ownership,
+  subscription, petrol-comparison and solar-setting columns with defaults and
+  preserves all existing data, history and settings. Backup format stays **v8**
+  with optional new fields, sync payload schema stays version 1, and
+  `firestore.rules` allowlists/validates the new fields (local test cases added;
+  not run or deployed in this pass).
+
+### Verification
+
+- JVM tests on the unreleased Milestone 6 tree (2026-12-30): **531 tests across
+  52 files**, 0 failures/errors/skipped (adds `OwnershipCostTest` 19,
+  `BackupManagerTest` 22, `SyncEntityMapperTest` 7); `./gradlew lintDebug
+  assembleDebug` succeeded (lint 0 errors / 29 warnings; debug APK 27,024,358
+  bytes, version unchanged 5.12.0 / versionCode 25); `compileDebugAndroidTestKotlin`
+  succeeded (9 instrumented `MigrationTest` cases compiled).
+- Not run in this pass: connected `MigrationTest` v13→v14, Firestore rules
+  emulator tests (rules not deployed), and device/Compose UI flows. Published
+  `v5.12.0` and all historical tags/assets were not modified.
+
 ## [5.12.0] - 2026-12-29
 
 ### Added

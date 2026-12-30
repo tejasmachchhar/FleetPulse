@@ -265,6 +265,90 @@ test('valid documents are accepted in every synchronised collection', async () =
   }
 });
 
+test('ownership, petrol comparison and solar settings fields are validated', async () => {
+  const alice = testEnv.authenticatedContext('alice');
+  const vehiclePayload = {
+    ...payloadFor('vehicles'),
+    energySource: 'Electricity',
+    ownershipModel: 'baas',
+    batteryPurchasePriceInr: 55000,
+    batteryDepositInr: 4000,
+    subscriptionPaymentInr: 1200,
+    subscriptionFrequency: 'quarterly',
+    subscriptionDurationMonths: 24,
+    batteryReplacementResponsibility: 'shared',
+    batteryReplacementOwnerSharePct: 35,
+    petrolReferencePriceInr: 90000,
+    ownershipPeriodYears: 4,
+    evElectricityPriceInr: 8.5,
+    petrolPriceInr: 102,
+    evAnnualMaintenanceInr: 1800,
+    petrolAnnualMaintenanceInr: 2900,
+    evOtherAnnualCostInr: 600,
+  };
+  await assertSucceeds(
+    documentRef(alice, 'alice', 'vehicles', 'configured-ev').set(
+      validEnvelope('alice', 'vehicles', { payload: vehiclePayload }),
+    ),
+  );
+  await assertSucceeds(
+    documentRef(alice, 'alice', 'settings').set(
+      validEnvelope('alice', 'settings', {
+        payload: {
+          ...payloadFor('settings'),
+          solarChargingEnabled: true,
+          solarPrimarilySolar: true,
+          solarSharePercent: 40,
+          solarGridTariffInr: 9.5,
+          solarCostPerKwhInr: 1.5,
+        },
+      }),
+    ),
+  );
+
+  for (const [label, patch] of [
+    ['invalid ownership model', { ownershipModel: 'lease' }],
+    ['negative battery purchase', { batteryPurchasePriceInr: -1 }],
+    ['negative battery deposit', { batteryDepositInr: -1 }],
+    ['negative subscription payment', { subscriptionPaymentInr: -1 }],
+    ['invalid subscription frequency', { subscriptionFrequency: 'weekly' }],
+    ['negative subscription duration', { subscriptionDurationMonths: -1 }],
+    ['invalid replacement responsibility', { batteryReplacementResponsibility: 'nobody' }],
+    ['owner share above 100', { batteryReplacementOwnerSharePct: 101 }],
+    ['owner share below 0', { batteryReplacementOwnerSharePct: -1 }],
+    ['negative petrol reference price', { petrolReferencePriceInr: -1 }],
+    ['non-positive ownership period', { ownershipPeriodYears: 0 }],
+    ['negative electricity assumption', { evElectricityPriceInr: -1 }],
+    ['negative petrol assumption', { petrolPriceInr: -1 }],
+    ['negative EV maintenance', { evAnnualMaintenanceInr: -1 }],
+    ['negative petrol maintenance', { petrolAnnualMaintenanceInr: -1 }],
+    ['negative other annual cost', { evOtherAnnualCostInr: -1 }],
+  ]) {
+    await assertFails(
+      documentRef(alice, 'alice', 'vehicles', 'bad-configured-ev').set(
+        validEnvelope('alice', 'vehicles', { payload: { ...vehiclePayload, ...patch } }),
+      ),
+    );
+  }
+
+  for (const [label, patch] of [
+    ['non-boolean solar enabled', { solarChargingEnabled: 'yes' }],
+    ['non-boolean primarily solar', { solarPrimarilySolar: 'no' }],
+    ['solar share above 100', { solarSharePercent: 101 }],
+    ['negative solar share', { solarSharePercent: -1 }],
+    ['negative grid tariff', { solarGridTariffInr: -1 }],
+    ['negative solar cost', { solarCostPerKwhInr: -1 }],
+  ]) {
+    await assertFails(
+      documentRef(alice, 'alice', 'settings').set(
+        validEnvelope('alice', 'settings', {
+          payload: { ...payloadFor('settings'), ...patch },
+        }),
+      ),
+    );
+  }
+});
+
 test('owner can list every synchronised collection and other accounts cannot', async () => {
   const alice = testEnv.authenticatedContext('alice');
   const bob = testEnv.authenticatedContext('bob');
