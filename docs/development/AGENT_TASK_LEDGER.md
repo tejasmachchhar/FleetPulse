@@ -57,16 +57,16 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261230-GALLERY-01 — Make README screenshots open a swipeable gallery
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, README screenshot gallery)
-- **Status:** In progress
-- **Started:** 2026-12-30 (UTC)
-- **Branch:** `main` (baseline `3529a6d`)
+- **Status:** Completed — implemented and committed locally at `b687093`; not pushed (no push authorization given)
+- **Started:** 2026-12-30 (UTC); completed 2026-12-30 (UTC)
+- **Branch:** `main` (baseline `3529a6d`; feature commit `b687093`)
 - **Files in scope / changed:** new `docs/screenshots.html`, new `.github/workflows/pages.yml`, `README.md`, `CHANGELOG.md`, `docs/VERIFICATION.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
 - **Objective:** make every screenshot link in `README.md` open a self-contained swipeable gallery (touch swipe, prev/next buttons, keyboard arrows, thumbnails, deep-link per screenshot) served via GitHub Pages instead of the single-image blob/raw view, without changing the screenshot PNGs or app code.
 - **Depends on:** — (follows `AGENT-20261230-README-01`)
-- **Latest commit:** none yet
-- **Tests/verification:** pending
-- **Docs updated:** pending
-- **Outstanding risks / notes:** GitHub Pages is currently not enabled for the repository (`has_pages: false`), so the gallery URL requires pushing `main` and enabling/deploying Pages (workflow included). Existing uncommitted `SyncEntityMapper.kt` and `firestore.rules` changes are another task's work and were not touched.
+- **Latest commit:** `b687093` — `docs(readme): open screenshots in swipeable gallery` (local only, not pushed); this ledger close-out is a follow-up docs commit.
+- **Tests/verification:** Docs/static-only change (no Gradle build required). Extracted inline gallery JavaScript passed `node --check`; a Node DOM stub exercised initial render, next/prev, pointer-swipe left/right, thumbnail jump, wrap-around and hash updates; HTML tag-stack parse clean; all 16 gallery ids/files match `docs/screenshots/` and all 16 README gallery hashes/image sources match; `git diff --check` clean; Pages action SHAs resolved via GitHub API (`configure-pages` v5 `983d7736…`, `upload-pages-artifact` v3 `56afc609…`, `deploy-pages` v4 `d6db9016…`). Not run: live GitHub Pages deployment/browser visual check (Pages is not enabled and commit is local).
+- **Docs updated:** `README.md` (16 screenshot `href`s deep-link to the Pages gallery, PNG `src`s unchanged, swipe hint), `CHANGELOG.md` (`[Unreleased]` Changed bullet), `docs/VERIFICATION.md` (gallery/deep-link/provenance notes), `docs/development/DOCUMENTATION_MAP.md` (gallery source row + audit bullet), this ledger.
+- **Outstanding risks / notes:** GitHub Pages is currently not enabled for the repository (`has_pages: false`), so the gallery URL requires pushing `main` and enabling/deploying Pages (`pages.yml` includes `enablement: true`; may require a manual Settings → Pages → Source: GitHub Actions step). Until deployed, README screenshot links will 404; the old `docs/screenshots/*.png` files remain intact. Existing uncommitted `SyncEntityMapper.kt` and `firestore.rules` changes are another task's work and were not touched.
 
 ### AGENT-20261230-COST-06 — Milestone 6: advanced cost calculations (BaaS, petrol comparison, savings, solar)
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, Milestone 6 advanced cost calculations)
