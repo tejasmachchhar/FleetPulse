@@ -40,6 +40,20 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   tests), updated Firestore rules emulator tests, and device/Compose UI flows.
   Firestore rules were not deployed. Published `v5.11.0` and all historical
   tags/assets were preserved.
+- Published as signed stable `v5.12.0` on `2026-12-30T00:40:00Z` (Release
+  workflow run `52646835781`, Android CI run `52646820982`,
+  non-draft/non-prerelease/`latest`): downloaded `FleetPulse-5.12.0-release.apk`
+  (4,929,041 bytes, SHA-256
+  `2f64eb754f77e0917ba627df6ab425bf38a22051fa72392b3150b464aef9843f`),
+  `FleetPulse-5.12.0-release.aab` (9,859,457 bytes), `SHA256SUMS`, and the
+  second `update-manifest.json` (1,732 bytes; schema 1, versionCode 25, APK
+  size/SHA-256 match, manifest hash in `SHA256SUMS`) all matched checksums. The
+  APK verifies with APK Signature Scheme v2 (`CN=FleetPulse Release`) and
+  contains the injected Firebase resources; badging is `5.12.0` / versionCode
+  25. The release-signed APK was not installed over the phone's different-key
+  debug package (no uninstall/data clearing); updated rules tests/deployment,
+  connected v12→v13 migration test, and device/Compose UI flows remain
+  pending.
 
 ## [5.11.0] - 2026-12-29
 

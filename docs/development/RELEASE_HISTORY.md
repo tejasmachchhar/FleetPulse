@@ -37,6 +37,7 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
 | 5.9.0 | `v5.9.0` | `a87cc5c` | 2026-12-28 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: ageing-aware Full Charge observations (confirmed Full Charge stays 100% with lower observed voltage) and optional user-confirmed adaptive 100% calibration update preserving lower/middle points and history; Quick Entry warning/action, Battery Calibration Status, schema v12 / backup v8 optional metadata, rules metadata allowlist/validation; JVM 443 tests / 45 files, rules 25/25 and redeployed, MigrationTest 7/7; signed configured public APK/AAB |
 | 5.10.0 | `v5.10.0` | `8d91534` | 2026-12-28 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: EV-vs-petrol break-even redesigned into actual-use payback in days (running-cost difference × actual logged daily average distance; EV cost without double-counting battery wear; legacy `bepHorizonMonths` preserved but ignored); JVM 448 tests / 45 files, lint 0 errors/29 warnings; schema v12 / backup v8 / rules unchanged; signed configured public APK/AAB |
 | 5.11.0 | `v5.11.0` | `4128524` | 2026-12-29 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: UI/usability polish (scrollable inset-safe dialogs with fixed action footers, non-truncating setup reference bar, reference specs/relink inset padding, trip vehicle-chip scrolling/selection, system-following light/dark status palettes and night resources, contextual long-press tooltips/48dp help icons) plus manifest-driven in-app updates (schema-v1 `update-manifest.json` release asset, `versionCode`-authoritative checks with legacy fallback, unique 24h WorkManager plus throttled startup/resume checks, Home update chip, resumable verified APK download, system-installer hand-off, no silent install); JVM 498 tests / 50 files, lint 0 errors/29 warnings; schema v12 / backup v8 / rules and formulas unchanged; first release publishing `update-manifest.json`; signed configured public APK/AAB |
+| 5.12.0 | `v5.12.0` | `5d56ecb` | 2026-12-30 | [CHANGELOG](../../CHANGELOG.md) | Backwards-compatible minor release: configurable range reserve (default 15%, valid 0–50%), shared `RangeRecommendation` full/remaining/reserved/usable range and recommended charge/refuel odometer across Dashboard/Analysis/forecasts/Trip estimate, additive Room schema v13 (`MIGRATION_12_13`), backup v8/sync schema 1 optional `reservePercent`, local `firestore.rules` validation (not run/deployed); JVM 510 tests / 51 files, lint 0 errors/29 warnings; second release publishing `update-manifest.json`; signed configured public APK/AAB |
 
 ## Facts agents frequently need
 
@@ -156,6 +157,59 @@ checklist: [../RELEASE_PROCESS.md](../RELEASE_PROCESS.md).
   real newer-release download/installer/unknown-sources and mandatory/dismissed
   flows plus Milestone 3 device UI flows remain device/manual pending. Historical
   `v5.10.0` and earlier tags/assets remain unchanged.
+- Pre-release verification for 5.12.0 (2026-12-29): Milestone 5 committed in
+  `94edf91` (`feat(range): add Milestone 5 range and reserve recommendations`)
+  and ledger evidence in `61e125e`; release prep committed at
+  `5d56ecb96c6f87a87e6b02747f8214b0b37d590a` (`chore(release): version 5.12.0`;
+  `versionCode 25`). On the version-bumped tree `./scripts/verify.sh` was green
+  (`BUILD SUCCESSFUL in 7m 36s`; **510 JVM tests across 51 files**, 0
+  failures/errors/skipped, lint **0 errors / 29 warnings**, debug APK 26,888,371
+  bytes with badging `5.12.0` / versionCode `25`). Room schema **v13** adds
+  additive `app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`
+  (`MIGRATION_12_13`, exported `13.json`); backup format stays **v8** and sync
+  settings payload schema stays version 1 with optional `reservePercent`
+  defaulting to 15% for older/invalid input. Local `firestore.rules` adds
+  `settings.reservePercent` allowlist/type/range validation with three
+  bad-value emulator cases; updated rules/tests were **not run or deployed** in
+  this pass. Historical `v5.11.0` and earlier releases and assets remain
+  untouched.
+- Published `v5.12.0` assets: `FleetPulse-5.12.0-release.apk` (4,929,041 bytes,
+  SHA-256 `2f64eb754f77e0917ba627df6ab425bf38a22051fa72392b3150b464aef9843f`),
+  `FleetPulse-5.12.0-release.aab` (9,859,457 bytes, SHA-256
+  `e7d974343b517246a40c81e28eb9766e668effc11925473f769b13038eb557a1`),
+  `SHA256SUMS` (283 bytes, SHA-256
+  `d288eb2a362cd6e463680ed524219666ccb54e37391dc0a32828ed6bd3e3fe21`), and
+  `update-manifest.json` (1,732 bytes, SHA-256
+  `f24c8b82d34437e8ff4de0506afb5bf45897f958595be6a425b09c748d5634fc`);
+  downloaded all four assets to `/tmp/opencode/release-512` and ran
+  `sha256sum -c SHA256SUMS`; the APK, AAB, and manifest all matched. APK
+  verifies with APK Signature Scheme v2, signer `CN=FleetPulse Release`
+  (`SHA-256 eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`),
+  the same key as 5.5.0–5.11.0. `aapt` confirmed `string/google_app_id` and
+  `string/default_web_client_id` in the published APK and badging `5.12.0` /
+  versionCode `25`. The second published `update-manifest.json` has
+  `schemaVersion` 1, `packageName` `com.fleetpulse.app`, `versionName` `5.12.0`,
+  `versionCode` `25`, official `apkUrl`/`htmlUrl` for tag `v5.12.0`,
+  `apkSizeBytes` 4,929,041 and `apkSha256` matching the published APK
+  byte-for-byte, `publishedAt` `2026-12-30T00:39:49Z`, `mandatory` `false`, and
+  a 1,200-character `releaseNotes` field (the 1,200-character truncated
+  CHANGELOG 5.12.0 excerpt without an added ellipsis because the stripped
+  excerpt was exactly 1,200 characters); its SHA-256 is included in
+  `SHA256SUMS`. Annotated tag `v5.12.0` (tag object
+  `a85c7bc6c4b0c98c9c9932bf8b60779fcf351041`) points at release commit
+  `5d56ecb96c6f87a87e6b02747f8214b0b37d590a`. Release workflow run
+  `52646835781` (push tag `v5.12.0`, 00:33:47Z–00:40:03Z, ~6m 16s) and Android
+  CI run `52646820982` (push `main`, 00:33:41Z–00:38:03Z, ~4m 22s) both
+  succeeded; publication was `2026-12-30T00:40:00Z`,
+  non-draft/non-prerelease/`latest` (GitHub Releases API `latest`), and the
+  release body records release commit
+  `5d56ecb96c6f87a87e6b02747f8214b0b37d590a`. The released APK was verified
+  offline but not installed on the POCO F5: the on-phone package is debug-signed
+  with a different key, and no uninstall or data clearing was performed.
+  Connected `MigrationTest` v12→v13, updated rules emulator cases/rules
+  deployment, and device/Compose UI flows for the reserve setting and range
+  cards remain pending. Historical `v5.11.0` and earlier tags/assets remain
+  unchanged.
 - Pre-release verification for 5.10.0 (2026-12-28): fast-forward merged
   `agent/20261227-bep-02` into `main` at `23d0d3f` and committed release prep
   at `8d91534` (`chore(release): version 5.10.0`; `versionCode 23`). On the

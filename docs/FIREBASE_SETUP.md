@@ -406,7 +406,11 @@ version 1 carry it as an optional field defaulting to 15%. Local
 validation plus three bad-value cases in `firestore-tests/rules.test.js`; these
 updated rules/tests were **not run or deployed** here. The deployed ruleset
 remains the 2026-12-28 baseline, and published v5.11.0 and earlier assets are
-untouched.
+untouched. Release workflow run `52646835781` and Android CI run
+`52646820982` succeeded; published signed stable `v5.12.0` assets (including
+the second `update-manifest.json`) matched downloaded `SHA256SUMS`, and the
+APK's v2 release signature and injected `google_app_id`/`default_web_client_id`
+resources were verified offline (see [VERIFICATION.md](VERIFICATION.md)).
 >
 > **v5.11.0 minor release (2026-12-29):** `./scripts/verify.sh` passed
 > (**498 JVM tests / 50 files**, lint 0 errors / 29 warnings, debug APK built);
