@@ -62,7 +62,7 @@ Jump to: [Download](#download--quick-start) · [Screenshots](#screenshots) · [K
   </tr>
 </table>
 
-All screenshots are genuine captures from the running Android app on a POCO F5 using the synthetic `[SAMPLE]` demo dataset, downscaled to 540 px wide and recompressed with no mockups or retouched UI. The Dashboard and Analysis images were refreshed from the 5.6.0 build on 12 December 2026; the remaining images are from the release-signed 5.5.0 build captured on 2 December 2026. Capture details are in [docs/VERIFICATION.md](docs/VERIFICATION.md#screenshots-and-capture-procedure).
+All screenshots are genuine captures from the running Android app on a POCO F5 using the synthetic `[SAMPLE]` demo dataset, downscaled to 540 px wide and recompressed with no mockups or retouched UI. All 16 images were refreshed on 30 December 2026 from the installed 5.12.0 debug build (versionCode 25). Capture details are in [docs/VERIFICATION.md](docs/VERIFICATION.md#screenshots-and-capture-procedure).
 
 ## Key Features
 
@@ -115,7 +115,7 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
       <sub><strong>Garage</strong> — active vehicles and summary cards</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="100%" alt="Expanded usage entry detail showing calculated distance, energy, cost and status"></a><br>
+      <a href="docs/screenshots/04-usage-detail.png"><img src="docs/screenshots/04-usage-detail.png" width="100%" alt="Single usage entry detail showing calculated distance, energy, cost and status"></a><br>
       <sub><strong>Entry details</strong> — calculated values for one usage record</sub>
     </td>
     <td align="center" width="25%">
@@ -134,7 +134,7 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
 <table width="100%">
   <tr>
     <td align="center" width="25%">
-      <a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="100%" alt="Vehicle edit and setup form showing category, energy source and battery or tank fields"></a><br>
+      <a href="docs/screenshots/09-vehicle-setup.png"><img src="docs/screenshots/09-vehicle-setup.png" width="100%" alt="Vehicle edit and setup form showing energy source, odometer and battery capacity and wear fields"></a><br>
       <sub><strong>Vehicle setup</strong> — editable vehicle details</sub>
     </td>
     <td align="center" width="25%">
@@ -142,8 +142,8 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
       <sub><strong>Calibration</strong> — voltage to battery percentage curve</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="100%" alt="Settings screen showing calculation thresholds, categories and dated tariffs"></a><br>
-      <sub><strong>Settings</strong> — thresholds, categories and tariffs</sub>
+      <a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="100%" alt="Settings screen showing historical electricity and petrol tariffs with effective dates"></a><br>
+      <sub><strong>Settings</strong> — dated energy tariffs</sub>
     </td>
     <td align="center" width="25%">
       <a href="docs/screenshots/12-data-management.png"><img src="docs/screenshots/12-data-management.png" width="100%" alt="Data Management screen with JSON backup, CSV export and sample-data controls"></a><br>
@@ -165,8 +165,8 @@ All screenshots are genuine captures from the running Android app on a POCO F5 u
       <sub><strong>Bug report</strong> — previewed, consent-gated diagnostics</sub>
     </td>
     <td align="center" width="25%">
-      <a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="100%" alt="About FleetPulse screen with build details and project links"></a><br>
-      <sub><strong>About</strong> — build details, links and update check</sub>
+      <a href="docs/screenshots/15-about.png"><img src="docs/screenshots/15-about.png" width="100%" alt="About FleetPulse screen with update check result and 5.12.0 build details"></a><br>
+      <sub><strong>About</strong> — update check and build details</sub>
     </td>
     <td align="center" width="25%">
       <a href="docs/screenshots/16-verification.png"><img src="docs/screenshots/16-verification.png" width="100%" alt="Calculation Verification screen showing built-in reference suite results"></a><br>

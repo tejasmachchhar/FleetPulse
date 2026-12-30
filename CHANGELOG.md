@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Changed
+
+- **Refreshed documentation screenshots.** All 16 images in
+  `docs/screenshots/` were recaptured on 30 December 2026 from the installed
+  FleetPulse 5.12.0 debug build (versionCode 25) on the POCO F5 using only the
+  synthetic `[SAMPLE]` demo dataset in guest mode. Filenames are unchanged;
+  `README.md` provenance/captions and the `docs/VERIFICATION.md` provenance
+  table now reflect the 5.12.0 captures.
+
+### Verification
+
+- 2026-12-30 screenshot refresh (no app code changed): 16 genuine `adb screencap`
+  captures downscaled from 1080×2400 to 540×1200 RGB PNG (127–196 KB each, under
+  the 250 KB limit), each differing from the previous repo image; uiautomator
+  text/bounds assertions on every screen, personal-data scan (sample-only
+  vehicles, no emails/phones/plates), and logcat check showing no FATAL/ANR
+  entries for `com.fleetpulse.app`.
+
 ## [5.12.0] - 2026-12-29
 
 ### Added
