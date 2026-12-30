@@ -42,6 +42,22 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   `firestore.rules` allowlists/validates the new fields (local test cases added;
   not run or deployed in this pass).
 
+### Changed
+
+- **Refreshed documentation screenshots.** All 16 images in
+  `docs/screenshots/` were recaptured on 30 December 2026 from the installed
+  FleetPulse 5.12.0 debug build (versionCode 25) on the POCO F5 using only the
+  synthetic `[SAMPLE]` demo dataset in guest mode. Filenames are unchanged;
+  `README.md` provenance/captions and the `docs/VERIFICATION.md` provenance
+  table now reflect the 5.12.0 captures.
+- **Reorganised README for clearer guidance.** `README.md` now leads with a
+  hero and quick links, a short overview, and one screenshot gallery (4
+  featured + 12 collapsed); adds a "What's new in 5.12.0" summary, a
+  common-tasks table and a compact calculation summary; and trims detailed
+  release-engineering notes behind the existing CHANGELOG, VERIFICATION,
+  calculation and architecture links. All 16 screenshot links and every
+  documentation link are preserved.
+
 ### Verification
 
 - JVM tests on the unreleased Milestone 6 tree (2026-12-30): **531 tests across
@@ -53,6 +69,12 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - Not run in this pass: connected `MigrationTest` v13→v14, Firestore rules
   emulator tests (rules not deployed), and device/Compose UI flows. Published
   `v5.12.0` and all historical tags/assets were not modified.
+- 2026-12-30 screenshot refresh (no app code changed): 16 genuine `adb screencap`
+  captures downscaled from 1080×2400 to 540×1200 RGB PNG (127–196 KB each, under
+  the 250 KB limit), each differing from the previous repo image; uiautomator
+  text/bounds assertions on every screen, personal-data scan (sample-only
+  vehicles, no emails/phones/plates), and logcat check showing no FATAL/ANR
+  entries for `com.fleetpulse.app`.
 
 ## [5.12.0] - 2026-12-29
 

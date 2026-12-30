@@ -1062,21 +1062,47 @@ Android users/profiles).
 
 | File | Screen | Build / date |
 |---|---|---|
-| `01-dashboard.png` | Dashboard / Home | 5.6.0 development build, 2026-12-12 |
-| `03-usage-log.png` | Usage Log | release-signed 5.5.0, 2026-12-02 |
-| `07-analysis.png` | Analysis (Costs tab) | 5.6.0 development build, 2026-12-12 |
-| `08-trip-estimate.png` | Trip estimate | release-signed 5.5.0, 2026-12-02 |
-| `02-vehicles.png`, `04-usage-detail.png`, `05-add-usage.png`, `06-maintenance.png` | Garage, entry detail, Quick Entry, Maintenance | release-signed 5.5.0, 2026-12-02 |
-| `09-vehicle-setup.png`, `10-calibration.png`, `11-settings.png`, `12-data-management.png` | Setup, Calibration, Settings, Data management | release-signed 5.5.0, 2026-12-02 |
-| `13-feedback-hub.png`, `14-bug-report.png`, `15-about.png`, `16-verification.png` | Feedback hub, bug report, About, Verification | release-signed 5.5.0, 2026-12-02 |
+| `01-dashboard.png` | Dashboard / Home | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `03-usage-log.png` | Usage Log | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `07-analysis.png` | Analysis (Costs tab) | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `08-trip-estimate.png` | Trip estimate | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `02-vehicles.png`, `04-usage-detail.png`, `05-add-usage.png`, `06-maintenance.png` | Garage, entry detail, Quick Entry, Maintenance | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `09-vehicle-setup.png`, `10-calibration.png`, `11-settings.png`, `12-data-management.png` | Setup, Calibration, Settings, Data management | 5.12.0 debug build (versionCode 25), 2026-12-30 |
+| `13-feedback-hub.png`, `14-bug-report.png`, `15-about.png`, `16-verification.png` | Feedback hub, bug report, About, Verification | 5.12.0 debug build (versionCode 25), 2026-12-30 |
 
-All were captured on the POCO F5 using the synthetic `[SAMPLE]` demo dataset,
-downscaled to 540 px wide and recompressed. No mockups, re-creations, or
-retouched UI are used. The two 2026-12-12 images reflect the 5.6.0 Home
-redesign; screens changed by later v5.7.0 work (AI-first setup, pinned
-More bars, speed dial, specs/relink dialogs) are not represented in the v5.5.0
-set and should be refreshed in a future capture pass. Keep filenames stable so
-the README gallery links remain valid.
+All were captured on the POCO F5 (Android 17) from the installed 5.12.0 debug
+build (versionCode 25) on 2026-12-30, in guest mode with Sample Mode active and
+only the synthetic `[SAMPLE]` demo dataset loaded. Raw `1080x2400` captures were
+downscaled to `540x1200` with LANCZOS resampling and recompressed as optimized
+RGB PNGs (127-196 KB each, all under 250 KB). No mockups, re-creations, or
+retouched UI are used. Every image was checked against the live UI hierarchy
+(screen title, key labels and sample markers) and scanned for personal data
+before committing; the capture session produced no FATAL/ANR logcat entries for
+`com.fleetpulse.app`. Keep filenames stable so the README gallery links remain
+valid.
+
+Framing notes for the 2026-12-30 refresh:
+
+- `04-usage-detail.png` isolates one usage record by selecting the `CHECK (1)`
+  status filter on the Usage log (`27 Oct 2026 · Demo EV 1`): 5.12.0 usage cards
+  always render all calculated fields inline with no expand toggle, and the
+  full-to-full methodology card is visible below.
+- `07-analysis.png` is framed on the Costs tab so the full 12-month
+  `Monthly running cost` chart and the first vehicle cost breakdown
+  (`Demo EV 1`) fit together.
+- `09-vehicle-setup.png` is scrolled to the `ENERGY SOURCE`, `ODOMETER` and
+  `BATTERY & WEAR MODEL` fields of `Edit Demo EV 1`.
+- `10-calibration.png` is framed on the `Voltage curve` chart and the first
+  calibration points for `Demo EV 1`.
+- `11-settings.png` is framed on `Historical energy tariffs`, showing all five
+  dated `[SAMPLE]` electricity and petrol tariffs.
+- `14-bug-report.png` shows the optional description and automatic diagnostics
+  step with the `UI or layout problem` category selected locally (no text
+  entered, nothing submitted).
+- `15-about.png` shows the completed update check (`You're up to date (5.12.0).`)
+  and the `This build` card (`5.12.0 (versionCode 25) · debug build`).
+- `16-verification.png` shows the built-in reference suite at the top of the
+  screen (`All checks passed`, `33 of 33 passed`).
 
 ### Capture and refresh
 
@@ -1095,7 +1121,9 @@ script's built-in default `127.0.0.1:5555` is the phone-hosted endpoint only, so
 a desktop/laptop must pass its own device/emulator serial. Review every capture for names, registration numbers, notes,
 or other personal data before committing. Downscale each image to 540 px wide
 (preserving aspect ratio) and recompress to keep sizes small; do not retouch
-the UI. After refreshing screenshots, update this provenance table, the README
+the UI. For the 2026-12-30 refresh, raw 1080×2400 captures were downscaled to
+540×1200 (LANCZOS) and recompressed as optimized RGB PNGs. After refreshing
+screenshots, update this provenance table, the README
 captions/provenance, and any affected `CHANGELOG.md` verification note and
 ledger entry. See the old README's relocated command set.
 
