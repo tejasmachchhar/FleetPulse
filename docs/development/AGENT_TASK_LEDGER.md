@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261230-SOCIAL-01 — Add 1280×640 GitHub social preview image
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, GitHub social preview)
+- **Status:** Completed — image generated and committed locally at `f03b435`; not pushed, no GitHub settings changed
+- **Started:** 2026-12-30 (UTC); completed 2026-12-30 (UTC)
+- **Branch:** `main` (baseline `4eac85e`; asset commit `f03b435`)
+- **Files in scope / changed:** new `docs/assets/social-preview.png`, this ledger
+- **Objective:** create a 1280×640 PNG (under 1 MB) with the FleetPulse logo centered on a solid background with generous padding so GitHub and WhatsApp link previews render it cleanly; GitHub social preview upload remains a manual repository-settings action.
+- **Depends on:** —
+- **Latest commit:** `f03b435` — `docs(assets): add 1280x640 GitHub social preview image` (local commit only; this ledger close-out is a follow-up docs commit)
+- **Tests/verification:** Generated from the exact geometry of `docs/assets/fleetpulse-logo.svg` at 4× supersampling with Pillow and downsampled to 1280×640. Verified PNG dimensions `1280×640`, file size 26,550 bytes (< 1 MB), solid `#0F172A` background, logo content bounding box `294×294` centered at `(493,173)–(786,466)`; inside the central 640×640 WhatsApp square crop the logo has 173–174 px padding on every side. Docs/asset-only change: no Kotlin, schema, Gradle, or test changes, so no device build required.
+- **Docs updated:** `docs/assets/social-preview.png` (new), this ledger.
+- **Outstanding risks / notes:** GitHub has no API/CLI setting for repository social preview; the user must upload `docs/assets/social-preview.png` manually under repository **Settings → Social preview → Edit → Upload an image…**. Commit `f03b435` is local only (not pushed) and existing uncommitted `SyncEntityMapper.kt` and `firestore.rules` changes belong to another task and were not touched.
+
 ### AGENT-20261230-GALLERY-01 — Make README screenshots open a swipeable gallery
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-30, README screenshot gallery)
 - **Status:** Completed — implemented, committed at `b687093`/`7e4136e`, pushed to `main`, GitHub Pages enabled, and live gallery verified
