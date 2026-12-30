@@ -55,6 +55,20 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261230-SHOTS-01 — Refresh docs screenshots from FleetPulse 5.12.0 on POCO F5
+- **Agent/session:** OpenCode (phone-hosted session `ses_d390c211cffeBhbM94eJ3Qp6x6`, screenshot refresh, user-authorized push to `main`)
+- **Status:** In progress
+- **Started:** 2026-12-30 12:53 (UTC)
+- **Branch:** `main`
+- **Files in scope:** `docs/screenshots/` (the existing 16 `01-*.png` … `16-*.png` files), `README.md` (screenshot provenance/captions if needed), `docs/VERIFICATION.md` (screenshots provenance table and capture notes), `CHANGELOG.md` (verification note), this ledger
+- **Objective:** replace the outdated v5.5.0/v5.6.0 gallery images with genuine captures of the installed FleetPulse 5.12.0 (versionCode 25) app on the POCO F5 using only the synthetic `[SAMPLE]` demo dataset; keep all 16 filenames unchanged, downscale to 540×1200 (<250 KB each), and refresh provenance documentation.
+- **Depends on:** —
+- **Latest commit:** none yet (registered against baseline `501174e902f6a188253cc8f322700450a9e06ace`)
+- **Tests/verification:** pending — planned uiautomator screen/text assertions on all 16 captures, personal-data scan (guest mode + sample-only vehicles), PNG dimension and <250 KB checks, light-theme pixel check, and logcat FATAL/ANR check.
+- **Docs updated:** pending (`README.md`, `docs/VERIFICATION.md`, `CHANGELOG.md`, this ledger)
+- **Outstanding risks / notes:** phone-hosted loopback ADB (`127.0.0.1:5555`) is auto-attached by adb's port scanner as serial `emulator-5554` (`model:23049PCD8I`). No app install, uninstall, data clear, or DB mutation planned. Focus returns to OpenCode Mobile after capture.
+
+
 ### AGENT-20261229-RANGE-05 — Milestone 5: range and charging recommendations
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-29, Milestone 5 range/recommendations)
 - **Status:** Completed — implemented, verified, and committed locally at `94edf91`; working tree feature commit `94edf91f70f87cf17652fc273a54e72bbec1aaff`; no push/release authorized
