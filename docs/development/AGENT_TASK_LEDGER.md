@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261230-README-01 — Restructure README for clarity and user guidance
+- **Agent/session:** OpenCode (phone-hosted session `ses_d390c211cffeBhbM94eJ3Qp6x6`, README overhaul, user-authorized push to `main`)
+- **Status:** In progress
+- **Started:** 2026-12-30 (UTC)
+- **Branch:** `main` (baseline `d61d739a6e450899bb54212ead1c8e8e6886b920`)
+- **Files in scope:** `README.md`, `CHANGELOG.md` (`[Unreleased]` docs note only), `docs/development/AGENT_TASK_LEDGER.md`
+- **Objective:** restructure `README.md` into a concise, scannable, user-first guide (~1,300–1,500 words): hero with CTAs, "What is FleetPulse?", one unified screenshot section, Download & first run with a 3-bullet "What's new", short feature groups, a common-tasks/FAQ table, condensed "How the numbers work", privacy at a glance, compact tech stack, build/contribute/docs, and license/disclaimer. Move release-engineering detail to existing `CHANGELOG.md`, `docs/VERIFICATION.md` and `docs/development/RELEASE_HISTORY.md` links without losing information, and keep all 16 screenshot links/filenames and every doc link valid.
+- **Depends on:** — (follows `AGENT-20261230-SHOTS-01`)
+- **Latest commit:** none yet (registered against baseline `d61d739a6e450899bb54212ead1c8e8e6886b920`)
+- **Tests/verification:** pending — word/line-length budget, all 16 screenshot references intact, relative doc links/anchors resolve, external links valid, stale-claim review against 5.12.0 facts, rendered Markdown check at desktop and mobile width.
+- **Docs updated:** pending (`README.md`, `CHANGELOG.md`, this ledger)
+- **Outstanding risks / notes:** Documentation-only change; no app code, screenshots or release assets change. Screenshots are from the 5.12.0 debug build while the download is the release-signed APK — keep that provenance line explicit. The old release-status wall is trimmed, not lost: release/test evidence already lives in CHANGELOG/VERIFICATION/RELEASE_HISTORY.
+
 ### AGENT-20261229-RANGE-05 — Milestone 5: range and charging recommendations
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-29, Milestone 5 range/recommendations)
 - **Status:** Completed — implemented, verified, and committed locally at `94edf91`; working tree feature commit `94edf91f70f87cf17652fc273a54e72bbec1aaff`; no push/release authorized
