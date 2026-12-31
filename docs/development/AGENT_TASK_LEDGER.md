@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261231-REL-515 — Publish FleetPulse 5.15.0 battery replacement release
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, release v5.15.0; user explicitly authorized "pushing, and releasing the new tag for the commits")
+- **Status:** In progress — version bump `5.15.0` / `28`; verification, release commit, tag/push and publication pending
+- **Started:** 2026-12-31 (UTC)
+- **Branch:** `main` (baseline `3e85cf2` at published v5.14.0; contains local Milestone 8 commits `e75711a` and `fc286be`)
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, release docs (`docs/VERIFICATION.md`, `docs/development/RELEASE_HISTORY.md`, `docs/FEATURE_REGISTRY.md`), this ledger
+- **Objective:** publish Milestone 8 battery replacement management as stable `v5.15.0` / versionCode 28 with signed APK/AAB/assets and update manifest, preserving all historical tags/assets; no rules deployment or app uninstall/data clear.
+- **Depends on:** `AGENT-20261231-BATTERY-08`, published `v5.14.0`
+- **Latest commit:** pending release-prep commit
+- **Tests/verification:** pending version-bumped verification
+- **Docs updated:** in progress
+- **Outstanding risks / notes:** local `firestore.rules` changed in Milestone 8 but will not be deployed in this release pass; connected v14→v15 migration and device/Compose UI pass remain pending.
+
 ### AGENT-20261231-BATTERY-08 — Milestone 8: battery replacement management
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, Milestone 8 battery replacement management)
 - **Status:** Completed locally — feature/docs commit `e75711a` on `main` (not pushed, version remains 5.14.0)

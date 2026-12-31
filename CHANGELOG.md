@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.15.0] - 2026-12-31
 
 ### Added
 
@@ -45,15 +45,16 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- Verified on the unversioned Milestone 8 working tree (version remains 5.14.0
-  / versionCode 27): `:app:testDebugUnitTest` **551 tests across 55 files**, 0
-  failures/errors/skipped, including `BatteryGenerationTest`, `BackupV9BatteryTest`,
-  updated sync/sharing mapper coverage; `:app:lintDebug` **0 errors / 29
-  warnings**; `:app:assembleDebug` built the debug APK (27,134,131 bytes);
+- Verified on the version-bumped tree (5.15.0 / versionCode 28) with
+  `--no-daemon --max-workers=1` and reduced heap: `:app:testDebugUnitTest`
+  **551 tests across 55 files**, 0 failures/errors/skipped, including
+  `BatteryGenerationTest`, `BackupV9BatteryTest`, updated sync/sharing mapper
+  coverage; `:app:lintDebug` **0 errors / 29 warnings**; `:app:assembleDebug`
+  built the debug APK (27,134,135 bytes, badging 5.15.0 / 28);
   `:app:compileDebugAndroidTestKotlin` succeeded including the new v14→v15
   migration test; local Firestore emulator rules suite **26/26 passed**.
-- Not run: connected `MigrationTest` v14→v15/device UI pass; no version bump,
-  commit/push, release/tag, rules deployment, uninstall or app-data clear.
+- Not run: connected `MigrationTest` v14→v15/device UI pass; rules deployment,
+  uninstall or app-data clear were not performed.
 
 ## [5.14.0] - 2026-12-31
 
@@ -1376,7 +1377,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.14.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.15.0...HEAD
+[5.15.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.15.0
 [5.14.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.14.0
 [5.13.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0
 [5.12.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.12.0
