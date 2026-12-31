@@ -20,11 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,6 +71,7 @@ fun AnalysisScreen(
     initialTab: String = "mileage",
     onVehicleFilter: (String) -> Unit,
     onPeriodFilter: (String) -> Unit,
+    onOpenHistoryAnalytics: () -> Unit = {},
     onReportProblem: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -178,6 +181,20 @@ fun AnalysisScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        item {
+            OutlinedButton(
+                onClick = onOpenHistoryAnalytics,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    Icons.Default.History,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Refill & charging history analytics")
+            }
         }
 
         if (vehicles.isEmpty()) {

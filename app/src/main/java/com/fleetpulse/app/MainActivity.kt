@@ -84,6 +84,7 @@ import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.screens.AccountScreen
+import com.fleetpulse.app.ui.screens.AnalyticsScreen
 import com.fleetpulse.app.ui.screens.AnalysisScreen
 import com.fleetpulse.app.ui.screens.AboutScreen
 import com.fleetpulse.app.ui.screens.BugReportScreen
@@ -658,6 +659,20 @@ private fun MainScaffold(
                     initialTab = entry.arguments?.getString("tab").orEmpty().ifBlank { "mileage" },
                     onVehicleFilter = vm::setVehicleFilter,
                     onPeriodFilter = vm::setPeriodFilter,
+                    onOpenHistoryAnalytics = { openDetail("analytics") },
+                    onReportProblem = { context -> openFeedbackDetail("bug", context) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("analytics") {
+                AnalyticsScreen(
+                    snapshot = snapshot,
+                    prefs = prefs,
+                    onSelectVehicle = vm::setAnalyticsVehicle,
+                    onSelectRange = vm::setAnalyticsRange,
+                    onShowAdditionsChange = vm::setAnalyticsShowAdditions,
+                    onShowUsageChange = vm::setAnalyticsShowUsage,
+                    onVisibleFieldsChange = vm::setAnalyticsVisibleFields,
                     onReportProblem = { context -> openFeedbackDetail("bug", context) },
                     onBack = { navController.popBackStack() },
                 )
@@ -704,6 +719,7 @@ private fun MainScaffold(
                     onFeedback = { openDetail("feedback") },
                     onAbout = { openDetail("about") },
                     onAnalysis = { openDetail("analysis") },
+                    onAnalyticsHistory = { openDetail("analytics") },
                     onTripPlan = { openDetail("trip") },
                 )
             }

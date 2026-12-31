@@ -60,6 +60,7 @@ import com.fleetpulse.app.data.update.UrlConnectionUpdateDownloadClient
 import com.fleetpulse.app.data.update.toUpdateArtifact
 import com.fleetpulse.app.data.update.toUiState
 import com.fleetpulse.app.domain.AdaptiveCalibration
+import com.fleetpulse.app.domain.AnalyticsDateRange
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EntryDefaults
@@ -957,6 +958,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setCustomRange(from: String, to: String) {
         filter.value = filter.value.copy(customFrom = from, customTo = to, periodKey = "custom")
         viewModelScope.launch { app.preferences.setCustomRange(from, to) }
+    }
+
+    // Milestone 7 history analytics display preferences ----------------
+    fun setAnalyticsRange(key: String) {
+        if (key in AnalyticsDateRange.keys) {
+            viewModelScope.launch { app.preferences.setAnalyticsRange(key) }
+        }
+    }
+
+    fun setAnalyticsVehicle(id: String) {
+        if (id.isNotBlank()) {
+            viewModelScope.launch { app.preferences.setAnalyticsVehicleId(id) }
+        }
+    }
+
+    fun setAnalyticsShowAdditions(value: Boolean) {
+        viewModelScope.launch { app.preferences.setAnalyticsShowAdditions(value) }
+    }
+
+    fun setAnalyticsShowUsage(value: Boolean) {
+        viewModelScope.launch { app.preferences.setAnalyticsShowUsage(value) }
+    }
+
+    fun setAnalyticsVisibleFields(encoded: String) {
+        viewModelScope.launch { app.preferences.setAnalyticsVisibleFields(encoded) }
     }
 
     /** Remembers which entry form the quick-entry action should open directly. */

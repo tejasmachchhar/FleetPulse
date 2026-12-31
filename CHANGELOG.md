@@ -6,6 +6,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Added
+
+- **Refill and charging history analytics (Milestone 7).** A dedicated
+  **History analytics** screen (reachable from **More** and **Analysis**) is
+  now available for one selected EV or petrol vehicle at a time, so EV energy
+  and fuel units are never mixed. It provides:
+  - Comparative **daily added vs consumed** chart with measured/estimated
+    additions stacked separately, allocated consumption from closed verified
+    full-to-full intervals, explicit no-data days, incomplete-entry markers,
+    and tap-to-inspect day details.
+  - EV summary cards (charging sessions, usage/discharging sessions, energy
+    added measured/estimated, allocated energy consumed, estimated equivalent
+    full cycles, charging spend) and ICE summary cards (refuelling sessions,
+    usage sessions, fuel volume added, fuel expenditure, verified/provisional
+    average fuel efficiency, allocated fuel consumed). Unsupported metrics are
+    omitted; open full-to-full intervals are reported as added-only until
+    closed.
+  - Chronological date-grouped session feed separated into charging/refuelling
+    and usage/discharging sections, showing fill type, status, timestamp only
+    when a plausible log-creation time exists, odometer/distance, price/cost,
+    EV added %, SoC start/end, battery capacity and segmented SoC bar, ICE fuel
+    type/volume, efficiency, notes and calculated errors/checks. Duration,
+    charging power, peak temperature and charging quality are not fabricated
+    and are omitted because no reliable recorded source fields exist.
+  - Filter/customization sheet with **Last 10 days**, **Last 30 days**,
+    **Last 6 months** and **All time** ranges, addition/usage visibility
+    toggles, and customizable visible session-card metadata. Preferences are
+    stored locally in DataStore and are not cloud-synced.
+- **Local-only analytics preferences.** New `AppPreferences` keys
+  (`analytics_range_key`, `analytics_vehicle_id`, `analytics_show_additions`,
+  `analytics_show_usage`, `analytics_visible_fields`) persist display choices
+  without any Room schema, backup format, sync payload, or Firestore rules
+  changes.
+
+### Verification
+
+- JVM suite passes with **541 tests across 53 files**, 0
+  failures/errors/skipped, including new `HistoryAnalyticsTest` (10 tests) for
+  EV/ICE analytics, duplicate and mutation safety, date ranges, allocated
+  consumption, provisional efficiency, partial-charge equivalent cycles, open
+  intervals, incomplete sessions, missing values, session-type filtering and
+  metadata preference encoding; lint and debug build results are recorded in
+  [docs/VERIFICATION.md](docs/VERIFICATION.md). No app version bump, tag,
+  push, release, or rules deployment was performed for this milestone.
+
 ## [5.13.0] - 2026-12-31
 
 ### Added

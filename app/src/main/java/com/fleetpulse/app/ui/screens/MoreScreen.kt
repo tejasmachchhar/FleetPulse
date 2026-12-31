@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Route
@@ -64,6 +65,7 @@ fun MoreScreen(
     onFeedback: () -> Unit,
     onAbout: () -> Unit,
     onAnalysis: () -> Unit,
+    onAnalyticsHistory: () -> Unit = {},
     onTripPlan: () -> Unit,
 ) {
     LazyColumn(
@@ -132,6 +134,13 @@ fun MoreScreen(
                     subtitle = "Mileage, efficiency and cost breakdowns",
                     tint = FleetTheme.statusColors.info,
                     onClick = onAnalysis,
+                )
+                MenuRow(
+                    icon = Icons.Default.History,
+                    title = "History analytics",
+                    subtitle = "Charging, refuelling and usage sessions with daily charts",
+                    tint = FleetTheme.statusColors.accent,
+                    onClick = onAnalyticsHistory,
                 )
                 MenuRow(
                     icon = Icons.Default.Route,

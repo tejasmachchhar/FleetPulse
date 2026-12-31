@@ -425,6 +425,57 @@ solar cost cannot produce a conventional payback and is reported as
 insufficient. Solar settings affect only estimates; recorded charging rows and
 their costs are never rewritten.
 
+## History analytics (Milestone 7, unreleased)
+
+`domain/HistoryAnalytics.kt` is a pure-Kotlin projection of the existing
+`CalcEngine` evaluation for one selected vehicle at a time. It never mutates
+rows and never invents missing timestamps, power, temperatures or sessions.
+
+- **Ranges:** Last 10 days includes the reference date and 9 prior days; Last
+  30 days includes the reference date and 29 prior days; Last 6 months uses
+  `referenceDate.minusMonths(6)`; All time runs from the earliest recorded date
+  (or today) to the later of the latest recorded date and today.
+- **Deduplication:** rows are keyed by entry id and only the first evaluated
+  row for an id/vehicle is used; ERROR rows remain visible as incomplete but
+  are excluded from totals, distance, spend and allocation.
+- **Additions:** measured additions sum `energyUsed` where the engine basis is
+  `Measured`; estimated additions (voltage/battery-% derived) are kept separate.
+  Missing energy is not zero-filled in the feed. Price/cost are used only where
+  the engine produced an applicable price and valid energy.
+- **Consumption allocation:** only closed verified full-to-full stretches
+  (`isValidForAverage`, with positive `stretchEnergy` and `stretchDistance`)
+  contribute. The stretch's interval energy (wall kWh for EV, litres for ICE) is
+  allocated across the days of its member entries in proportion to each entry's
+  eligible `mileageDistance`; if no positive distance exists, it is split evenly
+  across the distinct recorded dates in the stretch. The basis of the stretch
+  is carried to the day; mixed days are labelled mixed. Added energy is never
+  treated as same-day consumed energy. Entries after the last eligible full
+  reading form an **open interval**; their additions are reported separately as
+  `openIntervalAdded` and excluded from consumption until a closing full
+  reading exists.
+- **Efficiency:** verified efficiency = sum of verified stretch distance ÷ sum
+  of verified stretch energy; provisional efficiency = eligible range mileage
+  distance ÷ eligible range energy when no verified figure exists. Both are
+  labelled; missing denominators yield **Not enough data**.
+- **EV equivalent full cycles:** `totalAdded × (chargerEfficiency / 100) ÷
+  batteryCapacity`, using the existing configured charger efficiency (default
+  89%) and vehicle battery capacity. Partial charges contribute proportionally
+  rather than being rounded to full cycles; the value is unavailable without
+  capacity or valid added energy. Battery health reuses the existing
+  `BatteryHealth` estimate (never derived from charging quantity alone); wear
+  allowance uses the existing all-time `batteryWearCostPerKm` × eligible range
+  mileage distance.
+- **Session feed:** sessions are sorted newest date first, then by plausible
+  log-creation timestamp (epoch values before 2000-01-01 are treated as legacy
+  placeholders and shown as not recorded) and id. EV addition cards display
+  added %, SoC before/after, energy added (or incomplete raw value), capacity
+  and a segmented SoC progress bar; ICE cards show volume, fuel type implied by
+  the vehicle fuel field, price/cost and verified efficiency where available.
+  Duration is not shown because usage rows store one date, not start/end times.
+- **Display preferences:** date range, selected analytics vehicle, addition and
+  usage visibility, and visible card metadata groups are local DataStore keys
+  only; they are never synced, backed up or written to Room.
+
 ## Battery health (estimated SoH)
 
 `domain/BatteryHealth.kt` estimates electric-vehicle battery state of health

@@ -43,7 +43,25 @@ data class AppPreferencesState(
      * A newer release (different versionCode/key) reappears.
      */
     val dismissedUpdateKey: String = "",
-)
+    /** Milestone 7 history analytics display preferences; local only. */
+    val analyticsRangeKey: String = "all",
+    val analyticsVehicleId: String = "",
+    val analyticsShowAdditions: Boolean = true,
+    val analyticsShowUsage: Boolean = true,
+    /**
+     * Encoded visible session-card fields. Absent key loads the full default
+     * set; an explicit empty string means the user hid every optional detail.
+     */
+    val analyticsVisibleFields: String = DEFAULT_ANALYTICS_FIELDS,
+) {
+    companion object {
+        /**
+         * Must match [com.fleetpulse.app.domain.AnalyticsSessionField] keys
+         * (timestamp, odometer, notes, cost, basis).
+         */
+        const val DEFAULT_ANALYTICS_FIELDS = "timestamp,odometer,notes,cost,basis"
+    }
+}
 
 class AppPreferences(private val context: Context) {
 
@@ -60,6 +78,11 @@ class AppPreferences(private val context: Context) {
         val lastVehicle = stringPreferencesKey("last_vehicle_id")
         val notifiedReminders = stringPreferencesKey("notified_reminders")
         val dismissedUpdateKey = stringPreferencesKey("dismissed_update_key")
+        val analyticsRange = stringPreferencesKey("analytics_range_key")
+        val analyticsVehicle = stringPreferencesKey("analytics_vehicle_id")
+        val analyticsShowAdditions = booleanPreferencesKey("analytics_show_additions")
+        val analyticsShowUsage = booleanPreferencesKey("analytics_show_usage")
+        val analyticsVisibleFields = stringPreferencesKey("analytics_visible_fields")
     }
 
     val state: Flow<AppPreferencesState> = context.fleetDataStore.data.map { p ->
@@ -76,6 +99,12 @@ class AppPreferences(private val context: Context) {
             lastVehicleId = p[Keys.lastVehicle] ?: "",
             notifiedReminders = p[Keys.notifiedReminders] ?: "",
             dismissedUpdateKey = p[Keys.dismissedUpdateKey] ?: "",
+            analyticsRangeKey = p[Keys.analyticsRange] ?: "all",
+            analyticsVehicleId = p[Keys.analyticsVehicle] ?: "",
+            analyticsShowAdditions = p[Keys.analyticsShowAdditions] ?: true,
+            analyticsShowUsage = p[Keys.analyticsShowUsage] ?: true,
+            analyticsVisibleFields = p[Keys.analyticsVisibleFields]
+                ?: AppPreferencesState.DEFAULT_ANALYTICS_FIELDS,
             loaded = true,
         )
     }
@@ -126,5 +155,26 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setDismissedUpdateKey(key: String) {
         context.fleetDataStore.edit { it[Keys.dismissedUpdateKey] = key }
+    }
+
+    // Milestone 7 history analytics display preferences (device-local) ---
+    suspend fun setAnalyticsRange(key: String) {
+        context.fleetDataStore.edit { it[Keys.analyticsRange] = key }
+    }
+
+    suspend fun setAnalyticsVehicleId(id: String) {
+        context.fleetDataStore.edit { it[Keys.analyticsVehicle] = id }
+    }
+
+    suspend fun setAnalyticsShowAdditions(value: Boolean) {
+        context.fleetDataStore.edit { it[Keys.analyticsShowAdditions] = value }
+    }
+
+    suspend fun setAnalyticsShowUsage(value: Boolean) {
+        context.fleetDataStore.edit { it[Keys.analyticsShowUsage] = value }
+    }
+
+    suspend fun setAnalyticsVisibleFields(encoded: String) {
+        context.fleetDataStore.edit { it[Keys.analyticsVisibleFields] = encoded }
     }
 }
