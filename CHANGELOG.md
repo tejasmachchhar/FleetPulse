@@ -64,6 +64,28 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   format v8, sync payload schema 1 and `firestore.rules` are unchanged from
   5.13.0; no rules deployment was performed. Full results are recorded in
   [docs/VERIFICATION.md](docs/VERIFICATION.md).
+- Published as signed stable `v5.14.0` on `2026-12-31T02:59:15Z` (Android CI
+  run `52889745554`; Release workflow run `52889754663`,
+  non-draft/non-prerelease/`latest`): downloaded
+  `FleetPulse-5.14.0-release.apk` (4,994,577 bytes, SHA-256
+  `873e706e5cede191225a823a6ad3d790816691dd95eb54b1c057eff0817c4cc2`),
+  `FleetPulse-5.14.0-release.aab` (10,042,236 bytes, SHA-256
+  `ed19df365f4e44551b92d0c1ef9b93f88a631e62ca68c485336c553b45d0e996`),
+  `SHA256SUMS` (283 bytes, SHA-256
+  `9802f8faac273dba4ed37749a3cde7ba7b79e311a71782775c4ddeb279bd2416`), and
+  the fourth `update-manifest.json` (1,729 bytes; SHA-256
+  `aca1224197505c1026f93501f434055bf1259914ec13ed4a99c56358c52dd139`;
+  schema 1, versionCode 27, APK size/SHA-256 match, manifest hash in
+  `SHA256SUMS`) all matched checksums. The APK verifies with APK Signature
+  Scheme v2 (`CN=FleetPulse Release`, SHA-256
+  `eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`),
+  contains the injected Firebase resources, and reports badging `5.14.0` /
+  versionCode 27. The release body records release commit
+  `c3e2e1efb536a5e160055ff3c9c2817a6dc2749e`. The release-signed APK was not
+  installed over the phone's different-key debug package (no uninstall/data
+  clear); no rules deployment was performed, and the Compose/device UI pass
+  and full device acceptance remain pending. Published `v5.13.0` and all
+  earlier tags/assets remain untouched.
 
 ## [5.13.0] - 2026-12-31
 
