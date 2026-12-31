@@ -48,6 +48,7 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **v5.14.0 Milestone 7 history analytics (2026-12-31):** adds no sharing schema, payload, permission, rules or sync changes; History analytics is a read-only local projection over existing records and its display preferences are local-only DataStore values (never synced or shared). Verified on the version-bumped tree: `HistoryAnalyticsTest` 10 with **541 JVM tests / 53 files**, lint 0 errors / 29 warnings, debug APK 27,068,595 bytes (`5.14.0` / versionCode 27), no rules deployment. See [VERIFICATION.md](VERIFICATION.md) for release verification.
 - **v5.13.0 Milestone 6 advanced costs (2026-12-30/31):** vehicle ownership/BaaS
   and petrol-comparison fields and settings solar fields sync through the
   existing personal/shared vehicle and private settings payload mappings as
@@ -460,7 +461,7 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v14** in FleetPulse 5.13.0 (exported as
+Room schema is **v14** in FleetPulse 5.14.0/5.13.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/14.json`; v14 adds additive
 vehicle ownership/subscription/petrol-comparison and settings solar columns,
 shipped in Milestone 6); Room schema was **v13** in FleetPulse 5.12.0 (exported as

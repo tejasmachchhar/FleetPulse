@@ -1,7 +1,9 @@
 # Firestore Security Rules tests
 
 This directory contains the Release 2 + Release 3 + Milestone 6 (v5.13.0) rules test suite (**26
-tests**) for [`firestore.rules`](../firestore.rules). The tests run the
+tests**) for [`firestore.rules`](../firestore.rules). Milestone 7 (v5.14.0)
+adds no rules changes, so the suite and rules remain unchanged from v5.13.0;
+no rules tests were run or deployed in the v5.14.0 release pass. The tests run the
 repository's real rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
 project and require no credentials or `google-services.json`. The repository's

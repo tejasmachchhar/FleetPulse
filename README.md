@@ -148,9 +148,9 @@ downscaled to 540 px with no retouching. Details:
 
 ## Download & first run
 
-**Latest stable release: [v5.13.0](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0)**
-— [Download `FleetPulse-5.13.0-release.apk`](https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.13.0/FleetPulse-5.13.0-release.apk)
-· [release notes and `SHA256SUMS`](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0)
+**Latest stable release: [v5.14.0](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.14.0)**
+— [Download `FleetPulse-5.14.0-release.apk`](https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.14.0/FleetPulse-5.14.0-release.apk)
+· [release notes and `SHA256SUMS`](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.14.0)
 
 - **Requires Android 8.0 (API 26) or newer.**
 - Release-signed APK with Firebase for optional sign-in and sync; compare its SHA-256
@@ -158,17 +158,15 @@ downscaled to 540 px with no retouching. Details:
 - `main` is the development line; official binaries come from version tags.
   [Build and verify](docs/DEVELOPMENT.md#build-and-verify).
 
-### What's new in 5.13.0
+### What's new in 5.14.0
 
-- **Ownership & BaaS:** choose conventional EV or battery-subscription ownership, with
-  deposit, subscription schedule, replacement responsibility and editable petrol
-  comparison assumptions.
-- **Savings estimate:** Dashboard and Analysis compare estimated EV vs petrol ownership
-  costs while keeping recorded spend separate and clearly labelled as estimates.
-- **Rooftop solar:** optional solar-share, grid-tariff and solar-cost assumptions produce
-  transparent blended charging estimates without rewriting historical charging records.
-- **Backwards-compatible:** Room v14 adds additive ownership/solar columns; backup v8
-  and sync payload schema 1 stay compatible. See [CHANGELOG.md](CHANGELOG.md) ·
+- **History analytics:** a dedicated EV/petrol analytics screen with summary cards, a
+  daily added-vs-consumed chart (consumed only from closed verified full-to-full
+  intervals), a date-grouped session feed, and local filter/customization choices.
+- **Honest by design:** incomplete or unsupported data stays labelled or omitted rather
+  than fabricated; EV and petrol units are never mixed.
+- **Backwards-compatible:** Room schema v14, backup v8 and sync payload schema 1 are
+  unchanged from 5.13.0. See [CHANGELOG.md](CHANGELOG.md) ·
   [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ### Three-step setup
@@ -205,7 +203,9 @@ New here? Read the [User guide](docs/USER_GUIDE.md) or get help in
 ### Fleet insights and maintenance
 
 - Compare running cost per km across vehicles, EV-vs-petrol savings and payback in days
-  when distance data exists.
+  when distance data exists. History analytics (More → History analytics) breaks down
+  refuelling/charging sessions, daily added-vs-consumed energy or fuel, and summaries for
+  one vehicle at a time.
 - Plan trips with energy, cost and charge headroom, reserve-adjusted range, estimated EV
   battery state of health and next charge/refuel forecasts when data is reliable.
 - Missing data is never shown as zero: unavailable metrics name the missing inputs;

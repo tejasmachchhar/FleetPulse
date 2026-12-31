@@ -6,7 +6,7 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **14** (FleetPulse 5.13.0 Milestone 6, on top of v5.12.0's **13**)
+- Current version: **14** (FleetPulse 5.14.0/v5.13.0; Milestone 6 added schema v14 on top of v5.12.0's **13**, and v5.14.0 Milestone 7 makes no schema change)
 - Schema export: enabled (`exportSchema = true`)
 - Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `14.json`
 - KSP schema location: `app/schemas`
@@ -602,10 +602,10 @@ Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 5.13.0"
+"app": "FleetPulse Android 5.14.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.13.0 build (backup format **v8**; FleetPulse 5.13.0 uses Room schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.12.0 used schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them. Unset Milestone 6 nullable vehicle/settings fields are omitted from sync payloads (decode defaults to null), while backup exports include them optionally.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.14.0 build (backup format **v8**; FleetPulse 5.14.0 and 5.13.0 use Room schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.12.0 used schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them. v5.14.0 Milestone 7 adds no backup or schema fields; History analytics display preferences are local DataStore values excluded from backups. Unset Milestone 6 nullable vehicle/settings fields are omitted from sync payloads (decode defaults to null), while backup exports include them optionally.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 

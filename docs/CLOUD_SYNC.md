@@ -37,6 +37,11 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
 - **No fabricated Firebase configuration.** Real cloud execution requires the
   user's own Firebase project and `app/google-services.json`, as described in
   [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- **Milestone 7 (v5.14.0) adds no sync or rules changes.** History analytics is a
+  read-only projection over existing local rows; its date-range/vehicle/visibility/
+  metadata display preferences are local-only DataStore values and are never encoded
+  in sync payloads or backups. Room schema stays v14, backup stays v8 and sync payload
+  schema stays version 1.
 
 ## 2. Cloud data model
 
@@ -660,7 +665,10 @@ Design keeps Firestore reads/writes incremental and bounded:
   13 Release 3 shared + 1 v5.13.0 Milestone 6 ownership/petrol/solar validation,
   including the full vehicle payload create/archive-update expression-budget
   case; **26/26 passed locally on 2026-12-30**, not deployed) via
-  `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1. The v5.13.0
+  `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1. v5.14.0
+  Milestone 7 makes no sync or rules change and has **541 JVM tests / 53 files**
+  (verified 2026-12-31; adds `HistoryAnalyticsTest` 10); its History analytics
+  display preferences are local DataStore values and not synced. The v5.13.0
   tree has **531 JVM tests / 52 files** and lint 0 errors / 29 warnings
   (verified 2026-12-30; adds `OwnershipCostTest` 19, backup/sync coverage for
   ownership and solar fields plus omitted unset nullable fields, schema v14

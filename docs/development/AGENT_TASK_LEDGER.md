@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20261231-REL-514 — Publish FleetPulse 5.14.0 history analytics release
+- **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, release v5.14.0; user explicitly authorized “Push, release with tag bump”)
+- **Status:** In progress — release prep edited and verified; release-prep commit, tag/push and publication pending
+- **Started:** 2026-12-31 (UTC)
+- **Branch:** `main` (baseline `a31477b` after Milestone 7 analytics commits `268d173` and `a31477b`, on top of published `v5.13.0` docs `c830630`)
+- **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`, `SECURITY.md`, `PRIVACY.md`, `docs/**` (`USER_GUIDE`, `FEATURE_REGISTRY`, `VERIFICATION`, `ARCHITECTURE`, `CALCULATION_LOGIC`, `CODEBASE_INDEX`, `DEVELOPMENT`, `DATABASE_SCHEMA`, `CLOUD_SYNC`, `SHARING`, `FIREBASE_SETUP`, `development/*`), `firestore-tests/README.md`, this ledger
+- **Objective:** bump to 5.14.0 / versionCode 27, convert the Milestone 7 CHANGELOG section to dated 5.14.0, run version-bumped verification, update current-release docs, commit release prep on `main`, publish annotated tag `v5.14.0`, monitor Android CI + Release workflows, verify published APK/AAB/`SHA256SUMS`/`update-manifest.json` offline, and record post-release evidence while preserving all published historical tags/assets.
+- **Depends on:** `AGENT-20261231-ANALYTICS-07`, published `v5.13.0`
+- **Latest commit:** pending release-prep commit
+- **Tests/verification:** version-bumped tree verified 2026-12-31 by running the `scripts/verify.sh` Gradle tasks individually with `--no-daemon --max-workers=1` and reduced heap (`-Xmx1024m` tests, `-Xmx896m` lint/assemble): `:app:testDebugUnitTest` **541 tests / 53 files**, 0 failures/errors/skipped (`HistoryAnalyticsTest` 10, `BUILD SUCCESSFUL in 2m 6s`); `:app:lintDebug` **0 errors / 29 warnings** (`BUILD SUCCESSFUL in 2m 46s`); `:app:assembleDebug` debug APK **27,068,595 bytes** with badging `5.14.0` / versionCode 27 (`BUILD SUCCESSFUL in 1m 29s`). No device/Compose UI pass; no rules deployment.
+- **Docs updated:** release prep in progress — `app/build.gradle.kts`, `CHANGELOG.md`, `README.md`, `SECURITY.md`, `PRIVACY.md`, `docs/USER_GUIDE.md`, `docs/FEATURE_REGISTRY.md`, `docs/VERIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/CALCULATION_LOGIC.md`, `docs/CODEBASE_INDEX.md`, `docs/DEVELOPMENT.md`, `docs/DATABASE_SCHEMA.md`, `docs/CLOUD_SYNC.md`, `docs/SHARING.md`, `docs/FIREBASE_SETUP.md`, `firestore-tests/README.md`, `docs/development/DECISION_LOG.md`, `docs/development/DOCUMENTATION_MAP.md`, and this ledger; post-release evidence pending
+- **Outstanding risks / notes:** no schema/backup/sync/rules changes in Milestone 7; no rules deployment, no app data clear/uninstall, no modification of historical tags/assets; M7 Compose/device UI pass remains pending.
+
 ### AGENT-20261231-REL-513 — Publish FleetPulse 5.13.0 advanced cost release
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, release v5.13.0; user explicitly authorized tests/UI pass then push and release with tag/version bump)
 - **Status:** Completed — release prep committed at `86deeac`, `main` and annotated tag `v5.13.0` pushed, Android CI run `52870422601` and Release workflow run `52870427996` succeeded, published assets verified offline, and post-release docs recorded in follow-up commit

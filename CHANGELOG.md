@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.14.0] - 2026-12-31
 
 ### Added
 
@@ -44,14 +44,26 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- JVM suite passes with **541 tests across 53 files**, 0
-  failures/errors/skipped, including new `HistoryAnalyticsTest` (10 tests) for
-  EV/ICE analytics, duplicate and mutation safety, date ranges, allocated
-  consumption, provisional efficiency, partial-charge equivalent cycles, open
-  intervals, incomplete sessions, missing values, session-type filtering and
-  metadata preference encoding; lint and debug build results are recorded in
-  [docs/VERIFICATION.md](docs/VERIFICATION.md). No app version bump, tag,
-  push, release, or rules deployment was performed for this milestone.
+- Verified on the version-bumped tree (5.14.0 / versionCode 27) by running the
+  `scripts/verify.sh` Gradle tasks individually with `--no-daemon --max-workers=1`
+  and reduced heap (`-Xmx1024m` tests, `-Xmx896m` lint/assemble) due to
+  phone-hosted memory limits:
+  - `:app:testDebugUnitTest`: **541 tests across 53 files**, 0
+    failures/errors/skipped (`BUILD SUCCESSFUL in 2m 6s`), including
+    `HistoryAnalyticsTest` (10 tests) for EV/ICE analytics, duplicate and
+    mutation safety, date ranges, allocated consumption, provisional
+    efficiency, partial-charge equivalent cycles, open intervals, incomplete
+    sessions, missing values, session-type filtering and metadata preference
+    encoding.
+  - `:app:lintDebug`: **0 errors / 29 warnings** (`BUILD SUCCESSFUL in 2m 46s`).
+  - `:app:assembleDebug`: debug APK **27,068,595 bytes** with badging
+    `5.14.0` / versionCode 27 (`BUILD SUCCESSFUL in 1m 29s`).
+- No device/Compose UI pass was run for the new History analytics screen;
+  duration, charging power, peak temperature and charging quality remain
+  omitted because no reliable recorded fields exist. Room schema v14, backup
+  format v8, sync payload schema 1 and `firestore.rules` are unchanged from
+  5.13.0; no rules deployment was performed. Full results are recorded in
+  [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## [5.13.0] - 2026-12-31
 
@@ -1293,7 +1305,9 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.12.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.14.0...HEAD
+[5.14.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.14.0
+[5.13.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0
 [5.12.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.12.0
 [5.11.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.11.0
 [5.10.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.10.0
