@@ -99,6 +99,19 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   text/bounds assertions on every screen, personal-data scan (sample-only
   vehicles, no emails/phones/plates), and logcat check showing no FATAL/ANR
   entries for `com.fleetpulse.app`.
+- Published as signed stable `v5.13.0` on `2026-12-31T00:33:26Z` (Android CI
+  run `52870422601`; Release workflow run `52870427996`,
+  non-draft/non-prerelease/`latest`): downloaded `FleetPulse-5.13.0-release.apk`
+  (4,961,805 bytes, SHA-256
+  `4cbca4bc7bd3d18025f933c14769013c7c44ea8fd158f0544ed5a5ace4502fb8`),
+  `FleetPulse-5.13.0-release.aab` (9,935,237 bytes), `SHA256SUMS`, and the third
+  `update-manifest.json` (1,729 bytes; schema 1, versionCode 26, APK
+  size/SHA-256 match, manifest hash in `SHA256SUMS`) all matched checksums. The
+  APK verifies with APK Signature Scheme v2 (`CN=FleetPulse Release`), contains
+  the injected Firebase resources, and reports badging `5.13.0` / versionCode
+  26. The release-signed APK was not installed over the phone's different-key
+  debug package (no uninstall/data clear); rules were not deployed and all
+  historical tags/assets remain untouched.
 
 ## [5.12.0] - 2026-12-29
 
