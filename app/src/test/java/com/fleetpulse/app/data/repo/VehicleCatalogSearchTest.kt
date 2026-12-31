@@ -78,7 +78,7 @@ class VehicleCatalogSearchTest {
 
     @Test
     fun `bundled catalogue exposes stable manufacturer ids`() {
-        assertEquals(131, allEntries.size)
+        assertEquals(135, allEntries.size)
         assertTrue(allEntries.all { it.manufacturerId.isNotBlank() })
         assertTrue(allEntries.all { it.searchTokens.isNotEmpty() })
     }
@@ -170,6 +170,43 @@ class VehicleCatalogSearchTest {
     }
 
     @Test
+    fun `batch 5 vehicles are searchable by name and variant`() {
+        assertSingle("polo", "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in")
+        assertSingle("polo tsi", "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in")
+        assertSingle("amaze", "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in")
+        assertSingle("amaze vx", "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in")
+        assertSingle("hornet", "honda_hornet_2_0_obd2b_2025_in")
+        assertSingle("hornet 2.0", "honda_hornet_2_0_obd2b_2025_in")
+        assertSingle("ritz", "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in")
+        assertSingle("ritz vxi", "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in")
+    }
+
+    @Test
+    fun `transposed typo still finds the Rizta through its model name`() {
+        assertSingle("ritza", ATHER_RIZTA)
+        assertSingle("ather ritza", ATHER_RIZTA)
+        assertSingle("rizta", ATHER_RIZTA)
+    }
+
+    @Test
+    fun `fuzzy matches rank below exact substring matches`() {
+        val exact = entry(id = "rizta", brand = "Ather", model = "Rizta", variant = "Z")
+        val typoQuery = "ritza"
+        assertTrue(VehicleCatalogSearch.matches(exact, typoQuery))
+        assertEquals(10, VehicleCatalogSearch.score(exact, typoQuery))
+        assertTrue(
+            VehicleCatalogSearch.score(exact, "rizta") >
+                VehicleCatalogSearch.score(exact, typoQuery),
+        )
+    }
+
+    @Test
+    fun `short tokens do not trigger fuzzy matching`() {
+        // "kix" (3 chars) is one substitution away from "kia" but must not match.
+        assertTrue(VehicleCatalogSearch.search(allEntries, "kix").isEmpty())
+    }
+
+    @Test
     fun `unknown query returns no results`() {
         assertTrue(VehicleCatalogSearch.search(allEntries, "zzzz").isEmpty())
     }
@@ -184,6 +221,7 @@ class VehicleCatalogSearchTest {
                 "honda_activa_110_dlx_obd2b_2025_in",
                 "honda_activa_125_h_smart_obd2b_2025_in",
                 "honda_dio_110_dlx_obd2b_2025_in",
+                "honda_hornet_2_0_obd2b_2025_in",
                 "honda_livo_disc_obd2b_2025_in",
                 "honda_shine_100_standard_obd2b_2025_in",
                 "honda_shine_125_disc_obd2b_2025_in",

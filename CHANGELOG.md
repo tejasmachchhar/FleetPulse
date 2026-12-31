@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Added
+
+- **Vehicle reference database Batch 5 (`1.4.0-batch5`).** Added four
+  source-verified Indian records: Volkswagen Polo Highline Plus 1.0 TSI 6MT
+  (BS6, Oct 2020 brochure), Honda Amaze VX 1.2 i-VTEC 5MT (3rd Gen, 2025),
+  Honda Hornet 2.0 (2025 OBD2B), and Maruti Suzuki Ritz VXi 1.2 K12M 5MT
+  (2009). Added manufacturer `volkswagen_india` (Škoda Auto Volkswagen India);
+  cumulative totals are 135 records, 42 manufacturers, and 469 sources (14 new
+  sources `src_0456`–`src_0469`). Metric A remains anchored at 131/141 = 92.9%
+  of the fixed benchmark universe. Updated indexes, manifest checksums, gap
+  register, coverage/data-quality/missing-data/discrepancies/duplicate reports,
+  the `v1.3.0-batch4` → `v1.4.0-batch5` regression diff, and
+  `FLEETPULSE_BATCH_5_REPORT.md`; 131 historical records remain byte-identical.
+
+### Changed
+
+- **Catalogue search typo tolerance and model-first display.** Query tokens of
+  4+ characters now match a same-length haystack token with one substitution or
+  adjacent transposition (e.g. `ritza` finds Ather Rizta), ranked below
+  exact/substring matches; AND semantics are unchanged. The vehicle wizard's
+  Model step and Details summary now show the model name as the title with the
+  variant as supporting detail, so entries like `Rizta` are discoverable even
+  when their variant is `Z (2.9 kWh)`.
+
+### Verification
+
+- Verified on the unversioned working tree (version remains `5.15.0` /
+  versionCode 28): `py -3 vehicle-reference/scripts/validate_database.py` on
+  both root and asset copies **PASSED** (**135 records, 469 sources, 0
+  errors**; all 166 mirrored files identical); `:app:testDebugUnitTest`
+  **555 tests / 55 files**, 0 failures/errors/skipped; `:app:lintDebug`
+  **0 errors / 29 warnings**; `:app:assembleDebug` built the debug APK
+  (**27,158,002 bytes**). Not run: connected/emulator device or Compose UI
+  pass; no commit, push, or app data change was performed.
+
 ## [5.15.0] - 2026-12-31
 
 ### Added

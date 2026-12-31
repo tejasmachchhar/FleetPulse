@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.3.0-batch4",
-  "manufacturer_count": 41,
+  "database_version": "1.4.0-batch5",
+  "manufacturer_count": 42,
   "manufacturers": [
     {
       "id": "ashok_leyland",
@@ -134,7 +134,7 @@
       "categories": [
         "passenger_vehicle"
       ],
-      "record_count": 1
+      "record_count": 2
     },
     {
       "id": "honda_hmsi",
@@ -146,7 +146,7 @@
       "categories": [
         "two_wheeler"
       ],
-      "record_count": 8
+      "record_count": 9
     },
     {
       "id": "hyundai_india",
@@ -281,7 +281,7 @@
         "commercial_vehicle",
         "passenger_vehicle"
       ],
-      "record_count": 12
+      "record_count": 13
     },
     {
       "id": "ola_electric",
@@ -461,6 +461,18 @@
       "official_website": "https://www.eichertrucksandbuses.com/",
       "categories": [
         "commercial_vehicle"
+      ],
+      "record_count": 1
+    },
+    {
+      "id": "volkswagen_india",
+      "name": "Škoda Auto Volkswagen India Private Limited",
+      "brand": "Volkswagen",
+      "country_of_origin": "DE",
+      "india_market_active": true,
+      "official_website": "https://www.volkswagen.co.in/",
+      "categories": [
+        "passenger_vehicle"
       ],
       "record_count": 1
     },

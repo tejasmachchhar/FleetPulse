@@ -1,7 +1,7 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-31; Milestone 8 unreleased working tree adds battery replacement management (schema v15, backup v9, **551 JVM tests / 55 files**). FleetPulse 5.14.0 adds
+2026-12-31; Milestone 9 uncommitted working tree adds vehicle-reference Batch 5 (`1.4.0-batch5`: 135 records, 42 manufacturers, 469 sources) and typo-tolerant/model-first catalogue search (**555 JVM tests / 55 files**). Milestone 8 added battery replacement management (schema v15, backup v9, 551 tests / 55 files). FleetPulse 5.14.0 adds
 `domain/HistoryAnalytics.kt`, `ui/screens/AnalyticsScreen.kt`, the `analytics`
 route and local-only DataStore display preferences, and
 `HistoryAnalyticsTest` (10), for **541 tests / 53 files**. FleetPulse 5.13.0
@@ -232,7 +232,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/ReferenceSpecsTest.kt` | 8 | grouped specs, missing sections, user values, parts prefill, miles/hours |
 | `domain/ReferenceRelinkTest.kt` | 7 | auto-apply, conflict keep/use, identity preserved, removed fields, manual vehicles |
 | `domain/Chunk2InsightsTest.kt` | 17 | SoH confidence/unavailable, OCV limits, reserve-to-reserve, no double-counting, low-efficiency thresholds, next-event reliability, BEP formula reconciliation |
-| `data/repo/VehicleCatalogSearchTest.kt` | 24 | Normalisation, matching, ranking, manufacturer filter |
+| `data/repo/VehicleCatalogSearchTest.kt` | 28 | Normalisation, matching with bounded typo tolerance, ranking, manufacturer filter, Batch 5/Rizta queries |
 | `support/FeedbackSupportTest.kt` | 12 | Links/UPI/email config, opt-outs, redaction, URL capping |
 | `ui/screens/CalibrationTemplatesTest.kt` | 11 | Template curves (16S/13S NMC) |
 | `ui/screens/DashboardPresentationTest.kt` | 5 | Home attention policy, honest low-data rows, mileage guidance |
@@ -271,7 +271,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **551** | 55 files in the Milestone 8 working tree (541 in FleetPulse 5.14.0) (verified 2026-12-31; adds `HistoryAnalyticsTest` 10); 531 / 52 in v5.13.0 (verified 2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **555** | 55 files in the Milestone 9 working tree (verified 2026-12-31; adds 4 `VehicleCatalogSearchTest` cases to 551 / 55 in Milestone 8; 541 in FleetPulse 5.14.0); 531 / 52 in v5.13.0 (verified 2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`

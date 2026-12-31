@@ -1,0 +1,214 @@
+{
+  "id": "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "volkswagen_india",
+    "name": "Škoda Auto Volkswagen India Private Limited",
+    "brand": "Volkswagen"
+  },
+  "model": {
+    "id": "polo",
+    "name": "Polo",
+    "official_product_name": "Volkswagen Polo Highline Plus 1.0 TSI 6MT",
+    "variant": "Highline Plus 1.0 TSI Petrol 6MT (BS6, Oct 2020)",
+    "generation": "5th Gen / Mk6 (India, 2020–2022 BS6)",
+    "year": 2021,
+    "model_years": [
+      2020,
+      2021,
+      2022
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1 (Premium Hatchback)",
+    "vehicle_type": "Premium Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.0L TSI Turbocharged Stratified Injection, 3-Cylinder Petrol",
+    "engine_code": null,
+    "engine_displacement_cc": 999.0,
+    "cylinder_count": 3,
+    "engine_configuration": "Inline-3, Turbocharged Direct Injection (TSI)",
+    "power": 81.0,
+    "power_unit": "kW",
+    "power_alt": "110 PS (81 kW) @ 5,000–5,500 rpm",
+    "power_rpm": 5000,
+    "torque": 175.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 1750,
+    "torque_notes": "1,750–4,000 rpm (official brochure)",
+    "transmission": "6-Speed Manual (6MT)",
+    "gear_count": 6,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 45.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1072.0,
+    "gross_weight_kg": 1530.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2470,
+    "length_mm": 3971,
+    "width_mm": 1682,
+    "height_mm": 1469,
+    "ground_clearance_mm": 165,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": "BS6 (Bharat Stage VI)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 18.24,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": "ARAI/CMVR Rule 115",
+        "source_type": "certified",
+        "conditions": "Official Volkswagen India Polo brochure (October 2020), 1.0 TSI MT",
+        "source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": null,
+    "engine_oil_capacity_liters": null,
+    "engine_oil_capacity_notes": null,
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "195/55 R16 (Spare: 175/70 R14)",
+    "tire_size_rear": "195/55 R16",
+    "tire_pressure_front_psi": null,
+    "tire_pressure_rear_psi": null,
+    "service_interval_value": 15000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Every 15,000 km or 1 year; 3 complimentary services at 1,000 km/1 month (10-point safety check), 7,500 km/6 months (40-point inspection), and 15,000 km/1 year (labour-free periodic maintenance).",
+    "warranty": "4 years / 100,000 km standard (whichever is earlier); 4 years Roadside Assistance; extended warranty 4+1 years/100,000 km or 4+2 years/150,000 km; anti-perforation 6 years; paint 3 years.",
+    "handbook_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf"
+  },
+  "aliases": [
+    "VW Polo TSI",
+    "Polo Highline Plus TSI",
+    "Volkswagen Polo 1.0 TSI",
+    "Polo TSI 6MT"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0456",
+      "publisher": "Volkswagen India",
+      "title": "Volkswagen Polo Official Brochure (October 2020)",
+      "url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "efficiency",
+        "tire_size_front",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0457",
+      "publisher": "ZigWheels",
+      "title": "Volkswagen Polo 1.0 TSI Highline Plus Specifications",
+      "url": "https://www.zigwheels.com/volkswagen-cars/polo/1.0-mpi-highline-plus",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "ground_clearance",
+        "cargo_capacity_liters",
+        "discrepancy_reference"
+      ]
+    },
+    {
+      "source_id": "src_0458",
+      "publisher": "CarWale",
+      "title": "Volkswagen Polo Highline Plus Specifications",
+      "url": "https://www.carwale.com/volkswagen-cars/polo/highline-plus/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "kerb_weight_kg",
+        "discrepancy_reference"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "null (secondary portals conflict: 280 L vs 295 L)",
+      "conflicting_value": "280 L (ZigWheels) vs 295 L (CarWale); official October 2020 brochure omits boot space",
+      "adopted_source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "conflicting_source_url": "https://www.zigwheels.com/volkswagen-cars/polo/1.0-mpi-highline-plus",
+      "resolution_status": "unresolved",
+      "notes": "Boot volume left null per zero-fabrication rule; two secondary portals disagree and the official brochure does not publish it."
+    },
+    {
+      "field": "dimensions.ground_clearance_mm",
+      "adopted_value": "165 mm (unladen; ZigWheels & CarWale)",
+      "conflicting_value": "Not published in official Volkswagen India October 2020 brochure",
+      "adopted_source_url": "https://www.zigwheels.com/volkswagen-cars/polo/1.0-mpi-highline-plus",
+      "conflicting_source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Secondary portals agree on 165 mm unladen ground clearance; retained as documented non-OEM value."
+    },
+    {
+      "field": "dimensions.kerb_weight_kg",
+      "adopted_value": "1,072 kg (Highline Plus MT, official brochure)",
+      "conflicting_value": "1,044 kg (CarWale highline-plus page)",
+      "adopted_source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "conflicting_source_url": "https://www.carwale.com/volkswagen-cars/polo/highline-plus/",
+      "resolution_status": "resolved_primary",
+      "notes": "Official brochure lists TL 1,015 kg, CL 1,030 kg, and Highline Plus 1,072 kg for MT; CarWale figure differs."
+    },
+    {
+      "field": "powertrain.power",
+      "adopted_value": "81 kW / 110 PS @ 5,000–5,500 rpm (1.0 TSI, official brochure)",
+      "conflicting_value": "75 bhp / 95 Nm (1.0 MPI figures on CarWale Highline Plus page)",
+      "adopted_source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "conflicting_source_url": "https://www.carwale.com/volkswagen-cars/polo/highline-plus/",
+      "resolution_status": "resolved_primary",
+      "notes": "CarWale page mixes 1.0 MPI and 1.0 TSI/BS4 specs (75 bhp, 95 Nm, 18.78 km/L, 5MT, 4.97 m turning radius); official brochure TSI column governs."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-31",
+    "notes": "Specs verified from official Volkswagen India Polo brochure (October 2020); turning radius 4.9 m per brochure. Discontinued 20 June 2022 per ZigWheels. E20 compatibility not stated in primary source, left null. Boot capacity left null because secondary portals conflict (280 L vs 295 L)."
+  }
+}

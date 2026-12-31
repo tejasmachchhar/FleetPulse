@@ -1,9 +1,51 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.3.0-batch4",
+  "database_version": "1.4.0-batch5",
   "category_slug": "passenger-vehicles",
-  "record_count": 40,
+  "record_count": 43,
   "records": [
+    {
+      "id": "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in",
+      "manufacturer_id": "honda_cars_india",
+      "manufacturer_name": "Honda Cars India Limited",
+      "brand": "Honda",
+      "model": "Amaze",
+      "variant": "VX 1.2L i-VTEC Petrol 5MT (3rd Gen)",
+      "year": 2025,
+      "model_years": [
+        2025,
+        2026
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "sedan",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "All-New Amaze",
+        "Honda Amaze 3rd Gen",
+        "Amaze VX MT",
+        "Amaze 2025"
+      ],
+      "search_tokens": [
+        "2025",
+        "2l",
+        "3rd",
+        "5mt",
+        "all",
+        "amaze",
+        "gen",
+        "honda",
+        "mt",
+        "new",
+        "petrol",
+        "sedan",
+        "vtec",
+        "vx"
+      ],
+      "record_path": "vehicles/passenger-vehicles/honda_cars_india/honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
     {
       "id": "honda_city_zx_1_5_ivtec_petrol_6mt_2026_in",
       "manufacturer_id": "honda_cars_india",
@@ -847,6 +889,50 @@
       "verification_status": "cross_verified"
     },
     {
+      "id": "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_name": "Maruti Suzuki India Limited",
+      "brand": "Maruti Suzuki",
+      "model": "Ritz",
+      "variant": "VXi 1.2L K12M Petrol 5MT (2009)",
+      "year": 2009,
+      "model_years": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "Maruti Ritz",
+        "Ritz VXi",
+        "Ritz 1.2 Petrol",
+        "Ritz K12M"
+      ],
+      "search_tokens": [
+        "2009",
+        "2l",
+        "5mt",
+        "hatchback",
+        "k12m",
+        "maruti",
+        "petrol",
+        "ritz",
+        "suzuki",
+        "vxi"
+      ],
+      "record_path": "vehicles/passenger-vehicles/maruti_suzuki/maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
       "id": "maruti_suzuki_swift_zxi_1_2_petrol_5mt_2025_in",
       "manufacturer_id": "maruti_suzuki",
       "manufacturer_name": "Maruti Suzuki India Limited",
@@ -1592,6 +1678,48 @@
         "urban"
       ],
       "record_path": "vehicles/passenger-vehicles/toyota_kirloskar/toyota_urban_cruiser_taisor_s_plus_petrol_5mt_2025_in.json",
+      "verification_status": "officially_verified"
+    },
+    {
+      "id": "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+      "manufacturer_id": "volkswagen_india",
+      "manufacturer_name": "Škoda Auto Volkswagen India Private Limited",
+      "brand": "Volkswagen",
+      "model": "Polo",
+      "variant": "Highline Plus 1.0 TSI Petrol 6MT (BS6, Oct 2020)",
+      "year": 2021,
+      "model_years": [
+        2020,
+        2021,
+        2022
+      ],
+      "market": "IN",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "aliases": [
+        "VW Polo TSI",
+        "Polo Highline Plus TSI",
+        "Volkswagen Polo 1.0 TSI",
+        "Polo TSI 6MT"
+      ],
+      "search_tokens": [
+        "2020",
+        "2021",
+        "6mt",
+        "bs6",
+        "hatchback",
+        "highline",
+        "oct",
+        "petrol",
+        "plus",
+        "polo",
+        "tsi",
+        "volkswagen",
+        "vw"
+      ],
+      "record_path": "vehicles/passenger-vehicles/volkswagen_india/volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in.json",
       "verification_status": "officially_verified"
     }
   ]

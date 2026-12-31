@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.3.0-batch4",
-  "generated_at": "2026-12-01",
+  "database_version": "1.4.0-batch5",
+  "generated_at": "2026-12-31",
   "reference_periods": {
     "annual_retail_and_wholesale": "FY2025-26 (Apr 2025 – Mar 2026) & CY2025 (Jan – Dec 2025)",
     "passenger_vehicle_model_ranking": "H1 2026 (Jan – Jun 2026 Top 25 Cars)",
@@ -87,7 +87,11 @@
       "benchmark_universe_models": 141,
       "pre_batch4_coverage_pct": 63.8,
       "post_batch4_coverage_pct": 92.9,
-      "target_band_pct": "90.0-95.0"
+      "post_batch5_coverage_pct": 92.9,
+      "total_records_batch5": 135,
+      "batch5_requested_records_outside_benchmark": 4,
+      "target_band_pct": "90.0-95.0",
+      "coverage_definition": "Metric A remains anchored to the fixed 141-model popular Indian benchmark universe (131/141 = 92.9%). Batch 5 adds 4 request-driven records outside that universe, bringing total verified records to 135."
     },
     "metric_b_market_weighted": {
       "passenger_vehicles_top25_h1_2026": {
@@ -131,6 +135,8 @@
         "pre_batch4_records": 28,
         "batch4_added": 19,
         "post_batch4_records": 47,
+        "batch5_added": 1,
+        "post_batch5_records": 48,
         "remaining_backlog": 4,
         "benchmark_universe": 51,
         "model_count_coverage_pct": 92.2
@@ -140,6 +146,8 @@
         "pre_batch4_records": 26,
         "batch4_added": 14,
         "post_batch4_records": 40,
+        "batch5_added": 3,
+        "post_batch5_records": 43,
         "remaining_backlog": 3,
         "benchmark_universe": 43,
         "model_count_coverage_pct": 93.0
@@ -149,6 +157,8 @@
         "pre_batch4_records": 12,
         "batch4_added": 2,
         "post_batch4_records": 14,
+        "batch5_added": 0,
+        "post_batch5_records": 14,
         "remaining_backlog": 1,
         "benchmark_universe": 15,
         "model_count_coverage_pct": 93.3
@@ -158,6 +168,8 @@
         "pre_batch4_records": 12,
         "batch4_added": 3,
         "post_batch4_records": 15,
+        "batch5_added": 0,
+        "post_batch5_records": 15,
         "remaining_backlog": 1,
         "benchmark_universe": 16,
         "model_count_coverage_pct": 93.8
@@ -167,6 +179,8 @@
         "pre_batch4_records": 12,
         "batch4_added": 2,
         "post_batch4_records": 14,
+        "batch5_added": 0,
+        "post_batch5_records": 14,
         "remaining_backlog": 0,
         "benchmark_universe": 14,
         "model_count_coverage_pct": 100.0
@@ -176,6 +190,8 @@
         "pre_batch4_records": 0,
         "batch4_added": 1,
         "post_batch4_records": 1,
+        "batch5_added": 0,
+        "post_batch5_records": 1,
         "remaining_backlog": 1,
         "benchmark_universe": 2,
         "model_count_coverage_pct": 50.0
@@ -218,6 +234,30 @@
       "decision": "EXCLUDED_ALREADY_IN_V1_2_0",
       "record_id": "multiple_existing_batch1_to_batch3_records",
       "rationale": "All 43 prompt-example models verified already present in cumulative v1.2.0-batch3 (90 records); strictly excluded to preserve zero duplication."
+    },
+    {
+      "candidate": "Volkswagen Polo Highline Plus 1.0 TSI vs. existing hatchbacks",
+      "decision": "ADDED_AS_DISTINCT_PREMIUM_HATCHBACK",
+      "record_id": "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+      "rationale": "Premium B-segment turbo-petrol hatchback (999 cc TSI, 6MT, 110 PS) distinct from existing Maruti/Tata/Hyundai hatchbacks in v1.3.0-batch4; first Volkswagen Group record."
+    },
+    {
+      "candidate": "Honda Amaze 3rd Gen vs. Honda City / Maruti Dzire",
+      "decision": "ADDED_AS_DISTINCT_SUB_4M_SEDAN",
+      "record_id": "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in",
+      "rationale": "3rd-gen 2025 Amaze is a distinct sub-4m compact sedan (1,199 cc i-VTEC, 3,995 mm) below the City (4,588 mm) and separate from Maruti Dzire."
+    },
+    {
+      "candidate": "Honda Hornet 2.0 vs. Honda CB Hornet 160R / Unicorn",
+      "decision": "ADDED_AS_DISTINCT_MODEL",
+      "record_id": "honda_hornet_2_0_obd2b_2025_in",
+      "rationale": "Hornet 2.0 is the 184.4 cc OBD2B streetfighter (K1LA/CBF190MA lineage), distinct from the older CB Hornet 160R and the Honda Unicorn 160 commuter already in the database."
+    },
+    {
+      "candidate": "Maruti Suzuki Ritz vs. Maruti Suzuki Swift",
+      "decision": "ADDED_AS_DISTINCT_MODEL",
+      "record_id": "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in",
+      "rationale": "Ritz is a separate tall-boy hatchback (2009–2016, 3,715–3,775 mm, K12M 1.2) from the Swift; retained as user-requested legacy model."
     }
   ],
   "entries": [
@@ -2295,7 +2335,7 @@
       "priority": "P2",
       "batch_added": null,
       "record_id": null,
-      "reason": "Popular fleet compact sedan; Dzire and Amaze already cover segment, Aura CNG queued next.",
+      "reason": "Popular fleet compact sedan; Dzire and Amaze (3rd Gen added in Batch 5) already cover segment, Aura CNG queued next.",
       "evidence_url": "https://fada.in/images/press-release/169d329fc83770FADA%20releases%20FY%202026%20and%20March%202026%20Vehicle%20Retail%20Data.pdf"
     },
     {
@@ -2345,6 +2385,66 @@
       "record_id": null,
       "reason": "Secondary MCV fleet platforms; Ecomet 1615 HE & Signa 5530.S cover primary MCV/HCV anchors in Batch 4.",
       "evidence_url": "https://www.niir.org/market-research/truck-market"
+    },
+    {
+      "candidate_name": "Volkswagen Polo",
+      "variant_locked": "Highline Plus 1.0 TSI 6MT (BS6, Oct 2020 Brochure)",
+      "manufacturer_id": "volkswagen_india",
+      "manufacturer_brand": "Volkswagen",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "status": "covered",
+      "batch_added": "batch_5",
+      "record_id": "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+      "verification_status": "officially_verified",
+      "primary_source_url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf"
+    },
+    {
+      "candidate_name": "Honda Amaze",
+      "variant_locked": "VX 1.2 i-VTEC 5MT (3rd Gen, 2025)",
+      "manufacturer_id": "honda_cars_india",
+      "manufacturer_brand": "Honda",
+      "category": "passenger_vehicle",
+      "subcategory": "sedan",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "status": "covered",
+      "batch_added": "batch_5",
+      "record_id": "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in",
+      "verification_status": "officially_verified",
+      "primary_source_url": "https://www.hondacarindia.com/web-data/brochures/pdfs/All-new%20Amaze%202025_28Nov25.pdf"
+    },
+    {
+      "candidate_name": "Honda Hornet 2.0",
+      "variant_locked": "2025 OBD2B (TFT, HSTC, Dual-Channel ABS)",
+      "manufacturer_id": "honda_hmsi",
+      "manufacturer_brand": "Honda",
+      "category": "two_wheeler",
+      "subcategory": "sports_motorcycle",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "status": "covered",
+      "batch_added": "batch_5",
+      "record_id": "honda_hornet_2_0_obd2b_2025_in",
+      "verification_status": "officially_verified",
+      "primary_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf"
+    },
+    {
+      "candidate_name": "Maruti Suzuki Ritz",
+      "variant_locked": "VXi 1.2 K12M 5MT (2009)",
+      "manufacturer_id": "maruti_suzuki",
+      "manufacturer_brand": "Maruti Suzuki",
+      "category": "passenger_vehicle",
+      "subcategory": "hatchback",
+      "propulsion": "ice",
+      "fuel_type": "petrol",
+      "status": "covered",
+      "batch_added": "batch_5",
+      "record_id": "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in",
+      "verification_status": "officially_verified",
+      "primary_source_url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf"
     }
   ]
 }

@@ -1,0 +1,213 @@
+{
+  "id": "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki India Limited",
+    "brand": "Maruti Suzuki"
+  },
+  "model": {
+    "id": "ritz",
+    "name": "Ritz",
+    "official_product_name": "Maruti Suzuki Ritz VXi 1.2 (K12M) 5MT",
+    "variant": "VXi 1.2L K12M Petrol 5MT (2009)",
+    "generation": "1st Generation (2009–2016)",
+    "year": 2009,
+    "model_years": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "passenger_vehicle",
+    "subcategory": "hatchback",
+    "vehicle_class": "M1 (B-Segment Hatchback)",
+    "vehicle_type": "Hatchback"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "1.2L K12M Petrol, 4-Cylinder",
+    "engine_code": "K12M",
+    "engine_displacement_cc": 1197.0,
+    "cylinder_count": 4,
+    "engine_configuration": "Inline-4, 4-Stroke Petrol (bore 73.0 mm × stroke 71.5 mm; compression 10.0:1)",
+    "power": 62.5,
+    "power_unit": "kW",
+    "power_alt": "85 PS @ 6,000 rpm",
+    "power_rpm": 6000,
+    "torque": 113.0,
+    "torque_unit": "Nm",
+    "torque_rpm": 4500,
+    "torque_notes": null,
+    "transmission": "5-Speed Manual (5MT)",
+    "gear_count": 5,
+    "drive_type": "FWD",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 43.0,
+    "fuel_reserve_liters": null,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": null,
+    "battery_capacity_ah": null,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 1015.0,
+    "gross_weight_kg": 1430.0,
+    "payload_kg": null,
+    "seating_capacity": 5,
+    "seating_layout": "5 seats",
+    "cargo_capacity_liters": 236.0,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 4,
+    "axle_configuration": "4x2",
+    "wheelbase_mm": 2360,
+    "length_mm": 3715,
+    "width_mm": 1680,
+    "height_mm": 1620,
+    "ground_clearance_mm": 170,
+    "seat_height_mm": null
+  },
+  "efficiency": {
+    "certification_standard": null,
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 18.5,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "CarWale claimed mileage; official 2009 Ritz brochure omits fuel-economy figure",
+        "source_url": "https://www.carwale.com/maruti-suzuki-cars/ritz-2009-2012/vxi"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SG+ SAE 5W-30",
+    "engine_oil_capacity_liters": 3.1,
+    "engine_oil_capacity_notes": "3.1 L with filter replacement (petrol; 2013 owner's manual)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": 4.27,
+    "filter_specs": null,
+    "tire_size_front": "165/80 R14 85S/85T (LXi/VXi; ZXi: 185/70 R14)",
+    "tire_size_rear": "165/80 R14 85S/85T (LXi/VXi; ZXi: 185/70 R14)",
+    "tire_pressure_front_psi": "2.0 kg/cm² (≈28 psi)",
+    "tire_pressure_rear_psi": "2.0 kg/cm² (≈28 psi)",
+    "service_interval_value": 10000,
+    "service_interval_unit": "km",
+    "service_interval_months": 12,
+    "service_schedule_summary": "Free inspections at 1,000 km/1 month and 5,000 km/6 months; periodic maintenance at cost every 10,000 km/12 months, then 20,000 km/24 months and every 10,000 km thereafter.",
+    "warranty": "24 months / 40,000 km standard (whichever occurs first); emission warranty 3 years / 80,000 km in four metro cities.",
+    "handbook_url": "https://s3cf792cad773e861.jimcontent.com/download/version/1612461556/module/12691135722/name/Maruti%20Ritz%20Manual.pdf"
+  },
+  "aliases": [
+    "Maruti Ritz",
+    "Ritz VXi",
+    "Ritz 1.2 Petrol",
+    "Ritz K12M"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0467",
+      "publisher": "Maruti Suzuki (Brochure Archive)",
+      "title": "Maruti Suzuki Ritz 2009 Official Brochure",
+      "url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "kerb_weight_kg",
+        "gross_weight_kg",
+        "warranty"
+      ]
+    },
+    {
+      "source_id": "src_0468",
+      "publisher": "Maruti Suzuki India (Owner's Manual Archive)",
+      "title": "Maruti Suzuki Ritz Owner's Manual (2013, 83K Edition)",
+      "url": "https://s3cf792cad773e861.jimcontent.com/download/version/1612461556/module/12691135722/name/Maruti%20Ritz%20Manual.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "engine_oil_capacity_liters",
+        "coolant_capacity_liters"
+      ]
+    },
+    {
+      "source_id": "src_0469",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Ritz VXi Specifications",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/ritz-2009-2012/vxi",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "cargo_capacity_liters",
+        "efficiency",
+        "discrepancy_reference"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "dimensions.length_mm",
+      "adopted_value": "3,715 mm (2009 official brochure)",
+      "conflicting_value": "3,775 mm (2013 owner's manual & CarWale)",
+      "adopted_source_url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf",
+      "conflicting_source_url": "https://s3cf792cad773e861.jimcontent.com/download/version/1612461556/module/12691135722/name/Maruti%20Ritz%20Manual.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Pre-facelift 2009 launch brochure vs later 2013 manual/CarWale; launch-brochure 3,715 mm adopted with model-year note."
+    },
+    {
+      "field": "efficiency.fuel_economy",
+      "adopted_value": "18.5 km/L (CarWale secondary; official 2009 brochure omits figure)",
+      "conflicting_value": "Not published in official 2009 brochure",
+      "adopted_source_url": "https://www.carwale.com/maruti-suzuki-cars/ritz-2009-2012/vxi",
+      "conflicting_source_url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Stored only as secondary_source metric; ARAI figure is not present in the archived brochure."
+    },
+    {
+      "field": "dimensions.cargo_capacity_liters",
+      "adopted_value": "236 L (CarWale secondary; official 2009 brochure omits boot space)",
+      "conflicting_value": "Not published in official 2009 brochure",
+      "adopted_source_url": "https://www.carwale.com/maruti-suzuki-cars/ritz-2009-2012/vxi",
+      "conflicting_source_url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Secondary portal value retained with documented source; official brochure omits boot volume."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-31",
+    "notes": "Verified from archived 2009 Maruti Suzuki Ritz brochure and 2013 owner's manual (83K edition). Launch brochure dimensions (3,715 mm length) differ from later 3,775 mm manual/CarWale values; brochure adopted. BS emission standard and E20 compatibility are not stated in primary sources and are left null. Fuel economy (18.5 km/L) and boot capacity (236 L) are secondary-only values documented as such."
+  }
+}

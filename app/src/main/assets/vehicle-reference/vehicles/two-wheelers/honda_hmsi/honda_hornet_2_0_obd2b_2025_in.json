@@ -1,0 +1,236 @@
+{
+  "id": "honda_hornet_2_0_obd2b_2025_in",
+  "schema_version": "1.0.0",
+  "manufacturer": {
+    "id": "honda_hmsi",
+    "name": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+    "brand": "Honda"
+  },
+  "model": {
+    "id": "hornet_2_0",
+    "name": "Hornet 2.0",
+    "official_product_name": "Honda Hornet 2.0 (OBD2B, 2025)",
+    "variant": "2025 OBD2B (TFT, HSTC, Dual-Channel ABS)",
+    "generation": "2025 OBD2B Update (184cc, K1LA/CBF190MA lineage)",
+    "year": 2025,
+    "model_years": [
+      2025,
+      2026
+    ],
+    "market": "IN",
+    "market_name": "India",
+    "manufacturer_model_code": null
+  },
+  "classification": {
+    "category": "two_wheeler",
+    "subcategory": "sports_motorcycle",
+    "vehicle_class": "L2",
+    "vehicle_type": "184cc Streetfighter / Naked Sports Motorcycle"
+  },
+  "powertrain": {
+    "propulsion": "ice",
+    "fuel_type": "petrol",
+    "e20_compliant": null,
+    "engine_type": "4-Stroke, SI, Air-Cooled, 2-Valve, PGM-FI",
+    "engine_code": null,
+    "engine_displacement_cc": 184.4,
+    "cylinder_count": 1,
+    "engine_configuration": "Single-Cylinder, 4-Stroke, Air-Cooled, 2-Valve (bore 61.000 mm × stroke 63.096 mm; compression 9.5:1)",
+    "power": 12.5,
+    "power_unit": "kW",
+    "power_alt": "17.03 PS (12.5 kW) @ 8,500 rpm",
+    "power_rpm": 8500,
+    "torque": 15.7,
+    "torque_unit": "Nm",
+    "torque_rpm": 6000,
+    "torque_notes": null,
+    "transmission": "5-Speed Manual (Multiplate Wet Clutch with Assist/Slipper Clutch)",
+    "gear_count": 5,
+    "drive_type": "Chain Drive",
+    "aftertreatment": null,
+    "motor": null,
+    "hybrid_configuration": null,
+    "battery": null,
+    "pto": null
+  },
+  "energy_storage": {
+    "fuel_tank_liters": 12.0,
+    "fuel_reserve_liters": 1.9,
+    "cng_capacity_liters_water_eq": null,
+    "cng_capacity_kg_approx": null,
+    "lpg_capacity_liters": null,
+    "def_capacity_liters": null,
+    "battery_capacity_kwh": null,
+    "battery_usable_kwh": null,
+    "battery_voltage_v": 12.0,
+    "battery_capacity_ah": 5.0,
+    "battery_chemistry": null
+  },
+  "dimensions": {
+    "kerb_weight_kg": 142.0,
+    "gross_weight_kg": null,
+    "payload_kg": null,
+    "seating_capacity": 2,
+    "seating_layout": "2 seats",
+    "cargo_capacity_liters": null,
+    "cargo_deck_mm": null,
+    "hydraulic_lift_capacity_kg": null,
+    "wheel_count": 2,
+    "axle_configuration": "2x1",
+    "wheelbase_mm": 1356,
+    "length_mm": 2034,
+    "width_mm": 783,
+    "height_mm": 1064,
+    "ground_clearance_mm": 168,
+    "seat_height_mm": 790
+  },
+  "efficiency": {
+    "certification_standard": "BS6 Phase 2 (OBD2B)",
+    "metrics": [
+      {
+        "metric_type": "fuel_economy",
+        "value": 42.3,
+        "value_min": null,
+        "value_max": null,
+        "unit": "km_per_liter",
+        "test_cycle": null,
+        "source_type": "secondary_source",
+        "conditions": "BikeWale claimed mileage; HMSI 2025 OBD2B official brochure omits fuel economy",
+        "source_url": "https://www.bikewale.com/honda-bikes/hornet/"
+      }
+    ]
+  },
+  "maintenance": {
+    "engine_oil_grade": "SAE 10W-30 / 5W-30 (API SJ or higher, JASO MA)",
+    "engine_oil_capacity_liters": 1.0,
+    "engine_oil_capacity_notes": "1.0 L drain & refill; 1.2 L engine disassembly (2020 K1LA owner's manual)",
+    "coolant_spec": null,
+    "coolant_capacity_liters": null,
+    "filter_specs": null,
+    "tire_size_front": "110/70-17 M/C 54S Tubeless",
+    "tire_size_rear": "140/70-17 M/C 66S Tubeless",
+    "tire_pressure_front_psi": 25,
+    "tire_pressure_rear_psi": "25 (solo) / 29 (pillion)",
+    "service_interval_value": 6000,
+    "service_interval_unit": "km",
+    "service_interval_months": 6,
+    "service_schedule_summary": "Paid service every 6,000 km or 6 months; 3 free services at 750–1,000 km/15–30 days, 5,500–6,000 km/165–180 days, and 11,500–12,000 km/350–365 days.",
+    "warranty": "3 years / 42,000 km standard; 3+7 year (10-year) extended warranty package available.",
+    "handbook_url": "https://www.honda2wheelersindia.com/Hornet2_0-OBD2B/features"
+  },
+  "aliases": [
+    "Honda Hornet 2.0",
+    "Hornet 2.0 OBD2B",
+    "Hornet 184cc"
+  ],
+  "sources": [
+    {
+      "source_id": "src_0463",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Hornet 2.0 (OBD2B) Official Features & FAQ Page",
+      "url": "https://www.honda2wheelersindia.com/Hornet2_0-OBD2B/features",
+      "source_type": "official_manufacturer",
+      "covers_fields": [
+        "identity",
+        "powertrain",
+        "dimensions",
+        "maintenance",
+        "warranty"
+      ]
+    },
+    {
+      "source_id": "src_0464",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd. (via Kun Honda)",
+      "title": "Honda Hornet 2.0 OBD2B 2025 Official Brochure",
+      "url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "source_type": "official_brochure",
+      "covers_fields": [
+        "powertrain",
+        "energy_storage",
+        "dimensions",
+        "maintenance"
+      ]
+    },
+    {
+      "source_id": "src_0465",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Hornet 2.0 (K1LA) Owner's Manual (English, 2020)",
+      "url": "https://s3-ap-southeast-1.amazonaws.com/assetsin.izmocars.com/userfiles/104202/Manual/Manual%20pdf/Hornet_2.0_English.pdf",
+      "source_type": "official_manual",
+      "covers_fields": [
+        "powertrain",
+        "maintenance",
+        "dimensions",
+        "discrepancy_reference"
+      ]
+    },
+    {
+      "source_id": "src_0466",
+      "publisher": "BikeWale",
+      "title": "Honda Hornet 2.0 Specifications",
+      "url": "https://www.bikewale.com/honda-bikes/hornet/",
+      "source_type": "automotive_portal",
+      "covers_fields": [
+        "dimensions",
+        "seat_height_mm",
+        "fuel_reserve_liters",
+        "efficiency",
+        "tire_pressure",
+        "discrepancy_reference"
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "powertrain.torque",
+      "adopted_value": "15.7 Nm @ 6,000 rpm (2025 OBD2B official brochure)",
+      "conflicting_value": "15.9 Nm (BikeWale)",
+      "adopted_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "conflicting_source_url": "https://www.bikewale.com/honda-bikes/hornet/",
+      "resolution_status": "resolved_primary",
+      "notes": "Official 2025 brochure figure adopted; BikeWale lists 15.9 Nm."
+    },
+    {
+      "field": "dimensions.ground_clearance_mm",
+      "adopted_value": "168 mm (2025 OBD2B official brochure)",
+      "conflicting_value": "167 mm (2020 Hornet 2.0 K1LA owner's manual)",
+      "adopted_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "conflicting_source_url": "https://s3-ap-southeast-1.amazonaws.com/assetsin.izmocars.com/userfiles/104202/Manual/Manual%20pdf/Hornet_2.0_English.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "Adopted latest 2025 OBD2B brochure value; manual is the 2020 K1LA edition."
+    },
+    {
+      "field": "dimensions.wheelbase_mm",
+      "adopted_value": "1,356 mm (2025 OBD2B official brochure)",
+      "conflicting_value": "1,355 mm (2020 Hornet 2.0 K1LA owner's manual)",
+      "adopted_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "conflicting_source_url": "https://s3-ap-southeast-1.amazonaws.com/assetsin.izmocars.com/userfiles/104202/Manual/Manual%20pdf/Hornet_2.0_English.pdf",
+      "resolution_status": "resolved_primary",
+      "notes": "1 mm difference between 2025 brochure and 2020 manual; latest official brochure adopted."
+    },
+    {
+      "field": "powertrain.e20_compliant",
+      "adopted_value": "null (not stated in 2025 OBD2B official brochure or product page)",
+      "conflicting_value": "2020 Hornet 2.0 owner's manual specifies ethanol up to 10% (E10)",
+      "adopted_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "conflicting_source_url": "https://s3-ap-southeast-1.amazonaws.com/assetsin.izmocars.com/userfiles/104202/Manual/Manual%20pdf/Hornet_2.0_English.pdf",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "E20 compatibility left null until HMSI publishes it for the 2025 OBD2B model; older manual E10 limit is not evidence of E20."
+    },
+    {
+      "field": "efficiency.fuel_economy",
+      "adopted_value": "42.3 km/L (BikeWale secondary; official HMSI brochure omits mileage)",
+      "conflicting_value": "Not published in official 2025 OBD2B brochure",
+      "adopted_source_url": "https://www.bikewale.com/honda-bikes/hornet/",
+      "conflicting_source_url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "resolution_status": "documented_unverified_oem",
+      "notes": "Stored only as secondary_source metric; HMSI does not publish ARAI fuel economy for this model."
+    }
+  ],
+  "verification": {
+    "status": "officially_verified",
+    "confidence": "high",
+    "last_verified": "2026-12-31",
+    "notes": "Verified from 2025 OBD2B brochure, HMSI official product/FAQ page, and 2020 K1LA owner's manual. Official 2025 materials omit E20 compatibility (left null) and fuel economy (stored as secondary only). Standard warranty 3 years / 42,000 km per HMSI FAQ; 3 free services. TFT console, HSTC, LED lighting, dual-channel ABS, USD fork and monoshock confirmed."
+  }
+}

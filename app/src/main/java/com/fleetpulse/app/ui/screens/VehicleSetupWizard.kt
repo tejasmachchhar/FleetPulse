@@ -888,12 +888,16 @@ fun VehicleSetupWizard(
                                     }
                                 } else {
                                     items(filtered, key = { it.id }) { entry ->
+                                        val title = entry.model.ifBlank { entry.variant }
+                                        val variantDetail = entry.variant.takeIf {
+                                            it.isNotBlank() && it != title
+                                        }
                                         SelectableRow(
-                                            title = entry.variant.ifBlank { entry.model },
+                                            title = title,
                                             subtitle = buildString {
                                                 listOfNotNull(
+                                                    variantDetail,
                                                     entry.manufacturer,
-                                                    entry.model,
                                                     entry.year.takeIf { it != 0 }?.toString(),
                                                 ).forEachIndexed { index, text ->
                                                     if (index > 0) append(" · ")
@@ -1224,7 +1228,13 @@ private fun LazyListScope.detailsStep(
             SectionCard {
                 LabelValueRow("Category", category?.name ?: selectedEntry.category.replace('_', ' '))
                 LabelValueRow("Manufacturer", record?.manufacturerName ?: selectedEntry.manufacturer)
-                LabelValueRow("Model", selectedEntry.variant.ifBlank { selectedEntry.model })
+                LabelValueRow(
+                    "Model",
+                    listOf(selectedEntry.model, selectedEntry.variant)
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .joinToString(" · "),
+                )
                 LabelValueRow("Energy", energy)
                 record?.powerKw?.let { LabelValueRow("Power", "${formatNum(it, 1)} kW") }
                 record?.engineDisplacementCc?.let {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "database_version": "1.3.0-batch4",
-  "source_count": 455,
+  "database_version": "1.4.0-batch5",
+  "source_count": 469,
   "sources": [
     {
       "source_id": "src_0001",
@@ -5464,6 +5464,174 @@
       "accessed_date": "2026-12-01",
       "referenced_by": [
         "powertrac_euro_50_2wd_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0456",
+      "publisher": "Volkswagen India",
+      "title": "Volkswagen Polo Official Brochure (October 2020)",
+      "url": "https://www.volkswagen.co.in/idhub/content/dam/onehub_pkw/importers/in/pdf/Polo-Brochure-October-2020.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in"
+      ]
+    },
+    {
+      "source_id": "src_0457",
+      "publisher": "ZigWheels",
+      "title": "Volkswagen Polo 1.0 TSI Highline Plus Specifications",
+      "url": "https://www.zigwheels.com/volkswagen-cars/polo/1.0-mpi-highline-plus",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in"
+      ]
+    },
+    {
+      "source_id": "src_0458",
+      "publisher": "CarWale",
+      "title": "Volkswagen Polo Highline Plus Specifications",
+      "url": "https://www.carwale.com/volkswagen-cars/polo/highline-plus/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in"
+      ]
+    },
+    {
+      "source_id": "src_0459",
+      "publisher": "Honda Cars India Limited",
+      "title": "Honda All-New Amaze 2025 Official Brochure (28 Nov 2025)",
+      "url": "https://www.hondacarindia.com/web-data/brochures/pdfs/All-new%20Amaze%202025_28Nov25.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0460",
+      "publisher": "CarDekho",
+      "title": "Honda Amaze Specifications",
+      "url": "https://www.cardekho.com/honda/amaze/specs",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0461",
+      "publisher": "Honda Cars India Limited",
+      "title": "All-New 3rd Generation Honda Amaze Makes Its Global Debut in India (Press Release)",
+      "url": "https://www.hondacarindia.com/press-release/all-new-3rd-generation-honda-amaze-makes-its-global-debut-in-india",
+      "source_type": "official_press_release",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0462",
+      "publisher": "V3Cars",
+      "title": "Honda Amaze Maintenance Cost & Service Schedule",
+      "url": "https://www.v3cars.com/honda-cars/amaze/maintenance-cost",
+      "source_type": "secondary_service_guide",
+      "reliability_tier": "tier_3_service_reference",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0463",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Hornet 2.0 (OBD2B) Official Features & FAQ Page",
+      "url": "https://www.honda2wheelersindia.com/Hornet2_0-OBD2B/features",
+      "source_type": "official_manufacturer",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_hornet_2_0_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0464",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd. (via Kun Honda)",
+      "title": "Honda Hornet 2.0 OBD2B 2025 Official Brochure",
+      "url": "https://kunhonda.com/assets/front/pdf/Hornet20_Obd2b_brochure_25_new.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_hornet_2_0_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0465",
+      "publisher": "Honda Motorcycle & Scooter India Pvt. Ltd.",
+      "title": "Honda Hornet 2.0 (K1LA) Owner's Manual (English, 2020)",
+      "url": "https://s3-ap-southeast-1.amazonaws.com/assetsin.izmocars.com/userfiles/104202/Manual/Manual%20pdf/Hornet_2.0_English.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_hornet_2_0_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0466",
+      "publisher": "BikeWale",
+      "title": "Honda Hornet 2.0 Specifications",
+      "url": "https://www.bikewale.com/honda-bikes/hornet/",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "honda_hornet_2_0_obd2b_2025_in"
+      ]
+    },
+    {
+      "source_id": "src_0467",
+      "publisher": "Maruti Suzuki (Brochure Archive)",
+      "title": "Maruti Suzuki Ritz 2009 Official Brochure",
+      "url": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Ritz-2009-IN.pdf",
+      "source_type": "official_brochure",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in"
+      ]
+    },
+    {
+      "source_id": "src_0468",
+      "publisher": "Maruti Suzuki India (Owner's Manual Archive)",
+      "title": "Maruti Suzuki Ritz Owner's Manual (2013, 83K Edition)",
+      "url": "https://s3cf792cad773e861.jimcontent.com/download/version/1612461556/module/12691135722/name/Maruti%20Ritz%20Manual.pdf",
+      "source_type": "official_manual",
+      "reliability_tier": "tier_1_official",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in"
+      ]
+    },
+    {
+      "source_id": "src_0469",
+      "publisher": "CarWale",
+      "title": "Maruti Suzuki Ritz VXi Specifications",
+      "url": "https://www.carwale.com/maruti-suzuki-cars/ritz-2009-2012/vxi",
+      "source_type": "automotive_portal",
+      "reliability_tier": "tier_2_database_portal",
+      "accessed_date": "2026-12-31",
+      "referenced_by": [
+        "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in"
       ]
     }
   ]

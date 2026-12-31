@@ -220,17 +220,17 @@ class VehicleReferenceRepositoryTest {
     }
 
     @Test
-    fun `bundled assets carry the batch 4 dataset`() {
+    fun `bundled assets carry the batch 5 dataset`() {
         val manifestFile = assetFile("vehicle-reference", "manifest.json")
             ?: return  // Assets are exercised by the build; skip when absent.
         val manifest = VehicleReferenceParser.parseManifest(manifestFile.readText())
-        assertEquals("1.3.0-batch4", manifest.databaseVersion)
+        assertEquals("1.4.0-batch5", manifest.databaseVersion)
         assertEquals("1.0.0", manifest.schemaVersion)
-        assertEquals(131, manifest.totalRecords)
+        assertEquals(135, manifest.totalRecords)
 
         val vehiclesDir = manifestFile.resolveSibling("vehicles")
         val recordFiles = vehiclesDir.walkTopDown().filter { it.extension == "json" }.toList()
-        assertEquals(131, recordFiles.size)
+        assertEquals(135, recordFiles.size)
         val recordIds = mutableSetOf<String>()
         // Same definition as scripts/validate_database.py: the source count is
         // the number of entries in sources/source-index.json.
@@ -241,7 +241,7 @@ class VehicleReferenceRepositoryTest {
                 sourceArray?.optJSONObject(i)?.optString("source_id")?.let { add(it) }
             }
         }
-        assertEquals(455, validSourceIds.size)
+        assertEquals(469, validSourceIds.size)
         recordFiles.forEach { file ->
             val record = VehicleReferenceParser.parseVehicleRecord(file.readText())
             recordIds.add(record.id)
@@ -259,7 +259,7 @@ class VehicleReferenceRepositoryTest {
                 VehicleReferenceRepository.validateRecordPath(relativePath),
             )
         }
-        assertEquals(131, recordIds.size)
+        assertEquals(135, recordIds.size)
 
         // Every manifest category ships an index file and the counts add up.
         var indexedRecords = 0
@@ -270,7 +270,7 @@ class VehicleReferenceRepositoryTest {
                 indexedRecords += root.optInt("record_count", root.optJSONArray("records")?.length() ?: 0)
             }
         }
-        assertEquals(131, indexedRecords)
+        assertEquals(135, indexedRecords)
     }
 
     @Test

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-01",
+  "generated_at": "2026-12-31",
   "policy": "Zero fabrication — unavailable or conflicting OEM fields are explicitly stored as null.",
-  "total_records": 131,
+  "total_records": 135,
   "field_completeness": {
     "model.manufacturer_model_code": {
-      "missing_count": 92,
+      "missing_count": 96,
       "populated_count": 39,
-      "completeness_pct": 29.8,
+      "completeness_pct": 28.9,
       "missing_vehicle_ids": [
         "honda_activa_110_dlx_obd2b_2025_in",
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in",
@@ -99,21 +99,25 @@
         "toyota_fortuner_4x2_diesel_6at_2025_in",
         "toyota_urban_cruiser_taisor_s_plus_petrol_5mt_2025_in",
         "mg_comet_ev_excite_17_3_kwh_2025_in",
-        "bajaj_maxima_c_cng_2125_2025_in"
+        "bajaj_maxima_c_cng_2125_2025_in",
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in",
+        "honda_hornet_2_0_obd2b_2025_in",
+        "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in"
       ]
     },
     "powertrain.power": {
       "missing_count": 1,
-      "populated_count": 130,
-      "completeness_pct": 99.2,
+      "populated_count": 134,
+      "completeness_pct": 99.3,
       "missing_vehicle_ids": [
         "swaraj_855_fe_2wd_2025_in"
       ]
     },
     "powertrain.torque": {
       "missing_count": 9,
-      "populated_count": 122,
-      "completeness_pct": 93.1,
+      "populated_count": 126,
+      "completeness_pct": 93.3,
       "missing_vehicle_ids": [
         "yc_electric_yatri_super_4_seater_2025_in",
         "swaraj_744_fe_2wd_2025_in",
@@ -128,8 +132,8 @@
     },
     "powertrain.drive_type": {
       "missing_count": 10,
-      "populated_count": 121,
-      "completeness_pct": 92.4,
+      "populated_count": 125,
+      "completeness_pct": 92.6,
       "missing_vehicle_ids": [
         "bajaj_re_cng_236cc_2025_in",
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
@@ -145,7 +149,7 @@
     },
     "energy_storage.primary_energy": {
       "missing_count": 2,
-      "populated_count": 129,
+      "populated_count": 133,
       "completeness_pct": 98.5,
       "missing_vehicle_ids": [
         "yc_electric_yatri_super_4_seater_2025_in",
@@ -154,8 +158,8 @@
     },
     "dimensions.kerb_weight_kg": {
       "missing_count": 35,
-      "populated_count": 96,
-      "completeness_pct": 73.3,
+      "populated_count": 100,
+      "completeness_pct": 74.1,
       "missing_vehicle_ids": [
         "tata_nexon_ev_empowered_45_2025_in",
         "hyundai_creta_sx_1_5_mpi_petrol_6mt_2025_in",
@@ -195,9 +199,9 @@
       ]
     },
     "dimensions.gross_weight_kg": {
-      "missing_count": 83,
-      "populated_count": 48,
-      "completeness_pct": 36.6,
+      "missing_count": 84,
+      "populated_count": 51,
+      "completeness_pct": 37.8,
       "missing_vehicle_ids": [
         "honda_activa_110_dlx_obd2b_2025_in",
         "tvs_jupiter_110_disc_smartxonnect_obd2b_2025_in",
@@ -281,13 +285,14 @@
         "mg_comet_ev_excite_17_3_kwh_2025_in",
         "tvs_king_duramax_plus_cng_225_2025_in",
         "mahindra_arjun_555_di_ultra1_2wd_2025_in",
-        "powertrac_euro_50_2wd_2025_in"
+        "powertrac_euro_50_2wd_2025_in",
+        "honda_hornet_2_0_obd2b_2025_in"
       ]
     },
     "dimensions.ground_clearance_mm": {
       "missing_count": 11,
-      "populated_count": 120,
-      "completeness_pct": 91.6,
+      "populated_count": 124,
+      "completeness_pct": 91.9,
       "missing_vehicle_ids": [
         "maruti_suzuki_wagonr_vxi_scng_1_0_5mt_2025_in",
         "mahindra_575_di_xp_plus_2wd_2025_in",
@@ -303,9 +308,9 @@
       ]
     },
     "maintenance.engine_oil_grade": {
-      "missing_count": 63,
-      "populated_count": 68,
-      "completeness_pct": 51.9,
+      "missing_count": 64,
+      "populated_count": 71,
+      "completeness_pct": 52.6,
       "missing_vehicle_ids": [
         "bajaj_re_cng_236cc_2025_in",
         "piaggio_ape_xtra_ldx_2100_diesel_2025_in",
@@ -369,13 +374,14 @@
         "ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in",
         "force_traveller_3350_t1_14_seater_bs6_2025_in",
         "mahindra_arjun_555_di_ultra1_2wd_2025_in",
-        "powertrac_euro_50_2wd_2025_in"
+        "powertrac_euro_50_2wd_2025_in",
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in"
       ]
     },
     "maintenance.engine_oil_capacity_liters": {
-      "missing_count": 66,
-      "populated_count": 65,
-      "completeness_pct": 49.6,
+      "missing_count": 67,
+      "populated_count": 68,
+      "completeness_pct": 50.4,
       "missing_vehicle_ids": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in",
         "bajaj_re_cng_236cc_2025_in",
@@ -442,12 +448,13 @@
         "ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in",
         "force_traveller_3350_t1_14_seater_bs6_2025_in",
         "mahindra_arjun_555_di_ultra1_2wd_2025_in",
-        "powertrac_euro_50_2wd_2025_in"
+        "powertrac_euro_50_2wd_2025_in",
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in"
       ]
     },
     "maintenance.tire_size_front": {
       "missing_count": 2,
-      "populated_count": 129,
+      "populated_count": 133,
       "completeness_pct": 98.5,
       "missing_vehicle_ids": [
         "suzuki_access_125_ride_connect_obd2b_2025_in",
@@ -455,9 +462,9 @@
       ]
     },
     "maintenance.tire_pressure_front_psi": {
-      "missing_count": 97,
-      "populated_count": 34,
-      "completeness_pct": 26.0,
+      "missing_count": 99,
+      "populated_count": 36,
+      "completeness_pct": 26.7,
       "missing_vehicle_ids": [
         "hero_splendor_plus_i3s_drum_obd2b_2025_in",
         "ather_450x_3_7_kwh_2025_in",
@@ -555,13 +562,15 @@
         "ashok_leyland_ecomet_1615_he_4750_wb_bs6_2025_in",
         "force_traveller_3350_t1_14_seater_bs6_2025_in",
         "mahindra_arjun_555_di_ultra1_2wd_2025_in",
-        "powertrac_euro_50_2wd_2025_in"
+        "powertrac_euro_50_2wd_2025_in",
+        "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+        "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in"
       ]
     },
     "maintenance.service_interval_value": {
       "missing_count": 49,
-      "populated_count": 82,
-      "completeness_pct": 62.6,
+      "populated_count": 86,
+      "completeness_pct": 63.7,
       "missing_vehicle_ids": [
         "ather_450x_3_7_kwh_2025_in",
         "bajaj_re_cng_236cc_2025_in",

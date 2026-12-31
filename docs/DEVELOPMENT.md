@@ -413,7 +413,7 @@ Also:
 
 ## Vehicle Reference Database
 
-- The dataset lives in `vehicle-reference/` (manifest `v1.3.0-batch4`: 131 records, 41 manufacturers, 455 sources, 8 categories at the 2026-12-22 check; verify `manifest.json` before quoting counts).
+- The dataset lives in `vehicle-reference/` (manifest `v1.4.0-batch5`: 135 records, 42 manufacturers, 469 sources, 8 categories at the 2026-12-31 check; verify `manifest.json` before quoting counts).
 - The Gradle `syncVehicleReferenceAssets` task mirrors `vehicle-reference/` into `app/src/main/assets/vehicle-reference/` before asset merging; CI runs `validate_database.py` on both copies and `diff -r vehicle-reference app/src/main/assets/vehicle-reference`.
 - Run `python3 vehicle-reference/scripts/validate_database.py` after adding a batch, then commit the matching asset mirror (or let the build sync it).
 - The app reads `SupportConfig.VEHICLE_REFERENCE_BASE_URL`; do not hardcode URLs in screens. Only schema version `1.0.0` is accepted for remote updates; offline/bundled data remains the fallback.

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01",
-  "total_records_checked": 131,
+  "generated_at": "2026-12-31",
+  "total_records_checked": 135,
   "duplicate_ids": [],
   "duplicate_variant_fingerprints": {},
   "overlapping_aliases": {},
@@ -42,5 +42,31 @@
       "rationale": "All 43 prompt-example models verified already present in cumulative v1.2.0-batch3 (90 records); strictly excluded to preserve zero duplication."
     }
   ],
-  "status": "PASS"
+  "status": "PASS",
+  "batch_5_deduplication_decisions": [
+    {
+      "candidate": "Volkswagen Polo Highline Plus 1.0 TSI vs. existing hatchbacks",
+      "decision": "ADDED_AS_DISTINCT_PREMIUM_HATCHBACK",
+      "record_id": "volkswagen_polo_highline_plus_1_0_tsi_petrol_6mt_2021_in",
+      "rationale": "Premium B-segment turbo-petrol hatchback (999 cc TSI, 6MT, 110 PS) distinct from existing Maruti/Tata/Hyundai hatchbacks in v1.3.0-batch4; first Volkswagen Group record."
+    },
+    {
+      "candidate": "Honda Amaze 3rd Gen vs. Honda City / Maruti Dzire",
+      "decision": "ADDED_AS_DISTINCT_SUB_4M_SEDAN",
+      "record_id": "honda_amaze_vx_1_2_ivtec_petrol_5mt_2025_in",
+      "rationale": "3rd-gen 2025 Amaze is a distinct sub-4m compact sedan (1,199 cc i-VTEC, 3,995 mm) below the City (4,588 mm) and separate from Maruti Dzire."
+    },
+    {
+      "candidate": "Honda Hornet 2.0 vs. Honda CB Hornet 160R / Unicorn",
+      "decision": "ADDED_AS_DISTINCT_MODEL",
+      "record_id": "honda_hornet_2_0_obd2b_2025_in",
+      "rationale": "Hornet 2.0 is the 184.4 cc OBD2B streetfighter (K1LA/CBF190MA lineage), distinct from the older CB Hornet 160R and the Honda Unicorn 160 commuter already in the database."
+    },
+    {
+      "candidate": "Maruti Suzuki Ritz vs. Maruti Suzuki Swift",
+      "decision": "ADDED_AS_DISTINCT_MODEL",
+      "record_id": "maruti_suzuki_ritz_vxi_1_2_k12m_petrol_5mt_2009_in",
+      "rationale": "Ritz is a separate tall-boy hatchback (2009–2016, 3,715–3,775 mm, K12M 1.2) from the Swift; retained as user-requested legacy model."
+    }
+  ]
 }
