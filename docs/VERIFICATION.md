@@ -6,7 +6,7 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-**Unreleased Milestone 6 advanced cost calculations (2026-12-30, version unchanged 5.12.0 / versionCode 25):**
+**v5.13.0 release scope check (2026-12-30/31, version bumped to 5.13.0 / versionCode 26):**
 adds conventional EV and BaaS/battery-subscription ownership inputs, editable
 petrol comparison assumptions, estimated ownership savings cards on Dashboard
 and Analysis, optional rooftop solar charging assumptions in Settings, and
@@ -14,19 +14,34 @@ additive Room schema **v14** (`MIGRATION_13_14` adding vehicle
 ownership/subscription/petrol-comparison columns and settings solar columns,
 exported `14.json`). Backup format stays **v8** and sync payload schema stays
 version 1 with optional new fields defaulting to conventional/null/disabled;
-`firestore.rules` adds local-only ownership/petrol/solar allowlist and
-validation cases (suite now 26 tests; not run or deployed here). Verified on
-the working tree: `./gradlew testDebugUnitTest` **531 tests across 52 files**, 0
+unset Milestone 6 nullable vehicle/settings fields are omitted from encoded
+sync payloads so full vehicle payload create/archive updates stay inside
+Firestore's 1,000-expression rules budget. `firestore.rules` adds local
+ownership/petrol/solar allowlist and validation plus expression-budget
+coverage; the local rules emulator suite **passed 26/26** on 2026-12-30 and
+was **not deployed**. Verified on the version-bumped tree: `./scripts/verify.sh`
+green (`BUILD SUCCESSFUL in 8m 7s`) with **531 tests across 52 files**, 0
 failures/errors/skipped (`OwnershipCostTest` 19, `BackupManagerTest` 22,
-`SyncEntityMapperTest` 7); `./gradlew lintDebug assembleDebug` succeeded (lint 0
-errors / 29 warnings; debug APK 27,024,358 bytes, badging `5.12.0` / versionCode
-25); `compileDebugAndroidTestKotlin` succeeded (9 instrumented `MigrationTest`
-cases compiled). Not run here: connected `MigrationTest` v13→v14, rules
-emulator tests, and device/Compose UI flows. No version bump, tag, push,
-release, or rules deployment was performed; published `v5.12.0` and all
-historical tags/assets remain untouched.
+`SyncEntityMapperTest` 7 including omitted-unset-nullable payload assertions),
+lint 0 errors / 29 warnings, and debug APK 26,970,287 bytes with badging
+`5.13.0` / versionCode 26. Connected `MigrationTest` on `emulator-5554`
+(Android 17): **9/9 passed** on 2026-12-30 including v12→v13 and v13→v14.
+Targeted emulator UI pass on 2026-12-30 (pre-bump debug APK 27,024,358 bytes
+with the same Milestone 6 code, sample dataset, no uninstall/data clear)
+verified editing Demo EV 1 to BaaS with deposit/quarterly subscription/24-month
+duration/shared replacement/35% owner share and petrol assumptions, the
+Dashboard and Analysis estimated savings cards (estimate labels,
+purchase-cost difference, subscription total, excluded rented battery purchase,
+assumptions list), and Settings solar validation (rejected 150% share) and
+persistence (50% share, ₹8 grid tariff, ₹1.5/kWh solar cost); no FATAL/ANR in
+logcat. Screenshots are under gitignored `.opencode/screenshots/`
+(`m6-edit-start.png`, `m6-edit-ownership.png`, `m6-dashboard-savings.png`,
+`m6-dashboard-savings-2.png`, `m6-analysis-savings.png`). Full device
+acceptance and a signed release APK install over the phone's different-key
+debug package remain pending; published `v5.12.0` and all historical
+tags/assets remain untouched, and rules were not deployed.
 
-**v5.12.0 release scope check (2026-12-29, version bumped to 5.12.0 / versionCode 25):**
+**Previous release scope check (v5.12.0, 2026-12-29, version bumped to 5.12.0 / versionCode 25):**
 adds configurable reserve percentage (default **15%**, valid **0–50%**), the shared
 `domain/RangeRecommendation.kt` model, and consistent full/remaining/reserved/usable
 range plus recommended charge/refuel odometer across Dashboard cards/attention/Analysis,
@@ -153,15 +168,15 @@ Jump to: [Verification levels](#verification-levels) ·
 
 ## Verification levels
 
-| Level | What it establishes | How it runs | Current evidence (2026-12-29) |
+| Level | What it establishes | How it runs | Current evidence (2026-12-31) |
 |---|---|---|---|
-| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on the unreleased Milestone 6 working tree (2026-12-30; `./gradlew lintDebug assembleDebug` passed, 531 JVM tests / 52 files, lint 0 errors / 29 warnings, debug APK 27,024,358 bytes with badging `5.12.0` / versionCode 25); green on the v5.12.0 version-bumped release tree (2026-12-29; `./scripts/verify.sh` `BUILD SUCCESSFUL in 7m 36s`, 510 JVM tests / 51 files, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes with badging `5.12.0` / versionCode 25); green on the pre-release Milestone 5 tree (2026-12-29; `BUILD SUCCESSFUL in 5m 26s`, debug APK 27,007,912 bytes), the v5.11.0 version-bumped release tree (2026-12-29; debug APK 26,871,987 bytes, `BUILD SUCCESSFUL in 4m` via `./scripts/verify.sh`), v5.10.0 release (2026-12-28), v5.9.0 release prep (2026-12-28), and v5.8.0 release prep (2026-12-27); CI artifacts are guest-only |
-| 2. JVM unit tests | Pure-Kotlin engine, range/reserve model and trip estimate, advanced ownership/BaaS/petrol/solar calculations, backup/reference parsing, update manifest/check/download verification, support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, calibration/import/display-reference tests, payback/actual-daily-average tests, and Milestone 3 UI-model helpers with test doubles | `./gradlew :app:testDebugUnitTest` | **531 tests in 52 files**, 0 failures/errors/skipped on the unreleased Milestone 6 working tree (2026-12-30; adds `OwnershipCostTest` 19, `BackupManagerTest` 21→22 ownership/solar round-trip/legacy defaults, `SyncEntityMapperTest` 6→7 payload round-trip/legacy/invalid fallback); **510 tests in 51 files**, 0 failures/errors/skipped on the v5.12.0 release tree (2026-12-29; adds `RangeRecommendationTest` 11, `BackupManagerTest` 20→21 reserve default/round-trip, expanded `SyncEntityMapperTest` reserve encode/decode/legacy fallback); **498 tests in 50 files** on the v5.11.0 release tree (2026-12-29; adds `UpdateManifestParserTest` 12, `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, `UpdateMetadataParserTest` 11→14, plus Milestone 3's `WizardStepNavigationTest` 9, `TripVehicleChipsTest` 4, `ThemeStatusColorsTest` 2); **456 / 47** at Milestone 3 alone (2026-12-28/29); **448 / 45** in v5.10.0 release (2026-12-28); **443 / 45** at v5.9.0 release (2026-12-28); **425 / 44** at v5.8.0 release (2026-12-27); **417 / 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
-| 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on the v5.12.0 release tree (2026-12-29; 0 errors / 29 warnings); green on the v5.11.0 release tree (2026-12-29; 0 errors/29 warnings), v5.10.0 release (2026-12-28; 0 errors/29 warnings), v5.9.0 release prep (2026-12-28; debug lint 0 errors/29 warnings, `lintRelease` green), and v5.8.0 release prep (2026-12-27); release path uses `lintRelease` |
-| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | 7/7 passed on 2026-12-28 on `emulator-5554` for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12); v5.12.0 v12→v13 and unreleased Milestone 6 v13→v14 tests are compiled (9 total) but **not run** here; **not** in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | v5.12.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-29; `BUILD SUCCESSFUL in 7m 36s`, **510 tests / 51 files**, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes); Android CI run `52646820982` green on `main` at `5d56ecb` (2026-12-30, ~4m 22s); Release workflow run `52646835781` green for tag `v5.12.0`. v5.11.0 release tree verified locally via `./scripts/verify.sh` (2026-12-29; **498 tests / 50 files**, lint 0 errors/29 warnings, debug APK 26,871,987 bytes); Android CI run `52447002566` green on `main` at `4128524` (2026-12-29, ~3m 23s). Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27); v5.9.0 release prep green locally via `./scripts/verify.sh` (443 tests, lint, debug APK) and tagged Android CI run `52218385554` green on `main` at `a87cc5c` (2026-12-28); v5.10.0 release green locally via `./scripts/verify.sh` (448 tests, lint, debug APK) and Android CI run `52228003928` green on `main` at `8d91534` (2026-12-28). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
+| 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on the v5.13.0 version-bumped release tree (2026-12-30; `./scripts/verify.sh` `BUILD SUCCESSFUL in 8m 7s`, 531 JVM tests / 52 files, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26); green on the v5.12.0 version-bumped release tree (2026-12-29; `./scripts/verify.sh` `BUILD SUCCESSFUL in 7m 36s`, 510 JVM tests / 51 files, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes with badging `5.12.0` / versionCode 25); green on the pre-release Milestone 5 tree (2026-12-29; `BUILD SUCCESSFUL in 5m 26s`, debug APK 27,007,912 bytes), the v5.11.0 version-bumped release tree (2026-12-29; debug APK 26,871,987 bytes, `BUILD SUCCESSFUL in 4m` via `./scripts/verify.sh`), v5.10.0 release (2026-12-28), v5.9.0 release prep (2026-12-28), and v5.8.0 release prep (2026-12-27); CI artifacts are guest-only |
+| 2. JVM unit tests | Pure-Kotlin engine, range/reserve model and trip estimate, advanced ownership/BaaS/petrol/solar calculations, backup/reference parsing, update manifest/check/download verification, support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, calibration/import/display-reference tests, payback/actual-daily-average tests, and Milestone 3 UI-model helpers with test doubles | `./gradlew :app:testDebugUnitTest` | **531 tests in 52 files**, 0 failures/errors/skipped on the v5.13.0 version-bumped release tree (2026-12-30; adds `OwnershipCostTest` 19, `BackupManagerTest` 21→22 ownership/solar round-trip/legacy defaults, `SyncEntityMapperTest` 6→7 payload round-trip/legacy/invalid fallback plus omitted-unset-nullable-field assertions); **510 tests in 51 files**, 0 failures/errors/skipped on the v5.12.0 release tree (2026-12-29; adds `RangeRecommendationTest` 11, `BackupManagerTest` 20→21 reserve default/round-trip, expanded `SyncEntityMapperTest` reserve encode/decode/legacy fallback); **498 tests in 50 files** on the v5.11.0 release tree (2026-12-29; adds `UpdateManifestParserTest` 12, `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, `UpdateMetadataParserTest` 11→14, plus Milestone 3's `WizardStepNavigationTest` 9, `TripVehicleChipsTest` 4, `ThemeStatusColorsTest` 2); **456 / 47** at Milestone 3 alone (2026-12-28/29); **448 / 45** in v5.10.0 release (2026-12-28); **443 / 45** at v5.9.0 release (2026-12-28); **425 / 44** at v5.8.0 release (2026-12-27); **417 / 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
+| 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on the v5.13.0 release tree (2026-12-30; 0 errors / 29 warnings); green on the v5.12.0 release tree (2026-12-29; 0 errors / 29 warnings); green on the v5.11.0 release tree (2026-12-29; 0 errors/29 warnings), v5.10.0 release (2026-12-28; 0 errors/29 warnings), v5.9.0 release prep (2026-12-28; debug lint 0 errors/29 warnings, `lintRelease` green), and v5.8.0 release prep (2026-12-27); release path uses `lintRelease` |
+| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | **9/9 passed** on 2026-12-30 on `emulator-5554` (Android 17) for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, v5.13.0 v13→v14); **not** in CI |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | v5.13.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-30; `BUILD SUCCESSFUL in 8m 7s`, **531 tests / 52 files**, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26); v5.12.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-29; `BUILD SUCCESSFUL in 7m 36s`, **510 tests / 51 files**, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes); Android CI run `52646820982` green on `main` at `5d56ecb` (2026-12-30, ~4m 22s); Release workflow run `52646835781` green for tag `v5.12.0`. v5.11.0 release tree verified locally via `./scripts/verify.sh` (2026-12-29; **498 tests / 50 files**, lint 0 errors/29 warnings, debug APK 26,871,987 bytes); Android CI run `52447002566` green on `main` at `4128524` (2026-12-29, ~3m 23s). Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27); v5.9.0 release prep green locally via `./scripts/verify.sh` (443 tests, lint, debug APK) and tagged Android CI run `52218385554` green on `main` at `a87cc5c` (2026-12-28); v5.10.0 release green locally via `./scripts/verify.sh` (448 tests, lint, debug APK) and Android CI run `52228003928` green on `main` at `8d91534` (2026-12-28). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
 | 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts, `update-manifest.json` generation/publication | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.12.0 Release workflow run `52646835781` (push tag `v5.12.0`, 2026-12-30 00:33:47Z–00:40:03Z, ~6m 16s) succeeded and published signed stable `v5.12.0` assets plus the second schema-v1 `update-manifest.json` (1,732 bytes; SHA-256 `f24c8b82…34fc`; schema/version/URLs/APK size/SHA-256 verified offline; release body records commit `5d56ecb`); downloaded APK/AAB/`SHA256SUMS`/manifest matched `sha256sum -c`. v5.11.0 adds positive `versionCode` validation, optional `mandatory` dispatch input, schema-v1 manifest generation from the built APK/CHANGELOG notes/official URLs, manifest hash appended to `SHA256SUMS`, and publishing `update-manifest.json`. Release workflow run `52447002349` (push tag `v5.11.0`, ~7m 51s) succeeded and published the first manifest (`update-manifest.json` 1,728 bytes; SHA-256 listed in `SHA256SUMS`; schema/version/URLs/APK size/SHA-256 verified offline). v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; Release run `52059278202` (push tag `v5.8.0`) and Android CI run `52059274197` succeeded, published signed assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.9.0 release prep and local release build green; Release run `52218400510` (push tag `v5.9.0`) succeeded, published signed assets/checksums/signature/Firebase resources verified (publication `2026-12-28T03:45:05Z`), and the targeted device pass used the configured debug 5.9.0 build, recorded in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). v5.10.0 release green on the version-bumped tree; Release run `52228008261` (push tag `v5.10.0`, ~5m 47s) succeeded, published signed assets/checksums/signature/Firebase resources verified (publication `2026-12-28T05:04:18Z`), release-signed APK not installed over the phone's debug-signed 5.9.0/22 (different key; no uninstall/data clear) |
-| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | **Unreleased Milestone 6 device/Compose pass pending** (ownership/BaaS/petrol form in wizard and edit dialog, Dashboard/Analysis savings comparison cards, Settings solar fields). **v5.12.0 device/Compose pass pending** (new reserve Settings field, Dashboard/Analysis/forecast/Trip range displays; on-phone debug 5.10.0/23 signature differs from release v5.11.0 and no uninstall/data clear was performed). Existing targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. v5.9.0 configured debug build updated 5.8.0 on the POCO F5 (`25ab73eb`) with `install -r` preserving data; targeted device verification covered Battery Calibration Status, Quick Entry lower-voltage Full Charge warning and **Review Battery Calibration** action, lower-voltage Full Charge save, conflict explanation, confirmed adaptive 100% update with lower/middle points unchanged, partial-charge non-promotion, and clean logcat, then test rows/curve were removed. The published release-signed v5.10.0 APK was verified offline (checksums/v2 signature/Firebase resources) but not installed because the on-phone 5.9.0/22 package is debug-signed with a different key (no uninstall/data clearing). On 2026-12-29 a fresh pre-bump 5.10.0/23 debug APK carrying the v5.11.0 code installed with `install -r` (package absent), completed onboarding, rendered Home empty state and About **You're up to date (5.10.0).**, passed manual **Check for updates**, had the unique update-check WorkManager job scheduled, and produced no FATAL/ANR; focus returned to OpenCode Mobile. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, device/manual checks of the v5.8.0 import picker/display labels, v5.10.0 payback UI flows, v5.11.0 Milestone 3 dialog/theme/tooltip/chip UI flows, and real newer-release in-app update download/verification/installer/unknown-sources flows still pending** |
+| 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | **v5.13.0 targeted emulator UI pass completed** on 2026-12-30 on `emulator-5554` (Android 17; pre-bump debug APK 27,024,358 bytes with the same Milestone 6 code, sample dataset): ownership/BaaS/petrol form edit/save, Dashboard/Analysis estimated savings cards, Settings solar 0–100% validation and persistence, clean logcat (no FATAL/ANR); screenshots under `.opencode/screenshots/`. Full device acceptance for Milestone 6 remains pending. **v5.12.0 device/Compose pass pending** (new reserve Settings field, Dashboard/Analysis/forecast/Trip range displays; on-phone debug 5.10.0/23 signature differs from release v5.11.0 and no uninstall/data clear was performed). Existing targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. v5.9.0 configured debug build updated 5.8.0 on the POCO F5 (`25ab73eb`) with `install -r` preserving data; targeted device verification covered Battery Calibration Status, Quick Entry lower-voltage Full Charge warning and **Review Battery Calibration** action, lower-voltage Full Charge save, conflict explanation, confirmed adaptive 100% update with lower/middle points unchanged, partial-charge non-promotion, and clean logcat, then test rows/curve were removed. The published release-signed v5.10.0 APK was verified offline (checksums/v2 signature/Firebase resources) but not installed because the on-phone 5.9.0/22 package is debug-signed with a different key (no uninstall/data clearing). On 2026-12-29 a fresh pre-bump 5.10.0/23 debug APK carrying the v5.11.0 code installed with `install -r` (package absent), completed onboarding, rendered Home empty state and About **You're up to date (5.10.0).**, passed manual **Check for updates**, had the unique update-check WorkManager job scheduled, and produced no FATAL/ANR; focus returned to OpenCode Mobile. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, device/manual checks of the v5.8.0 import picker/display labels, v5.10.0 payback UI flows, v5.11.0 Milestone 3 dialog/theme/tooltip/chip UI flows, and real newer-release in-app update download/verification/installer/unknown-sources flows still pending** |
 
 A JVM test pass does **not** exercise Compose rendering, Room integration,
 Storage Access Framework pickers, notifications, IME behaviour, or external
@@ -193,7 +208,7 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | `TariffCoverageTest` | 7 | Coverage warnings match per-entry tariff lookup |
 | `TariffPrefillTest` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
 | `RangeRecommendationTest` | 11 | Shared reserve math/default/clamp, unavailable data, EV health/recent efficiency, calibrated-voltage SoC, ICE last-full-tank/partial refills, no double subtraction, cross-module consistency, reserve-aware TripEstimator (Milestone 5) |
-| `OwnershipCostTest` | 19 | Conventional/BaaS ownership payback and savings, rented battery excluded from BaaS upfront, deposit/subscription frequency/duration, replacement responsibility/share, missing-input incomplete labels, labelled default period, editable recalculation, solar split/zero direct payment/all-solar guard, legacy BEP identity and solar blended payback (Milestone 6, unreleased) |
+| `OwnershipCostTest` | 19 | Conventional/BaaS ownership payback and savings, rented battery excluded from BaaS upfront, deposit/subscription frequency/duration, replacement responsibility/share, missing-input incomplete labels, labelled default period, editable recalculation, solar split/zero direct payment/all-solar guard, legacy BEP identity and solar blended payback (Milestone 6, v5.13.0) |
 | `TripEstimatorTest` | 12 | Verified → all-time → rated basis, charge status, missing inputs/tariff |
 | `UsageImportTest` | 13 | Usage-log JSON validation, vehicle selection restriction, v2 explicit fill-type provenance, legacy v1 compatibility, invalid/duplicate reporting, no mutation of history |
 | `VehicleDisplayIdentityTest` | 3 | Canonical owner/member display-reference consistency, sync-ID preference/fallback, stable unnamed/unknown labels |
@@ -229,15 +244,14 @@ index is in [CODEBASE_INDEX.md](CODEBASE_INDEX.md#7-test-file-index).
 | `auth/AuthFoundationTest` | 5 | Firebase config detection/partial-resource gating, guest-only unavailable repository, account labels and user-safe error text |
 | `auth/FirebaseAuthRepositoryTest` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config failures, session restore/reuse, concurrent duplicate prevention, sign-out local-data preservation, deletion reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest` | 28 | Share existing vehicle/history preservation, invitation accept/editor/viewer roles/attribution, concurrent entries, removal and offline pending preservation, expired/revoked/reused/duplicate invitations, atomic ownership transfer, stop sharing, invitation codec, safe attribution fallback, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud download adoption, pure-download no-membership reconciliation, shared calibration propagation and owner-only write rejection |
-| **Total** | **531** | 52 files in unreleased Milestone 6 (2026-12-30; 510 / 51 in v5.12.0 on 2026-12-29; 498 / 50 in v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 448 / 45 in v5.10.0 release 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 files at v5.6.0) |
+| **Total** | **531** | 52 files in FleetPulse 5.13.0 (verified 2026-12-30; 510 / 51 in v5.12.0 on 2026-12-29; 498 / 50 in v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 448 / 45 in v5.10.0 release 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 files at v5.6.0) |
 
 ## Instrumented tests
 
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` contains
-nine AndroidJUnit4/Room `MigrationTestHelper` tests (the first 7 passed on
-`emulator-5554` on 2026-12-28, including v11→v12; the eighth, v5.12.0
-v12→v13, and ninth, unreleased Milestone 6 v13→v14, are compiled but were
-**not run** on a connected device here):
+nine AndroidJUnit4/Room `MigrationTestHelper` tests; **9/9 passed** on
+`emulator-5554` (Android 17) on 2026-12-30, including v11→v12, v5.12.0
+v12→v13 and v5.13.0 v13→v14:
 
 1. `migrate7To8_preservesEntriesAndAddsSchedules` — runs `MIGRATION_7_8`
    against a v7 database, preserves existing rows and null `parts`, creates
@@ -269,11 +283,13 @@ v12→v13, and ninth, unreleased Milestone 6 v13→v14, are compiled but were
 8. `migrate12To13_addsReservePercentWithDefaultAndKeepsSettings` — runs
    `MIGRATION_12_13`, preserves existing settings (including custom
    `lowEfficiencyWarningPct`) and history, verifies `reservePercent` defaults
-   to `15.0`, and validates exported `13.json`. Compiled in the v5.12.0 tree but **not run** here.
+   to `15.0`, and validates exported `13.json`. Passed in the 9/9 suite on
+   `emulator-5554` on 2026-12-30.
 9. `migrate13To14_addsOwnershipAndSolarDefaultsAndPreservesExistingData` — runs
    `MIGRATION_13_14`, preserves existing vehicle/settings/usage data, verifies
    conventional ownership, null assumptions and disabled solar defaults, and
-   validates exported `14.json`. Compiled in the unreleased Milestone 6 tree but **not run** here.
+   validates exported `14.json`. Passed in the 9/9 suite on `emulator-5554`
+   on 2026-12-30.
 
 ```bash
 ./gradlew :app:connectedDebugAndroidTest \
@@ -282,10 +298,10 @@ v12→v13, and ninth, unreleased Milestone 6 v13→v14, are compiled but were
 
 Specified schema JSON files are exposed to `androidTest` via
 `sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")`. The ledger
-records the latest run result (2026-12-28: 7 tests, 0 failures on
-`emulator-5554`, including the new v11→v12 case; v5.12.0 adds an eighth
-v12→v13 test that was compiled but not run in the 2026-12-29 docs/JVM pass). They require a connected device or emulator and are not part
-of `scripts/verify.sh` or Android CI. **Use the emulator rather than the
+records the latest run result: 2026-12-30 **9 tests, 0 failures/errors/skipped**
+on `emulator-5554` (Android 17), including v12→v13 and v13→v14. They require
+a connected device or emulator and are not part of `scripts/verify.sh` or
+Android CI. **Use the emulator rather than the
 primary phone for connected runs:** on 2026-12-24 a Gradle connected run
 targeting the POCO F5 failed with `INSTALL_FAILED_DUPLICATE_PACKAGE` and its
 cleanup uninstalled the phone app, resetting local data (cloud data was intact;
@@ -294,7 +310,7 @@ Compose/UI tests.
 
 ### Firestore Security Rules tests
 
-`firestore-tests/rules.test.js` contains **26 tests** (12 Release 2, 13 Release 3 shared, and 1 unreleased Milestone 6 ownership/petrol/solar validation test): 12 Release 2 tests
+`firestore-tests/rules.test.js` contains **26 tests** (12 Release 2, 13 Release 3 shared, and 1 v5.13.0 Milestone 6 ownership/petrol/solar validation test; the existing payload and full-payload expression-budget tests also cover reserve and Milestone 6 fields): 12 Release 2 tests
 (static audit, unauthenticated/cross-account denial, unknown paths/IDs, valid
 documents in all eight personal collections, envelope/payload validation
 including optional full-charge/calibration metadata fields and type/range
@@ -309,12 +325,13 @@ read-only/editor own-record/owner-only writes, cross-vehicle/spoofed fields/
 revisions, member management and immediate removal, atomic ownership transfer,
 stop sharing/re-enable, member-readable append-only audit log, collection-group
 membership privacy, and owner listing/counting every personal collection).
-Last verified 2026-12-28 against the local emulator with
+Latest local run: 2026-12-30 against the local Firestore emulator with
 `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1 (Java 17
-compatible): **25 passed, 0 failed**. The updated rules and indexes were
-redeployed to project `fleetpulse-b9735` on 2026-12-28 and the deployed
-ruleset verified byte-identical to local `firestore.rules` (39,713 bytes,
-ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, SHA-256
+compatible): **26 passed, 0 failed**. These v5.13.0 rules (including
+reserve/ownership/petrol/solar validation and expression-budget coverage) were
+**not deployed** in this pass. The deployed ruleset remains the 2026-12-28
+baseline, verified byte-identical to the then-local `firestore.rules`
+(39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, SHA-256
 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`). Run with
 `cd firestore-tests && npm install --no-audit --no-fund && npm test`. The
 previous 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33`
@@ -816,7 +833,7 @@ changes the evidence.
 
 | Area | What must be verified | Current status / evidence |
 |---|---|---|
-| Milestone 6 advanced cost calculations (unreleased, 2026-12-30) | Conventional vs BaaS ownership, deposit/subscription frequency/duration, replacement responsibility/share, missing-input incomplete labels; editable petrol comparison/savings card separated from recorded spend and labelled estimate; optional rooftop solar split preserving consumed energy and never rewriting history; schema v14/additive backup v8/sync schema 1 optional fields; local rules validation | JVM verified: `OwnershipCostTest` (19), `BackupManagerTest` (22), `SyncEntityMapperTest` (7); full suite **531/52**, 0 failures; `./gradlew lintDebug assembleDebug` green (lint 0 errors / 29 warnings, debug APK 27,024,358 bytes, version unchanged 5.12.0/25); `compileDebugAndroidTestKotlin` green (9 `MigrationTest` cases). **Pending:** connected `MigrationTest` v13→v14, rules emulator suite (26 tests; not run/deployed), device/Compose pass for wizard/edit ownership/petrol form, Dashboard/Analysis savings cards and Settings solar validation. No commit/push/release in this verification pass |
+| Milestone 6 advanced cost calculations (v5.13.0, 2026-12-31) | Conventional vs BaaS ownership, deposit/subscription frequency/duration, replacement responsibility/share, missing-input incomplete labels; editable petrol comparison/savings card separated from recorded spend and labelled estimate; optional rooftop solar split preserving consumed energy and never rewriting history; schema v14/additive backup v8/sync schema 1 optional fields (unset nullable fields omitted); local rules validation | Verified on the version-bumped tree: `OwnershipCostTest` (19), `BackupManagerTest` (22), `SyncEntityMapperTest` (7); `./scripts/verify.sh` green with **531/52**, 0 failures, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes (badging `5.13.0`/26); connected `MigrationTest` **9/9 passed** on `emulator-5554` (Android 17) including v13→v14; local rules emulator **26/26 passed** (not deployed). Targeted emulator UI pass verified edit/save ownership/BaaS/petrol form, Dashboard/Analysis estimated savings cards, Settings solar 0–100% validation/persistence, and clean logcat (no FATAL/ANR). **Pending:** full device acceptance, signed release APK install over the phone's different-key debug package (no uninstall/data clear), rules deployment |
 | v5.11.0 in-app update system (2026-12-29) | Schema-v1 release manifest generated/checksummed/published by workflow; `versionCode` authoritative; legacy release-page fallback; unique 24h network-constrained WorkManager + throttled startup/resume checks and manual bypass sharing cache; Home chip only for newer release with dismissal key/mandatory rule; resumable app-private APK download with progress/retry/obsolete cleanup; fail-closed size/SHA-256/package/version/minSdk/exact-signer verification; Android system installer hand-off with unknown-sources permission and no silent install; no schema/backup/rules/formula/sync changes | JVM verified (`UpdateMetadataParserTest` 14, `UpdateManifestParserTest` 12, `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, `AppUpdateRepositoryTest` 12, `AppVersionTest` 7; full suite **498/50**, 0 failures); `./scripts/verify.sh` green on the v5.11.0 version-bumped tree 2026-12-29 (lint 0 errors / 29 warnings, debug APK 26,871,987 bytes); Release workflow run `52447002349` published the first `update-manifest.json` (`SHA256SUMS` included; schema-1 fields and APK size/SHA-256 verified offline). POCO F5 debug smoke (Android 17): fresh install, onboarding, Home empty state, About **You're up to date (5.10.0).**, manual check, WorkManager job scheduled, clean logcat, focus returned. v5.11.0 published the first update manifest; **Pending:** real newer manifest release/chip, download/resume/verification against a real newer signed APK, unknown-sources flow, automatic installer hand-off/confirmation, and mandatory/dismissed chip |
 | Milestone 2 payback redesign (v5.10.0, published 2026-12-28) | EV-vs-petrol running-cost difference × actual logged daily average; payback in days only (no horizon/year-month input or display); battery wear counted once in running cost and not added again to EV vehicle cost; actual daily average from eligible dated non-Ride-only readings (unavailable when span/distance missing); legacy `bepHorizonMonths` preserved but ignored | JVM verified: `BreakEvenTest` (14), `Chunk2InsightsTest`, `RideOnlyExclusionTest`, plus v5.9.0 `AdaptiveCalibrationTest` (16); full suite **448/45**; `./scripts/verify.sh` green on version-bumped tree 2026-12-28 (`BUILD SUCCESSFUL in 4m 57s`; lint 0 errors / 29 warnings; debug APK 26,789,331 bytes). No schema/backup/sync-rule change (`bepHorizonMonths` legacy only). Published signed assets/checksums/v2 signature/Firebase resources verified offline (Release run `52228008261`, Android CI `52228003928`). Not installed on POCO F5 because the on-phone 5.9.0/22 is debug-signed with a different key and updating the release-signed APK would require uninstalling/clearing data (not performed); payback UI flows (wizard, editor, AI setup, dashboard card, payback explainer) remain device/manual pending |
 | v5.8.0 enhancements (released 2026-12-27) | Usage-import vehicle picker limits prompt/rows to selected vehicles; v2 explicit fill-type provenance blocks unverified/guessed values while legacy v1 parses; canonical short vehicle display reference is stable across owner/member without ID migration; shared calibration owner writes propagate and non-owner writes are rejected | JVM verified: `UsageImportTest` (13), `VehicleDisplayIdentityTest` (3), `SharingTest` (28, including calibration propagation/rejection/replacement); `./scripts/verify.sh` green on release prep (425 tests / 44 files, lint 0 errors/29 warnings, debug APK). No schema/backup/formula changes. Published signed v5.8.0 assets/checksums/signature/Firebase resources verified; `install -r` update over v5.7.2 on POCO F5 preserved data and launched cleanly. Compose import picker, new display labels, and device flows remain manual/pending |
@@ -1141,13 +1158,12 @@ and any affected `CHANGELOG.md` verification note and ledger entry. See the old 
   compatibility is supported by `minSdk 26`/`targetSdk 35` and JVM/compile
   checks, but older Android releases are not individually device-tested yet.
 - **CI is JVM-only.** No connected/instrumented tests run in CI, and there are
-  no instrumented Compose UI tests. `MigrationTest` has 9 tests; the first 7 passed
-  on `emulator-5554` on 2026-12-28 including v11→v12; the v5.12.0 v12→v13
-  and unreleased Milestone 6 v13→v14 tests are compiled but not run here;
-  schema v12 adds vehicle full-charge/calibration metadata, schema v13 adds
-  additive `app_settings.reservePercent`, and schema v14 adds additive vehicle
-  ownership/petrol-comparison and settings solar fields (backup v8, rules not
-  deployed). Only `MigrationTest` exists;
+  no instrumented Compose UI tests. `MigrationTest` has 9 tests; **9/9 passed**
+  on `emulator-5554` (Android 17) on 2026-12-30 including v11→v12, v12→v13 and
+  v13→v14. Schema v12 adds vehicle full-charge/calibration metadata, schema v13
+  adds additive `app_settings.reservePercent`, and schema v14 adds additive
+  vehicle ownership/petrol-comparison and settings solar fields (backup v8,
+  rules local-only/not deployed). Only `MigrationTest` exists;
   migration coverage for pre-v6 paths is historical/unit/manual rather than a
   full instrumented chain. Firestore rules tests (26) run locally/emulator-only
   and are not part of `scripts/verify.sh` or Android CI. Do not run connected
@@ -1214,18 +1230,20 @@ and any affected `CHANGELOG.md` verification note and ledger entry. See the old 
   recovery mechanism. Schema version 1 is the only cloud payload version
   implemented/validated; future payload fields require a version bump, rule
   update, and compatible decoding.
-- **Remaining release verification gates.** FleetPulse v5.12.0 is a
-  backwards-compatible minor release adding configurable range/reserve
-  recommendations (shared `RangeRecommendation`, Room schema v13, backup v8
-  optional reserve field) on top of v5.11.0's UI/usability polish and
+- **Remaining release verification gates.** FleetPulse v5.13.0 is a
+  backwards-compatible minor release adding advanced cost calculations
+  (Milestone 6: conventional/BaaS ownership, editable petrol comparison and
+  estimated savings, optional rooftop solar assumptions; Room schema v14,
+  backup v8 and sync schema 1 optional fields) on top of v5.12.0's
+  range/reserve recommendations, v5.11.0's UI/usability polish and
   manifest-driven in-app updates, v5.10.0's actual-use payback, v5.9.0's
   ageing-aware Full Charge observations and optional confirmed adaptive
   calibration, v5.8.0/v5.7.2/v5.7.1/v5.7.0's optional-account/Firebase
   foundation, personal cloud sync, multi-user vehicle sharing, and Chunk 3–5
-  work (schema v13 / backup v8).
+  work.
   `app/google-services.json` is not committed; fresh clones and
   Android CI remain guest-only, while v5.7.1+ public release artifacts
-  (including v5.7.2/v5.8.0/v5.9.0/v5.10.0/v5.11.0/v5.12.0) are built with the encrypted
+  (including v5.7.2/v5.8.0/v5.9.0/v5.10.0/v5.11.0/v5.12.0/v5.13.0) are built with the encrypted
   `FIREBASE_GOOGLE_SERVICES_JSON` secret (the historical v5.7.0 release was
   guest-only). Real multi-device live refresh/concurrent conflicts, cross-app
   deep-link/share-sheet hand-off, runtime viewer role, configured account
@@ -1235,15 +1253,19 @@ and any affected `CHANGELOG.md` verification note and ledger entry. See the old 
   dialog/theme/tooltip/chip UI flows, the Milestone 4 real newer-release
   download/installer flows, and the v5.12.0 reserve Settings/range-card/forecast/
   Trip UI flows remain unverified
-  and must not be described as production-verified. The unreleased Milestone 6
+  and must not be described as production-verified. The v5.13.0 Milestone 6
   work (531 JVM tests / 52 files; schema v14, backup v8 optional fields) is
-  verified on the JVM/lint/build; its connected v13→v14 migration test, local
-  rules validation (26 tests) and device/Compose ownership/petrol/solar flows
-  were not run, rules were not deployed, and no version bump/tag/push/release
-  was performed. The v5.12.0 range/reserve
+  verified on the JVM/lint/build, its connected `MigrationTest` suite **9/9**
+  passed including v13→v14, local rules emulator **26/26** passed (not
+  deployed), and a targeted emulator UI pass covered the ownership/BaaS/petrol
+  form, Dashboard/Analysis estimated savings cards and Settings solar
+  validation/persistence with clean logcat; full device acceptance and
+  installation of the release-signed APK over the phone's different-key debug
+  package remain pending. The v5.12.0 range/reserve
   work (510 JVM tests / 51 files) is verified on the JVM/lint/build; its
-  connected v12→v13 migration test and local rules validation were not run and
-  the Rules update was not deployed. The v5.11.0 update system
+  connected v12→v13 migration test passed in the v5.13.0 9/9 suite and its
+  local rules validation passed in the 26/26 suite, but the rules update was
+  not deployed. The v5.11.0 update system
   (498 JVM tests / 50 files) is verified on the JVM/lint/build and the first
   release manifest is published with v5.11.0; v5.12.0 publishes the second
   manifest, while real download/installer flows need a compatible device pass.

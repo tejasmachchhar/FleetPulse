@@ -6,7 +6,7 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **14** (unreleased Milestone 6 on top of v5.12.0's **13**)
+- Current version: **14** (FleetPulse 5.13.0 Milestone 6, on top of v5.12.0's **13**)
 - Schema export: enabled (`exportSchema = true`)
 - Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `14.json`
 - KSP schema location: `app/schemas`
@@ -471,12 +471,12 @@ Ageing-aware full-charge observations and calibration metadata (all additive):
 Configurable range reserve (v5.12.0, additive):
 
 - Adds `reservePercent REAL NOT NULL DEFAULT 15.0` to `app_settings` (`MIGRATION_12_13` guards with `columnExists` before `ALTER TABLE`). Existing settings, vehicles, history and sync metadata keep their values; every existing settings row defaults to 15%.
-- `MigrationTest` adds a v12→v13 case (`migrate12To13_addsReservePercentWithDefaultAndKeepsSettings`) that preserves existing settings and checks the default; it validates exported `13.json` and is compiled but was not run on a connected device here. The earlier 7 tests last passed on `emulator-5554` on 2026-12-28.
+- `MigrationTest` adds a v12→v13 case (`migrate12To13_addsReservePercentWithDefaultAndKeepsSettings`) that preserves existing settings and checks the default; it validates exported `13.json` and passed with the full 9-test suite on `emulator-5554` on 2026-12-30.
 
 ### Version 13 → 14
 
 Advanced cost ownership, petrol comparison and rooftop solar assumptions
-(unreleased Milestone 6, additive):
+(v5.13.0 Milestone 6, additive):
 
 - Adds vehicle fields `ownershipModel TEXT NOT NULL DEFAULT 'conventional'`,
   nullable `batteryPurchasePriceInr`, `batteryDepositInr`,
@@ -493,8 +493,8 @@ Advanced cost ownership, petrol comparison and rooftop solar assumptions
   conventional and solar defaults to disabled. Backup v8 and sync payload
   schema 1 carry these fields optionally and default safely when absent.
 - `MigrationTest` adds a v13→v14 case preserving existing vehicle/settings/usage
-  values and verifying defaults against exported `14.json`; it is compiled (9
-  tests total) but was not run on a connected device here.
+  values and verifying defaults against exported `14.json`; the full 9-test
+  suite passed on `emulator-5554` on 2026-12-30.
 
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
@@ -519,7 +519,7 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 9 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, and unreleased Milestone 6 v13→v14; the first 7 passed on `emulator-5554` on 2026-12-28, and the v12→v13/v13→v14 tests are compiled but were not run on a connected device here; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 9 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, and v5.13.0 Milestone 6 v13→v14; **9/9 passed** on `emulator-5554` on 2026-12-30; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -574,7 +574,7 @@ One optional row per vehicle; no row means the reference record drives the sched
 
 Index: `index_maintenance_schedules_vehicleId`.
 
-`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, v10→v11 per-account shared membership, v11→v12 vehicle metadata defaults, and v12→v13 reserve default against SQLite and exported schema JSON (first 7 passed on `emulator-5554`, 2026-12-28; v12→v13 compiled but not run there).
+`MIGRATION_7_8` adds this table and `maintenance_entries.parts` additively; existing rows are untouched. Instrumented Room tests in `app/src/androidTest/.../MigrationTest.kt` run the v7→v8 migration, the v6→v8 chain, the v8→v9/v7→v9 sync-metadata migrations, v9→v10 sharing metadata, v10→v11 per-account shared membership, v11→v12 vehicle metadata defaults, v12→v13 reserve default, and v13→v14 ownership/petrol/solar defaults against SQLite and exported schema JSON (**9/9 passed** on `emulator-5554`, 2026-12-30).
 
 ## Backup mapping
 
@@ -602,10 +602,10 @@ Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `
 The backup writer identifies itself with:
 
 ```text
-"app": "FleetPulse Android 5.12.0"
+"app": "FleetPulse Android 5.13.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.12.0 build (backup format **v8**; published v5.12.0 has Room schema **v13** adding `app_settings.reservePercent`, while unreleased Milestone 6 adds schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.13.0 build (backup format **v8**; FleetPulse 5.13.0 uses Room schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.12.0 used schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them. Unset Milestone 6 nullable vehicle/settings fields are omitted from sync payloads (decode defaults to null), while backup exports include them optionally.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 

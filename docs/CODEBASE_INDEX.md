@@ -1,15 +1,15 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-30 against the unreleased Milestone 6 working tree (advanced cost
-calculations, Room schema v14 on top of published v5.12.0's range/reserve
+2026-12-31 against FleetPulse 5.13.0 (Milestone 6 advanced cost
+calculations and Room schema v14 on top of v5.12.0's range/reserve
 recommendations and Room schema v13, v5.11.0's UI/usability polish and
 manifest-driven app updates, v5.10.0's actual-use payback redesign, `v5.9.0`
 ageing-aware full-charge observation/adaptive calibration, `v5.8.0`
 usage-import selection/provenance, canonical vehicle display references, and
 shared-calibration coverage: Release 3 multi-user vehicle sharing,
 Release 2 personal cloud sync, Release 1 optional account/Firebase foundation,
-and Chunks 3–5). Unreleased Milestone 6 adds `domain/OwnershipCost.kt`,
+and Chunks 3–5). Milestone 6 adds `domain/OwnershipCost.kt`,
 `ui/components/OwnershipForm.kt`, BaaS/petrol/solar assumptions and Room schema
 v14. If code moves, update this file (see
 [development/DOCUMENTATION_MAP.md](development/DOCUMENTATION_MAP.md)).
@@ -27,7 +27,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/ui/components/Common.kt` | Shared cards, fields, empty states, pinned sub-page frame, scrollable inset-safe dialogs | `SubpageScaffold`, `ScreenHeader`, `SectionCard`, `ScrollableDialog`, `KeyboardAwareFormDialog` |
 | `…/ui/components/Tooltips.kt` | Native Material 3 long-press tooltip wrapper and 48dp help-icon target (Milestone 3, v5.11.0) | `FleetTooltip`, `HelpTooltipIcon` |
 | `…/ui/components/UpdateComponents.kt` | Home update availability chip and shared download/verify/installer status controls (Milestone 4, v5.11.0) | `UpdateAvailabilityChip`, `UpdateDownloadControls` |
-| `…/ui/components/OwnershipForm.kt` | Shared ownership, BaaS/battery subscription and petrol-comparison form state/fields (Milestone 6, unreleased) | `OwnershipFormState`, `OwnershipAssumptionsFields` |
+| `…/ui/components/OwnershipForm.kt` | Shared ownership, BaaS/battery subscription and petrol-comparison form state/fields (Milestone 6, v5.13.0) | `OwnershipFormState`, `OwnershipAssumptionsFields` |
 | `…/FleetPulseApp.kt` | Application bootstrap: Room, DataStore, notification channel, daily reminder worker, periodic update-check worker, conditional Firebase/auth wiring, sync gateway/worker/scheduler wiring | `FleetPulseApp` |
 | `…/auth/` | Optional account boundary, Firebase/Credential Manager implementation, session observation, account-link metadata, presentation labels/errors | `AuthRepository`, `FirebaseAuthRepository`, `UnavailableAuthRepository`, `FirebaseConfig`, `FirebaseAuthGateway`, `CredentialManagerGoogleIdTokenProvider`, `PreferencesAccountLinkStore`, `PreferencesLocalDatasetIdStore`, `AuthSessionState`, `AuthError`, `AuthPresentation.kt` |
 | `…/data/cloud/` | Owned cloud-data cleanup boundary and real Firestore sync implementation | `CloudDataCleaner`, `NoCloudDataCleaner`, `FirestoreCloudDataCleaner`, `FirestoreSyncGateway` |
@@ -36,7 +36,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/data/repo/` | Repository, catalogue search, reference refresh | `FleetRepository`, `VehicleCatalogSearch`, `VehicleReferenceRepository` |
 | `…/data/update/` | Update system: version/manifest validation, throttled checks/cache, periodic worker, resumable verified APK download, system installer hand-off | `AppVersion`, `ReleaseInfo`, `UpdateApkInfo`, `UpdateMetadataParser`, `UpdateManifestParser`, `AppUpdateRepository`/`UrlConnectionUpdateHttpClient`/`DataStoreUpdateCheckCache`, `UpdateCheckWorker`/`UpdateCheckScheduler`, `UpdateArtifact`, `UpdateDownloadState`, `UpdateDownloadOutcome`, `UpdateApkDownloader`, `UpdateDownloadClient`/`UrlConnectionUpdateDownloadClient`, `UpdateApkInspector`/`AndroidApkInspector`, `UpdateInstallLauncher`, `UpdatePresentation.kt` (`summarizeUpdateNotes`) |
 | `…/domain/RangeRecommendation.kt` | Shared range/reserve model: full/remaining/reserved/usable range and recommended charge/refuel odometer (v5.12.0) | `RangeRecommendation.evaluate`, `compute`, `sanitizeReservePercent`, `Result` |
-| `…/domain/OwnershipCost.kt` | Advanced cost calculations (Milestone 6, unreleased): conventional/BaaS payback, editable petrol comparison/savings, optional rooftop solar charging estimate (estimate-only; conventional path delegates to existing engine) | `breakEvenPlan`, `savingsComparison`, `solarEstimate`, `resolveElectricityPrice`, `resolvePetrolPrice`, `ownershipPeriod` |
+| `…/domain/OwnershipCost.kt` | Advanced cost calculations (Milestone 6, v5.13.0): conventional/BaaS payback, editable petrol comparison/savings, optional rooftop solar charging estimate (estimate-only; conventional path delegates to existing engine) | `breakEvenPlan`, `savingsComparison`, `solarEstimate`, `resolveElectricityPrice`, `resolvePetrolPrice`, `ownershipPeriod` |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis, reserve-adjusted status and shared range card | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
 | `…/domain/EntryDefaults.kt` | Pure Quick Entry defaults: vehicle fallback + tariff write decision | `chooseVehicleId`, `tariffWrite` |
 | `…/domain/BatterySoc.kt` | Optional dashboard SoC support and validation for EV charging logs | `supportsDashboardSoc`, `validate`, `compatibilityNote` |
@@ -60,7 +60,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
 | `…/support/` | Links config, report builders, diagnostics, redaction, intents | `SupportConfig`, `DiagnosticReport`, `DiagnosticsLogger`, `DiagnosticsRedactor`, `SupportActions` |
 | `…/ui/` | View model, sharing presentation models/dialogs, components, theme, screens | `MainViewModel`, `SharingUiModels.kt`, `ui/screens/SharingDialogs.kt`, `ui/components/*`, `ui/theme/*`, `ui/screens/*` |
-| `app/schemas/` | Exported Room schemas v1–v14 (tracked source; v14 unreleased) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
+| `app/schemas/` | Exported Room schemas v1–v14 (tracked source; v14 shipped in v5.13.0) | `com.fleetpulse.app.data.db.FleetDatabase/<n>.json` |
 
 ## 2. Navigation route index (from `MainActivity.kt`)
 
@@ -137,7 +137,7 @@ Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.k
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
 `ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
-`FleetDatabase` version = **14** (unreleased Milestone 6 on top of v5.12.0's **13**; v5.11.0 shipped **12**);
+`FleetDatabase` version = **14** (FleetPulse 5.13.0 on top of v5.12.0's **13**; v5.11.0 shipped **12**);
 migrations `MIGRATION_1_2`…`MIGRATION_13_14` registered in `FleetPulseApp`; exported
 schemas through `14.json` (v13 adds additive `app_settings.reservePercent`
 default `15.0`; v14 adds additive vehicle ownership/subscription/petrol-comparison
@@ -245,7 +245,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/RideOnlyExclusionTest.kt` | 4 | Ride-only rows excluded from efficiency, savings, cost-per-km and BEP |
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
 | `domain/RangeRecommendationTest.kt` | 11 | Shared reserve math/default/clamp, unavailable data, EV health/recent efficiency, calibrated voltage, ICE last-full-tank/partial refills, no double subtraction, cross-module consistency, reserve-aware TripEstimator (Milestone 5) |
-| `domain/OwnershipCostTest.kt` | 19 | Conventional/BaaS payback and savings math, rented battery excluded from BaaS upfront, deposit/subscription frequency/duration, owner/provider/shared replacement responsibility, missing-input incomplete labels, labelled default period, editable recalculation, solar split/zero direct payment/all-solar guard, legacy BEP identity and solar blended payback (Milestone 6, unreleased) |
+| `domain/OwnershipCostTest.kt` | 19 | Conventional/BaaS payback and savings math, rented battery excluded from BaaS upfront, deposit/subscription frequency/duration, owner/provider/shared replacement responsibility, missing-input incomplete labels, labelled default period, editable recalculation, solar split/zero direct payment/all-solar guard, legacy BEP identity and solar blended payback (Milestone 6, v5.13.0) |
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
 | `domain/TariffCoverageTest.kt` | 7 | Coverage warning parity with per-entry lookup |
@@ -260,20 +260,20 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **531** | 52 files in unreleased Milestone 6 (2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **531** | 52 files in FleetPulse 5.13.0 (verified 2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`
-(9 tests compiled: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, and unreleased Milestone 6 v13→v14; the first 7 passed on `emulator-5554` on 2026-12-28, while v12→v13 and v13→v14 were compiled but not run on a device here). It requires a connected
+(9 tests: v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, and v5.13.0 Milestone 6 v13→v14; **9/9 passed** on `emulator-5554` on 2026-12-30). It requires a connected
 device/emulator and is **not** run by CI or `scripts/verify.sh`; CI is JVM-only.
 Firestore rules tests live separately in `firestore-tests/` and run against the
 local Firestore emulator (26 tests; see `firestore-tests/README.md`), or from
-the root via `npm run firebase:rules:test`. Rules/indexes were deployed to the configured local test project `fleetpulse-b9735`; the deployed ruleset checked on 2026-12-28 (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes) was byte-identical to `firestore.rules` (including optional full-charge/calibration metadata allowlist/validation; local emulator 25/25). v5.12.0 adds local `settings.reservePercent` allowlist/range/type cases; unreleased Milestone 6 adds ownership/petrol/solar validation cases (26 total); those updated rules/tests were not run or deployed here.
+the root via `npm run firebase:rules:test`. Rules/indexes deployed to the configured local test project `fleetpulse-b9735` remain the 2026-12-28 baseline (`1713642f-abcd-4504-a3c2-c5a199d4feb0`, 39,713 bytes, byte-identical to the then-local v5.11.0 rules). The v5.13.0 local rules/tests add `settings.reservePercent` and ownership/petrol/solar validation cases and stay within Firestore's expression budget; **26/26 passed** locally on 2026-12-30, and rules were not deployed in this pass.
 
 ## 8. Build & verification command reference
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
-`app/build.gradle.kts` (versionName 5.12.0 / versionCode 25, minSdk 26,
+`app/build.gradle.kts` (versionName 5.13.0 / versionCode 26, minSdk 26,
 compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
 
 ```bash

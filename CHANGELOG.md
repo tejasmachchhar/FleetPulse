@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.13.0] - 2026-12-31
 
 ### Added
 
@@ -38,9 +38,10 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - **Room schema v14 (`MIGRATION_13_14`).** Adds additive vehicle ownership,
   subscription, petrol-comparison and solar-setting columns with defaults and
   preserves all existing data, history and settings. Backup format stays **v8**
-  with optional new fields, sync payload schema stays version 1, and
-  `firestore.rules` allowlists/validates the new fields (local test cases added;
-  not run or deployed in this pass).
+  with optional new fields, sync payload schema stays version 1, and local
+  `firestore.rules` allowlists/validates the new fields while keeping full
+  vehicle payloads inside Firestore's expression evaluation budget; the local
+  rules emulator suite passes **26/26** (rules were not deployed in this pass).
 
 ### Changed
 
@@ -66,15 +67,32 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- JVM tests on the unreleased Milestone 6 tree (2026-12-30): **531 tests across
-  52 files**, 0 failures/errors/skipped (adds `OwnershipCostTest` 19,
-  `BackupManagerTest` 22, `SyncEntityMapperTest` 7); `./gradlew lintDebug
-  assembleDebug` succeeded (lint 0 errors / 29 warnings; debug APK 27,024,358
-  bytes, version unchanged 5.12.0 / versionCode 25); `compileDebugAndroidTestKotlin`
-  succeeded (9 instrumented `MigrationTest` cases compiled).
-- Not run in this pass: connected `MigrationTest` v13→v14, Firestore rules
-  emulator tests (rules not deployed), and device/Compose UI flows. Published
-  `v5.12.0` and all historical tags/assets were not modified.
+- Verified on the version-bumped v5.13.0 tree (2026-12-30): `./scripts/verify.sh`
+  succeeded (`BUILD SUCCESSFUL in 8m 7s`) with **531 JVM tests across 52 files**
+  (0 failures/errors/skipped; adds `OwnershipCostTest` 19, `BackupManagerTest`
+  22, `SyncEntityMapperTest` 7 with omitted-null payload assertions), debug lint
+  **0 errors / 29 warnings**, and debug APK 26,970,287 bytes with badging
+  `5.13.0` / versionCode 26.
+- Connected `MigrationTest` on `emulator-5554` (Android 17): **9/9 passed** with
+  0 failures/errors/skipped, including the new
+  `migrate13To14_addsOwnershipAndSolarDefaultsAndPreservesExistingData` case.
+- Local Firestore rules emulator suite (`firestore-tests`, `npm test`):
+  **26/26 passed** (0 failed) including ownership/petrol/solar validation and the
+  full vehicle payload create/archive-update expression-budget test. Rules were
+  not deployed; published `v5.12.0` and all historical tags/assets remain
+  untouched.
+- Emulator UI/Compose pass on `emulator-5554` (debug APK 27,024,358-byte
+  pre-bump build with the same Milestone 6 code, sample dataset; no uninstall or
+  data clear): edited Demo EV 1 to **BaaS / battery subscription** with deposit,
+  quarterly subscription, 24-month duration, shared replacement responsibility
+  and 35% owner share, plus all petrol-comparison assumptions; verified the
+  Dashboard and Analysis **Estimated savings** cards (entered 4.0-year
+  assumption, estimate labels, purchase-cost difference, subscription total,
+  excluded rented battery price and assumptions list); verified Settings
+  rooftop solar validation (share 150% showed the 0–100% error and was not
+  saved), then saved 50% solar share, ₹8 grid tariff, ₹1.5/kWh solar cost and
+  the primarily-solar label, reopened Settings and confirmed persistence. No
+  FATAL/ANR entries appeared in logcat during the pass.
 - 2026-12-30 screenshot refresh (no app code changed): 16 genuine `adb screencap`
   captures downscaled from 1080×2400 to 540×1200 RGB PNG (127–196 KB each, under
   the 250 KB limit), each differing from the previous repo image; uiautomator

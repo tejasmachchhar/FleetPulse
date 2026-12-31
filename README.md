@@ -148,9 +148,9 @@ downscaled to 540 px with no retouching. Details:
 
 ## Download & first run
 
-**Latest stable release: [v5.12.0](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.12.0)**
-— [Download `FleetPulse-5.12.0-release.apk`](https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.12.0/FleetPulse-5.12.0-release.apk)
-· [release notes and `SHA256SUMS`](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.12.0)
+**Latest stable release: [v5.13.0](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0)**
+— [Download `FleetPulse-5.13.0-release.apk`](https://github.com/tejasmachchhar/FleetPulse/releases/download/v5.13.0/FleetPulse-5.13.0-release.apk)
+· [release notes and `SHA256SUMS`](https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0)
 
 - **Requires Android 8.0 (API 26) or newer.**
 - Release-signed APK with Firebase for optional sign-in and sync; compare its SHA-256
@@ -158,14 +158,18 @@ downscaled to 540 px with no retouching. Details:
 - `main` is the development line; official binaries come from version tags.
   [Build and verify](docs/DEVELOPMENT.md#build-and-verify).
 
-### What's new in 5.12.0
+### What's new in 5.13.0
 
-- **Range and reserve:** set a reserve percentage in Settings (default **15%**, 0–50%)
-  and see remaining, reserved and usable range plus a recommended charge/refuel odometer.
-- **One forecast model:** Dashboard, Analysis, next charge/refuel and Trip estimate share
-  the same reserve-aware calculation.
-- **Backwards-compatible:** Room v13 adds `app_settings.reservePercent`; backup v8 stays
-  compatible. See [CHANGELOG.md](CHANGELOG.md) · [docs/VERIFICATION.md](docs/VERIFICATION.md).
+- **Ownership & BaaS:** choose conventional EV or battery-subscription ownership, with
+  deposit, subscription schedule, replacement responsibility and editable petrol
+  comparison assumptions.
+- **Savings estimate:** Dashboard and Analysis compare estimated EV vs petrol ownership
+  costs while keeping recorded spend separate and clearly labelled as estimates.
+- **Rooftop solar:** optional solar-share, grid-tariff and solar-cost assumptions produce
+  transparent blended charging estimates without rewriting historical charging records.
+- **Backwards-compatible:** Room v14 adds additive ownership/solar columns; backup v8
+  and sync payload schema 1 stay compatible. See [CHANGELOG.md](CHANGELOG.md) ·
+  [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ### Three-step setup
 

@@ -48,17 +48,21 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
-- **Unreleased Milestone 6 advanced costs (2026-12-30):** vehicle ownership/BaaS
+- **v5.13.0 Milestone 6 advanced costs (2026-12-30/31):** vehicle ownership/BaaS
   and petrol-comparison fields and settings solar fields sync through the
   existing personal/shared vehicle and private settings payload mappings as
-  optional fields with safe legacy/invalid defaults; backup v8 stays format v8
-  with optional fields; `firestore.rules` allowlists/validates the new fields
-  with local emulator cases added (26 tests total; not run or deployed here).
-  JVM verification: **531 tests / 52 files**, lint 0 errors / 29 warnings,
-  debug APK built (version unchanged 5.12.0/25); Room schema v14
-  (`MIGRATION_13_14`, v13→v14 test compiled not run). Device/Compose and
-  rules-emulator verification remain pending; no shared formula semantics or
-  permissions change.
+  optional fields with safe legacy/invalid defaults; unset nullable Milestone 6
+  fields are omitted from encoded payloads to stay inside Firestore's
+  1,000-expression rules budget. Backup v8 stays format v8 with optional
+  fields; `firestore.rules` allowlists/validates the new fields and the local
+  emulator suite **passed 26/26** on 2026-12-30 (not deployed). JVM
+  verification on the version-bumped tree: `./scripts/verify.sh` green with
+  **531 tests / 52 files**, lint 0 errors / 29 warnings, debug APK 26,970,287
+  bytes with badging `5.13.0` / versionCode 26; Room schema v14
+  (`MIGRATION_13_14`) and `MigrationTest` **9/9 passed** on `emulator-5554`
+  (Android 17). Targeted emulator UI pass covered the ownership/BaaS/petrol
+  form, Dashboard/Analysis savings cards and Settings solar validation/persistence
+  with no FATAL/ANR; no shared formula semantics or permissions change.
 - **v5.12.0 range reserve verification (2026-12-29):** settings
   `reservePercent` (default 15%, 0–50) is part of existing private settings sync
   encode/decode (v1 payload schema, optional field with legacy/invalid fallback
@@ -456,10 +460,10 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v14** in the unreleased Milestone 6 working tree (exported as
+Room schema is **v14** in FleetPulse 5.13.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/14.json`; v14 adds additive
-vehicle ownership/subscription/petrol-comparison and settings solar columns);
-Room schema is **v13** in FleetPulse 5.12.0 (exported as
+vehicle ownership/subscription/petrol-comparison and settings solar columns,
+shipped in Milestone 6); Room schema was **v13** in FleetPulse 5.12.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/13.json`; v13 adds additive
 `app_settings.reservePercent` default 15.0); schema v12 was used in FleetPulse 5.11.0, 5.10.0, and 5.9.0 (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/12.json`); schema v12
@@ -489,12 +493,13 @@ vehicle on the device so shared history/metadata is not overwritten. Restore
 clears the four sharing mirror tables transactionally and recreates read-only
 `UNVERIFIED` viewer placeholders for restored shared rows; the next sync
 verifies active membership or reconciles absent access to REVOKED/failed.
-`MigrationTest` covers v11→v12 (additive vehicle metadata defaults) in addition
-to v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11 (7 instrumented tests;
-all 7 passed on `emulator-5554` on 2026-12-28 including v11→v12). v5.12.0
-adds `MIGRATION_12_13` (`app_settings.reservePercent`, default 15.0) and an
- eighth test compiled but not run on a device here; shared-vehicle schemas and
- private/settings sharing boundaries are otherwise unchanged.
+`MigrationTest` covers v11→v12 (additive vehicle metadata defaults), v5.12.0
+v12→v13 (`MIGRATION_12_13`, `app_settings.reservePercent` default 15.0) and
+v5.13.0 v13→v14 (`MIGRATION_13_14`, additive ownership/petrol/solar columns)
+in addition to v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, and v10→v11 (9 instrumented
+tests; **9/9 passed** on `emulator-5554` on 2026-12-30, including v12→v13 and
+v13→v14). Shared-vehicle schemas and private/settings sharing boundaries are
+otherwise unchanged.
 
 ## 9. Files changed (Release 3)
 
@@ -553,8 +558,11 @@ stored. Scenarios exercised:
   visibility/account isolation; `BackupV8SyncTest` (5 in v5.9.0; 4 at v5.8.0)
   covers `sharedVehicleId` round-trips plus optional
   full-charge/calibration metadata round-trip and legacy defaults;
-  `SyncEntityMapperTest` (6) covers vehicle metadata mapping defaults.
-- **Rules emulator (25/25)** covers Release 2 rules plus shared scenarios:
+  `SyncEntityMapperTest` (7 in v5.13.0; 6 in v5.9.0) covers vehicle metadata
+  mapping defaults and optional ownership/petrol/solar fields with omitted
+  unset nullable keys.
+- **Rules emulator (26/26 in v5.13.0; 25/25 for the 2026-12-28 deployed
+  baseline)** covers Release 2 rules plus shared scenarios:
   unauthenticated/non-member denial; owner atomic creation with membership/audit
   (including optional full-charge/calibration metadata allowlist and validation);
   owner share transaction reading absent root/own membership; personal
@@ -573,21 +581,23 @@ cd firestore-tests
   --project demo-fleetpulse "node --test rules.test.js"
 ```
 
-- **MigrationTest (7 instrumented tests)** includes
+- **MigrationTest (9 instrumented tests)** includes
   `migrate9To10_preservesPersonalDataAndAddsSharingTables` and
   `migrate10To11_preservesSharedMembershipAndAllowsPerAccountRows` on a real
   SQLite database, validating `10.json`/`11.json` and preserving existing
   vehicle/usage/sync rows; the v5.9.0
   `migrate11To12_preservesCurvesAndAddsCalibrationMetadataDefaults` validates
-  `12.json` and defaults. All 7 passed on `emulator-5554` on 2026-12-28.
+  `12.json` and defaults; v5.12.0 v12→v13 and v5.13.0 v13→v14 validate exported
+  `13.json`/`14.json` and their additive defaults. **9/9 passed** on
+  `emulator-5554` on 2026-12-30.
 
 ## 11. Build and test results (2026-12-24)
 
 | Check | Result |
 |---|---|
-| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (unreleased Milestone 6 working tree, 2026-12-30): **531 tests / 52 files, 0 failures**; lint 0 errors (29 warnings); debug APK 27,024,358 bytes; ownership/BaaS/petrol/solar estimates, schema v14, optional backup/sync fields, local-only rules validation (26 tests not run). Green (v5.12.0 release, 2026-12-29): **510 tests / 51 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; range/reserve model, schema v13, optional backup/sync reserve field, local-only rules validation. v5.11.0 release 2026-12-29: **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
-| Firestore rules emulator (`firestore-tests`) | **25/25 pass** (re-run 2026-12-28 with optional metadata allowlist/validation cases; 2026-12-26: 25/25; 24/24 on 2026-12-24). Rules/indexes redeployed 2026-12-28 and verified byte-identical |
-| Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **7/7 pass** including v10→v11 and v11→v12 (2026-12-28) |
+| `./scripts/verify.sh` (JVM tests + lint + assembleDebug) | Green (version-bumped v5.13.0 tree, 2026-12-30): **531 tests / 52 files, 0 failures**; lint 0 errors (29 warnings); debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26; ownership/BaaS/petrol/solar estimates, schema v14, optional backup/sync fields (unset nullable fields omitted), local rules suite **26/26 passed** (not deployed). Green (v5.12.0 release, 2026-12-29): **510 tests / 51 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; range/reserve model, schema v13, optional backup/sync reserve field, local-only rules validation. v5.11.0 release 2026-12-29: **498 tests / 50 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; UI/usability and app-update changes with no sharing schema/rule changes. v5.10.0 release 2026-12-28: **448 tests / 45 files, 0 failures**; lint 0 errors (29 warnings); debug APK built; payback-only change. v5.9.0 release 2026-12-28: **443 tests / 45 files, 0 failures**; verify.sh green; `lintRelease` + `assembleRelease` + `bundleRelease` green; lint 0 errors (29 warnings); debug APK built. v5.8.0 release 2026-12-27: **425 tests / 44 files, 0 failures**. v5.7.2 release 2026-12-26: 417 tests / 43 files; 2026-12-24 baseline: 408 tests / 43 files |
+| Firestore rules emulator (`firestore-tests`) | **26/26 pass** locally on 2026-12-30 (includes Milestone 6 ownership/petrol/solar validation and full-payload expression-budget case; rules not deployed). Deployed 2026-12-28 baseline was 25/25 and verified byte-identical |
+| Instrumented `MigrationTest` (`emulator-5554`, Android emulator) | **9/9 pass** on 2026-12-30 including v9→v10, v10→v11, v11→v12, v12→v13 and v13→v14 (Android 17) |
 | Deployed rules/indexes (`fleetpulse-b9735`) | Rules and indexes redeployed and verified byte-identical to local `firestore.rules` on 2026-12-28 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`); prior 2026-12-26 ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655 bytes) and 2026-12-24 ruleset `5696f5f5-9ac9-4dfa-a1f3-fb2d6eb2fe31` (40,825 bytes); `members.uid` collection-group index deployed |
 | Configured debug build on POCO F5 (`127.0.0.1:5555`) | Real Google sign-in; same-device owner+editor lifecycle verified against production Firestore: share, invite code/denials, offline add/edit/delete, attribution/role restrictions, removal + preserved failed pending record, ownership transfer both ways, stop sharing → personal sync, re-share, restore/delete guards |
 | Real Firebase two-device / deep link / viewer / account deletion | **Not exercised** — single physical phone; code entry used **Join shared**; viewer and account-deletion behavior covered by JVM/rules tests only |

@@ -1,6 +1,6 @@
 # Firestore Security Rules tests
 
-This directory contains the Release 2 + Release 3 + unreleased Milestone 6 rules test suite (**26
+This directory contains the Release 2 + Release 3 + Milestone 6 (v5.13.0) rules test suite (**26
 tests**) for [`firestore.rules`](../firestore.rules). The tests run the
 repository's real rules against the **local Firestore emulator** using
 `@firebase/rules-unit-testing`; they never contact a production Firebase
@@ -13,23 +13,28 @@ verified byte-identical to local `firestore.rules` (ruleset
 prior 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33` (38,655
 bytes).
 
-**Unreleased Milestone 6 (2026-12-30):** local `firestore.rules` allowlists and
+**v5.13.0 Milestone 6 (2026-12-30/31):** local `firestore.rules` allowlists and
 validates optional vehicle ownership/subscription/petrol-comparison fields
 (`ownershipModel`, battery/subscription fields, replacement responsibility/share,
 petrol reference price, ownership period, EV/petrol electricity/fuel price and
 maintenance/other costs) and settings solar fields (`solarChargingEnabled`,
 `solarPrimarilySolar`, `solarSharePercent`, `solarGridTariffInr`,
-`solarCostPerKwhInr`) on personal/shared vehicle and settings payloads. A new
-rules test (`ownership, petrol comparison and solar settings fields are
-validated`) raises the suite to **26 tests**. These rules/tests were **not run
-or deployed** here; the deployed ruleset remains the 2026-12-28 baseline below.
+`solarCostPerKwhInr`) on personal/shared vehicle and settings payloads. Sync
+payload encoding omits unset Milestone 6 nullable vehicle/settings fields so
+full vehicle payload create/archive updates stay within Firestore's
+1,000-expression rules evaluation budget; the resulting existing ownership/
+petrol/solar validation test and full-payload test keep the suite at **26
+tests**. The whole suite **passed 26/26 locally on 2026-12-30** (`node --test
+rules.test.js` under the Firestore emulator) but was **not deployed** in this
+pass; the deployed ruleset remains the 2026-12-28 baseline below.
 
 **v5.12.0 (2026-12-29):** local
 `firestore.rules` adds `settings.reservePercent` as an allowlisted optional
 field validated as null or numeric 0–50; the existing payload-validation test
-gains `reservePercent` 50.1, -1, and string `"15"` bad-value cases (suite stays
-**25 tests**). These updated rules/tests were **not run or deployed** in this
-release pass; the deployed ruleset remains the 2026-12-28 baseline below.
+gains `reservePercent` 50.1, -1, and string `"15"` bad-value cases (suite was
+**25 tests** at that release). Those updated rules/tests were not run or
+deployed in the v5.12.0 release pass; the later v5.13.0 local run covers them,
+and the deployed ruleset remains the 2026-12-28 baseline below.
 
 **FleetPulse 5.9.0 (2026-12-28):** local `firestore.rules` adds the
 optional vehicle full-charge observation/calibration metadata fields
@@ -123,7 +128,7 @@ collection-group `members.uid` index) were deployed to `fleetpulse-b9735` and
 the remote ruleset verified byte-identical to the local file: the rules were
 redeployed on 2026-12-26 after the vehicle payload-validator refactor (38,655
 bytes, ruleset `3ac52529-8867-41c5-a68a-a05ea5750a33`), and the emulator suite
-passes 25/25. A configured debug build earlier verified real Google sign-in and
+passes 26/26; the deployed 2026-12-28 baseline was verified with 25/25. A configured debug build earlier verified real Google sign-in and
 same-device two-account owner/editor sharing flows. A fresh clone/CI still needs `app/google-services.json`,
 Firestore creation, deployment of `firestore.rules`/`firestore.indexes.json`,
 and configured device verification as described in

@@ -93,18 +93,21 @@ device-local parent keys:
 
 | Collection | Payload fields |
 |---|---|
-| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0), plus unreleased Milestone 6 optional ownership/subscription/petrol-comparison fields (`ownershipModel` defaulting to `conventional`, `batteryPurchasePriceInr`, `batteryDepositInr`, `subscriptionPaymentInr`, `subscriptionFrequency`, `subscriptionDurationMonths`, `batteryReplacementResponsibility`, `batteryReplacementOwnerSharePct`, `petrolReferencePriceInr`, `ownershipPeriodYears`, `evElectricityPriceInr`, `petrolPriceInr`, `evAnnualMaintenanceInr`, `petrolAnnualMaintenanceInr`, `evOtherAnnualCostInr`) |
+| `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0), plus v5.13.0 Milestone 6 optional ownership/subscription/petrol-comparison fields (`ownershipModel` defaulting to `conventional`, `batteryPurchasePriceInr`, `batteryDepositInr`, `subscriptionPaymentInr`, `subscriptionFrequency`, `subscriptionDurationMonths`, `batteryReplacementResponsibility`, `batteryReplacementOwnerSharePct`, `petrolReferencePriceInr`, `ownershipPeriodYears`, `evElectricityPriceInr`, `petrolPriceInr`, `evAnnualMaintenanceInr`, `petrolAnnualMaintenanceInr`, `evOtherAnnualCostInr`; unset nullable Milestone 6 fields are omitted from encoded payloads) |
 | `usageEntries` | `date`, `vehicleSyncId`, `odometer`, `fillType`, `energyAdded`, `voltsBefore`, `voltsAfter`, `socBefore`, `socAfter`, `unitPrice`, `remarks`, `includeInMileage`, `createdAt`, `distanceKm`, `hoursUsed` |
 | `maintenanceEntries` | `date`, `vehicleSyncId`, `odometer`, `category`, `description`, `amount`, `nextDueDate`, `nextDueKm`, `remarks`, `createdAt`, `parts` |
 | `maintenanceSchedules` | `vehicleSyncId`, `category`, `everyKm`, `everyDays`, `everyMonths`, `baselineDate`, `baselineOdometer`, `source`, `updatedAt` |
 | `priceHistory` | `energySource`, `effectiveFrom`, `price`, `note` |
 | `calibrationPoints` | `vehicleSyncId`, `voltage`, `percent`, `note`, `recordedAt` |
 | `reserveEvents` | `vehicleSyncId`, `date`, `odometer`, `remarks`, `createdAt` |
-| `settings` | `chargerEfficiency`, `maxPlausibleDistance`, `excludeImplausible`, `warnDays`, `warnKm`, `chartStartMonth`, `evPlausible*`, `petrolPlausible*`, `lowEfficiencyWarningPct`, `maintenanceCategories` |
+| `settings` | `chargerEfficiency`, `maxPlausibleDistance`, `excludeImplausible`, `warnDays`, `warnKm`, `chartStartMonth`, `evPlausible*`, `petrolPlausible*`, `lowEfficiencyWarningPct`, `maintenanceCategories`, optional `reservePercent` (v5.12.0), plus optional Milestone 6 `solarChargingEnabled`, `solarPrimarilySolar`, `solarSharePercent`, `solarGridTariffInr`, `solarCostPerKwhInr` (unset Milestone 6 nullable solar fields omitted) |
 
-Nullable local fields map to JSON `null` and stay `null` on decode (never
-coerced to zero), preserving the null-semantics contract in
-[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004.
+Legacy nullable local fields map to JSON `null` and stay `null` on decode
+(never coerced to zero), preserving the null-semantics contract in
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and decision D-004. Unset v5.13.0
+Milestone 6 nullable vehicle/settings fields are omitted from encoded payloads
+(and decode to null/defaults) so full payloads stay within Firestore's
+1,000-expression rules evaluation budget.
 
 Child records reference the parent vehicle by **`vehicleSyncId`**, not by a
 local ID such as `Vh1`. The parent's `syncId` is resolved locally to the
@@ -389,7 +392,7 @@ newer cloud revision.
   v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle
   full-charge/calibration metadata; v5.12.0 adds optional
   `settings.reservePercent` with safe default 15% when absent, non-numeric or
-  out of 0–50; unreleased Milestone 6 adds optional vehicle ownership/petrol
+  out of 0–50; v5.13.0 Milestone 6 adds optional vehicle ownership/petrol
   comparison fields and settings solar fields with safe legacy defaults), adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
@@ -587,15 +590,18 @@ against exported `11.json`); v5.9.0 adds `MIGRATION_11_12` (additive
 vehicle full-charge/calibration metadata columns, validated against exported
 `12.json`); v5.12.0 adds `MIGRATION_12_13` (additive
 `app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`, validated against
-exported `13.json`). Unreleased Milestone 6 adds `MIGRATION_13_14` (additive
+exported `13.json`). v5.13.0 Milestone 6 adds `MIGRATION_13_14` (additive
 vehicle ownership/subscription/petrol-comparison columns and settings solar
-columns, validated against exported `14.json`). The first 7 instrumented tests
-passed on `emulator-5554` on 2026-12-28; the v12→v13 and v13→v14 tests are
-compiled but were not run on a connected device here. The sync settings payload
-(schema version 1) carries optional `reservePercent` and solar fields inside
-its existing settings JSON, encoded/decoded by `SyncEntityMapper` with safe
-defaults for legacy or invalid values; Firestore rules allowlist and validate
-the new vehicle/settings fields locally (not run/deployed in this pass). See
+columns, validated against exported `14.json`). **9/9** instrumented
+`MigrationTest` cases passed on `emulator-5554` on 2026-12-30, including
+v12→v13 and v13→v14. The sync settings/vehicle payloads (schema version 1)
+carry optional `reservePercent`, ownership/petrol-comparison and solar fields
+inside the existing JSON, encoded/decoded by `SyncEntityMapper` with safe
+defaults for legacy or invalid values; unset Milestone 6 nullable vehicle and
+settings fields are omitted from encoded payloads, and Firestore rules
+allowlist/validate the new fields locally while keeping full vehicle payloads
+inside the 1,000-expression evaluation budget. The local rules emulator suite
+passes **26/26**; rules were not deployed in this pass. See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage
@@ -651,12 +657,14 @@ Design keeps Firestore reads/writes incremental and bounded:
   adoption, and pure cloud download without membership); see
   [SHARING.md](SHARING.md) §10.
 - Rules: 26 emulator tests in `firestore-tests/rules.test.js` (12 Release 2 +
-  13 Release 3 shared + 1 unreleased Milestone 6 ownership/solar validation; the
-  last emulator run was 25/25 on 2026-12-28) via `@firebase/rules-unit-testing`
-  6.0.0 and `firebase-tools` 13.35.1. Unreleased Milestone 6 tree has **531 JVM
-  tests / 52 files** and lint 0 errors (2026-12-30; adds `OwnershipCostTest` 19,
-  backup/sync coverage for ownership and solar fields, schema v14 with
-  local-only rules validation); v5.12.0 release has **510 JVM tests / 51 files**
+  13 Release 3 shared + 1 v5.13.0 Milestone 6 ownership/petrol/solar validation,
+  including the full vehicle payload create/archive-update expression-budget
+  case; **26/26 passed locally on 2026-12-30**, not deployed) via
+  `@firebase/rules-unit-testing` 6.0.0 and `firebase-tools` 13.35.1. The v5.13.0
+  tree has **531 JVM tests / 52 files** and lint 0 errors / 29 warnings
+  (verified 2026-12-30; adds `OwnershipCostTest` 19, backup/sync coverage for
+  ownership and solar fields plus omitted unset nullable fields, schema v14
+  with local rules validation); v5.12.0 release has **510 JVM tests / 51 files**
   and lint 0 errors (2026-12-29; adds range/reserve model, optional
   `settings.reservePercent` in backup/sync schema 1 and schema v13 with
   local-only rules validation); v5.11.0 had **498 JVM tests / 50 files**
@@ -668,9 +676,8 @@ Design keeps Firestore reads/writes incremental and bounded:
   redeployed byte-identical, and `MigrationTest` 7/7 on `emulator-5554`
   including v11→v12. v5.8.0 release 2026-12-27: 425 JVM tests / 44 files;
   v5.7.2 release: 417 / 43; 408 at v5.7.1 release.
-- Instrumented: `MigrationTest` (9 tests compiled incl. v5.12.0 v12→v13 and
-  unreleased v13→v14; **7/7 passed** on `emulator-5554` on 2026-12-28 for
-  v7→v11 and v11→v12; v12→v13 and v13→v14 not run there) requires a connected
+- Instrumented: `MigrationTest` (9 tests incl. v5.12.0 v12→v13 and v5.13.0
+  v13→v14; **9/9 passed** on `emulator-5554` on 2026-12-30) requires a connected
   device/emulator and is not part of `scripts/verify.sh` or CI.
 - Full build/verification results and the configured real-project run are
   recorded in [VERIFICATION.md](VERIFICATION.md), [SHARING.md](SHARING.md), and
