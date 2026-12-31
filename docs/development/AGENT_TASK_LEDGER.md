@@ -57,16 +57,16 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20261231-REL-515 — Publish FleetPulse 5.15.0 battery replacement release
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, release v5.15.0; user explicitly authorized "pushing, and releasing the new tag for the commits")
-- **Status:** In progress — version bump `5.15.0` / `28`; verification, release commit, tag/push and publication pending
+- **Status:** Completed — release prep committed at `3aca515`, `main` and annotated tag `v5.15.0` pushed, Android CI run `52984702352` and Release workflow run `52984706950` succeeded, published assets/manifest verified offline, post-release docs recorded in follow-up commit
 - **Started:** 2026-12-31 (UTC)
-- **Branch:** `main` (baseline `3e85cf2` at published v5.14.0; contains local Milestone 8 commits `e75711a` and `fc286be`)
+- **Branch:** `main` (baseline `3e85cf2` at published v5.14.0; includes Milestone 8 commits `e75711a` and `fc286be`)
 - **Files in scope:** `app/build.gradle.kts`, `CHANGELOG.md`, release docs (`docs/VERIFICATION.md`, `docs/development/RELEASE_HISTORY.md`, `docs/FEATURE_REGISTRY.md`), this ledger
 - **Objective:** publish Milestone 8 battery replacement management as stable `v5.15.0` / versionCode 28 with signed APK/AAB/assets and update manifest, preserving all historical tags/assets; no rules deployment or app uninstall/data clear.
 - **Depends on:** `AGENT-20261231-BATTERY-08`, published `v5.14.0`
-- **Latest commit:** pending release-prep commit
-- **Tests/verification:** pending version-bumped verification
-- **Docs updated:** in progress
-- **Outstanding risks / notes:** local `firestore.rules` changed in Milestone 8 but will not be deployed in this release pass; connected v14→v15 migration and device/Compose UI pass remain pending.
+- **Latest commit:** `3aca515` — `docs(release): prepare FleetPulse 5.15.0` (tag `v5.15.0`); post-release evidence commit pending
+- **Tests/verification:** version-bumped tree (5.15.0 / 28) verified with `--no-daemon --max-workers=1` reduced heap: `:app:testDebugUnitTest` **551 tests / 55 files**, 0 failures/errors/skipped; `:app:lintDebug` **0 errors / 29 warnings**; `:app:assembleDebug` debug APK **27,134,135 bytes**, badging 5.15.0 / 28. Published signed stable `v5.15.0` on `2026-12-31T14:54:03Z`: Android CI `52984702352` and Release workflow `52984706950` green; downloaded APK 5,010,961 bytes (SHA-256 `7fd61bb1…d1375129`), AAB 10,112,472 bytes, `SHA256SUMS`, and fifth `update-manifest.json` 1,737 bytes (SHA-256 `5deef996…70330b5`, schema 1, versionCode 28, APK size/SHA-256 match) matched checksums; APK v2 signature `CN=FleetPulse Release` SHA-256 `eb501a2d…fb9bb1` and injected Firebase resources verified offline.
+- **Docs updated:** `app/build.gradle.kts`, `CHANGELOG.md`, `docs/VERIFICATION.md`, `docs/development/RELEASE_HISTORY.md`, this ledger.
+- **Outstanding risks / notes:** no rules deployment, app install/uninstall or data clear was performed; connected v14→v15 migration and device/Compose UI pass remain pending; published historical tags/assets untouched.
 
 ### AGENT-20261231-BATTERY-08 — Milestone 8: battery replacement management
 - **Agent/session:** OpenCode session (phone-hosted, 2026-12-31, Milestone 8 battery replacement management)

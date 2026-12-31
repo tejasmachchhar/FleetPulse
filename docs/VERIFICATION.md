@@ -6,7 +6,7 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-**Unreleased Milestone 8 check (battery replacement management, 2026-12-31; version remains 5.14.0 / versionCode 27):**
+**v5.15.0 release scope check (Milestone 8 battery replacement management, 2026-12-31; version bumped to 5.15.0 / versionCode 28):**
 Added owner-only battery replacement records and generation-scoped battery
 history. Room schema is **v15** (`MIGRATION_14_15` with guarded additive
 columns/table and exported `15.json`), backup format is **v9** (optional
@@ -16,12 +16,19 @@ schema remains **1** with optional generation/replacement fields, and local
 `:app:testDebugUnitTest` **551 tests / 55 files**, 0 failures/errors/skipped
 (`BatteryGenerationTest` 4, `BackupV9BatteryTest` 4, updated mapper/sharing/sync
 tests); `:app:lintDebug` **0 errors / 29 warnings**; `:app:assembleDebug` debug
-APK built (**27,134,131 bytes**); `:app:compileDebugAndroidTestKotlin` succeeded
-including the new v14→v15 migration test; local Firestore emulator suite
-**26/26 passed** (`cd firestore-tests && npm test`). **Not run:** connected
-`MigrationTest` (including v14→v15), device/Compose UI pass for the new
-screens/filters, rules deployment. No version bump, tag, push, release,
-uninstall, app-data clear, or historical asset modification.
+APK built (**27,134,135 bytes**, badging 5.15.0 / 28); `:app:compileDebugAndroidTestKotlin`
+succeeded including the new v14→v15 migration test; local Firestore emulator
+suite **26/26 passed** (`cd firestore-tests && npm test`). Published as signed
+stable `v5.15.0` on `2026-12-31T14:54:03Z` (Android CI run `52984702352`;
+Release workflow run `52984706950`; tag commit `3aca515`): downloaded APK
+(5,010,961 bytes, SHA-256 `7fd61bb1…d1375129`), AAB (10,112,472 bytes,
+SHA-256 `7a2ddc40…8f37975`), `SHA256SUMS` (283 bytes, SHA-256 `74c38d64…ab4b0f4`)
+and `update-manifest.json` (1,737 bytes, SHA-256 `5deef996…70330b5`; schema 1,
+versionCode 28, APK size/SHA-256 match) matched `sha256sum -c`; APK v2
+signature `CN=FleetPulse Release` and injected Firebase resources verified
+offline. **Not run:** connected `MigrationTest` (including v14→v15),
+device/Compose UI pass for the new screens/filters, rules deployment;
+uninstall/app-data clear were not performed.
 
 **v5.14.0 release scope check (2026-12-31, version bumped to 5.14.0 / versionCode 27):**
 adds a dedicated History analytics screen (`analytics` route) with one active

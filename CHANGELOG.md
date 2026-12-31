@@ -55,6 +55,22 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   migration test; local Firestore emulator rules suite **26/26 passed**.
 - Not run: connected `MigrationTest` v14→v15/device UI pass; rules deployment,
   uninstall or app-data clear were not performed.
+- Published as signed stable `v5.15.0` on `2026-12-31T14:54:03Z` (Android CI
+  run `52984702352`; Release workflow run `52984706950`; tag `v5.15.0` at
+  commit `3aca515`): downloaded APK (5,010,961 bytes, SHA-256
+  `7fd61bb10e12a5b10b2a51b2b954b3e886da851d7b9aaf65272ee491d1375129`),
+  AAB (10,112,472 bytes, SHA-256
+  `7a2ddc408c570123d9f8d6883797c7b77459436b9f2e62966d876a8258f37975`),
+  `SHA256SUMS` (283 bytes, SHA-256
+  `74c38d64b6b472f06e46a8d6ca159909bb20c1244f7fde0fff648be1eab4b0f4`), and
+  `update-manifest.json` (1,737 bytes, SHA-256
+  `5deef996a12460452552f9925eba01d9d6f83f231e500d6a0e151da0370330b5`;
+  schema 1, versionCode 28, APK size/SHA-256 match) all matched checksums.
+  The APK verifies with APK Signature Scheme v2 (`CN=FleetPulse Release`,
+  SHA-256 `eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`)
+  and contains the injected Firebase resources. No rules deployment or app
+  install/uninstall/data clear was performed; published `v5.14.0` and all
+  earlier tags/assets remain untouched.
 
 ## [5.14.0] - 2026-12-31
 
