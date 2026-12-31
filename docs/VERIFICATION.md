@@ -26,9 +26,18 @@ SHA-256 `7a2ddc40…8f37975`), `SHA256SUMS` (283 bytes, SHA-256 `74c38d64…ab4b
 and `update-manifest.json` (1,737 bytes, SHA-256 `5deef996…70330b5`; schema 1,
 versionCode 28, APK size/SHA-256 match) matched `sha256sum -c`; APK v2
 signature `CN=FleetPulse Release` and injected Firebase resources verified
-offline. **Not run:** connected `MigrationTest` (including v14→v15),
-device/Compose UI pass for the new screens/filters, rules deployment;
-uninstall/app-data clear were not performed.
+offline. **Post-release rules deployment (2026-12-31):** the installed v5.15.0
+build initially showed "Couldn't check cloud data: Cloud access was denied by
+security rules" because the deployed rules predated the Milestone 8
+`batteryReplacements` path. Ran `npm run firebase:rules:deploy` to
+`fleetpulse-b9735` (rules compiled and deployed successfully; local
+`firestore.rules` 45,081 bytes, SHA-256
+`0a4543db9239462473ddccb55a314988d7303bdc4f67408257d8ebf23896c048`).
+Verified on the POCO F5 v5.15.0 Account screen (2026-12-31): the security-rules
+error cleared and the initial cloud-record choice appeared; no sync/download
+choice was made and no app data was cleared. **Not run:** connected
+`MigrationTest` (including v14→v15) and device/Compose UI pass for the new
+screens/filters; no uninstall/app-data clear was performed.
 
 **v5.14.0 release scope check (2026-12-31, version bumped to 5.14.0 / versionCode 27):**
 adds a dedicated History analytics screen (`analytics` route) with one active
