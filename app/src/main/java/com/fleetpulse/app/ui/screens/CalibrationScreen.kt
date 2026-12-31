@@ -43,12 +43,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.DEFAULT_BATTERY_GENERATION
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.data.repo.VehicleReferenceVehicleRecord
 import com.fleetpulse.app.domain.AdaptiveCalibration
+import com.fleetpulse.app.domain.BatteryGenerations
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
@@ -82,6 +85,7 @@ fun CalibrationScreen(
     calibration: List<CalibrationPoint>,
     evaluation: EvalResult,
     usageEntries: List<UsageEntry>,
+    batteryReplacements: List<BatteryReplacement> = emptyList(),
     selectedVehicle: String,
     onSelectVehicle: (String) -> Unit,
     onSave: (CalibrationPoint) -> Unit,
@@ -110,11 +114,22 @@ fun CalibrationScreen(
     } else {
         evVehicles.firstOrNull()?.id ?: "ALL"
     }
-    val points = calibration.filter { it.vehicleId == vehicleId }.sortedBy { it.voltage }
     val selectedEvVehicle = evVehicles.firstOrNull { it.id == vehicleId }
+    val activeGeneration = selectedEvVehicle?.let {
+        BatteryGenerations.activeGeneration(it, batteryReplacements)
+    } ?: DEFAULT_BATTERY_GENERATION
+    val points = calibration.filter {
+        it.vehicleId == vehicleId &&
+            BatteryGenerations.normalize(it.batteryGeneration) == activeGeneration
+    }.sortedBy { it.voltage }
     val adaptiveStatus = selectedEvVehicle?.let { vehicle ->
-        remember(vehicle, points, usageEntries) {
-            AdaptiveCalibration.analyze(vehicle, points, usageEntries)
+        remember(vehicle, points, calibration, usageEntries, batteryReplacements) {
+            AdaptiveCalibration.analyze(
+                vehicle,
+                calibration.filter { it.vehicleId == vehicle.id },
+                usageEntries,
+                batteryGeneration = BatteryGenerations.activeGeneration(vehicle, batteryReplacements),
+            )
         }
     }
     val vehicleName = evVehicles.firstOrNull { it.id == vehicleId }?.name ?: vehicleId
@@ -192,6 +207,15 @@ fun CalibrationScreen(
                     title = "Battery Calibration Status",
                     subtitle = "Configured curve vs observed full-charge voltage",
                 ) {
+                    CalibrationStatusRow(
+                        label = "Active battery",
+                        value = BatteryGenerations.label(activeGeneration) +
+                            if (activeGeneration > DEFAULT_BATTERY_GENERATION) {
+                                " · baseline reset at replacement"
+                            } else {
+                                ""
+                            },
+                    )
                     CalibrationStatusRow(
                         label = "Original calibration reference (100%)",
                         value = status.originalReferenceFullVoltage
@@ -436,9 +460,9 @@ fun CalibrationScreen(
                 subtitle = "Uses the same interpolation as usage entries",
             ) {
                 DecimalField("Battery voltage", testVoltage, { testVoltage = it }, suffix = "V", placeholder = "e.g. 60.0")
-                val result = remember(testVoltage, points) {
+                val result = remember(testVoltage, points, activeGeneration) {
                     testVoltage.toDoubleOrNull()?.let { v ->
-                        CalcEngine.interpolateVoltage(vehicleId, v, calibration)
+                        CalcEngine.interpolateVoltage(vehicleId, v, calibration, activeGeneration)
                     }
                 }
                 if (testVoltage.isNotBlank()) {
@@ -589,6 +613,7 @@ fun CalibrationScreen(
         CalibrationPointDialog(
             existing = editingPoint,
             vehicleId = vehicleId,
+            activeGeneration = activeGeneration,
             onDismiss = {
                 adding = false
                 editingPoint = null
@@ -645,6 +670,7 @@ fun CalibrationScreen(
                                     vehicleId = vehicleId,
                                     voltage = voltage,
                                     percent = percent,
+                                    batteryGeneration = activeGeneration,
                                 )
                             },
                         )
@@ -791,6 +817,7 @@ private fun pointCount(count: Int): String = "$count point${if (count == 1) "" e
 private fun CalibrationPointDialog(
     existing: CalibrationPoint?,
     vehicleId: String,
+    activeGeneration: Int,
     onDismiss: () -> Unit,
     onSave: (CalibrationPoint) -> Unit,
 ) {
@@ -811,6 +838,7 @@ private fun CalibrationPointDialog(
                     percent = (NumberText.parse(percent) ?: 0.0).coerceIn(0.0, 100.0),
                     note = note.trim(),
                     isSample = false,
+                    batteryGeneration = existing?.batteryGeneration ?: activeGeneration,
                 ),
             )
         },

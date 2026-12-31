@@ -978,3 +978,28 @@ The engine intentionally preserves these reference behaviours:
 - Reminders use only the latest logged odometer.
 - Historical tariffs are date-effective and do not rewrite past costs.
 - The `last_30` and `last_90` windows include both endpoints.
+
+
+## Battery generations and replacements (Milestone 8, unreleased)
+
+- **Generation model.** Legacy vehicles, usage entries and calibration points
+  are generation 1. A battery replacement record (stored with `generation >= 2`)
+  starts the next generation on the vehicle, updates the active battery capacity
+  and baseline full-charge metadata, and clears the active-generation
+  full-charge observation without rewriting any old usage or calibration rows.
+- **Historical isolation.** `CalcEngine`, `BatteryHealth`, `AdaptiveCalibration`
+  and `HistoryAnalytics` filter usage/calibration observations by the requested
+  generation. Earlier generations keep their recorded capacity (via replacement
+  `previousCapacityKwh`, falling back to vehicle capacity for legacy rows) and
+  their original curves/observations; the active generation drives current
+  dashboard, quick-entry, calibration and range calculations.
+- **History analytics filter.** Analytics can show **All generations** or one
+  generation. The selected filter is a local-only DataStore preference; it does
+  not alter stored records, backups, sync, or calculations. Inventory/summary
+  calculations remain generation-scoped rather than blending old and replacement
+  batteries.
+- **Validation and compatibility.** Replacement dates, capacity > 0, baseline
+  voltage > 0, non-negative odometer/cost, notes <= 2000 characters and
+  `generation >= 2` are validated; owner-only shared replacement writes are
+  enforced. Backup v9 and sync payload schema 1 carry optional replacements and
+  generation fields; missing legacy values default to Gen 1/empty.

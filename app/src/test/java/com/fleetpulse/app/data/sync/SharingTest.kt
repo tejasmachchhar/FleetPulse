@@ -1,5 +1,6 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.MaintenanceEntry
@@ -1230,6 +1231,69 @@ class SharingTest {
                 .map { it.id },
         )
         assertTrue(b.store.calibrations.containsKey("cal-editor"))
+    }
+
+    @Test
+    fun `owner battery replacement propagates to shared members and blocks non-owner writes`() = runTest {
+        val cloud = InMemoryCloudGateway()
+        val clock = TestClock()
+        val a = seedOwner(cloud, clock)
+        val invite = shareWithInvite(a, SharedRoles.EDITOR)
+        val b = joinAs(cloud, clock, uidB, invite, "Rahul")
+
+        a.store.addBatteryReplacement(
+            BatteryReplacement(
+                id = "BR-1",
+                vehicleId = localVehicleId,
+                replacedOn = "2026-10-15",
+                odometer = 12_345.0,
+                generation = 2,
+                previousCapacityKwh = 3.0,
+                newCapacityKwh = 3.5,
+                costInr = 42_000.0,
+                baselineFullChargeVoltage = 54.2,
+                notes = "Owner replacement",
+                createdAt = 777L,
+            ),
+            syncId = "br-sync-1",
+            owner = uidA,
+        )
+        a.sync()
+        val remote = cloud.sharedChild(vehicleSyncId, SyncEntityTypes.BATTERY_REPLACEMENTS, "br-sync-1")
+        assertNotNull(remote)
+        val remotePayload = SyncEntityMapper.payloadObject(remote!!.payloadJson)
+        assertEquals(vehicleSyncId, remotePayload.optString("vehicleSyncId"))
+        assertEquals(2, remotePayload.getInt("generation"))
+
+        b.sync()
+        val memberReplacement = b.store.replacements["br-sync-1"]
+        assertNotNull(memberReplacement)
+        assertEquals(vehicleSyncId, memberReplacement!!.vehicleId)
+        assertEquals("2026-10-15", memberReplacement.replacedOn)
+        assertEquals(2, memberReplacement.generation)
+        assertEquals(3.0, memberReplacement.previousCapacityKwh!!, 0.0)
+        assertEquals(3.5, memberReplacement.newCapacityKwh!!, 0.0)
+        assertEquals(42_000.0, memberReplacement.costInr!!, 0.0)
+        assertEquals(54.2, memberReplacement.baselineFullChargeVoltage!!, 0.0)
+        assertEquals("Owner replacement", memberReplacement.notes)
+
+        // Editors cannot change owner-only battery replacement history.
+        b.store.addBatteryReplacement(
+            BatteryReplacement(
+                id = "BR-editor",
+                vehicleId = vehicleSyncId,
+                replacedOn = "2026-11-01",
+                generation = 3,
+            ),
+            syncId = "br-editor-sync",
+            owner = uidB,
+        )
+        b.sync()
+        val rejected = b.store.metaBySyncId("br-editor-sync")!!
+        assertEquals(SyncStates.FAILED, rejected.syncState)
+        assertTrue(rejected.lastError!!.contains("Only the vehicle owner"))
+        assertNull(cloud.sharedChild(vehicleSyncId, SyncEntityTypes.BATTERY_REPLACEMENTS, "br-editor-sync"))
+        assertTrue(b.store.replacements.containsKey("BR-editor"))
     }
 
     @Test

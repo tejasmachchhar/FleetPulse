@@ -1,5 +1,6 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
@@ -98,6 +99,19 @@ class SyncEngineTest {
         createdAt = 13L,
     )
 
+    private fun replacement(vehicleId: String = "Vh1") = BatteryReplacement(
+        id = "BR1",
+        vehicleId = vehicleId,
+        replacedOn = "2026-01-20",
+        odometer = 1_500.0,
+        generation = 2,
+        previousCapacityKwh = 3.0,
+        newCapacityKwh = 3.0,
+        costInr = 40_000.0,
+        notes = "New pack",
+        createdAt = 15L,
+    )
+
     private fun schedule(vehicleId: String = "Vh1") = MaintenanceSchedule(
         vehicleId = vehicleId,
         category = "Oil Change",
@@ -152,6 +166,7 @@ class SyncEngineTest {
         store.addPrice(price())
         store.addCalibration(calibration())
         store.addReserve(reserve())
+        store.addBatteryReplacement(replacement())
         store.addSchedule(schedule())
         store.addSettings(SettingsEntity(warnDays = 9))
         val engine = engine(store, cloud)
@@ -159,7 +174,7 @@ class SyncEngineTest {
         val result = engine.initialSync(uid, InitialSyncChoice.UPLOAD_LOCAL)
 
         assertTrue(result.completed)
-        assertEquals(8, result.pushed)
+        assertEquals(9, result.pushed)
         for (type in SyncEntityTypes.ALL) {
             assertEquals("expected one $type document", 1, cloud.documentCount(uid, type))
         }

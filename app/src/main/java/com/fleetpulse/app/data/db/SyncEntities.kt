@@ -17,6 +17,7 @@ object SyncEntityTypes {
     const val PRICE = "priceHistory"
     const val CALIBRATION = "calibrationPoints"
     const val RESERVE = "reserveEvents"
+    const val BATTERY_REPLACEMENTS = "batteryReplacements"
     const val SETTINGS = "settings"
 
     val ALL: List<String> = listOf(
@@ -27,6 +28,7 @@ object SyncEntityTypes {
         PRICE,
         CALIBRATION,
         RESERVE,
+        BATTERY_REPLACEMENTS,
         SETTINGS,
     )
 
@@ -42,6 +44,7 @@ object SyncEntityTypes {
         VEHICLE,
         SETTINGS,
         PRICE,
+        BATTERY_REPLACEMENTS,
         USAGE,
         MAINTENANCE,
         CALIBRATION,
@@ -54,6 +57,7 @@ object SyncEntityTypes {
         SETTINGS,
         PRICE,
         SCHEDULE,
+        BATTERY_REPLACEMENTS,
         USAGE,
         MAINTENANCE,
         CALIBRATION,

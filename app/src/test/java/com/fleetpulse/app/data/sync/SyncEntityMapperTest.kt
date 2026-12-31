@@ -1,6 +1,7 @@
 package com.fleetpulse.app.data.sync
 
 import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITY_SHARED
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.OWNERSHIP_BAAS
@@ -361,5 +362,89 @@ class SyncEntityMapperTest {
         assertEquals(4500.0, decoded.everyKm!!, 0.0)
         assertNull(decoded.everyDays)
         assertEquals(SyncEntityTypes.SETTINGS_SYNC_ID, "settings")
+    }
+
+    @Test
+    fun `battery generations and replacement records round trip with legacy defaults`() {
+        val genVehicle = vehicle().copy(currentBatteryGeneration = 3)
+        val encodedVehicle = SyncEntityMapper.canonicalJson(SyncEntityMapper.encodeVehicle(genVehicle))
+        assertEquals(3, SyncEntityMapper.decodeVehicle("v", JSONObject(encodedVehicle)).currentBatteryGeneration)
+        val oldVehicle = JSONObject(encodedVehicle)
+        oldVehicle.remove("currentBatteryGeneration")
+        assertEquals(1, SyncEntityMapper.decodeVehicle("v", oldVehicle).currentBatteryGeneration)
+
+        val usage = UsageEntry(
+            id = "U1",
+            date = "2026-11-01",
+            vehicleId = "Vh1",
+            odometer = 1200.0,
+            fillType = FILL_FULL_TANK,
+            energyAdded = 10.0,
+            batteryGeneration = 2,
+        )
+        val encodedUsage = SyncEntityMapper.encodeUsage(usage, "vehicle-sync")
+        val decodedUsage = SyncEntityMapper.decodeUsage("u", "local-v", encodedUsage)
+        assertEquals(2, decodedUsage.batteryGeneration)
+        val oldUsage = JSONObject(encodedUsage.toString())
+        oldUsage.remove("batteryGeneration")
+        assertEquals(1, SyncEntityMapper.decodeUsage("u", "local-v", oldUsage).batteryGeneration)
+
+        val point = CalibrationPoint(
+            id = "C1",
+            vehicleId = "Vh1",
+            voltage = 54.0,
+            percent = 100.0,
+            batteryGeneration = 2,
+        )
+        val encodedPoint = SyncEntityMapper.encodeCalibration(point, "vehicle-sync")
+        assertEquals(2, SyncEntityMapper.decodeCalibration("c", "local-v", encodedPoint).batteryGeneration)
+        val oldPoint = JSONObject(encodedPoint.toString())
+        oldPoint.remove("batteryGeneration")
+        assertEquals(1, SyncEntityMapper.decodeCalibration("c", "local-v", oldPoint).batteryGeneration)
+
+        val replacement = BatteryReplacement(
+            id = "BR-local",
+            vehicleId = "Vh1",
+            replacedOn = "2026-11-02",
+            odometer = 1300.0,
+            generation = 2,
+            previousCapacityKwh = 3.0,
+            newCapacityKwh = 3.6,
+            costInr = 45_000.0,
+            baselineFullChargeVoltage = 67.4,
+            notes = "Replaced",
+            createdAt = 1234L,
+        )
+        val encodedReplacement = SyncEntityMapper.canonicalJson(
+            SyncEntityMapper.encodeBatteryReplacement(replacement, "vehicle-sync"),
+        )
+        assertFalse(encodedReplacement.contains("\"id\""))
+        assertFalse(encodedReplacement.contains("isSample"))
+        val decodedReplacement = SyncEntityMapper.decodeBatteryReplacement(
+            "BR-new",
+            "local-vehicle",
+            JSONObject(encodedReplacement),
+        )
+        assertEquals("BR-new", decodedReplacement.id)
+        assertEquals("local-vehicle", decodedReplacement.vehicleId)
+        assertEquals("2026-11-02", decodedReplacement.replacedOn)
+        assertEquals(1300.0, decodedReplacement.odometer!!, 0.0)
+        assertEquals(2, decodedReplacement.generation)
+        assertEquals(3.0, decodedReplacement.previousCapacityKwh!!, 0.0)
+        assertEquals(3.6, decodedReplacement.newCapacityKwh!!, 0.0)
+        assertEquals(45_000.0, decodedReplacement.costInr!!, 0.0)
+        assertEquals(67.4, decodedReplacement.baselineFullChargeVoltage!!, 0.0)
+        assertEquals("Replaced", decodedReplacement.notes)
+        assertEquals(1234L, decodedReplacement.createdAt)
+        assertEquals("vehicle-sync", JSONObject(encodedReplacement).getString("vehicleSyncId"))
+
+        val legacyReplacement = SyncEntityMapper.decodeBatteryReplacement(
+            "BR-legacy",
+            "Vh1",
+            JSONObject("{\"replacedOn\":\"2026-11-02\",\"notes\":\"\"}"),
+        )
+        assertEquals(2, legacyReplacement.generation)
+        assertNull(legacyReplacement.odometer)
+        assertNull(legacyReplacement.newCapacityKwh)
     }
 }

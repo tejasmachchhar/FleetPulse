@@ -1,6 +1,7 @@
 package com.fleetpulse.app.data.sync
 
 import androidx.room.withTransaction
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FleetDatabase
 import com.fleetpulse.app.data.db.MaintenanceEntry
@@ -34,6 +35,7 @@ class RoomSyncLocalStore(
         val prices = db.priceDao().getAll().associateBy { it.id }
         val calibration = db.calibrationDao().getAll().associateBy { it.id }
         val reserve = db.reserveEventDao().getAll().associateBy { it.id }
+        val replacements = db.batteryReplacementDao().getAll().associateBy { it.id }
         val schedules = db.maintenanceScheduleDao().getAll().associateBy { it.vehicleId }
         val settings = db.settingsDao().get()
         return metas.map { meta ->
@@ -47,6 +49,7 @@ class RoomSyncLocalStore(
                     prices = prices,
                     calibration = calibration,
                     reserve = reserve,
+                    replacements = replacements,
                     schedules = schedules,
                     settings = settings,
                 ),
@@ -158,6 +161,15 @@ class RoomSyncLocalStore(
                 localId
             }
 
+            SyncEntityTypes.BATTERY_REPLACEMENTS -> {
+                val localVehicleId = resolveVehicleLocalId(o)
+                val localId = preferredLocalId ?: syncId
+                db.batteryReplacementDao().upsert(
+                    SyncEntityMapper.decodeBatteryReplacement(localId, localVehicleId, o),
+                )
+                localId
+            }
+
             else -> throw IllegalArgumentException("Unknown sync entity type: $entityType")
         }
     }
@@ -188,6 +200,7 @@ class RoomSyncLocalStore(
             SyncEntityTypes.PRICE -> db.priceDao().deleteById(localId)
             SyncEntityTypes.CALIBRATION -> db.calibrationDao().deleteById(localId)
             SyncEntityTypes.RESERVE -> db.reserveEventDao().deleteById(localId)
+            SyncEntityTypes.BATTERY_REPLACEMENTS -> db.batteryReplacementDao().deleteById(localId)
             SyncEntityTypes.SETTINGS -> Unit
         }
     }
@@ -216,6 +229,7 @@ class RoomSyncLocalStore(
         prices: Map<String, PriceEntry>,
         calibration: Map<String, CalibrationPoint>,
         reserve: Map<String, ReserveEvent>,
+        replacements: Map<String, BatteryReplacement>,
         schedules: Map<String, MaintenanceSchedule>,
         settings: SettingsEntity?,
     ): String? {
@@ -261,6 +275,13 @@ class RoomSyncLocalStore(
                 val vehicleSyncId = vehicleSyncIds[it.vehicleId].orEmpty()
                 SyncEntityMapper.canonicalJson(
                     SyncEntityMapper.encodeReserve(it, vehicleSyncId),
+                )
+            }
+
+            SyncEntityTypes.BATTERY_REPLACEMENTS -> replacements[meta.localId]?.let {
+                val vehicleSyncId = vehicleSyncIds[it.vehicleId].orEmpty()
+                SyncEntityMapper.canonicalJson(
+                    SyncEntityMapper.encodeBatteryReplacement(it, vehicleSyncId),
                 )
             }
 

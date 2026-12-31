@@ -2,6 +2,7 @@ package com.fleetpulse.app.domain
 
 import com.fleetpulse.app.data.db.BASIS_ESTIMATED
 import com.fleetpulse.app.data.db.BASIS_MEASURED
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
@@ -54,6 +55,8 @@ data class EngineState(
     val reserveEvents: List<ReserveEvent> = emptyList(),
     /** User service schedules; a vehicle with no row uses its reference interval (v8). */
     val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
+    /** Battery replacement records defining generations (schema v15, Milestone 8). */
+    val batteryReplacements: List<BatteryReplacement> = emptyList(),
 )
 
 data class EvalOptions(
@@ -305,9 +308,16 @@ object CalcEngine {
         vehicleId: String,
         voltage: Double,
         calibration: List<CalibrationPoint>,
+        batteryGeneration: Int? = null,
     ): VoltageResult {
         val pts = calibration
-            .filter { it.vehicleId == vehicleId && !it.voltage.isNaN() }
+            .filter {
+                it.vehicleId == vehicleId &&
+                    !it.voltage.isNaN() &&
+                    (batteryGeneration == null ||
+                        BatteryGenerations.normalize(it.batteryGeneration) ==
+                        BatteryGenerations.normalize(batteryGeneration))
+            }
             .sortedBy { it.voltage }
         if (pts.isEmpty()) return VoltageResult(null, outOfRange = true, missingCurve = true)
         if (voltage <= pts.first().voltage) {
@@ -522,9 +532,25 @@ object CalcEngine {
             var accCostSinceFull = 0.0
             var stretchHasEstimated = false
             var stretchValidPossible = true
+            var currentGeneration = BatteryGenerations.normalize(list.firstOrNull()?.first?.batteryGeneration)
 
             for (i in list.indices) {
                 val e = list[i].first
+                val entryGeneration = BatteryGenerations.normalize(e.batteryGeneration)
+                // A full-to-full interval must never bridge two batteries.
+                if (entryGeneration != currentGeneration) {
+                    currentGeneration = entryGeneration
+                    hasPrevFull = false
+                    partialsSinceFull = 0
+                    accDistSinceFull = 0.0
+                    accEnergySinceFull = 0.0
+                    accCostSinceFull = 0.0
+                    stretchHasEstimated = false
+                    stretchValidPossible = true
+                }
+                val entryCapacity = vehicle?.let {
+                    BatteryGenerations.capacityForGeneration(it, entryGeneration, state.batteryReplacements)
+                }
                 val isRideOnly = e.fillType == FILL_RIDE_ONLY
                 val errors = mutableListOf<String>()
                 val checks = mutableListOf<String>()
@@ -648,7 +674,9 @@ object CalcEngine {
                     var voltsPctAfter: Double? = null
                     var voltsMissingCurve = false
                     if (e.voltsBefore != null) {
-                        val vb = interpolateVoltage(vehicleId, e.voltsBefore!!, state.calibration)
+                        val vb = interpolateVoltage(
+                            vehicleId, e.voltsBefore!!, state.calibration, entryGeneration,
+                        )
                         if (vb.missingCurve) {
                             voltsMissingCurve = true
                         } else {
@@ -659,7 +687,9 @@ object CalcEngine {
                         }
                     }
                     if (e.voltsAfter != null) {
-                        val va = interpolateVoltage(vehicleId, e.voltsAfter!!, state.calibration)
+                        val va = interpolateVoltage(
+                            vehicleId, e.voltsAfter!!, state.calibration, entryGeneration,
+                        )
                         if (va.missingCurve) {
                             voltsMissingCurve = true
                         } else {
@@ -693,7 +723,7 @@ object CalcEngine {
                             energyUsed = e.energyAdded!!
                             basis = BASIS_MEASURED
                             val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
-                            val maxWall = ((vehicle.batteryCapacity ?: 3.0) / eff) * 1.15
+                            val maxWall = ((entryCapacity ?: 3.0) / eff) * 1.15
                             if (energyUsed > maxWall) {
                                 checks.add("Energy added (${fmt2(energyUsed)} kWh) exceeds battery wall capacity")
                             }
@@ -724,7 +754,7 @@ object CalcEngine {
                         } else {
                             val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
                             energyUsed = ((pctAfter!! - pctBefore!!) / 100.0) *
-                                ((vehicle.batteryCapacity ?: 0.0) / eff)
+                                ((entryCapacity ?: 0.0) / eff)
                             basis = BASIS_ESTIMATED
                         }
                     }
@@ -805,7 +835,7 @@ object CalcEngine {
 
                                 kmPerCharge = if (vehicle != null && vehicle.energySource == SOURCE_ELECTRICITY) {
                                     val eff = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
-                                    stretchDistance!! * ((vehicle.batteryCapacity ?: 0.0) / eff) / stretchEnergy!!
+                                    stretchDistance!! * ((entryCapacity ?: 0.0) / eff) / stretchEnergy!!
                                 } else {
                                     stretchEfficiency
                                 }
@@ -886,8 +916,13 @@ object CalcEngine {
             val vLogs = evaluatedUsage
                 .filter { it.entry.vehicleId == v.id && it.status != STATUS_ERROR }
                 .sortedBy { it.entry.date }
+            val activeGen = BatteryGenerations.activeGeneration(v, state.batteryReplacements)
+            // Current-battery efficiency/wear never mixes earlier batteries.
+            val activeGenLogs = vLogs.filter {
+                BatteryGenerations.normalize(it.entry.batteryGeneration) == activeGen
+            }
 
-            val validStretches = vLogs.filter { it.isValidForAverage }
+            val validStretches = activeGenLogs.filter { it.isValidForAverage }
             val latestValid = validStretches.lastOrNull()
             val last5Valid = validStretches.takeLast(5)
             val avgLast5KmPerCharge = if (last5Valid.isNotEmpty()) {
@@ -1255,6 +1290,7 @@ object CalcEngine {
                 calibration = state.calibration,
                 settings = state.settings,
                 allTime = vehicleAllTimeStats[v.id],
+                batteryGeneration = BatteryGenerations.activeGeneration(v, state.batteryReplacements),
             )
             batteryHealthByVehicle[v.id] = health
             efficiencyAlertsByVehicle[v.id] = EfficiencyAlert.evaluate(
@@ -1287,15 +1323,20 @@ object CalcEngine {
         // Calibration curve quality
         val calibrationChecks = mutableListOf<CalibrationCheck>()
         for (v in vehicles.filter { it.energySource == SOURCE_ELECTRICITY }) {
-            val pts = state.calibration.filter { it.vehicleId == v.id }.sortedBy { it.voltage }
-            for (i in pts.indices) {
-                var check = "OK"
-                if (i > 0 && pts[i].voltage == pts[i - 1].voltage) {
-                    check = "ERROR: Duplicate voltage for vehicle"
-                } else if (i > 0 && pts[i].percent <= pts[i - 1].percent) {
-                    check = "CHECK: Battery % does not rise with voltage"
+            val groupedPoints = state.calibration
+                .filter { it.vehicleId == v.id }
+                .groupBy { BatteryGenerations.normalize(it.batteryGeneration) }
+            for ((_, pointsInGen) in groupedPoints) {
+                val pts = pointsInGen.sortedBy { it.voltage }
+                for (i in pts.indices) {
+                    var check = "OK"
+                    if (i > 0 && pts[i].voltage == pts[i - 1].voltage) {
+                        check = "ERROR: Duplicate voltage for vehicle"
+                    } else if (i > 0 && pts[i].percent <= pts[i - 1].percent) {
+                        check = "CHECK: Battery % does not rise with voltage"
+                    }
+                    calibrationChecks.add(CalibrationCheck(pts[i], check))
                 }
-                calibrationChecks.add(CalibrationCheck(pts[i], check))
             }
         }
 

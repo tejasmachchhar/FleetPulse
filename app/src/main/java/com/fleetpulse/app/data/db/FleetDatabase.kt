@@ -168,10 +168,46 @@ interface CalibrationDao {
     @Query("DELETE FROM calibration_points WHERE vehicleId = :vehicleId")
     suspend fun deleteForVehicle(vehicleId: String)
 
+    @Query("DELETE FROM calibration_points WHERE vehicleId = :vehicleId AND batteryGeneration = :generation")
+    suspend fun deleteForVehicleGeneration(vehicleId: String, generation: Int)
+
     @Query("DELETE FROM calibration_points WHERE isSample = 1")
     suspend fun deleteSamples()
 
     @Query("DELETE FROM calibration_points")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface BatteryReplacementDao {
+    @Query("SELECT * FROM battery_replacements ORDER BY vehicleId, generation DESC, replacedOn DESC")
+    fun observeAll(): Flow<List<BatteryReplacement>>
+
+    @Query("SELECT * FROM battery_replacements ORDER BY vehicleId, generation DESC, replacedOn DESC")
+    suspend fun getAll(): List<BatteryReplacement>
+
+    @Query("SELECT * FROM battery_replacements WHERE id = :id")
+    suspend fun getById(id: String): BatteryReplacement?
+
+    @Upsert
+    suspend fun upsert(replacement: BatteryReplacement)
+
+    @Upsert
+    suspend fun upsertAll(replacements: List<BatteryReplacement>)
+
+    @Query("DELETE FROM battery_replacements WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM battery_replacements WHERE vehicleId = :vehicleId")
+    suspend fun deleteForVehicle(vehicleId: String)
+
+    @Query("DELETE FROM battery_replacements WHERE isSample = 1")
+    suspend fun deleteSamples()
+
+    @Query("SELECT COUNT(*) FROM battery_replacements WHERE isSample = 1")
+    suspend fun sampleCount(): Int
+
+    @Query("DELETE FROM battery_replacements")
     suspend fun deleteAll()
 }
 
@@ -278,6 +314,7 @@ interface SyncDao {
         CalibrationPoint::class,
         ReserveEvent::class,
         MaintenanceSchedule::class,
+        BatteryReplacement::class,
         SettingsEntity::class,
         MetaEntity::class,
         SyncRecord::class,
@@ -286,7 +323,7 @@ interface SyncDao {
         SharedInvitationEntity::class,
         SharedSyncCursorEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true,
 )
 abstract class FleetDatabase : RoomDatabase() {
@@ -295,6 +332,7 @@ abstract class FleetDatabase : RoomDatabase() {
     abstract fun maintenanceDao(): MaintenanceDao
     abstract fun priceDao(): PriceDao
     abstract fun calibrationDao(): CalibrationDao
+    abstract fun batteryReplacementDao(): BatteryReplacementDao
     abstract fun reserveEventDao(): ReserveEventDao
     abstract fun maintenanceScheduleDao(): MaintenanceScheduleDao
     abstract fun settingsDao(): SettingsDao
@@ -832,6 +870,61 @@ abstract class FleetDatabase : RoomDatabase() {
                 if (!columnExists(db, "app_settings", "solarCostPerKwhInr")) {
                     db.execSQL("ALTER TABLE app_settings ADD COLUMN solarCostPerKwhInr REAL")
                 }
+            }
+        }
+
+        /**
+         * v15 adds Milestone 8 battery replacement management. Additive only:
+         * legacy vehicles, usage rows and calibration points default to
+         * generation 1 (the original battery), no historical value is
+         * rewritten, and the replacement table starts empty.
+         */
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                if (!columnExists(db, "vehicles", "currentBatteryGeneration")) {
+                    db.execSQL(
+                        "ALTER TABLE vehicles ADD COLUMN currentBatteryGeneration INTEGER NOT NULL DEFAULT 1",
+                    )
+                }
+                if (!columnExists(db, "usage_entries", "batteryGeneration")) {
+                    db.execSQL(
+                        "ALTER TABLE usage_entries ADD COLUMN batteryGeneration INTEGER NOT NULL DEFAULT 1",
+                    )
+                }
+                if (!columnExists(db, "calibration_points", "batteryGeneration")) {
+                    db.execSQL(
+                        "ALTER TABLE calibration_points ADD COLUMN batteryGeneration INTEGER NOT NULL DEFAULT 1",
+                    )
+                }
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `battery_replacements` (
+                        `id` TEXT NOT NULL,
+                        `vehicleId` TEXT NOT NULL,
+                        `replacedOn` TEXT NOT NULL,
+                        `odometer` REAL,
+                        `generation` INTEGER NOT NULL,
+                        `previousCapacityKwh` REAL,
+                        `newCapacityKwh` REAL,
+                        `costInr` REAL,
+                        `baselineFullChargeVoltage` REAL,
+                        `notes` TEXT NOT NULL,
+                        `isSample` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`),
+                        FOREIGN KEY(`vehicleId`) REFERENCES `vehicles`(`id`)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_battery_replacements_vehicleId` " +
+                        "ON `battery_replacements` (`vehicleId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_battery_replacements_replacedOn` " +
+                        "ON `battery_replacements` (`replacedOn`)",
+                )
             }
         }
 

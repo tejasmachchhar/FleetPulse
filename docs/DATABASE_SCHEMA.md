@@ -6,13 +6,13 @@ FleetPulse stores its authoritative data in a local Room database named `fleetpu
 
 - Database class: `com.fleetpulse.app.data.db.FleetDatabase`
 - Database name: `fleetpulse.db`
-- Current version: **14** (FleetPulse 5.14.0/v5.13.0; Milestone 6 added schema v14 on top of v5.12.0's **13**, and v5.14.0 Milestone 7 makes no schema change)
+- Current version: **15** in the Milestone 8 working tree (schema v14 shipped in FleetPulse 5.13.0/5.14.0; v5.14.0 Milestone 7 made no schema change; Milestone 8 adds v15 additively)
 - Schema export: enabled (`exportSchema = true`)
-- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `14.json`
+- Exported schemas: `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/1.json` … `15.json`
 - KSP schema location: `app/schemas`
 - Foreign keys: enabled by Room for declared relations
 - Destructive migration on **downgrade** only: `fallbackToDestructiveMigrationOnDowngrade()`
-- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`, `MIGRATION_13_14`
+- Upgrade migrations: `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`, `MIGRATION_13_14`, `MIGRATION_14_15`
 
 `app/schemas/` is versioned source. It must remain tracked so schema changes can be reviewed. The build writes new schema JSON files through the KSP argument:
 
@@ -496,6 +496,22 @@ Advanced cost ownership, petrol comparison and rooftop solar assumptions
   values and verifying defaults against exported `14.json`; the full 9-test
   suite passed on `emulator-5554` on 2026-12-30.
 
+### Version 14 → 15
+
+Battery replacement management (Milestone 8, additive, unversioned working tree):
+
+- Adds `vehicles.currentBatteryGeneration INTEGER NOT NULL DEFAULT 1`,
+  `usage_entries.batteryGeneration INTEGER NOT NULL DEFAULT 1`, and
+  `calibration_points.batteryGeneration INTEGER NOT NULL DEFAULT 1`; all legacy
+  rows become Gen 1.
+- Creates `battery_replacements` (`id` PK, `vehicleId` FK cascade, `replacedOn`,
+  nullable `odometer`, `generation` >= 2, nullable `previousCapacityKwh`,
+  `newCapacityKwh`, `costInr`, `baselineFullChargeVoltage`, `notes` default empty,
+  `isSample`, `createdAt`) with indices on `vehicleId` and `replacedOn`.
+- `MIGRATION_14_15` guards every column with `columnExists` before `ALTER TABLE`;
+  existing rows and sync metadata are preserved. `15.json` is exported. The
+  instrumented v14→v15 test is compiled; connected execution remains pending.
+
 `FleetDatabase` registers all migrations in `FleetPulseApp`:
 
 ```kotlin
@@ -514,12 +530,13 @@ Room.databaseBuilder(this, FleetDatabase::class.java, FleetDatabase.NAME)
         FleetDatabase.MIGRATION_11_12,
         FleetDatabase.MIGRATION_12_13,
         FleetDatabase.MIGRATION_13_14,
+        FleetDatabase.MIGRATION_14_15,
     )
     .fallbackToDestructiveMigrationOnDowngrade()
     .build()
 ```
 
-Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 9 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, and v5.13.0 Milestone 6 v13→v14; **9/9 passed** on `emulator-5554` on 2026-12-30; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
+Room migration tests live in `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt` (`MigrationTest`: 10 tests covering v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, v5.13.0 v13→v14, and Milestone 8 v14→v15; **9/9 passed** on `emulator-5554` on 2026-12-30 for the first nine, and the new tenth compiles but connected execution is pending; run with `./gradlew :app:connectedDebugAndroidTest`; not part of CI or `scripts/verify.sh`). A future schema change must:
 
 1. Increment the Room version.
 2. Provide a non-destructive `Migration`.
@@ -578,7 +595,7 @@ Index: `index_maintenance_schedules_vehicleId`.
 
 ## Backup mapping
 
-JSON v8 (`format: "fleetpulse-backup"`, `version: 8`) maps to the tables as follows. The reader still accepts native versions 1–8 plus legacy v4 web-state files.
+JSON v9 (`format: "fleetpulse-backup"`, `version: 9`) maps to the tables as follows (Milestone 8 adds optional `data.batteryReplacements` and generation fields; the reader still accepts native versions 1–8 plus legacy v4 web-state files, defaulting absent generation fields to Gen 1 and replacements to empty).
 
 | JSON section | Table |
 |---|---|
@@ -591,11 +608,12 @@ JSON v8 (`format: "fleetpulse-backup"`, `version: 8`) maps to the tables as foll
 | `data.maintenanceSchedules` | `maintenance_schedules` |
 | `maintenanceEntries[].parts` | `maintenance_entries.parts` |
 | `data.settings` | `app_settings` |
+| `data.batteryReplacements` | `battery_replacements` (optional, v9; empty for older backups) |
 | `data.syncRecords` | `sync_records` (optional, v8; tombstones excluded) |
 
 `app_meta` and the four v10 sharing mirror tables (`shared_vehicles`, `shared_members`, `shared_invitations`, `shared_sync_cursors`) are not exported; sharing mirrors are cleared on restore and rebuilt from the server on next sync. `syncRecords` carries `syncId`, `entityType`, `localId`, optional `ownerUid`, timestamps/authors, schema version, remote revision, base payload JSON, payload hash, and optional `sharedVehicleId` (v8+ Release 3). Missing `syncRecords` (v1–v7) yields no supplied sync metadata; restore still generates fresh sync IDs for rows and marks them pending for the active account. Duplicate/malformed sync metadata is filtered safely.
 
-Restore is a full replacement in one Room transaction: existing vehicles/usage/etc. not present in the backup are removed (dropped owned rows become sync tombstones, guest drops do not), so current data disappears by design. It is blocked locally while any account on the device has an `ACTIVE`, `REVOKED`, or restored `UNVERIFIED` shared vehicle. A restored row with supplied `sharedVehicleId` keeps its stable ID and gets a read-only `UNVERIFIED` `VIEWER` membership placeholder for its supplied account pair so shared history remains visible without write access; after restore the ViewModel triggers shared sync, which adopts unowned restored shared rows on initial/incremental/pure-download sync and reconciles real membership (active role/status or `REVOKED` with pending rows failed but data kept). See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it. Vehicle ageing/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) is optional in backup v8: exports include it, while older v1–v8 backups without these keys restore null/default metadata (`calibrationRevision = 0`). New Milestone 6 vehicle ownership/petrol-comparison fields and settings solar fields are also optional in backup v8: exports include them, and older or partial backups default to `ownershipModel = "conventional"`, null numeric assumptions, and disabled solar assumptions.
+Restore is a full replacement in one Room transaction: existing vehicles/usage/etc. not present in the backup are removed (dropped owned rows become sync tombstones, guest drops do not), so current data disappears by design. It is blocked locally while any account on the device has an `ACTIVE`, `REVOKED`, or restored `UNVERIFIED` shared vehicle. A restored row with supplied `sharedVehicleId` keeps its stable ID and gets a read-only `UNVERIFIED` `VIEWER` membership placeholder for its supplied account pair so shared history remains visible without write access; after restore the ViewModel triggers shared sync, which adopts unowned restored shared rows on initial/incremental/pure-download sync and reconciles real membership (active role/status or `REVOKED` with pending rows failed but data kept). See [CLOUD_SYNC.md](CLOUD_SYNC.md) for restore/tombstone planning. After a successful restore, `restoredAt` is written. `includeInMileage` is exported when present and defaults to `true` on import when missing, including legacy v4 files. `socBefore` and `socAfter` are exported only as numbers (or `null`) and are restored as `null` when absent, so older backups do not invent battery readings. `reserveEvents` is absent in v1–v5 backups and imports as an empty list; `maintenanceSchedules` is absent in v1–v6 backups and imports as an empty list; `maintenanceEntries[].parts` is absent/null in older backups and stays `null`. v7 backups still import fully without `syncRecords`. `calibration.recordedAt` is exported as `null` when a point has no timestamp, and `settings.lowEfficiencyWarningPct` defaults to `20.0` when an older backup omits it. Vehicle ageing/calibration metadata (`lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage`) is optional in backup v8: exports include it, while older v1–v8 backups without these keys restore null/default metadata (`calibrationRevision = 0`). Milestone 8 backup v9 adds optional `data.batteryReplacements` and generation fields on vehicles/usage/calibration, defaulting to Gen 1 and empty replacements for older backups. New Milestone 6 vehicle ownership/petrol-comparison fields and settings solar fields are also optional in backup v8: exports include them, and older or partial backups default to `ownershipModel = "conventional"`, null numeric assumptions, and disabled solar assumptions.
 
 Nullable numeric fields (`odometer`, `distanceKm`, `hoursUsed`, `energyAdded`, `socBefore`, `socAfter`, …) are written as JSON `null` when absent and are restored as `null`. The parser never substitutes `0.0` for a missing value, so a round trip preserves the "no explicit distance" signal that odometer-based distance derivation depends on. The same applies to nullable string fields (`axleConfiguration`, `engineOilGrade`, `subcategory`, `reference*`): JSON `null` stays `null`, and the literal text `"null"` that restores before 5.2.2 wrote into those columns is read back as absent, so re-importing an affected backup clears it.
 
@@ -605,7 +623,7 @@ The backup writer identifies itself with:
 "app": "FleetPulse Android 5.14.0"
 ```
 
-The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.14.0 build (backup format **v8**; FleetPulse 5.14.0 and 5.13.0 use Room schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.12.0 used schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them. v5.14.0 Milestone 7 adds no backup or schema fields; History analytics display preferences are local DataStore values excluded from backups. Unset Milestone 6 nullable vehicle/settings fields are omitted from sync payloads (decode defaults to null), while backup exports include them optionally.
+The value is generated from `BuildInfo.VERSION_NAME`, so it follows the current app version automatically. The sample shows the 5.14.0 build; the Milestone 8 working tree writes backup format **v9** and Room schema **v15** (FleetPulse 5.14.0/5.13.0 used backup v8 and Room schema **v14** with additive vehicle ownership/petrol-comparison and solar settings columns; v5.12.0 used schema **v13** adding `app_settings.reservePercent`; v5.11.0/v5.10.0/v5.9.0 used v8 backup / Room v12); backups remain traceable to the version that wrote them. v5.14.0 Milestone 7 adds no backup or schema fields; History analytics display preferences are local DataStore values excluded from backups. Unset Milestone 6 nullable vehicle/settings fields are omitted from sync payloads (decode defaults to null), while backup exports include them optionally.
 
 CSV exports are evaluated views, not backups. They contain computed fields and should not be imported as a restore source.
 

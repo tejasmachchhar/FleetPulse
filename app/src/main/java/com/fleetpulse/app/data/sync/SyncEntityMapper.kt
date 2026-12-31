@@ -1,6 +1,8 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.DEFAULT_BATTERY_GENERATION
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
 import com.fleetpulse.app.data.db.BATTERY_RESPONSIBILITIES
@@ -91,6 +93,7 @@ object SyncEntityMapper {
         put("calibrationRevision", v.calibrationRevision)
         put("calibrationUpdatedAt", v.calibrationUpdatedAt ?: JSONObject.NULL)
         put("originalFullChargeVoltage", v.originalFullChargeVoltage ?: JSONObject.NULL)
+        put("currentBatteryGeneration", v.currentBatteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     fun decodeVehicle(localId: String, o: JSONObject): Vehicle = Vehicle(
@@ -156,6 +159,8 @@ object SyncEntityMapper {
         calibrationRevision = (o.intOrNull("calibrationRevision") ?: 0).coerceAtLeast(0),
         calibrationUpdatedAt = o.longOrNull("calibrationUpdatedAt"),
         originalFullChargeVoltage = o.doubleOrNull("originalFullChargeVoltage"),
+        currentBatteryGeneration = (o.intOrNull("currentBatteryGeneration") ?: DEFAULT_BATTERY_GENERATION)
+            .coerceAtLeast(DEFAULT_BATTERY_GENERATION),
         isSample = false,
     )
 
@@ -176,6 +181,7 @@ object SyncEntityMapper {
         put("createdAt", u.createdAt)
         put("distanceKm", u.distanceKm ?: JSONObject.NULL)
         put("hoursUsed", u.hoursUsed ?: JSONObject.NULL)
+        put("batteryGeneration", u.batteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     fun decodeUsage(localId: String, localVehicleId: String, o: JSONObject): UsageEntry = UsageEntry(
@@ -196,6 +202,8 @@ object SyncEntityMapper {
         includeInMileage = o.optBoolean("includeInMileage", true),
         distanceKm = o.doubleOrNull("distanceKm"),
         hoursUsed = o.doubleOrNull("hoursUsed"),
+        batteryGeneration = (o.intOrNull("batteryGeneration") ?: DEFAULT_BATTERY_GENERATION)
+            .coerceAtLeast(DEFAULT_BATTERY_GENERATION),
     )
 
     // Maintenance ------------------------------------------------------
@@ -280,6 +288,7 @@ object SyncEntityMapper {
         put("percent", c.percent)
         put("note", c.note)
         put("recordedAt", c.recordedAt ?: JSONObject.NULL)
+        put("batteryGeneration", c.batteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     fun decodeCalibration(localId: String, localVehicleId: String, o: JSONObject): CalibrationPoint =
@@ -291,7 +300,43 @@ object SyncEntityMapper {
             note = o.optString("note", ""),
             isSample = false,
             recordedAt = o.longOrNull("recordedAt"),
+            batteryGeneration = (o.intOrNull("batteryGeneration") ?: DEFAULT_BATTERY_GENERATION)
+                .coerceAtLeast(DEFAULT_BATTERY_GENERATION),
         )
+
+    // Battery replacements (Milestone 8) -------------------------------
+    fun encodeBatteryReplacement(r: BatteryReplacement, vehicleSyncId: String): JSONObject =
+        JSONObject().apply {
+            put("vehicleSyncId", vehicleSyncId)
+            put("replacedOn", r.replacedOn)
+            put("odometer", r.odometer ?: JSONObject.NULL)
+            put("generation", r.generation.coerceAtLeast(2))
+            put("previousCapacityKwh", r.previousCapacityKwh ?: JSONObject.NULL)
+            put("newCapacityKwh", r.newCapacityKwh ?: JSONObject.NULL)
+            put("costInr", r.costInr ?: JSONObject.NULL)
+            put("baselineFullChargeVoltage", r.baselineFullChargeVoltage ?: JSONObject.NULL)
+            put("notes", r.notes)
+            put("createdAt", r.createdAt)
+        }
+
+    fun decodeBatteryReplacement(
+        localId: String,
+        localVehicleId: String,
+        o: JSONObject,
+    ): BatteryReplacement = BatteryReplacement(
+        id = localId,
+        vehicleId = localVehicleId,
+        replacedOn = o.optString("replacedOn", ""),
+        odometer = o.doubleOrNull("odometer"),
+        generation = (o.intOrNull("generation") ?: 2).coerceAtLeast(2),
+        previousCapacityKwh = o.doubleOrNull("previousCapacityKwh"),
+        newCapacityKwh = o.doubleOrNull("newCapacityKwh"),
+        costInr = o.doubleOrNull("costInr"),
+        baselineFullChargeVoltage = o.doubleOrNull("baselineFullChargeVoltage"),
+        notes = o.optString("notes", ""),
+        isSample = false,
+        createdAt = o.optLong("createdAt", 0L),
+    )
 
     // Reserve events ---------------------------------------------------
     fun encodeReserve(r: ReserveEvent, vehicleSyncId: String): JSONObject = JSONObject().apply {

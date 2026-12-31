@@ -1,5 +1,6 @@
 package com.fleetpulse.app.data.sync
 
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
@@ -40,6 +41,7 @@ class InMemorySyncStore : SyncLocalStore {
     val prices = LinkedHashMap<String, PriceEntry>()
     val calibrations = LinkedHashMap<String, CalibrationPoint>()
     val reserves = LinkedHashMap<String, ReserveEvent>()
+    val replacements = LinkedHashMap<String, BatteryReplacement>()
     val schedules = LinkedHashMap<String, MaintenanceSchedule>()
     var settings: SettingsEntity? = SettingsEntity()
 
@@ -258,6 +260,37 @@ class InMemorySyncStore : SyncLocalStore {
         return record
     }
 
+    fun addBatteryReplacement(
+        replacement: BatteryReplacement,
+        syncId: String = UUID.randomUUID().toString(),
+        owner: String? = null,
+        state: String = if (owner != null) SyncStates.PENDING else SyncStates.LOCAL,
+        remoteRevision: Long = 0L,
+        basePayloadJson: String? = null,
+        sharedVehicleId: String? = resolveSharedId(replacement.vehicleId),
+        createdBy: String? = owner,
+    ): SyncRecord {
+        replacements[replacement.id] = replacement
+        val now = tick()
+        val record = SyncRecord(
+            syncId = syncId,
+            entityType = SyncEntityTypes.BATTERY_REPLACEMENTS,
+            localId = replacement.id,
+            ownerUid = owner,
+            createdAt = now,
+            updatedAt = now,
+            createdBy = createdBy,
+            lastModifiedBy = owner,
+            syncState = state,
+            remoteRevision = remoteRevision,
+            basePayloadJson = basePayloadJson,
+            schemaVersion = SyncEntityMapper.SCHEMA_VERSION,
+            sharedVehicleId = sharedVehicleId,
+        )
+        upsertMeta(record)
+        return record
+    }
+
     fun addSchedule(
         schedule: MaintenanceSchedule,
         syncId: String = UUID.randomUUID().toString(),
@@ -381,6 +414,7 @@ class InMemorySyncStore : SyncLocalStore {
                 SyncEntityTypes.MAINTENANCE -> maintenance[meta.localId]?.vehicleId == id
                 SyncEntityTypes.CALIBRATION -> calibrations[meta.localId]?.vehicleId == id
                 SyncEntityTypes.RESERVE -> reserves[meta.localId]?.vehicleId == id
+                SyncEntityTypes.BATTERY_REPLACEMENTS -> replacements[meta.localId]?.vehicleId == id
                 else -> false
             }
         }
@@ -398,6 +432,7 @@ class InMemorySyncStore : SyncLocalStore {
         maintenance.entries.removeAll { it.value.vehicleId == id }
         calibrations.entries.removeAll { it.value.vehicleId == id }
         reserves.entries.removeAll { it.value.vehicleId == id }
+        replacements.entries.removeAll { it.value.vehicleId == id }
         schedules.remove(id)
         changed()
     }
@@ -470,6 +505,12 @@ class InMemorySyncStore : SyncLocalStore {
                 SyncEntityTypes.RESERVE -> reserves[meta.localId]?.let {
                     SyncEntityMapper.canonicalJson(
                         SyncEntityMapper.encodeReserve(it, vehicleSyncIds[it.vehicleId].orEmpty()),
+                    )
+                }
+
+                SyncEntityTypes.BATTERY_REPLACEMENTS -> replacements[meta.localId]?.let {
+                    SyncEntityMapper.canonicalJson(
+                        SyncEntityMapper.encodeBatteryReplacement(it, vehicleSyncIds[it.vehicleId].orEmpty()),
                     )
                 }
 
@@ -578,6 +619,13 @@ class InMemorySyncStore : SyncLocalStore {
                 localId
             }
 
+            SyncEntityTypes.BATTERY_REPLACEMENTS -> {
+                val localVehicleId = resolveVehicleLocalId(o)
+                val localId = preferredLocalId ?: syncId
+                replacements[localId] = SyncEntityMapper.decodeBatteryReplacement(localId, localVehicleId, o)
+                localId
+            }
+
             else -> throw IllegalArgumentException("Unknown entity type: $entityType")
         }
     }
@@ -604,6 +652,7 @@ class InMemorySyncStore : SyncLocalStore {
                 maintenance.entries.removeAll { it.value.vehicleId == localId }
                 calibrations.entries.removeAll { it.value.vehicleId == localId }
                 reserves.entries.removeAll { it.value.vehicleId == localId }
+                replacements.entries.removeAll { it.value.vehicleId == localId }
                 schedules.remove(localId)
             }
 
@@ -613,6 +662,7 @@ class InMemorySyncStore : SyncLocalStore {
             SyncEntityTypes.PRICE -> prices.remove(localId)
             SyncEntityTypes.CALIBRATION -> calibrations.remove(localId)
             SyncEntityTypes.RESERVE -> reserves.remove(localId)
+            SyncEntityTypes.BATTERY_REPLACEMENTS -> replacements.remove(localId)
             SyncEntityTypes.SETTINGS -> Unit
             else -> Unit
         }

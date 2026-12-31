@@ -17,10 +17,12 @@ object SharedEntityTypes {
         SyncEntityTypes.SCHEDULE,
         SyncEntityTypes.CALIBRATION,
         SyncEntityTypes.RESERVE,
+        SyncEntityTypes.BATTERY_REPLACEMENTS,
     )
     val ALL: List<String> = listOf(SyncEntityTypes.VEHICLE) + COLLECTIONS
     val PULL_ORDER: List<String> = listOf(
         SyncEntityTypes.VEHICLE,
+        SyncEntityTypes.BATTERY_REPLACEMENTS,
         SyncEntityTypes.USAGE,
         SyncEntityTypes.MAINTENANCE,
         SyncEntityTypes.CALIBRATION,
@@ -30,16 +32,18 @@ object SharedEntityTypes {
     val PUSH_ORDER: List<String> = listOf(
         SyncEntityTypes.VEHICLE,
         SyncEntityTypes.SCHEDULE,
+        SyncEntityTypes.BATTERY_REPLACEMENTS,
         SyncEntityTypes.USAGE,
         SyncEntityTypes.MAINTENANCE,
         SyncEntityTypes.CALIBRATION,
         SyncEntityTypes.RESERVE,
     )
-    /** Vehicle configuration, calibration curve and service schedule are owner-managed. */
+    /** Vehicle configuration, calibration curve, replacement history and service schedule are owner-managed. */
     val OWNER_ONLY_WRITE: Set<String> = setOf(
         SyncEntityTypes.VEHICLE,
         SyncEntityTypes.SCHEDULE,
         SyncEntityTypes.CALIBRATION,
+        SyncEntityTypes.BATTERY_REPLACEMENTS,
     )
     fun isShared(type: String): Boolean = type in ALL
 }

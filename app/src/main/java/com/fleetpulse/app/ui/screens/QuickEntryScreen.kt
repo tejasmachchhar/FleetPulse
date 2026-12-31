@@ -63,6 +63,7 @@ import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.data.db.UsageEntry
 import com.fleetpulse.app.data.db.Vehicle
 import com.fleetpulse.app.domain.AdaptiveCalibration
+import com.fleetpulse.app.domain.BatteryGenerations
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.BatterySoc
 import com.fleetpulse.app.domain.EngineState
@@ -389,6 +390,8 @@ fun QuickEntryScreen(
             isSample = false,
             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
             includeInMileage = if (isRideOnly) true else includeInMileage,
+            batteryGeneration = existing?.batteryGeneration
+                ?: BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements),
         )
     }
 
@@ -432,8 +435,11 @@ fun QuickEntryScreen(
     } else {
         null
     }
+    val activeGeneration = BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements)
     val fullChargeVoltageBelowReference = observedFullChargeVoltage != null &&
-        AdaptiveCalibration.isBelowFullReference(vehicleId, observedFullChargeVoltage, state.calibration)
+        AdaptiveCalibration.isBelowFullReference(
+            vehicleId, observedFullChargeVoltage, state.calibration, activeGeneration,
+        )
     val hasBatteryInput = NumberText.parse(voltsBefore) != null ||
         (socSupported && NumberText.parse(socBefore) != null)
     val canSave = !saving && (odoValue != null || (vehicleUsesHours && hoursValue != null)) && !duplicateOdo &&
@@ -775,7 +781,8 @@ fun QuickEntryScreen(
                             val sampleVolts = if (isFull) voltsBefore else voltsAfter
                             if (sampleVolts.isNotBlank()) {
                                 val interpolation = CalcEngine.interpolateVoltage(
-                                    vehicleId, NumberText.parse(sampleVolts) ?: 0.0, state.calibration,
+                                    vehicleId, NumberText.parse(sampleVolts) ?: 0.0,
+                                    state.calibration, activeGeneration,
                                 )
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,

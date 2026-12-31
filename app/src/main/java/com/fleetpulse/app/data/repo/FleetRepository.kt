@@ -1,7 +1,9 @@
 package com.fleetpulse.app.data.repo
 
 import androidx.room.withTransaction
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.DEFAULT_BATTERY_GENERATION
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FleetDatabase
 import com.fleetpulse.app.data.db.MaintenanceEntry
@@ -19,6 +21,7 @@ import com.fleetpulse.app.data.sync.SyncRestorePlanner
 import com.fleetpulse.app.data.sync.SyncVisibility
 import com.fleetpulse.app.data.sync.SyncWriteHook
 import com.fleetpulse.app.domain.AdaptiveCalibration
+import com.fleetpulse.app.domain.BatteryGenerations
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.SampleData
 import kotlinx.coroutines.flow.Flow
@@ -81,6 +84,8 @@ class FleetRepository(
         db.calibrationDao().observeAll().visibleAs(SyncEntityTypes.CALIBRATION) { it.id }
     val reserveEvents: Flow<List<ReserveEvent>> =
         db.reserveEventDao().observeAll().visibleAs(SyncEntityTypes.RESERVE) { it.id }
+    val batteryReplacements: Flow<List<BatteryReplacement>> =
+        db.batteryReplacementDao().observeAll().visibleAs(SyncEntityTypes.BATTERY_REPLACEMENTS) { it.id }
     val maintenanceSchedules: Flow<List<MaintenanceSchedule>> =
         db.maintenanceScheduleDao().observeAll().visibleAs(SyncEntityTypes.SCHEDULE) { it.vehicleId }
     val settings: Flow<SettingsEntity> = db.settingsDao().observe().map { it ?: SettingsEntity() }
@@ -119,13 +124,16 @@ class FleetRepository(
         val prices: List<PriceEntry>,
         val calibration: List<CalibrationPoint>,
         val settings: SettingsEntity,
+        val replacements: List<BatteryReplacement>,
     )
 
     val state: Flow<EngineState> = combine(
         combine(vehicles, usageEntries, maintenanceEntries, reserveEvents, maintenanceSchedules) { v, u, m, r, s ->
             CoreData(v, u, m, r, s)
         },
-        combine(priceHistory, calibration, settings) { p, c, s -> ConfigData(p, c, s) },
+        combine(priceHistory, calibration, settings, batteryReplacements) { p, c, s, r ->
+            ConfigData(p, c, s, r)
+        },
     ) { core, config ->
         EngineState(
             vehicles = core.vehicles,
@@ -136,6 +144,7 @@ class FleetRepository(
             priceHistory = config.prices,
             calibration = config.calibration,
             settings = config.settings,
+            batteryReplacements = config.replacements,
         )
     }
 
@@ -200,8 +209,18 @@ class FleetRepository(
 
     // Usage --------------------------------------------------------------
     suspend fun saveUsage(entry: UsageEntry) = db.withTransaction {
-        db.usageDao().upsert(entry)
-        saved(SyncEntityTypes.USAGE, entry.id, System.currentTimeMillis(), entry.isSample)
+        val existing = db.usageDao().getAll().firstOrNull { it.id == entry.id }
+        val activeGen = activeGeneration(entry.vehicleId)
+        val stamped = if (existing == null &&
+            activeGen > DEFAULT_BATTERY_GENERATION &&
+            entry.batteryGeneration <= DEFAULT_BATTERY_GENERATION
+        ) {
+            entry.copy(batteryGeneration = activeGen)
+        } else {
+            entry
+        }
+        db.usageDao().upsert(stamped)
+        saved(SyncEntityTypes.USAGE, stamped.id, System.currentTimeMillis(), stamped.isSample)
     }
 
     /**
@@ -217,10 +236,12 @@ class FleetRepository(
         now: Long = System.currentTimeMillis(),
     ) = db.withTransaction {
         val vehicle = db.vehicleDao().getById(vehicleId) ?: return@withTransaction
+        val activeGen = activeGeneration(vehicle)
         val latest = db.usageDao().getAll()
             .asSequence()
             .filter {
                 it.vehicleId == vehicleId &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == activeGen &&
                     !it.isSample &&
                     it.fillType == FILL_FULL_CHARGE &&
                     it.voltsAfter?.let { v -> v.isFinite() && v > 0.0 } == true
@@ -304,87 +325,278 @@ class FleetRepository(
         db.priceDao().deleteById(id)
     }
 
+    // Battery replacements (Milestone 8) --------------------------------
+    private suspend fun activeGeneration(vehicleId: String): Int {
+        val vehicle = db.vehicleDao().getById(vehicleId) ?: return DEFAULT_BATTERY_GENERATION
+        val replacements = db.batteryReplacementDao().getAll().filter { it.vehicleId == vehicleId }
+        return BatteryGenerations.activeGeneration(vehicle, replacements)
+    }
+
+    private fun activeGeneration(vehicle: Vehicle): Int =
+        BatteryGenerations.normalize(vehicle.currentBatteryGeneration)
+
+    /**
+     * Records a battery replacement and starts the next battery generation.
+     * Historical usage/calibration rows keep their existing generation; only
+     * active-baseline metadata on the vehicle is reset for the new battery.
+     */
+    suspend fun saveBatteryReplacement(replacement: BatteryReplacement) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val vehicle = db.vehicleDao().getById(replacement.vehicleId)
+            ?: throw IllegalArgumentException("Choose an existing vehicle for this replacement.")
+        val existing = db.batteryReplacementDao().getById(replacement.id)
+        val others = db.batteryReplacementDao().getAll()
+            .filter { it.vehicleId == replacement.vehicleId && it.id != replacement.id }
+        val nextGeneration = if (existing != null) {
+            existing.generation
+        } else {
+            maxOf(
+                BatteryGenerations.activeGeneration(vehicle, others),
+                others.maxOfOrNull { it.generation } ?: DEFAULT_BATTERY_GENERATION,
+            ) + 1
+        }
+        val stamped = replacement.copy(
+            isSample = false,
+            generation = nextGeneration,
+            createdAt = existing?.createdAt?.takeIf { it > 0L }
+                ?: replacement.createdAt.takeIf { it > 0L }
+                ?: now,
+        )
+        BatteryGenerations.validateReplacement(stamped)?.let {
+            throw IllegalArgumentException(it)
+        }
+        db.batteryReplacementDao().upsert(stamped)
+        saved(SyncEntityTypes.BATTERY_REPLACEMENTS, stamped.id, now, stamped.isSample)
+
+        val isCurrentGeneration = stamped.generation >= BatteryGenerations.activeGeneration(vehicle, others)
+        if (existing == null || isCurrentGeneration) {
+            val baselineChanged = existing == null ||
+                existing.baselineFullChargeVoltage != stamped.baselineFullChargeVoltage
+            val updatedVehicle = vehicle.copy(
+                currentBatteryGeneration = maxOf(
+                    BatteryGenerations.normalize(vehicle.currentBatteryGeneration),
+                    stamped.generation,
+                ),
+                batteryCapacity = stamped.newCapacityKwh ?: vehicle.batteryCapacity,
+                originalFullChargeVoltage = if (existing == null || baselineChanged) {
+                    stamped.baselineFullChargeVoltage
+                } else {
+                    vehicle.originalFullChargeVoltage
+                },
+                lastObservedFullChargeVoltage = if (existing == null || baselineChanged) {
+                    null
+                } else {
+                    vehicle.lastObservedFullChargeVoltage
+                },
+                lastObservedFullChargeAt = if (existing == null || baselineChanged) {
+                    null
+                } else {
+                    vehicle.lastObservedFullChargeAt
+                },
+                calibrationRevision = if (existing == null || baselineChanged) {
+                    vehicle.calibrationRevision + 1
+                } else {
+                    vehicle.calibrationRevision
+                },
+                calibrationUpdatedAt = if (existing == null || baselineChanged) {
+                    now
+                } else {
+                    vehicle.calibrationUpdatedAt
+                },
+            )
+            db.vehicleDao().upsert(updatedVehicle)
+            saved(SyncEntityTypes.VEHICLE, vehicle.id, now, vehicle.isSample)
+        }
+    }
+
+    suspend fun deleteBatteryReplacement(id: String) = db.withTransaction {
+        val now = System.currentTimeMillis()
+        val existing = db.batteryReplacementDao().getById(id) ?: return@withTransaction
+        val vehicle = db.vehicleDao().getById(existing.vehicleId)
+        deleted(SyncEntityTypes.BATTERY_REPLACEMENTS, id, now)
+        db.batteryReplacementDao().deleteById(id)
+        if (vehicle != null) {
+            val remaining = db.batteryReplacementDao().getAll()
+                .filter { it.vehicleId == existing.vehicleId }
+            val active = maxOf(
+                DEFAULT_BATTERY_GENERATION,
+                remaining.maxOfOrNull { it.generation } ?: DEFAULT_BATTERY_GENERATION,
+            )
+            val latest = remaining.maxByOrNull { it.generation }
+            val baselineChanged = vehicle.currentBatteryGeneration != active ||
+                (existing.generation == vehicle.currentBatteryGeneration &&
+                    existing.baselineFullChargeVoltage != latest?.baselineFullChargeVoltage)
+            val updatedVehicle = vehicle.copy(
+                currentBatteryGeneration = active,
+                batteryCapacity = latest?.newCapacityKwh
+                    ?: existing.previousCapacityKwh
+                    ?: vehicle.batteryCapacity,
+                originalFullChargeVoltage = latest?.baselineFullChargeVoltage,
+                lastObservedFullChargeVoltage = if (baselineChanged) null else vehicle.lastObservedFullChargeVoltage,
+                lastObservedFullChargeAt = if (baselineChanged) null else vehicle.lastObservedFullChargeAt,
+                calibrationRevision = if (baselineChanged) {
+                    vehicle.calibrationRevision + 1
+                } else {
+                    vehicle.calibrationRevision
+                },
+                calibrationUpdatedAt = if (baselineChanged) now else vehicle.calibrationUpdatedAt,
+            )
+            db.vehicleDao().upsert(updatedVehicle)
+            saved(SyncEntityTypes.VEHICLE, vehicle.id, now, vehicle.isSample)
+        }
+    }
+
     // Calibration --------------------------------------------------------
     suspend fun saveCalibration(point: CalibrationPoint) = db.withTransaction {
         val now = System.currentTimeMillis()
-        val before = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+        val vehicle = db.vehicleDao().getById(point.vehicleId)
+        val activeGen = vehicle?.let { activeGeneration(it) } ?: DEFAULT_BATTERY_GENERATION
+        val existing = db.calibrationDao().getAll().firstOrNull { it.id == point.id }
+        val generation = existing?.batteryGeneration ?: run {
+            val requested = BatteryGenerations.normalize(point.batteryGeneration)
+            if (requested > DEFAULT_BATTERY_GENERATION) requested else activeGen
+        }
+        val stamped = point.copy(batteryGeneration = generation)
+        val before = db.calibrationDao().getAll().filter {
+            it.vehicleId == stamped.vehicleId &&
+                BatteryGenerations.normalize(it.batteryGeneration) == generation
+        }
         val previousTop = before.maxByOrNull { it.voltage }?.voltage
-        db.calibrationDao().upsert(point)
-        saved(SyncEntityTypes.CALIBRATION, point.id, now, point.isSample)
-        val points = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+        db.calibrationDao().upsert(stamped)
+        saved(SyncEntityTypes.CALIBRATION, stamped.id, now, stamped.isSample)
+        val points = db.calibrationDao().getAll().filter {
+            it.vehicleId == stamped.vehicleId &&
+                BatteryGenerations.normalize(it.batteryGeneration) == generation
+        }
         updateCalibrationMetadata(
-            point.vehicleId, points, now, adaptive = false, previousFullVoltage = previousTop,
+            stamped.vehicleId, points, now, adaptive = false,
+            previousFullVoltage = previousTop, batteryGeneration = generation,
         )
     }
 
     suspend fun saveCalibrationBatch(points: List<CalibrationPoint>) = db.withTransaction {
         val now = System.currentTimeMillis()
-        val previousTops = db.calibrationDao().getAll()
-            .groupBy { it.vehicleId }
-            .mapValues { (_, pts) -> pts.maxByOrNull { it.voltage }?.voltage }
-        db.calibrationDao().upsertAll(points)
-        points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
-        points.map { it.vehicleId }.distinct().forEach { vehicleId ->
-            val all = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
-            updateCalibrationMetadata(
-                vehicleId, all, now, adaptive = false, previousFullVoltage = previousTops[vehicleId],
-            )
+        val existingById = db.calibrationDao().getAll().associateBy { it.id }
+        val vehiclesById = db.vehicleDao().getAll().associateBy { it.id }
+        val stampedPoints = points.map { point ->
+            val existing = existingById[point.id]
+            val activeGen = vehiclesById[point.vehicleId]?.let { activeGeneration(it) }
+                ?: DEFAULT_BATTERY_GENERATION
+            val requested = BatteryGenerations.normalize(point.batteryGeneration)
+            val generation = existing?.batteryGeneration ?: if (requested > DEFAULT_BATTERY_GENERATION) {
+                requested
+            } else {
+                activeGen
+            }
+            point.copy(batteryGeneration = generation)
         }
+        val previousTops = db.calibrationDao().getAll()
+            .groupBy { it.vehicleId to BatteryGenerations.normalize(it.batteryGeneration) }
+            .mapValues { (_, pts) -> pts.maxByOrNull { it.voltage }?.voltage }
+        db.calibrationDao().upsertAll(stampedPoints)
+        stampedPoints.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
+        stampedPoints.map { it.vehicleId to BatteryGenerations.normalize(it.batteryGeneration) }
+            .distinct()
+            .forEach { (vehicleId, generation) ->
+                val all = db.calibrationDao().getAll().filter {
+                    it.vehicleId == vehicleId &&
+                        BatteryGenerations.normalize(it.batteryGeneration) == generation
+                }
+                updateCalibrationMetadata(
+                    vehicleId, all, now, adaptive = false,
+                    previousFullVoltage = previousTops[vehicleId to generation],
+                    batteryGeneration = generation,
+                )
+            }
     }
 
     suspend fun deleteCalibration(id: String) = db.withTransaction {
         val now = System.currentTimeMillis()
         val before = db.calibrationDao().getAll()
         val point = before.firstOrNull { it.id == id }
+        val generation = point?.let { BatteryGenerations.normalize(it.batteryGeneration) }
+            ?: DEFAULT_BATTERY_GENERATION
         val previousTop = point?.let { p ->
-            before.filter { it.vehicleId == p.vehicleId }.maxByOrNull { it.voltage }?.voltage
+            before.filter {
+                it.vehicleId == p.vehicleId &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == generation
+            }.maxByOrNull { it.voltage }?.voltage
         }
         deleted(SyncEntityTypes.CALIBRATION, id, now)
         db.calibrationDao().deleteById(id)
         if (point != null) {
-            val remaining = db.calibrationDao().getAll().filter { it.vehicleId == point.vehicleId }
+            val remaining = db.calibrationDao().getAll().filter {
+                it.vehicleId == point.vehicleId &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == generation
+            }
             updateCalibrationMetadata(
-                point.vehicleId, remaining, now, adaptive = false, previousFullVoltage = previousTop,
+                point.vehicleId, remaining, now, adaptive = false,
+                previousFullVoltage = previousTop, batteryGeneration = generation,
             )
         }
     }
 
     /**
-     * Replaces a vehicle's whole curve in one transaction, so an interrupted
-     * template apply or import can never leave a half-copied curve. Removed
-     * points become tombstones when they had already reached the cloud.
-     *
-     * Every explicit curve replacement also advances the vehicle's calibration
-     * revision/time metadata. [adaptive] is true only for a user-confirmed
-     * ageing update, which preserves the original 100% calibration reference.
+     * Replaces one battery generation's whole curve in one transaction, so an
+     * interrupted template apply or import can never leave a half-copied curve.
+     * Curves for other battery generations are preserved untouched.
      */
     suspend fun replaceCalibration(
         vehicleId: String,
         points: List<CalibrationPoint>,
         adaptive: Boolean = false,
+        batteryGeneration: Int? = null,
     ) = db.withTransaction {
         val now = System.currentTimeMillis()
-        val oldPoints = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
+        val vehicle = db.vehicleDao().getById(vehicleId)
+        val activeGen = vehicle?.let { activeGeneration(it) } ?: DEFAULT_BATTERY_GENERATION
+        val requested = batteryGeneration?.let { BatteryGenerations.normalize(it) }
+            ?: points.map { BatteryGenerations.normalize(it.batteryGeneration) }
+                .filter { it > DEFAULT_BATTERY_GENERATION }
+                .maxOrNull()
+            ?: activeGen
+        val generation = if (requested > DEFAULT_BATTERY_GENERATION) requested else activeGen
+        val stampedPoints = points.map { point ->
+            val pointGen = BatteryGenerations.normalize(point.batteryGeneration)
+            point.copy(
+                vehicleId = vehicleId,
+                batteryGeneration = if (pointGen > DEFAULT_BATTERY_GENERATION) pointGen else generation,
+            )
+        }
+        val allBefore = db.calibrationDao().getAll()
+        val oldPoints = allBefore.filter {
+            it.vehicleId == vehicleId &&
+                BatteryGenerations.normalize(it.batteryGeneration) == generation
+        }
         val oldIds = oldPoints.map { it.id }.toSet()
         val previousTop = oldPoints.maxByOrNull { it.voltage }?.voltage
-        val newIds = points.map { it.id }.toSet()
-        db.calibrationDao().deleteForVehicle(vehicleId)
-        db.calibrationDao().upsertAll(points)
+        val newIds = stampedPoints.map { it.id }.toSet()
+        db.calibrationDao().deleteForVehicleGeneration(vehicleId, generation)
+        db.calibrationDao().upsertAll(stampedPoints)
         oldIds.filter { it !in newIds }.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
-        points.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
-        updateCalibrationMetadata(vehicleId, points, now, adaptive, previousTop)
+        stampedPoints.forEach { saved(SyncEntityTypes.CALIBRATION, it.id, now, it.isSample) }
+        updateCalibrationMetadata(
+            vehicleId, stampedPoints, now, adaptive, previousTop,
+            batteryGeneration = generation,
+        )
     }
 
-    suspend fun clearCalibration(vehicleId: String) =
+    suspend fun clearCalibration(vehicleId: String, batteryGeneration: Int? = null) =
         db.withTransaction {
             val now = System.currentTimeMillis()
-            val before = db.calibrationDao().getAll().filter { it.vehicleId == vehicleId }
+            val activeGen = activeGeneration(vehicleId)
+            val generation = batteryGeneration?.let { BatteryGenerations.normalize(it) } ?: activeGen
+            val before = db.calibrationDao().getAll().filter {
+                it.vehicleId == vehicleId &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == generation
+            }
             val previousTop = before.maxByOrNull { it.voltage }?.voltage
             val oldIds = before.map { it.id }
-            db.calibrationDao().deleteForVehicle(vehicleId)
+            db.calibrationDao().deleteForVehicleGeneration(vehicleId, generation)
             oldIds.forEach { deleted(SyncEntityTypes.CALIBRATION, it, now) }
             updateCalibrationMetadata(
-                vehicleId, emptyList(), now, adaptive = false, previousFullVoltage = previousTop,
+                vehicleId, emptyList(), now, adaptive = false,
+                previousFullVoltage = previousTop, batteryGeneration = generation,
             )
         }
 
@@ -394,14 +606,24 @@ class FleetRepository(
         now: Long,
         adaptive: Boolean,
         previousFullVoltage: Double? = null,
+        batteryGeneration: Int? = null,
     ) {
         val vehicle = db.vehicleDao().getById(vehicleId) ?: return
+        val activeGen = activeGeneration(vehicle)
+        val generation = batteryGeneration?.let { BatteryGenerations.normalize(it) } ?: activeGen
+        // Metadata describes the active battery generation only; editing a
+        // historical generation's curve never rewrites the active baseline.
+        if (generation != activeGen) return
+        val generationPoints = newPoints.filter {
+            BatteryGenerations.normalize(it.batteryGeneration) == generation
+        }
         val metadata = AdaptiveCalibration.metadataAfterCalibrationChange(
             vehicle = vehicle,
-            newPoints = newPoints,
+            newPoints = generationPoints,
             changedAt = now,
             adaptive = adaptive,
             previousFullVoltage = previousFullVoltage,
+            batteryGeneration = generation,
         )
         db.vehicleDao().upsert(
             vehicle.copy(
@@ -466,6 +688,7 @@ class FleetRepository(
         db.maintenanceDao().deleteSamples()
         db.calibrationDao().deleteSamples()
         db.reserveEventDao().deleteSamples()
+        db.batteryReplacementDao().deleteSamples()
         db.vehicleDao().deleteSampleVehiclesWithoutUserData()
         // Sample tariffs are kept while genuine usage still depends on them so
         // historical costs never change retroactively.
@@ -500,6 +723,8 @@ class FleetRepository(
         visibleSnapshot(SyncEntityTypes.CALIBRATION, db.calibrationDao().getAll()) { it.id }
     suspend fun snapshotReserveEvents(): List<ReserveEvent> =
         visibleSnapshot(SyncEntityTypes.RESERVE, db.reserveEventDao().getAll()) { it.id }
+    suspend fun snapshotBatteryReplacements(): List<BatteryReplacement> =
+        visibleSnapshot(SyncEntityTypes.BATTERY_REPLACEMENTS, db.batteryReplacementDao().getAll()) { it.id }
     suspend fun snapshotMaintenanceSchedules(): List<MaintenanceSchedule> =
         visibleSnapshot(SyncEntityTypes.SCHEDULE, db.maintenanceScheduleDao().getAll()) { it.vehicleId }
     suspend fun snapshotVehicles(): List<Vehicle> =
@@ -534,6 +759,7 @@ class FleetRepository(
         maintenanceSchedules: List<MaintenanceSchedule>,
         settings: SettingsEntity,
         syncRecords: List<SyncRecord> = emptyList(),
+        batteryReplacements: List<BatteryReplacement> = emptyList(),
     ) = db.withTransaction {
         val now = System.currentTimeMillis()
         val activeOwner = syncHook?.activeOwnerUid()
@@ -546,6 +772,9 @@ class FleetRepository(
         prices.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.PRICE to it.id }
         calibration.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.CALIBRATION to it.id }
         reserveEvents.filter { !it.isSample }.forEach { restoredKeys += SyncEntityTypes.RESERVE to it.id }
+        batteryReplacements.filter { !it.isSample }.forEach {
+            restoredKeys += SyncEntityTypes.BATTERY_REPLACEMENTS to it.id
+        }
         restoredKeys += SyncEntityTypes.SETTINGS to SyncEntityTypes.SETTINGS_LOCAL_ID
 
         val plan = SyncRestorePlanner.plan(
@@ -561,6 +790,7 @@ class FleetRepository(
         db.priceDao().deleteAll()
         db.calibrationDao().deleteAll()
         db.reserveEventDao().deleteAll()
+        db.batteryReplacementDao().deleteAll()
         db.maintenanceScheduleDao().deleteAll()
         db.vehicleDao().deleteAll()
         db.vehicleDao().upsertAll(vehicles)
@@ -569,6 +799,7 @@ class FleetRepository(
         db.priceDao().upsertAll(prices)
         db.calibrationDao().upsertAll(calibration)
         db.reserveEventDao().upsertAll(reserveEvents)
+        db.batteryReplacementDao().upsertAll(batteryReplacements)
         db.maintenanceScheduleDao().upsertAll(maintenanceSchedules)
         db.settingsDao().upsert(settings)
         db.metaDao().upsert(MetaEntity("restoredAt", now.toString()))

@@ -1,6 +1,8 @@
 package com.fleetpulse.app.data.backup
 
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.DEFAULT_BATTERY_GENERATION
 import com.fleetpulse.app.data.db.DEFAULT_CATEGORY_TEXT
 import com.fleetpulse.app.data.db.MaintenanceEntry
 import com.fleetpulse.app.data.db.MaintenanceSchedule
@@ -34,6 +36,8 @@ data class BackupPayload(
     val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
     /** Stable sync IDs/conflict bases from a v8 backup (optional). */
     val syncRecords: List<SyncRecord> = emptyList(),
+    /** Milestone 8 battery replacement records (optional in older backups). */
+    val batteryReplacements: List<BatteryReplacement> = emptyList(),
 )
 
 data class BackupBuildInput(
@@ -46,6 +50,7 @@ data class BackupBuildInput(
     val reserveEvents: List<ReserveEvent> = emptyList(),
     val maintenanceSchedules: List<MaintenanceSchedule> = emptyList(),
     val syncRecords: List<SyncRecord> = emptyList(),
+    val batteryReplacements: List<BatteryReplacement> = emptyList(),
 )
 
 /**
@@ -66,7 +71,7 @@ data class BackupBuildInput(
 object BackupManager {
 
     const val FORMAT = "fleetpulse-backup"
-    const val VERSION = 8
+    const val VERSION = 9
 
     fun buildJson(input: BackupBuildInput): String {
         val root = JSONObject()
@@ -83,6 +88,7 @@ object BackupManager {
         data.put("priceHistory", JSONArray().apply { input.prices.forEach { put(priceJson(it)) } })
         data.put("calibration", JSONArray().apply { input.calibration.forEach { put(calibrationJson(it)) } })
         data.put("reserveEvents", JSONArray().apply { input.reserveEvents.forEach { put(reserveEventJson(it)) } })
+        data.put("batteryReplacements", JSONArray().apply { input.batteryReplacements.forEach { put(batteryReplacementJson(it)) } })
         data.put("settings", settingsJson(input.settings))
         data.put(
             "syncRecords",
@@ -182,6 +188,8 @@ object BackupManager {
                 calibrationRevision = (o.nullableInt("calibrationRevision") ?: 0).coerceAtLeast(0),
                 calibrationUpdatedAt = o.optLongOrNull("calibrationUpdatedAt"),
                 originalFullChargeVoltage = o.nullableDouble("originalFullChargeVoltage"),
+                currentBatteryGeneration = (o.nullableInt("currentBatteryGeneration")
+                    ?: DEFAULT_BATTERY_GENERATION).coerceAtLeast(DEFAULT_BATTERY_GENERATION),
                 isSample = o.optBoolean("isSample", false),
             )
         }
@@ -219,6 +227,8 @@ object BackupManager {
                 createdAt = o.optLong("createdAt", i.toLong()),
                 // Older backups predate this field; include by default.
                 includeInMileage = o.optBoolean("includeInMileage", true),
+                batteryGeneration = (o.nullableInt("batteryGeneration")
+                    ?: DEFAULT_BATTERY_GENERATION).coerceAtLeast(DEFAULT_BATTERY_GENERATION),
             )
         }
         require(usage.map { it.id }.toSet().size == usage.size) { "Duplicate usage entry IDs in backup" }
@@ -310,10 +320,41 @@ object BackupManager {
                 note = o.optString("note", ""),
                 isSample = o.optBoolean("isSample", false),
                 recordedAt = o.optLongOrNull("recordedAt"),
+                batteryGeneration = (o.nullableInt("batteryGeneration")
+                    ?: DEFAULT_BATTERY_GENERATION).coerceAtLeast(DEFAULT_BATTERY_GENERATION),
             )
         }
         require(calibration.map { it.id }.toSet().size == calibration.size) {
             "Duplicate calibration point IDs in backup"
+        }
+
+        // v9 battery replacements. Older backups omit the array and restore
+        // every vehicle/entry/calibration point as generation 1.
+        val replacementJson = data.optJSONArray("batteryReplacements") ?: JSONArray()
+        val batteryReplacements = (0 until replacementJson.length()).mapNotNull { i ->
+            val o = replacementJson.optJSONObject(i)
+                ?: throw IllegalArgumentException("Battery replacement #${i + 1} is not an object")
+            val vehicleId = o.optString("vehicleId")
+            require(vehicleId in vehicleIds) {
+                "Battery replacement #${i + 1} references a vehicle that is not in the backup: $vehicleId"
+            }
+            BatteryReplacement(
+                id = o.optString("id").ifBlank { "br_${System.nanoTime()}_$i" },
+                vehicleId = vehicleId,
+                replacedOn = o.optString("replacedOn"),
+                odometer = o.nullableDouble("odometer"),
+                generation = (o.nullableInt("generation") ?: 2).coerceAtLeast(2),
+                previousCapacityKwh = o.nullableDouble("previousCapacityKwh"),
+                newCapacityKwh = o.nullableDouble("newCapacityKwh"),
+                costInr = o.nullableDouble("costInr"),
+                baselineFullChargeVoltage = o.nullableDouble("baselineFullChargeVoltage"),
+                notes = o.optString("notes", ""),
+                isSample = o.optBoolean("isSample", false),
+                createdAt = o.optLong("createdAt", i.toLong()),
+            )
+        }
+        require(batteryReplacements.map { it.id }.toSet().size == batteryReplacements.size) {
+            "Duplicate battery replacement IDs in backup"
         }
 
         val reserveJson = data.optJSONArray("reserveEvents") ?: JSONArray()
@@ -419,6 +460,20 @@ object BackupManager {
         }
         require(prices.all { validDate(it.effectiveFrom) }) { "Some tariffs have invalid effective dates" }
         require(reserveEvents.all { validDate(it.date) }) { "Some reserve readings have invalid dates" }
+        require(batteryReplacements.all { validDate(it.replacedOn) }) {
+            "Some battery replacements have invalid dates"
+        }
+        require(batteryReplacements.all {
+            (it.odometer == null || (it.odometer.isFinite() && it.odometer >= 0.0)) &&
+                (it.previousCapacityKwh == null ||
+                    (it.previousCapacityKwh.isFinite() && it.previousCapacityKwh >= 0.0)) &&
+                (it.newCapacityKwh == null ||
+                    (it.newCapacityKwh.isFinite() && it.newCapacityKwh > 0.0)) &&
+                (it.costInr == null || (it.costInr.isFinite() && it.costInr >= 0.0)) &&
+                (it.baselineFullChargeVoltage == null ||
+                    (it.baselineFullChargeVoltage.isFinite() && it.baselineFullChargeVoltage > 0.0)) &&
+                it.notes.length <= 2000
+        }) { "Some battery replacements have invalid values" }
         require(schedules.all { it.baselineDate == null || validDate(it.baselineDate!!) }) {
             "Some service schedules have invalid baseline dates"
         }
@@ -428,7 +483,7 @@ object BackupManager {
 
         BackupPayload(
             vehicles, usage, maintenance, prices, calibration, settings,
-            reserveEvents, schedules, syncRecords,
+            reserveEvents, schedules, syncRecords, batteryReplacements,
         )
     }
 
@@ -550,6 +605,7 @@ object BackupManager {
         put("calibrationRevision", v.calibrationRevision)
         put("calibrationUpdatedAt", v.calibrationUpdatedAt ?: JSONObject.NULL)
         put("originalFullChargeVoltage", v.originalFullChargeVoltage ?: JSONObject.NULL)
+        put("currentBatteryGeneration", v.currentBatteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     private fun usageJson(u: UsageEntry) = JSONObject().apply {
@@ -566,6 +622,7 @@ object BackupManager {
         put("unitPrice", u.unitPrice ?: JSONObject.NULL)
         put("includeInMileage", u.includeInMileage)
         put("remarks", u.remarks); put("isSample", u.isSample); put("createdAt", u.createdAt)
+        put("batteryGeneration", u.batteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     private fun maintJson(m: MaintenanceEntry) = JSONObject().apply {
@@ -597,12 +654,26 @@ object BackupManager {
         put("id", c.id); put("vehicleId", c.vehicleId); put("voltage", c.voltage)
         put("percent", c.percent); put("note", c.note); put("isSample", c.isSample)
         put("recordedAt", c.recordedAt ?: JSONObject.NULL)
+        put("batteryGeneration", c.batteryGeneration.coerceAtLeast(DEFAULT_BATTERY_GENERATION))
     }
 
     private fun reserveEventJson(r: ReserveEvent) = JSONObject().apply {
         put("id", r.id); put("vehicleId", r.vehicleId); put("date", r.date)
         put("odometer", r.odometer); put("remarks", r.remarks)
         put("isSample", r.isSample); put("createdAt", r.createdAt)
+    }
+
+    private fun batteryReplacementJson(r: BatteryReplacement) = JSONObject().apply {
+        put("id", r.id); put("vehicleId", r.vehicleId); put("replacedOn", r.replacedOn)
+        put("odometer", r.odometer ?: JSONObject.NULL)
+        put("generation", r.generation)
+        put("previousCapacityKwh", r.previousCapacityKwh ?: JSONObject.NULL)
+        put("newCapacityKwh", r.newCapacityKwh ?: JSONObject.NULL)
+        put("costInr", r.costInr ?: JSONObject.NULL)
+        put("baselineFullChargeVoltage", r.baselineFullChargeVoltage ?: JSONObject.NULL)
+        put("notes", r.notes)
+        put("isSample", r.isSample)
+        put("createdAt", r.createdAt)
     }
 
     private fun syncRecordJson(r: SyncRecord) = JSONObject().apply {

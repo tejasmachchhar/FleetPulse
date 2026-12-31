@@ -92,14 +92,20 @@ object BatteryHealth {
         calibration: List<CalibrationPoint>,
         settings: SettingsEntity,
         allTime: VehicleAllTimeStats?,
+        batteryGeneration: Int = BatteryGenerations.activeGeneration(vehicle),
     ): Estimate {
+        val generation = BatteryGenerations.normalize(batteryGeneration)
         val rated = vehicle.batteryCapacity?.takeIf { it > 0 }
         val lastCalibrated = calibration
-            .filter { it.vehicleId == vehicle.id }
+            .filter {
+                it.vehicleId == vehicle.id &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == generation
+            }
             .mapNotNull { it.recordedAt }
             .maxOrNull()
         val voltageOnly = usage.count {
             it.entry.vehicleId == vehicle.id &&
+                BatteryGenerations.normalize(it.entry.batteryGeneration) == generation &&
                 it.status != "ERROR" &&
                 it.basis != BASIS_MEASURED &&
                 it.entry.voltsBefore != null &&
@@ -142,7 +148,11 @@ object BatteryHealth {
         val efficiency = (settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
         val socSupported = BatterySoc.supportsDashboardSoc(vehicle)
         val sessions = usage
-            .filter { it.entry.vehicleId == vehicle.id && it.status != "ERROR" }
+            .filter {
+                it.entry.vehicleId == vehicle.id &&
+                    BatteryGenerations.normalize(it.entry.batteryGeneration) == generation &&
+                    it.status != "ERROR"
+            }
             .mapNotNull { evaluated ->
                 val entry = evaluated.entry
                 if (!socSupported) return@mapNotNull null

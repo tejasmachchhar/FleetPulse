@@ -78,8 +78,11 @@ object AdaptiveCalibration {
     )
 
     /** Top (configured 100% reference) voltage of the vehicle's curve, if any. */
-    fun currentFullVoltage(vehicleId: String, calibration: List<CalibrationPoint>): Double? =
-        pointsFor(vehicleId, calibration).lastOrNull()?.voltage
+    fun currentFullVoltage(
+        vehicleId: String,
+        calibration: List<CalibrationPoint>,
+        batteryGeneration: Int? = null,
+    ): Double? = pointsFor(vehicleId, calibration, batteryGeneration).lastOrNull()?.voltage
 
     /**
      * True only for a finite positive observed voltage strictly below the
@@ -91,9 +94,10 @@ object AdaptiveCalibration {
         vehicleId: String,
         observedVoltage: Double?,
         calibration: List<CalibrationPoint>,
+        batteryGeneration: Int? = null,
     ): Boolean {
         if (observedVoltage == null || !observedVoltage.isFinite() || observedVoltage <= 0.0) return false
-        val configured = currentFullVoltage(vehicleId, calibration) ?: return false
+        val configured = currentFullVoltage(vehicleId, calibration, batteryGeneration) ?: return false
         return observedVoltage < configured - EPS
     }
 
@@ -101,15 +105,22 @@ object AdaptiveCalibration {
         vehicle: Vehicle,
         calibration: List<CalibrationPoint>,
         usageEntries: List<UsageEntry>,
+        batteryGeneration: Int = BatteryGenerations.activeGeneration(vehicle),
     ): Status {
-        val points = pointsFor(vehicle.id, calibration)
+        val generation = BatteryGenerations.normalize(batteryGeneration)
+        val points = pointsFor(vehicle.id, calibration, generation)
         val configured = points.lastOrNull()?.voltage
-        val original = vehicle.originalFullChargeVoltage ?: configured
+        val original = if (generation == BatteryGenerations.activeGeneration(vehicle)) {
+            vehicle.originalFullChargeVoltage ?: configured
+        } else {
+            configured
+        }
 
         val allObservations = usageEntries
             .asSequence()
             .filter {
                 it.vehicleId == vehicle.id &&
+                    BatteryGenerations.normalize(it.batteryGeneration) == generation &&
                     !it.isSample &&
                     it.fillType == FILL_FULL_CHARGE
             }
@@ -131,10 +142,12 @@ object AdaptiveCalibration {
             .toList()
 
         val latest = allObservations.lastOrNull()
-        val lastObservedVoltage = latest?.voltage ?: vehicle.lastObservedFullChargeVoltage
+        val useVehicleObservation = generation == BatteryGenerations.activeGeneration(vehicle)
+        val lastObservedVoltage = latest?.voltage
+            ?: vehicle.lastObservedFullChargeVoltage.takeIf { useVehicleObservation }
         val lastObservedAt = latest
             ?.let { it.createdAt.takeIf { at -> at > 0L } ?: vehicle.lastObservedFullChargeAt }
-            ?: vehicle.lastObservedFullChargeAt
+            ?: vehicle.lastObservedFullChargeAt.takeIf { useVehicleObservation }
 
         if (configured == null) {
             return Status(
@@ -205,7 +218,7 @@ object AdaptiveCalibration {
         }
 
         val suggested = floorToTenth(maxVoltage)
-        return when (val update = buildUpdatedCurve(vehicle.id, points, suggested)) {
+        return when (val update = buildUpdatedCurve(vehicle.id, points, suggested, generation)) {
             is CurveUpdate.Conflict -> baseStatus(
                 reason = "Recent lower full-charge observations cannot be applied to the " +
                     "current curve without changing its other points.",
@@ -229,11 +242,12 @@ object AdaptiveCalibration {
         vehicleId: String,
         calibration: List<CalibrationPoint>,
         newFullVoltage: Double,
+        batteryGeneration: Int? = null,
     ): CurveUpdate {
         if (!newFullVoltage.isFinite() || newFullVoltage <= 0.0) {
             return CurveUpdate.Conflict("The proposed full-charge voltage must be a positive number.")
         }
-        val points = pointsFor(vehicleId, calibration)
+        val points = pointsFor(vehicleId, calibration, batteryGeneration)
         if (points.isEmpty()) {
             return CurveUpdate.Conflict("No calibration curve is configured for this vehicle.")
         }
@@ -281,8 +295,9 @@ object AdaptiveCalibration {
         changedAt: Long,
         adaptive: Boolean,
         previousFullVoltage: Double? = null,
+        batteryGeneration: Int = BatteryGenerations.activeGeneration(vehicle),
     ): CalibrationMetadata {
-        val newTop = pointsFor(vehicle.id, newPoints).lastOrNull()?.voltage
+        val newTop = pointsFor(vehicle.id, newPoints, batteryGeneration).lastOrNull()?.voltage
         val topChanged = previousFullVoltage == null || newTop == null ||
             abs(newTop - previousFullVoltage) > EPS
         val original = when {
@@ -297,9 +312,19 @@ object AdaptiveCalibration {
         )
     }
 
-    private fun pointsFor(vehicleId: String, calibration: List<CalibrationPoint>): List<CalibrationPoint> =
+    private fun pointsFor(
+        vehicleId: String,
+        calibration: List<CalibrationPoint>,
+        batteryGeneration: Int? = null,
+    ): List<CalibrationPoint> =
         calibration
-            .filter { it.vehicleId == vehicleId && it.voltage.isFinite() }
+            .filter {
+                it.vehicleId == vehicleId &&
+                    it.voltage.isFinite() &&
+                    (batteryGeneration == null ||
+                        BatteryGenerations.normalize(it.batteryGeneration) ==
+                        BatteryGenerations.normalize(batteryGeneration))
+            }
             .sortedWith(compareBy<CalibrationPoint> { it.voltage }.thenBy { it.id })
 
     /** Mirrors the engine's calibration quality rules: unique rising voltage and rising %. */

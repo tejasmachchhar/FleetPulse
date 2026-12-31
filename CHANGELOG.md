@@ -6,6 +6,55 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Added
+
+- **Battery replacement management (Milestone 8).** Added owner-owned battery
+  replacement records from **More → Battery replacements**, each starting the
+  next battery generation for a vehicle. Replacing a battery updates active
+  capacity and calibration baseline metadata, clears the active full-charge
+  observation, and preserves all earlier generation history.
+- **Generation-aware battery history.** Usage entries, calibration curves and
+  replacement records carry additive generation numbers defaulting to Gen 1.
+  Calculation, battery health, adaptive calibration, quick entry and
+  calibration templates/import now operate on the active generation; earlier
+  generations remain attached to their original curves and observations.
+- **Historical analytics separation.** History analytics can filter by **All
+  generations** or a specific generation, stored as a local-only preference
+  (not cloud-synced), so historical EV health/efficiency is never mixed with a
+  replacement battery.
+
+### Changed
+
+- **Room schema v15 (`MIGRATION_14_15`).** Adds additive generation columns
+  with Gen 1 defaults and a `battery_replacements` table with a vehicle foreign
+  key/index. Existing vehicles, usage, calibration and settings rows are kept
+  unchanged by the guarded migration; exported `15.json` is checked in.
+- **Backup format v9.** Exports an optional `batteryReplacements` array and
+  generation fields, while older v1–v8 backups still import with Gen 1
+  defaults and no replacement records. Backup restore keeps existing shared
+  guards and transaction semantics.
+- **Sync and sharing compatibility.** `batteryReplacements` is a synced entity;
+  generation fields are optional in sync payloads and default to Gen 1 for
+  older clients. Shared-vehicle replacement records are owner-only writes and
+  propagate read-only to members, preserving legacy shared generation behavior.
+- Local-only updates to `firestore.rules` and `firestore-tests/rules.test.js`
+  allowlist and validate battery replacements and generation metadata, with
+  **26/26 rules tests passing locally**; rules are **not deployed**.
+
+### Verification
+
+- Verified on the unversioned Milestone 8 working tree (version remains 5.14.0
+  / versionCode 27): `:app:testDebugUnitTest` **551 tests across 55 files**, 0
+  failures/errors/skipped, including `BatteryGenerationTest`, `BackupV9BatteryTest`,
+  updated sync/sharing mapper coverage; `:app:lintDebug` **0 errors / 29
+  warnings**; `:app:assembleDebug` built the debug APK (27,134,131 bytes);
+  `:app:compileDebugAndroidTestKotlin` succeeded including the new v14→v15
+  migration test; local Firestore emulator rules suite **26/26 passed**.
+- Not run: connected `MigrationTest` v14→v15/device UI pass; no version bump,
+  commit/push, release/tag, rules deployment, uninstall or app-data clear.
+
 ## [5.14.0] - 2026-12-31
 
 ### Added

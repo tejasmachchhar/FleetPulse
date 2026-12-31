@@ -437,6 +437,7 @@ class SyncEngine(
         )
         val structural = existing.entityType == SyncEntityTypes.VEHICLE ||
             existing.entityType == SyncEntityTypes.SCHEDULE ||
+            existing.entityType == SyncEntityTypes.BATTERY_REPLACEMENTS ||
             existing.entityType == SyncEntityTypes.SETTINGS
         if (structural) {
             if (merge.conflicts > 0) counters.conflictsResolved++
@@ -555,6 +556,7 @@ class SyncEngine(
                 SyncEntityTypes.MAINTENANCE,
                 SyncEntityTypes.CALIBRATION,
                 SyncEntityTypes.RESERVE,
+                SyncEntityTypes.BATTERY_REPLACEMENTS,
                 -> record.payloadJson?.let { payload ->
                     runCatching {
                         SyncEntityMapper.payloadObject(payload).optString("vehicleSyncId") == vehicleSyncId
@@ -979,7 +981,7 @@ class SyncEngine(
                     continue
                 }
                 if (membership.ownerOnlyWrite(record.entityType)) {
-                    val message = "Only the vehicle owner can change shared vehicle settings and service schedules."
+                    val message = "Only the vehicle owner can change shared vehicle settings, calibration, replacement records and service schedules."
                     store.saveMetadata(
                         record.copy(syncState = SyncStates.FAILED, lastError = message).toSyncRecord(),
                     )

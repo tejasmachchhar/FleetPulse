@@ -544,6 +544,96 @@ Tyres'
     }
 
     @Test
+    fun migrate14To15_addsGenerationDefaultsAndBatteryReplacementTable() {
+        helper.createDatabase(TEST_DB, 14).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vehicles (id, name, type, energySource, category, subcategory,
+                    trackingBasis, regNo, purchaseDate, initialOdometer, color, notes, archived,
+                    isSample, batteryCapacity)
+                VALUES ('E1', 'EV Scooter', 'Scooter', 'Electricity', 'two_wheeler', 'scooter',
+                    'distance_km', 'KA01EV1', '2025-01-01', 100, '#2563EB', 'keep me', 0, 0, 3.5)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO usage_entries (id, date, vehicleId, odometer, fillType,
+                    energyAdded, remarks, isSample, createdAt)
+                VALUES ('U1', '2026-11-01', 'E1', 150, 'Full charge', 1.5, 'keep', 0, 555)
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO calibration_points (id, vehicleId, voltage, percent, note,
+                    isSample, recordedAt)
+                VALUES ('C1', 'E1', 54.0, 100, 'reference', 0, 1234)
+                """.trimIndent(),
+            )
+        }
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, 15, true, FleetDatabase.MIGRATION_14_15,
+        ).use { db ->
+            db.query(
+                "SELECT name, notes, batteryCapacity, currentBatteryGeneration " +
+                    "FROM vehicles WHERE id = 'E1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("EV Scooter", cursor.getString(0))
+                assertEquals("keep me", cursor.getString(1))
+                assertEquals(3.5, cursor.getDouble(2), 1e-9)
+                assertEquals(1, cursor.getInt(3))
+            }
+            db.query(
+                "SELECT fillType, energyAdded, batteryGeneration FROM usage_entries WHERE id = 'U1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Full charge", cursor.getString(0))
+                assertEquals(1.5, cursor.getDouble(1), 1e-9)
+                assertEquals(1, cursor.getInt(2))
+            }
+            db.query(
+                "SELECT voltage, percent, batteryGeneration FROM calibration_points WHERE id = 'C1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(54.0, cursor.getDouble(0), 1e-9)
+                assertEquals(100.0, cursor.getDouble(1), 1e-9)
+                assertEquals(1, cursor.getInt(2))
+            }
+            db.query("SELECT COUNT(*) FROM battery_replacements").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            // New generation rows can be recorded after migration and reference the vehicle.
+            db.execSQL(
+                """
+                INSERT INTO battery_replacements (id, vehicleId, replacedOn, odometer,
+                    generation, previousCapacityKwh, newCapacityKwh, costInr,
+                    baselineFullChargeVoltage, notes, isSample, createdAt)
+                VALUES ('BR1', 'E1', '2026-11-02', 150, 2, 3.5, 3.5, 45000, 54.2,
+                    'New pack', 0, 999)
+                """.trimIndent(),
+            )
+            db.query(
+                "SELECT replacedOn, generation, newCapacityKwh, notes FROM battery_replacements " +
+                    "WHERE id = 'BR1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("2026-11-02", cursor.getString(0))
+                assertEquals(2, cursor.getInt(1))
+                assertEquals(3.5, cursor.getDouble(2), 1e-9)
+                assertEquals("New pack", cursor.getString(3))
+            }
+            db.query(
+                "SELECT currentBatteryGeneration FROM vehicles WHERE id = 'E1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(1, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun migrate7To9_runsTheWholeChainAndAddsSyncMetadata() {
         helper.createDatabase(TEST_DB, 7).use { db ->
             db.execSQL(

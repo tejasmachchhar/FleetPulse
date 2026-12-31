@@ -86,6 +86,7 @@ import com.fleetpulse.app.ui.UiSnapshot
 import com.fleetpulse.app.ui.screens.AccountScreen
 import com.fleetpulse.app.ui.screens.AnalyticsScreen
 import com.fleetpulse.app.ui.screens.AnalysisScreen
+import com.fleetpulse.app.ui.screens.BatteryReplacementsScreen
 import com.fleetpulse.app.ui.screens.AboutScreen
 import com.fleetpulse.app.ui.screens.BugReportScreen
 import com.fleetpulse.app.ui.screens.CalibrationScreen
@@ -670,6 +671,7 @@ private fun MainScaffold(
                     prefs = prefs,
                     onSelectVehicle = vm::setAnalyticsVehicle,
                     onSelectRange = vm::setAnalyticsRange,
+                    onSelectGeneration = vm::setAnalyticsBatteryGeneration,
                     onShowAdditionsChange = vm::setAnalyticsShowAdditions,
                     onShowUsageChange = vm::setAnalyticsShowUsage,
                     onVisibleFieldsChange = vm::setAnalyticsVisibleFields,
@@ -711,6 +713,7 @@ private fun MainScaffold(
                     onRefreshReferenceData = { vm.refreshReferenceData(manual = true) },
                     onAccount = { openDetail("account") },
                     onCalibration = { openDetail("calibration") },
+                    onBatteryReplacements = { openDetail("battery-replacements") },
                     onSettings = { openDetail("settings") },
                     onData = { openDetail("data") },
                     onGuide = { openDetail("guide") },
@@ -723,12 +726,25 @@ private fun MainScaffold(
                     onTripPlan = { openDetail("trip") },
                 )
             }
+            composable("battery-replacements") {
+                BatteryReplacementsScreen(
+                    vehicles = state.vehicles.filter { !it.archived },
+                    replacements = state.batteryReplacements,
+                    selectedVehicle = snapshot.filter.vehicleId,
+                    onSelectVehicle = vm::setVehicleFilter,
+                    onSave = vm::saveBatteryReplacement,
+                    onDelete = vm::deleteBatteryReplacement,
+                    canEditVehicle = vm::canEditBatteryReplacements,
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable("calibration") {
                 CalibrationScreen(
                     vehicles = state.vehicles.filter { !it.archived },
                     calibration = state.calibration,
                     evaluation = snapshot.evaluation,
                     usageEntries = state.usageEntries,
+                    batteryReplacements = state.batteryReplacements,
                     selectedVehicle = snapshot.filter.vehicleId,
                     onSelectVehicle = vm::setVehicleFilter,
                     onSave = vm::saveCalibration,

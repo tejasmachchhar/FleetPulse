@@ -1,5 +1,7 @@
 # Firebase Setup — Optional Google Sign-In, Cloud Sync & Vehicle Sharing (Release 1 + Release 2 + Release 3)
 
+> **Unreleased Milestone 8 note (2026-12-31):** local `firestore.rules` and `firestore-tests/rules.test.js` add `batteryReplacements`, optional generation fields and owner-only shared replacement writes. The updated local suite passes **26/26**; **rules are not deployed** and published/deployed baseline remains the 2026-12-28 ruleset. No credentials or project changes.
+
 **Status checked 2026-12-25:** the repository does **not** commit or include
 `app/google-services.json` (it is gitignored), so fresh clones and Android CI
 builds remain **guest-only**: all local features work, and **More → Account**

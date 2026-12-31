@@ -48,6 +48,15 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   (29 warnings); debug APK built. No Room schema, backup format, or sharing
   rules changes; device/manual verification of the new import picker and
   display labels remains pending.
+- **Milestone 8 battery replacements (unreleased working tree, 2026-12-31):**
+  `batteryReplacements` syncs through the existing shared child route with
+  **owner-only writes** (members read-only), and generation metadata rides the
+  existing vehicle/usage/calibration payloads with Gen 1 defaults. Local
+  rules/tests were updated (**26/26 passed locally**, not deployed). Room
+  schema is **v15**, backup format **v9** with legacy defaults. Verified with
+  **551 JVM tests / 55 files** (`SharingTest` 29), lint 0 errors / 29 warnings,
+  debug APK built; no version bump, release, or rules deployment; shared
+  replacement UI/device flows remain manual pending.
 - **v5.14.0 Milestone 7 history analytics (2026-12-31):** adds no sharing schema, payload, permission, rules or sync changes; History analytics is a read-only local projection over existing records and its display preferences are local-only DataStore values (never synced or shared). Verified on the version-bumped tree: `HistoryAnalyticsTest` 10 with **541 JVM tests / 53 files**, lint 0 errors / 29 warnings, debug APK 27,068,595 bytes (`5.14.0` / versionCode 27), no rules deployment. See [VERIFICATION.md](VERIFICATION.md) for release verification.
 - **v5.13.0 Milestone 6 advanced costs (2026-12-30/31):** vehicle ownership/BaaS
   and petrol-comparison fields and settings solar fields sync through the
@@ -461,7 +470,7 @@ Excluded from sharing (stay private/account-level or local-only):
 
 ## 8. Room schema, migration, and backup
 
-Room schema is **v14** in FleetPulse 5.14.0/5.13.0 (exported as
+Room schema is **v15** in the Milestone 8 working tree (v14 in FleetPulse 5.14.0/5.13.0) (exported as
 `app/schemas/com.fleetpulse.app.data.db.FleetDatabase/14.json`; v14 adds additive
 vehicle ownership/subscription/petrol-comparison and settings solar columns,
 shipped in Milestone 6); Room schema was **v13** in FleetPulse 5.12.0 (exported as
@@ -487,7 +496,7 @@ the vehicle. `MIGRATION_10_11` rebuilds `shared_vehicles` with composite
 primary key `(vehicleSyncId, memberUid)` (copying existing rows unchanged and
 recreating the `memberUid`/`status` indices), so multiple signed-in accounts
 on one device keep independent sharing rows for the same canonical vehicle;
-other tables/rows are untouched. Backup format stays **v8** with optional
+other tables/rows are untouched. Backup format is **v9** in Milestone 8 (v8 in released builds) with optional
 `sharedVehicleId` in optional `syncRecords` metadata; backup restore is blocked
 locally while any account has an active, revoked, or restored-UNVERIFIED shared
 vehicle on the device so shared history/metadata is not overwritten. Restore

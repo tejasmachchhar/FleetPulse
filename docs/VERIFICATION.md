@@ -6,6 +6,23 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
+**Unreleased Milestone 8 check (battery replacement management, 2026-12-31; version remains 5.14.0 / versionCode 27):**
+Added owner-only battery replacement records and generation-scoped battery
+history. Room schema is **v15** (`MIGRATION_14_15` with guarded additive
+columns/table and exported `15.json`), backup format is **v9** (optional
+replacements and generation fields with legacy Gen 1 defaults), sync payload
+schema remains **1** with optional generation/replacement fields, and local
+`firestore.rules`/rules tests were updated but **not deployed**. Verified with
+`:app:testDebugUnitTest` **551 tests / 55 files**, 0 failures/errors/skipped
+(`BatteryGenerationTest` 4, `BackupV9BatteryTest` 4, updated mapper/sharing/sync
+tests); `:app:lintDebug` **0 errors / 29 warnings**; `:app:assembleDebug` debug
+APK built (**27,134,131 bytes**); `:app:compileDebugAndroidTestKotlin` succeeded
+including the new v14→v15 migration test; local Firestore emulator suite
+**26/26 passed** (`cd firestore-tests && npm test`). **Not run:** connected
+`MigrationTest` (including v14→v15), device/Compose UI pass for the new
+screens/filters, rules deployment. No version bump, tag, push, release,
+uninstall, app-data clear, or historical asset modification.
+
 **v5.14.0 release scope check (2026-12-31, version bumped to 5.14.0 / versionCode 27):**
 adds a dedicated History analytics screen (`analytics` route) with one active
 vehicle at a time, EV/ICE-specific summary cards, a daily added-vs-consumed

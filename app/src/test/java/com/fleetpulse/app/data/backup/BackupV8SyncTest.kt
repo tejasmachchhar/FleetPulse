@@ -57,7 +57,7 @@ class BackupV8SyncTest {
             ),
         )
 
-        assertEquals(8, BackupManager.VERSION)
+        assertEquals(9, BackupManager.VERSION)
         val parsed = BackupManager.parse(json).getOrThrow()
         assertEquals(1, parsed.syncRecords.size)
         val record = parsed.syncRecords.single()

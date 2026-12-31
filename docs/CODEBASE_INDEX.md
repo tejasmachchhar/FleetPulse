@@ -1,7 +1,7 @@
 # Codebase Index
 
 Fast navigation from question → file → symbol. Exact paths verified
-2026-12-31 against FleetPulse 5.14.0. Milestone 7 adds
+2026-12-31; Milestone 8 unreleased working tree adds battery replacement management (schema v15, backup v9, **551 JVM tests / 55 files**). FleetPulse 5.14.0 adds
 `domain/HistoryAnalytics.kt`, `ui/screens/AnalyticsScreen.kt`, the `analytics`
 route and local-only DataStore display preferences, and
 `HistoryAnalyticsTest` (10), for **541 tests / 53 files**. FleetPulse 5.13.0
@@ -39,6 +39,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/data/update/` | Update system: version/manifest validation, throttled checks/cache, periodic worker, resumable verified APK download, system installer hand-off | `AppVersion`, `ReleaseInfo`, `UpdateApkInfo`, `UpdateMetadataParser`, `UpdateManifestParser`, `AppUpdateRepository`/`UrlConnectionUpdateHttpClient`/`DataStoreUpdateCheckCache`, `UpdateCheckWorker`/`UpdateCheckScheduler`, `UpdateArtifact`, `UpdateDownloadState`, `UpdateDownloadOutcome`, `UpdateApkDownloader`, `UpdateDownloadClient`/`UrlConnectionUpdateDownloadClient`, `UpdateApkInspector`/`AndroidApkInspector`, `UpdateInstallLauncher`, `UpdatePresentation.kt` (`summarizeUpdateNotes`) |
 | `…/domain/RangeRecommendation.kt` | Shared range/reserve model: full/remaining/reserved/usable range and recommended charge/refuel odometer (v5.12.0) | `RangeRecommendation.evaluate`, `compute`, `sanitizeReservePercent`, `Result` |
 | `…/domain/OwnershipCost.kt` | Advanced cost calculations (Milestone 6, v5.13.0): conventional/BaaS payback, editable petrol comparison/savings, optional rooftop solar charging estimate (estimate-only; conventional path delegates to existing engine) | `breakEvenPlan`, `savingsComparison`, `solarEstimate`, `resolveElectricityPrice`, `resolvePetrolPrice`, `ownershipPeriod` |
+| `…/domain/BatteryGenerations.kt` | Milestone 8 generation normalization/history/capacity helpers (pure Kotlin; legacy Gen 1 defaults) | `BatteryGenerations` |
+| `…/ui/screens/BatteryReplacementsScreen.kt` | Milestone 8 battery replacement CRUD/history UI and active-generation display | `BatteryReplacementsScreen` |
 | `…/domain/HistoryAnalytics.kt` | Refill/charging history analytics (Milestone 7, v5.14.0): EV/ICE summaries, daily added-vs-consumed allocation from closed verified full-to-full intervals, date-grouped sessions, preference models (pure; never mutates history) | `AnalyticsDateRange`, `AnalyticsSessionField`, `AnalyticsSession`, `DailyEnergyPoint`, `AnalyticsSummary`, `HistoryAnalytics`, `HistoryAnalyticsEngine.compute`, `visibleSessions`, `bounds` |
 | `…/ui/screens/AnalyticsScreen.kt` | History analytics UI (Milestone 7, v5.14.0): vehicle selector, summary cards, custom daily bar chart with tap inspection, EV SoC bar/battery section, grouped session feed, filter/customization bottom sheet, recording-limits card | `AnalyticsScreen` |
 | `…/domain/TripEstimator.kt` | Pure pre-trip energy/cost/charge estimate with an explicit basis, reserve-adjusted status and shared range card | `TripEstimateInputs`, `TripEstimateResult`, `TripStatus` |
@@ -58,7 +60,7 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/domain/ReferenceRelink.kt` | Relink comparison: conflict detection, per-field apply/keep, stable identity | `ReferenceRelink.draft`, `apply` |
 | `…/domain/VehicleConfigImport.kt` | Versioned AI vehicle-configuration import contract, schema-derived prompt, strict JSON parser/validator, duplicate detector and local file reader | `VehicleConfigImport`, `SpecField`, `SetupInputs`, `aiPrompt`, `parse`, `validateDraft`, `findLikelyDuplicates`, `readJsonFile` |
 | `…/ui/screens/AiVehicleSetupScreen.kt` | AI-first Add Vehicle guided UI: clues, copyable prompt, paste/file JSON, editable provenance review, duplicate confirm, manual fallback | `AiVehicleSetupScreen`, `AiVehicleSetupState` |
-| `…/data/backup/` | JSON backup v8 build/parse (optional sync metadata), legacy import, CSV | `BackupManager` (`VERSION = 8`) |
+| `…/data/backup/` | JSON backup v9 build/parse (Milestone 8 optional replacements/generation; legacy v1–v8 import), optional sync metadata, CSV | `BackupManager` (`VERSION = 9`) |
 | `…/data/prefs/` | DataStore preferences incl. update dismissal key (plus optional account-link keys written via `auth/AccountLinkStore.kt`) | `AppPreferences`, `AppPreferencesState` (`dismissedUpdateKey`), `fleetDataStore` |
 | `…/domain/` | Pure Kotlin engine & helpers (no Android imports) | `CalcEngine`, `PetrolPricing`, `NumberText`, `SampleData`, `VerificationSuite` |
 | `…/notifications/` | Daily reminder worker with Done action and signature dedupe | `ReminderWorker` |
@@ -143,8 +145,8 @@ Entities (`data/db/Entities.kt` + `data/db/SharingEntities.kt` + `SyncEntities.k
 DAOs (all in `data/db/FleetDatabase.kt`): `VehicleDao`, `UsageDao`,
 `MaintenanceDao`, `MaintenanceScheduleDao`, `PriceDao`, `CalibrationDao`,
 `ReserveEventDao`, `SettingsDao`, `MetaDao`, `SyncDao`, plus sharing DAOs in `SharingEntities.kt` (`SharedVehicleDao`, `SharedMemberDao`, `SharedInvitationDao`, `SharedSyncCursorDao`).
-`FleetDatabase` version = **14** (FleetPulse 5.14.0 and 5.13.0 on top of v5.12.0's **13**; v5.11.0 shipped **12**);
-migrations `MIGRATION_1_2`…`MIGRATION_13_14` registered in `FleetPulseApp`; exported
+`FleetDatabase` version = **15** in the Milestone 8 working tree (14 shipped in FleetPulse 5.14.0/5.13.0; v5.11.0 shipped **12**);
+migrations `MIGRATION_1_2`…`MIGRATION_14_15` registered in `FleetPulseApp`; exported
 schemas through `14.json` (v13 adds additive `app_settings.reservePercent`
 default `15.0`; v14 adds additive vehicle ownership/subscription/petrol-comparison
 columns and settings solar columns). Column-level detail: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
@@ -252,6 +254,8 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `domain/TariffPrefillTest.kt` | 4 | Effective-tariff lookup, missing history, per-entry overrides |
 | `domain/RangeRecommendationTest.kt` | 11 | Shared reserve math/default/clamp, unavailable data, EV health/recent efficiency, calibrated voltage, ICE last-full-tank/partial refills, no double subtraction, cross-module consistency, reserve-aware TripEstimator (Milestone 5) |
 | `domain/OwnershipCostTest.kt` | 19 | Conventional/BaaS payback and savings math, rented battery excluded from BaaS upfront, deposit/subscription frequency/duration, owner/provider/shared replacement responsibility, missing-input incomplete labels, labelled default period, editable recalculation, solar split/zero direct payment/all-solar guard, legacy BEP identity and solar blended payback (Milestone 6, v5.13.0) |
+| `domain/BatteryGenerationTest.kt` | 4 | Generation normalization, active generation/history/capacity and generated analytics separation |
+| `data/backup/BackupV9BatteryTest.kt` | 4 | Backup v9 replacement/generation round-trip, validation and legacy v8 defaults |
 | `domain/HistoryAnalyticsTest.kt` | 10 | EV sample analytics, duplicate/mutation safety, date ranges, ICE interval accumulation/partial allocation, provisional efficiency, partial-charge equivalent cycles/open interval, incomplete sessions/missing values, session-type filters, metadata parsing/default alignment, range-key fallback (Milestone 7, v5.14.0) |
 | `domain/TripEstimatorTest.kt` | 12 | Trip basis selection, charge status, missing inputs and tariff |
 | `ui/screens/AiCalibrationPromptTest.kt` | 4 | Voltage-scaled prompt range and JSON contract |
@@ -267,7 +271,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `auth/AuthFoundationTest.kt` | 5 | Firebase config detection, guest-only fallback repository, account labels/error messages |
 | `auth/FirebaseAuthRepositoryTest.kt` | 15 | Google sign-in success/cancel/missing-account/network/invalid/expired/config, existing-session reuse, concurrent duplicate prevention, sign-out/local-data preservation, delete reauth/cloud-cleanup ordering |
 | `data/sync/SharingTest.kt` | 28 | share existing vehicle/history, invitations/roles, attribution, offline/revocation, atomic transfer, stop sharing, codec/fallbacks, same-device multi-account visibility/isolation, restored shared revocation/active reconciliation, guest/cloud adoption, pure-download no-membership handling, shared calibration propagation and owner-only writes |
-| **Total** | **541** | 53 files in FleetPulse 5.14.0 (verified 2026-12-31; adds `HistoryAnalyticsTest` 10); 531 / 52 in v5.13.0 (verified 2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
+| **Total** | **551** | 55 files in the Milestone 8 working tree (541 in FleetPulse 5.14.0) (verified 2026-12-31; adds `HistoryAnalyticsTest` 10); 531 / 52 in v5.13.0 (verified 2026-12-30; 510 / 51 in published v5.12.0 on 2026-12-29; 498 / 50 in published v5.11.0; 456 / 47 at Milestone 3 alone on 2026-12-28/29; 45 files / 448 tests in v5.10.0 release on 2026-12-28; 443 at v5.9.0 release; 425 / 44 at v5.8.0 release; 417 / 43 at v5.7.2 release; 408 at v5.7.1 release; 384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0; 141 at v5.4.0) |
 
 There is an `androidTest/` source set containing only
 `app/src/androidTest/java/com/fleetpulse/app/data/db/MigrationTest.kt`

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudOff
@@ -57,6 +58,7 @@ fun MoreScreen(
     onRefreshReferenceData: () -> Unit,
     onAccount: () -> Unit = {},
     onCalibration: () -> Unit,
+    onBatteryReplacements: () -> Unit = {},
     onSettings: () -> Unit,
     onData: () -> Unit,
     onGuide: () -> Unit,
@@ -169,6 +171,13 @@ fun MoreScreen(
                     subtitle = "Voltage → battery % curve per EV",
                     tint = FleetTheme.statusColors.accent,
                     onClick = onCalibration,
+                )
+                MenuRow(
+                    icon = Icons.Default.BatteryChargingFull,
+                    title = "Battery replacements",
+                    subtitle = "Replacement records, battery generations and baselines",
+                    tint = FleetTheme.statusColors.accent,
+                    onClick = onBatteryReplacements,
                 )
             }
         }

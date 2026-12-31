@@ -16,7 +16,9 @@ import com.fleetpulse.app.auth.displayLabel
 import com.fleetpulse.app.data.backup.BackupBuildInput
 import com.fleetpulse.app.data.backup.BackupManager
 import com.fleetpulse.app.data.backup.BackupPayload
+import com.fleetpulse.app.data.db.BatteryReplacement
 import com.fleetpulse.app.data.db.CalibrationPoint
+import com.fleetpulse.app.data.db.DEFAULT_BATTERY_GENERATION
 import com.fleetpulse.app.data.db.FILL_FULL_CHARGE
 import com.fleetpulse.app.data.db.FILL_FULL_TANK
 import com.fleetpulse.app.data.db.MaintenanceEntry
@@ -61,6 +63,7 @@ import com.fleetpulse.app.data.update.toUpdateArtifact
 import com.fleetpulse.app.data.update.toUiState
 import com.fleetpulse.app.domain.AdaptiveCalibration
 import com.fleetpulse.app.domain.AnalyticsDateRange
+import com.fleetpulse.app.domain.BatteryGenerations
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.EngineState
 import com.fleetpulse.app.domain.EntryDefaults
@@ -973,6 +976,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setAnalyticsBatteryGeneration(generation: String) {
+        val value = generation.trim().uppercase()
+        if (value == "ALL" || value.toIntOrNull()?.let { it >= DEFAULT_BATTERY_GENERATION } == true) {
+            viewModelScope.launch { app.preferences.setAnalyticsBatteryGeneration(value) }
+        }
+    }
+
     fun setAnalyticsShowAdditions(value: Boolean) {
         viewModelScope.launch { app.preferences.setAnalyticsShowAdditions(value) }
     }
@@ -1352,8 +1362,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val skipped = preview.totalCount - entries.size
+        val state = rawState.value
+        val stampedEntries = entries.map { entry ->
+            val vehicle = state?.vehicles?.firstOrNull { it.id == entry.vehicleId }
+            val active = if (vehicle == null) {
+                DEFAULT_BATTERY_GENERATION
+            } else {
+                BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements)
+            }
+            if (active > DEFAULT_BATTERY_GENERATION &&
+                entry.batteryGeneration <= DEFAULT_BATTERY_GENERATION
+            ) {
+                entry.copy(batteryGeneration = active)
+            } else {
+                entry
+            }
+        }
         viewModelScope.launch {
-            repo.appendUsage(entries)
+            repo.appendUsage(stampedEntries)
             toast(
                 buildString {
                     append("Imported ${entries.size} usage ")
@@ -1475,10 +1501,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("That vehicle is no longer available.")
             return false
         }
+        val generation = BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements)
         val status = AdaptiveCalibration.analyze(
             vehicle = vehicle,
             calibration = state.calibration.filter { it.vehicleId == vehicleId },
             usageEntries = state.usageEntries,
+            batteryGeneration = generation,
         )
         val newVoltage = status.recommendedVoltage
         val replacement = status.replacementPoints
@@ -1513,6 +1541,60 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             toast("Calibration curve cleared for ${vehicleName(vehicleId)}.")
         }
     }
+
+    // Battery replacements (Milestone 8) -------------------------------
+    fun saveBatteryReplacement(replacement: BatteryReplacement, isNew: Boolean): Boolean {
+        val state = rawState.value ?: run {
+            toast("Still loading the local database. Try again in a moment.")
+            return false
+        }
+        val vehicle = state.vehicles.firstOrNull { it.id == replacement.vehicleId } ?: run {
+            toast("Choose a vehicle for this battery replacement.")
+            return false
+        }
+        if (!requireVehicleOwnerWrite(replacement.vehicleId, "record battery replacements")) {
+            return false
+        }
+        val existing = state.batteryReplacements.firstOrNull { it.id == replacement.id }
+        val expectedGeneration = existing?.generation ?: (
+            BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements) + 1
+        )
+        BatteryGenerations.validateReplacement(
+            replacement.copy(generation = maxOf(2, expectedGeneration)),
+        )?.let {
+            toast(it)
+            return false
+        }
+        viewModelScope.launch {
+            runCatching {
+                repo.saveBatteryReplacement(replacement.copy(isSample = false))
+            }.onSuccess {
+                toast(
+                    if (isNew) {
+                        "Battery replacement recorded. Gen $expectedGeneration now uses its own calibration curve."
+                    } else {
+                        "Battery replacement updated."
+                    },
+                )
+            }.onFailure {
+                toast(it.message ?: "Could not save this battery replacement.")
+            }
+        }
+        return true
+    }
+
+    fun deleteBatteryReplacement(id: String) {
+        val state = rawState.value ?: return
+        val existing = state.batteryReplacements.firstOrNull { it.id == id } ?: return
+        if (!requireVehicleOwnerWrite(existing.vehicleId, "delete battery replacement records")) return
+        viewModelScope.launch {
+            runCatching { repo.deleteBatteryReplacement(id) }
+                .onSuccess { toast("Battery replacement removed. History stays attached to its generation.") }
+                .onFailure { toast(it.message ?: "Could not remove this battery replacement.") }
+        }
+    }
+
+    fun canEditBatteryReplacements(vehicleLocalId: String): Boolean = canEditVehicleSetup(vehicleLocalId)
 
     private fun vehicleName(vehicleId: String): String =
         rawState.value?.vehicles?.firstOrNull { it.id == vehicleId }?.name ?: vehicleId
@@ -1550,6 +1632,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 reserveEvents = s.reserveEvents,
                 maintenanceSchedules = s.maintenanceSchedules,
                 syncRecords = repo.snapshotSyncRecords(),
+                batteryReplacements = s.batteryReplacements,
             ),
         )
     }
@@ -1584,6 +1667,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     maintenanceSchedules = payload.maintenanceSchedules,
                     settings = payload.settings,
                     syncRecords = payload.syncRecords,
+                    batteryReplacements = payload.batteryReplacements,
                 )
             }.onSuccess {
                 _lastImportPreview.value = null

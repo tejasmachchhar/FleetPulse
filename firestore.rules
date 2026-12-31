@@ -27,6 +27,7 @@ service cloud.firestore {
         'priceHistory',
         'calibrationPoints',
         'reserveEvents',
+        'batteryReplacements',
         'settings'
       ];
     }
@@ -56,6 +57,22 @@ service cloud.firestore {
 
     function percentValue(value) {
       return value >= 0 && value <= 100;
+    }
+
+    function positiveInt(value) {
+      return value is int && value >= 1;
+    }
+
+    function nonNegativeInt(value) {
+      return value is int && value >= 0;
+    }
+
+    function intInRange(value, minValue, maxValue) {
+      return value is int && value >= minValue && value <= maxValue;
+    }
+
+    function nonEmptyStringAtMost(value, maxSize) {
+      return value is string && value.size() > 0 && value.size() <= maxSize;
     }
 
     function percentOrNull(value) {
@@ -93,7 +110,8 @@ service cloud.firestore {
           'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
           'engineOilGrade', 'color', 'notes', 'archived',
           'lastObservedFullChargeVoltage', 'lastObservedFullChargeAt',
-          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage'
+          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage',
+          'currentBatteryGeneration'
         ]) &&
         p.name.size() > 0 && p.name.size() <= 120 &&
         p.type.size() <= 80 &&
@@ -102,7 +120,7 @@ service cloud.firestore {
         p.subcategory.size() <= 80 &&
         p.trackingBasis in ['distance_km', 'operating_hours', 'both'] &&
         p.regNo.size() <= 40 &&
-        (p.purchaseDate == '' || datePattern(p.purchaseDate)) &&
+        p.purchaseDate.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$') &&
         p.initialOdometer >= 0 &&
         stringOrNull(p.get('referenceRecordId', null)) &&
         stringOrNull(p.get('referenceDatabaseVersion', null)) &&
@@ -143,13 +161,14 @@ service cloud.firestore {
         nonNegativeOrNull(p.get('engineDisplacementCc', null)) &&
         nonNegativeOrNull(p.get('torqueNm', null)) &&
         stringOrNull(p.get('engineOilGrade', null)) &&
-        p.color is string && p.color.size() <= 32 &&
+        p.color.matches('^.{0,32}$') &&
         p.notes is string && p.notes.size() <= 2000 &&
         nonNegativeOrNull(p.get('lastObservedFullChargeVoltage', null)) &&
         nonNegativeOrNull(p.get('lastObservedFullChargeAt', null)) &&
-        p.get('calibrationRevision', 0) is int && p.get('calibrationRevision', 0) >= 0 &&
+        nonNegativeInt(p.get('calibrationRevision', 0)) &&
         nonNegativeOrNull(p.get('calibrationUpdatedAt', null)) &&
         nonNegativeOrNull(p.get('originalFullChargeVoltage', null)) &&
+        positiveInt(p.get('currentBatteryGeneration', 1)) &&
         p.archived is bool;
     }
 
@@ -177,7 +196,8 @@ service cloud.firestore {
           'axleConfiguration', 'powerKw', 'engineDisplacementCc', 'torqueNm',
           'engineOilGrade', 'color', 'notes', 'archived',
           'lastObservedFullChargeVoltage', 'lastObservedFullChargeAt',
-          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage'
+          'calibrationRevision', 'calibrationUpdatedAt', 'originalFullChargeVoltage',
+          'currentBatteryGeneration'
         ]) &&
         p.name is string && p.name.size() > 0 && p.name.size() <= 120 &&
         p.type is string && p.type.size() <= 80 &&
@@ -207,9 +227,10 @@ service cloud.firestore {
         p.notes is string && p.notes.size() <= 2000 &&
         nonNegativeOrNull(p.get('lastObservedFullChargeVoltage', null)) &&
         nonNegativeOrNull(p.get('lastObservedFullChargeAt', null)) &&
-        p.get('calibrationRevision', 0) is int && p.get('calibrationRevision', 0) >= 0 &&
+        nonNegativeInt(p.get('calibrationRevision', 0)) &&
         nonNegativeOrNull(p.get('calibrationUpdatedAt', null)) &&
         nonNegativeOrNull(p.get('originalFullChargeVoltage', null)) &&
+        positiveInt(p.get('currentBatteryGeneration', 1)) &&
         p.archived is bool;
     }
 
@@ -217,7 +238,8 @@ service cloud.firestore {
       return p.keys().hasOnly([
           'date', 'vehicleSyncId', 'odometer', 'fillType', 'energyAdded',
           'voltsBefore', 'voltsAfter', 'socBefore', 'socAfter', 'unitPrice',
-          'remarks', 'includeInMileage', 'createdAt', 'distanceKm', 'hoursUsed'
+          'remarks', 'includeInMileage', 'createdAt', 'distanceKm', 'hoursUsed',
+          'batteryGeneration'
         ]) &&
         p.keys().hasAll([
           'date', 'vehicleSyncId', 'fillType', 'remarks', 'includeInMileage',
@@ -239,6 +261,7 @@ service cloud.firestore {
         nonNegativeOrNull(p.get('hoursUsed', null)) &&
         p.remarks is string && p.remarks.size() <= 2000 &&
         p.includeInMileage is bool &&
+        positiveInt(p.get('batteryGeneration', 1)) &&
         isNum(p.createdAt) && p.createdAt >= 0;
     }
 
@@ -294,13 +317,43 @@ service cloud.firestore {
     }
 
     function validCalibrationPayload(p) {
-      return p.keys().hasOnly(['vehicleSyncId', 'voltage', 'percent', 'note', 'recordedAt']) &&
+      return p.keys().hasOnly([
+          'vehicleSyncId', 'voltage', 'percent', 'note', 'recordedAt', 'batteryGeneration'
+        ]) &&
         p.keys().hasAll(['vehicleSyncId', 'voltage', 'percent', 'note']) &&
         syncIdPattern(p.vehicleSyncId) &&
         isNum(p.voltage) && p.voltage >= 0 &&
         isNum(p.percent) && p.percent >= 0 && p.percent <= 100 &&
         nonNegativeOrNull(p.get('recordedAt', null)) &&
+        positiveInt(p.get('batteryGeneration', 1)) &&
         p.note is string && p.note.size() <= 500;
+    }
+
+    function validBatteryReplacementPayload(p) {
+      return p.keys().hasOnly([
+          'vehicleSyncId', 'replacedOn', 'odometer', 'generation',
+          'previousCapacityKwh', 'newCapacityKwh', 'costInr',
+          'baselineFullChargeVoltage', 'notes', 'createdAt'
+        ]) &&
+        p.keys().hasAll([
+          'vehicleSyncId', 'replacedOn', 'generation', 'notes', 'createdAt'
+        ]) &&
+        syncIdPattern(p.vehicleSyncId) &&
+        datePattern(p.replacedOn) &&
+        nonNegativeOrNull(p.get('odometer', null)) &&
+        positiveInt(p.generation) && p.generation >= 2 &&
+        nonNegativeOrNull(p.get('previousCapacityKwh', null)) &&
+        (
+          p.get('newCapacityKwh', null) == null ||
+          (isNum(p.get('newCapacityKwh', null)) && p.get('newCapacityKwh', null) > 0)
+        ) &&
+        nonNegativeOrNull(p.get('costInr', null)) &&
+        (
+          p.get('baselineFullChargeVoltage', null) == null ||
+          (isNum(p.get('baselineFullChargeVoltage', null)) && p.get('baselineFullChargeVoltage', null) > 0)
+        ) &&
+        p.notes is string && p.notes.size() <= 2000 &&
+        isNum(p.createdAt) && p.createdAt >= 0;
     }
 
     function validReservePayload(p) {
@@ -355,6 +408,7 @@ service cloud.firestore {
         : collection == 'priceHistory' ? validPricePayload(p)
         : collection == 'calibrationPoints' ? validCalibrationPayload(p)
         : collection == 'reserveEvents' ? validReservePayload(p)
+        : collection == 'batteryReplacements' ? validBatteryReplacementPayload(p)
         : collection == 'settings' ? validSettingsPayload(p)
         : false
       );
@@ -371,15 +425,15 @@ service cloud.firestore {
         data.ownerUid == uid &&
         data.entityType == collection &&
         data.payload is map &&
-        data.createdAt is int && data.createdAt >= 0 &&
-        data.updatedAt is int && data.updatedAt >= 0 &&
-        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        nonNegativeInt(data.createdAt) &&
+        nonNegativeInt(data.updatedAt) &&
+        nonEmptyStringAtMost(data.createdBy, 128) &&
         data.lastModifiedBy == uid &&
         data.deleted is bool &&
-        data.revision is int && data.revision >= 1 &&
-        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
+        positiveInt(data.revision) &&
+        intInRange(data.schemaVersion, 1, 100) &&
         data.contentHash.matches('^[0-9a-f]{64}$') &&
-        data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 128 &&
+        nonEmptyStringAtMost(data.deviceId, 128) &&
         data.serverUpdatedAt == request.time &&
         (
           data.deleted == true
@@ -458,7 +512,8 @@ service cloud.firestore {
         'maintenanceEntries',
         'maintenanceSchedules',
         'calibrationPoints',
-        'reserveEvents'
+        'reserveEvents',
+        'batteryReplacements'
       ];
     }
 
@@ -801,7 +856,7 @@ service cloud.firestore {
 
       allow create: if sharedChildCollection(collection) &&
         isActiveMember(vehicleId) &&
-        (!(collection in ['maintenanceSchedules', 'calibrationPoints']) || isSharedOwner(vehicleId)) &&
+        (!(collection in ['maintenanceSchedules', 'calibrationPoints', 'batteryReplacements']) || isSharedOwner(vehicleId)) &&
         sharedRole(vehicleId) in ['owner', 'editor'] &&
         validSharedChildData(vehicleId, collection, docId, request.resource.data) &&
         request.resource.data.ownerUid == request.auth.uid &&
@@ -821,9 +876,9 @@ service cloud.firestore {
         request.resource.data.revision == resource.data.revision + 1 &&
         request.resource.data.lastModifiedBy == request.auth.uid &&
         (
-          (collection in ['maintenanceSchedules', 'calibrationPoints'] && isSharedOwner(vehicleId))
+          (collection in ['maintenanceSchedules', 'calibrationPoints', 'batteryReplacements'] && isSharedOwner(vehicleId))
           ||
-          (!(collection in ['maintenanceSchedules', 'calibrationPoints']) &&
+          (!(collection in ['maintenanceSchedules', 'calibrationPoints', 'batteryReplacements']) &&
             (
               isSharedOwner(vehicleId) ||
               (sharedRole(vehicleId) == 'editor' && resource.data.createdBy == request.auth.uid)
@@ -851,12 +906,17 @@ service cloud.firestore {
         request.resource.data.revision == 1 &&
         request.resource.data.deleted == false;
 
+      // The path is immutable, so a document that passed create's docId
+      // check keeps a valid ID; skipping it here leaves budget for payloads.
       allow update: if isOwner(userId) &&
-        validDocId(collection, docId) &&
         validEnvelope(userId, collection, request.resource.data) &&
         request.resource.data.revision == resource.data.revision + 1 &&
-        request.resource.data.createdAt == resource.data.createdAt &&
-        request.resource.data.createdBy == resource.data.createdBy &&
+        // Identity/creation fields are immutable; only sync-managed fields may
+        // change. A MapDiff keeps the update rule inside the expression budget.
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'payload', 'updatedAt', 'lastModifiedBy', 'revision', 'deleted',
+          'deletedAt', 'schemaVersion', 'contentHash', 'deviceId', 'serverUpdatedAt'
+        ]) &&
         // A tombstone is final for every collection except the singleton
         // settings document, which can be recreated with its fixed ID.
         (resource.data.deleted == false || collection == 'settings');

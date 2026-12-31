@@ -46,6 +46,8 @@ data class AppPreferencesState(
     /** Milestone 7 history analytics display preferences; local only. */
     val analyticsRangeKey: String = "all",
     val analyticsVehicleId: String = "",
+    /** "ALL" or a battery generation number for separated history analytics. */
+    val analyticsBatteryGeneration: String = "ALL",
     val analyticsShowAdditions: Boolean = true,
     val analyticsShowUsage: Boolean = true,
     /**
@@ -80,6 +82,7 @@ class AppPreferences(private val context: Context) {
         val dismissedUpdateKey = stringPreferencesKey("dismissed_update_key")
         val analyticsRange = stringPreferencesKey("analytics_range_key")
         val analyticsVehicle = stringPreferencesKey("analytics_vehicle_id")
+        val analyticsBatteryGeneration = stringPreferencesKey("analytics_battery_generation")
         val analyticsShowAdditions = booleanPreferencesKey("analytics_show_additions")
         val analyticsShowUsage = booleanPreferencesKey("analytics_show_usage")
         val analyticsVisibleFields = stringPreferencesKey("analytics_visible_fields")
@@ -101,6 +104,7 @@ class AppPreferences(private val context: Context) {
             dismissedUpdateKey = p[Keys.dismissedUpdateKey] ?: "",
             analyticsRangeKey = p[Keys.analyticsRange] ?: "all",
             analyticsVehicleId = p[Keys.analyticsVehicle] ?: "",
+            analyticsBatteryGeneration = p[Keys.analyticsBatteryGeneration] ?: "ALL",
             analyticsShowAdditions = p[Keys.analyticsShowAdditions] ?: true,
             analyticsShowUsage = p[Keys.analyticsShowUsage] ?: true,
             analyticsVisibleFields = p[Keys.analyticsVisibleFields]
@@ -164,6 +168,10 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setAnalyticsVehicleId(id: String) {
         context.fleetDataStore.edit { it[Keys.analyticsVehicle] = id }
+    }
+
+    suspend fun setAnalyticsBatteryGeneration(generation: String) {
+        context.fleetDataStore.edit { it[Keys.analyticsBatteryGeneration] = generation }
     }
 
     suspend fun setAnalyticsShowAdditions(value: Boolean) {

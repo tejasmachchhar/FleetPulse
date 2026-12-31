@@ -35,6 +35,9 @@ const val STATUS_OK = "OK"
 const val STATUS_CHECK = "CHECK"
 const val STATUS_ERROR = "ERROR"
 
+/** Legacy batteries and pre-v15 rows belong to the original battery generation. */
+const val DEFAULT_BATTERY_GENERATION = 1
+
 // Ownership / subscription models (schema v14, Milestone 6).
 const val OWNERSHIP_CONVENTIONAL = "conventional"
 const val OWNERSHIP_BAAS = "baas"
@@ -155,6 +158,13 @@ data class Vehicle(
      * currently configured 100% point.
      */
     val originalFullChargeVoltage: Double? = null,
+    /**
+     * Active battery generation (schema v15, Milestone 8). Starts at 1 for the
+     * original battery; every recorded replacement starts the next generation.
+     * Usage entries and calibration curves carry the generation they belong to.
+     */
+    @ColumnInfo(defaultValue = "1")
+    val currentBatteryGeneration: Int = DEFAULT_BATTERY_GENERATION,
     val isSample: Boolean = false,
 ) {
     val isElectric: Boolean get() = energySource == SOURCE_ELECTRICITY
@@ -213,6 +223,12 @@ data class UsageEntry(
     val distanceKm: Double? = null,
     /** Operating hours reported for hour-tracking vehicles (tractors, machinery). */
     val hoursUsed: Double? = null,
+    /**
+     * Battery generation this reading belongs to (schema v15). Legacy rows
+     * default to generation 1, so historical calculations remain unchanged.
+     */
+    @ColumnInfo(defaultValue = "1")
+    val batteryGeneration: Int = DEFAULT_BATTERY_GENERATION,
 )
 
 @Entity(
@@ -316,6 +332,51 @@ data class CalibrationPoint(
      * calibration time.
      */
     val recordedAt: Long? = null,
+    /**
+     * Battery generation this curve point belongs to (schema v15). Legacy
+     * points default to generation 1. Only the active generation curve is
+     * used for voltage interpolation and adaptive suggestions.
+     */
+    @ColumnInfo(defaultValue = "1")
+    val batteryGeneration: Int = DEFAULT_BATTERY_GENERATION,
+)
+
+/**
+ * A recorded battery replacement (schema v15, Milestone 8).
+ *
+ * Each replacement starts a new battery generation ([generation] = previous
+ * active generation + 1), resets the active calibration baseline and keeps
+ * earlier usage/calibration rows attached to their original generation.
+ */
+@Entity(
+    tableName = "battery_replacements",
+    foreignKeys = [
+        ForeignKey(
+            entity = Vehicle::class,
+            parentColumns = ["id"],
+            childColumns = ["vehicleId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("vehicleId"), Index("replacedOn")],
+)
+data class BatteryReplacement(
+    @PrimaryKey val id: String,
+    val vehicleId: String,
+    /** Local calendar date of the replacement, ISO `yyyy-MM-dd`. */
+    val replacedOn: String,
+    val odometer: Double? = null,
+    /** Newly started battery generation (2 for the first replacement). */
+    val generation: Int,
+    val previousCapacityKwh: Double? = null,
+    val newCapacityKwh: Double? = null,
+    /** Out-of-pocket replacement cost, when the user records one. */
+    val costInr: Double? = null,
+    /** Optional 100% resting/full-charge voltage baseline for the new battery. */
+    val baselineFullChargeVoltage: Double? = null,
+    val notes: String = "",
+    val isSample: Boolean = false,
+    val createdAt: Long = 0L,
 )
 
 /**

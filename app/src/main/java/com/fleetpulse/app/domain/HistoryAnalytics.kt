@@ -162,6 +162,8 @@ data class HistoryAnalytics(
     val summary: AnalyticsSummary,
     val dailyPoints: List<DailyEnergyPoint>,
     val sessions: List<AnalyticsSession>,
+    /** Null means all battery generations; a positive value is one battery generation. */
+    val batteryGeneration: Int? = null,
 )
 
 object HistoryAnalyticsEngine {
@@ -174,11 +176,17 @@ object HistoryAnalyticsEngine {
         vehicleId: String,
         range: AnalyticsDateRange,
         referenceDate: LocalDate,
+        batteryGeneration: Int? = null,
     ): AnalyticsBounds {
         fun iso(d: LocalDate) = d.toString()
         val vehicleDates = state.usageEntries
             .asSequence()
-            .filter { it.vehicleId == vehicleId }
+            .filter {
+                it.vehicleId == vehicleId &&
+                    (batteryGeneration == null ||
+                        BatteryGenerations.normalize(it.batteryGeneration) ==
+                        BatteryGenerations.normalize(batteryGeneration))
+            }
             .mapNotNull { entry -> runCatching { LocalDate.parse(entry.date) }.getOrNull() }
             .toList()
         val earliest = vehicleDates.minOrNull()
@@ -216,14 +224,21 @@ object HistoryAnalyticsEngine {
         vehicleId: String,
         range: AnalyticsDateRange,
         referenceDate: LocalDate,
+        batteryGeneration: Int? = null,
     ): HistoryAnalytics? {
         val vehicle = state.vehicles.firstOrNull { it.id == vehicleId } ?: return null
-        val bounds = bounds(state, vehicleId, range, referenceDate)
+        val generation = batteryGeneration?.let { BatteryGenerations.normalize(it) }
+        val activeGen = BatteryGenerations.activeGeneration(vehicle, state.batteryReplacements)
+        val bounds = bounds(state, vehicleId, range, referenceDate, generation)
 
         val stateIndex = state.usageEntries.withIndex().associate { (i, e) -> e.id to i }
         val uniqueEvaluated = LinkedHashMap<String, EvaluatedUsage>()
         evaluation.evaluatedUsage.forEach { row ->
-            if (row.entry.vehicleId == vehicleId && !uniqueEvaluated.containsKey(row.entry.id)) {
+            if (row.entry.vehicleId == vehicleId &&
+                !uniqueEvaluated.containsKey(row.entry.id) &&
+                (generation == null ||
+                    BatteryGenerations.normalize(row.entry.batteryGeneration) == generation)
+            ) {
                 uniqueEvaluated[row.entry.id] = row
             }
         }
@@ -351,7 +366,11 @@ object HistoryAnalyticsEngine {
         }
 
         val efficiency = (state.settings.chargerEfficiency.takeIf { it > 0 } ?: 89.0) / 100.0
-        val capacity = vehicle.batteryCapacity?.takeIf { it > 0 }
+        val capacity = if (generation == null || generation == activeGen) {
+            vehicle.batteryCapacity
+        } else {
+            BatteryGenerations.capacityForGeneration(vehicle, generation, state.batteryReplacements)
+        }?.takeIf { it > 0 }
         val equivalentFullCycles = if (vehicle.isElectric && capacity != null && totalAdded > 0) {
             totalAdded * efficiency / capacity
         } else {
@@ -359,7 +378,8 @@ object HistoryAnalyticsEngine {
         }
         val allTime = evaluation.vehicleAllTimeStats[vehicle.id]
         val wearPerKm = allTime?.batteryWearCostPerKm ?: 0.0
-        val batteryWearAllowance = if (vehicle.isElectric && wearPerKm > 0) {
+        val activeScope = generation == null || generation == activeGen
+        val batteryWearAllowance = if (vehicle.isElectric && activeScope && wearPerKm > 0) {
             mileageDistanceKm * wearPerKm
         } else {
             null
@@ -390,7 +410,7 @@ object HistoryAnalyticsEngine {
             usageHours = usageHours,
             openIntervalAdded = openInterval.added,
             openIntervalStartDate = openInterval.startDate,
-            batteryHealth = if (vehicle.isElectric) {
+            batteryHealth = if (vehicle.isElectric && activeScope) {
                 evaluation.batteryHealthByVehicle[vehicle.id]
             } else {
                 null
@@ -403,6 +423,7 @@ object HistoryAnalyticsEngine {
             summary = summary,
             dailyPoints = dailyPoints,
             sessions = filteredSessions,
+            batteryGeneration = generation,
         )
     }
 

@@ -80,6 +80,7 @@ import com.fleetpulse.app.domain.AnalyticsSession
 import com.fleetpulse.app.domain.AnalyticsSessionField
 import com.fleetpulse.app.domain.AnalyticsSessionKind
 import com.fleetpulse.app.domain.AnalyticsSummary
+import com.fleetpulse.app.domain.BatteryGenerations
 import com.fleetpulse.app.domain.DailyEnergyPoint
 import com.fleetpulse.app.domain.HistoryAnalytics
 import com.fleetpulse.app.domain.HistoryAnalyticsEngine
@@ -113,6 +114,7 @@ fun AnalyticsScreen(
     prefs: AppPreferencesState,
     onSelectVehicle: (String) -> Unit,
     onSelectRange: (String) -> Unit,
+    onSelectGeneration: (String) -> Unit = {},
     onShowAdditionsChange: (Boolean) -> Unit,
     onShowUsageChange: (Boolean) -> Unit,
     onVisibleFieldsChange: (String) -> Unit,
@@ -131,6 +133,17 @@ fun AnalyticsScreen(
 
     val range = AnalyticsDateRange.fromKey(prefs.analyticsRangeKey)
     val visibleFields = AnalyticsSessionField.parse(prefs.analyticsVisibleFields)
+    val selectedVehicle = selectedVehicleId?.let { id -> activeVehicles.firstOrNull { it.id == id } }
+    val availableGenerations = selectedVehicle?.let { vehicle ->
+        BatteryGenerations.allGenerations(
+            vehicle,
+            state.calibration,
+            state.usageEntries,
+            state.batteryReplacements,
+        )
+    }.orEmpty()
+    val generationFilter = prefs.analyticsBatteryGeneration.toIntOrNull()
+        ?.takeIf { it in availableGenerations }
     val analytics = selectedVehicleId?.let { id ->
         HistoryAnalyticsEngine.compute(
             state = state,
@@ -138,6 +151,7 @@ fun AnalyticsScreen(
             vehicleId = id,
             range = range,
             referenceDate = LocalDate.now(),
+            batteryGeneration = generationFilter,
         )
     }
     var showFilterSheet by remember { mutableStateOf(false) }
@@ -203,6 +217,57 @@ fun AnalyticsScreen(
                                 ),
                             )
                         }
+                    }
+                }
+                if (analytics.vehicle.isElectric && availableGenerations.size > 1) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Battery generation",
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                if (generationFilter == null) {
+                                    "Combined view"
+                                } else {
+                                    BatteryGenerations.shortLabel(generationFilter)
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    item {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item {
+                                FilterChip(
+                                    selected = generationFilter == null,
+                                    onClick = { onSelectGeneration("ALL") },
+                                    label = { Text("All batteries") },
+                                )
+                            }
+                            items(availableGenerations) { generation ->
+                                FilterChip(
+                                    selected = generationFilter == generation,
+                                    onClick = { onSelectGeneration(generation.toString()) },
+                                    label = { Text(BatteryGenerations.shortLabel(generation)) },
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        Text(
+                            if (generationFilter == null) {
+                                "Showing combined history across all battery generations. " +
+                                    "Select one generation to inspect its usage, efficiency and capacity separately."
+                            } else {
+                                "Showing ${BatteryGenerations.label(generationFilter)} only. " +
+                                    "Earlier/later battery history stays attached to its own generation."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 item {

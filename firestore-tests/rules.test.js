@@ -36,6 +36,7 @@ const COLLECTIONS = [
   'priceHistory',
   'calibrationPoints',
   'reserveEvents',
+  'batteryReplacements',
   'settings',
 ];
 
@@ -105,6 +106,19 @@ function payloadFor(collection) {
         date: '2026-01-20',
         odometer: 1300,
         remarks: 'Reserve on',
+        createdAt: 1000,
+      };
+    case 'batteryReplacements':
+      return {
+        vehicleSyncId: 'vehicle-1',
+        replacedOn: '2026-01-22',
+        odometer: 1400,
+        generation: 2,
+        previousCapacityKwh: 3,
+        newCapacityKwh: 3.5,
+        costInr: 42000,
+        baselineFullChargeVoltage: 67.2,
+        notes: 'New pack',
         createdAt: 1000,
       };
     case 'settings':
@@ -483,6 +497,14 @@ test('payload fields and values are validated per collection', async () => {
     ['calibrationPoints', { voltage: -1 }],
     ['reserveEvents', { odometer: -1 }],
     ['reserveEvents', { date: 'not-a-date' }],
+    ['batteryReplacements', { generation: 1 }],
+    ['batteryReplacements', { replacedOn: 'not-a-date' }],
+    ['batteryReplacements', { newCapacityKwh: 0 }],
+    ['batteryReplacements', { baselineFullChargeVoltage: -1 }],
+    ['batteryReplacements', { costInr: -5 }],
+    ['vehicles', { currentBatteryGeneration: 0 }],
+    ['usageEntries', { batteryGeneration: 0 }],
+    ['calibrationPoints', { batteryGeneration: 0 }],
     ['settings', { chargerEfficiency: 0 }],
     ['settings', { excludeImplausible: 'yes' }],
     ['settings', { chartStartMonth: '2026-1' }],
@@ -1256,6 +1278,12 @@ test('shared: roles enforce viewer read-only, editor own-record writes and owner
   ));
   await assertFails(sharedChildRef(editor, 'veh-1', 'calibrationPoints', 'c1').set(
     sharedChildDoc('veh-1', 'calibrationPoints', 'editor'),
+  ));
+  await assertFails(sharedChildRef(editor, 'veh-1', 'batteryReplacements', 'b1').set(
+    sharedChildDoc('veh-1', 'batteryReplacements', 'editor'),
+  ));
+  await assertSucceeds(sharedChildRef(owner, 'veh-1', 'batteryReplacements', 'b1').set(
+    sharedChildDoc('veh-1', 'batteryReplacements', 'owner'),
   ));
   await assertSucceeds(sharedChildRef(owner, 'veh-1', 'calibrationPoints', 'c1').set(
     sharedChildDoc('veh-1', 'calibrationPoints', 'owner'),

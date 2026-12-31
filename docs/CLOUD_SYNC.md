@@ -43,6 +43,21 @@ Related documents: [ARCHITECTURE.md](ARCHITECTURE.md) ·
   in sync payloads or backups. Room schema stays v14, backup stays v8 and sync payload
   schema stays version 1.
 
+### Milestone 8 (unreleased working tree, schema v15 / backup v9)
+
+- Adds `batteryReplacements` as a ninth synced collection (`vehicleSyncId`,
+  `replacedOn`, `generation`, optional odometer/capacities/cost/baseline
+  voltage, notes, createdAt) with optional generation fields on vehicle, usage
+  and calibration payloads. Sync payload schema stays **1**; legacy payloads
+  default to Gen 1 and missing replacement collections are empty.
+- Shared `batteryReplacements` are **owner-only writes** (member-readable);
+  generation metadata propagates through shared vehicle/child payloads with
+  legacy defaults. Local `firestore.rules` allowlist/validate these fields and
+  the full local rules suite **26/26 passed**; rules are **not deployed**.
+- Room schema is **v15** (`MIGRATION_14_15`) and backup format is **v9**
+  (optional replacements/generation fields, older backups import safely). All
+  other Milestone 7 behavior and the published v5.14.0 baseline remain.
+
 ## 2. Cloud data model
 
 All documents live under the signed-in account's private path:
@@ -51,7 +66,7 @@ All documents live under the signed-in account's private path:
 /users/{ownerUid}/{collection}/{docId}
 ```
 
-`collection` is one of eight stable names shared by code and rules:
+`collection` is one of nine stable names shared by code and rules (Milestone 8 adds `batteryReplacements`):
 
 | Collection | Source Room table | `docId` |
 |---|---|---|
@@ -98,6 +113,7 @@ device-local parent keys:
 
 | Collection | Payload fields |
 |---|---|
+| `batteryReplacements` | `vehicleSyncId`, `replacedOn`, `generation`, optional `odometer`, `previousCapacityKwh`, `newCapacityKwh`, `costInr`, `baselineFullChargeVoltage`, `notes`, `createdAt` (Milestone 8; schema version 1 optional entity) |
 | `vehicles` | `name`, `type`, `energySource`, `category`, `subcategory`, `trackingBasis`, `reference*` provenance fields, `regNo`, `purchaseDate`, `initialOdometer`, optional EV/ICE/spec/break-even numeric fields, `color`, `notes`, `archived`, optional ageing/calibration metadata `lastObservedFullChargeVoltage`, `lastObservedFullChargeAt`, `calibrationRevision`, `calibrationUpdatedAt`, `originalFullChargeVoltage` (v5.9.0 schema v12; legacy payloads default null/0), plus v5.13.0 Milestone 6 optional ownership/subscription/petrol-comparison fields (`ownershipModel` defaulting to `conventional`, `batteryPurchasePriceInr`, `batteryDepositInr`, `subscriptionPaymentInr`, `subscriptionFrequency`, `subscriptionDurationMonths`, `batteryReplacementResponsibility`, `batteryReplacementOwnerSharePct`, `petrolReferencePriceInr`, `ownershipPeriodYears`, `evElectricityPriceInr`, `petrolPriceInr`, `evAnnualMaintenanceInr`, `petrolAnnualMaintenanceInr`, `evOtherAnnualCostInr`; unset nullable Milestone 6 fields are omitted from encoded payloads) |
 | `usageEntries` | `date`, `vehicleSyncId`, `odometer`, `fillType`, `energyAdded`, `voltsBefore`, `voltsAfter`, `socBefore`, `socAfter`, `unitPrice`, `remarks`, `includeInMileage`, `createdAt`, `distanceKm`, `hoursUsed` |
 | `maintenanceEntries` | `date`, `vehicleSyncId`, `odometer`, `category`, `description`, `amount`, `nextDueDate`, `nextDueKm`, `remarks`, `createdAt`, `parts` |
@@ -393,12 +409,15 @@ newer cloud revision.
 
 ## 7. Backup, restore, and recovery
 
-- Backup JSON format is **v8** (`BackupManager.VERSION = 8`, unchanged by
-  v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional vehicle
-  full-charge/calibration metadata; v5.12.0 adds optional
+- Backup JSON format is **v9** in the Milestone 8 working tree
+  (`BackupManager.VERSION = 9`, adding optional `batteryReplacements` and
+  generation fields with legacy defaults; published v5.14.0 remains v8,
+  unchanged by v5.11.0/v5.10.0 releases and v5.9.0 schema v12, with optional
+  vehicle full-charge/calibration metadata; v5.12.0 adds optional
   `settings.reservePercent` with safe default 15% when absent, non-numeric or
   out of 0–50; v5.13.0 Milestone 6 adds optional vehicle ownership/petrol
-  comparison fields and settings solar fields with safe legacy defaults), adding optional
+  comparison fields and settings solar fields with safe legacy defaults),
+  adding optional
   `data.syncRecords` entries with `syncId`, entity type/local ID, owner UID,
   timestamps/authors, schema version, remote revision, base payload JSON,
   payload hash, and (Release 3) optional `sharedVehicleId`. Tombstones are not
@@ -567,7 +586,7 @@ Release 3 and same-device multi-account safety:
   rows are adopted read-only on sync and reconciled against real membership
   (see Section 7).
 
-## 9. Schema migration (Room v8 → v14)
+## 9. Schema migration (Room v8 → v15)
 
 `MIGRATION_8_9` is additive:
 
@@ -597,16 +616,18 @@ vehicle full-charge/calibration metadata columns, validated against exported
 `app_settings.reservePercent REAL NOT NULL DEFAULT 15.0`, validated against
 exported `13.json`). v5.13.0 Milestone 6 adds `MIGRATION_13_14` (additive
 vehicle ownership/subscription/petrol-comparison columns and settings solar
-columns, validated against exported `14.json`). **9/9** instrumented
-`MigrationTest` cases passed on `emulator-5554` on 2026-12-30, including
-v12→v13 and v13→v14. The sync settings/vehicle payloads (schema version 1)
+columns, validated against exported `14.json`). Milestone 8 adds
+`MIGRATION_14_15` (additive generation columns + `battery_replacements` table,
+validated against exported `15.json`; compiled, connected run pending). **9/9**
+instrumented `MigrationTest` cases passed on `emulator-5554` on 2026-12-30 for
+the pre-Milestone-8 suite. The sync settings/vehicle payloads (schema version 1)
 carry optional `reservePercent`, ownership/petrol-comparison and solar fields
 inside the existing JSON, encoded/decoded by `SyncEntityMapper` with safe
 defaults for legacy or invalid values; unset Milestone 6 nullable vehicle and
 settings fields are omitted from encoded payloads, and Firestore rules
 allowlist/validate the new fields locally while keeping full vehicle payloads
 inside the 1,000-expression evaluation budget. The local rules emulator suite
-passes **26/26**; rules were not deployed in this pass. See
+passes **26/26** locally including Milestone 8 replacements/generation fields; rules were not deployed. See
 [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SHARING.md](SHARING.md).
 
 ## 10. Performance, cost, and expected usage

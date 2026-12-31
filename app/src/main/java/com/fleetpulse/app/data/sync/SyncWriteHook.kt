@@ -150,6 +150,8 @@ class RoomSyncWriteHook(
                 db.maintenanceDao().getAll().firstOrNull { it.id == localId }?.vehicleId
             SyncEntityTypes.CALIBRATION ->
                 db.calibrationDao().getAll().firstOrNull { it.id == localId }?.vehicleId
+            SyncEntityTypes.BATTERY_REPLACEMENTS ->
+                db.batteryReplacementDao().getById(localId)?.vehicleId
             SyncEntityTypes.RESERVE ->
                 db.reserveEventDao().getAll().firstOrNull { it.id == localId }?.vehicleId
             SyncEntityTypes.SCHEDULE -> localId
@@ -204,6 +206,9 @@ class RoomSyncWriteHook(
         }
         db.reserveEventDao().getAll().filter { it.vehicleId == vehicleId }.forEach {
             onDeleted(SyncEntityTypes.RESERVE, it.id, now)
+        }
+        db.batteryReplacementDao().getAll().filter { it.vehicleId == vehicleId }.forEach {
+            onDeleted(SyncEntityTypes.BATTERY_REPLACEMENTS, it.id, now)
         }
         onDeleted(SyncEntityTypes.VEHICLE, vehicleId, now)
     }
