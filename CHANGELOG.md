@@ -43,6 +43,22 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
   APK (**27,157,994 bytes**, badging 5.16.0 / 29). Not run:
   connected/emulator device or Compose UI pass (no ADB device attached); no
   database schema, backup, sync, or rules changes.
+- Published as signed stable `v5.16.0` on `2026-12-31T18:46:51Z` (Android CI
+  run `53018801115`; Release workflow run `53018808120`; tag `v5.16.0` at
+  commit `b9650c2`): downloaded APK (5,032,216 bytes, SHA-256
+  `bcca91a42096f55927b8708a6dba35ec04e6ada14285ad7f7ce54ccbb2c1caf0`), AAB
+  (10,134,741 bytes, SHA-256
+  `af318e95613028c32a497154900dc1814093ad23a48976cc86837e5afe6eedee`),
+  `SHA256SUMS` (283 bytes, SHA-256
+  `18d07a3e28d96e76c6b9d3b196d6a9f9a216b58d50728a8a697b8f792f482bf7`), and
+  `update-manifest.json` (1,746 bytes, SHA-256
+  `5c6fe3093b8cb9689d5cfb5363a2883735cc676a6097aeb27b8ba8f26f0284b2`;
+  schema 1, versionCode 29, APK size/SHA-256 match) all matched checksums.
+  The APK verifies with APK Signature Scheme v2 (`CN=FleetPulse Release`,
+  SHA-256 `eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`)
+  and contains the injected Firebase resources. No app install, uninstall or
+  data clear was performed; `v5.15.0` and all earlier tags/assets remain
+  untouched.
 
 ## [5.15.0] - 2026-12-31
 
