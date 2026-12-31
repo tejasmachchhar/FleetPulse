@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
-## [Unreleased]
+## [5.16.0] - 2027-01-01
 
 ### Added
 
@@ -34,14 +34,15 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 ### Verification
 
-- Verified on the unversioned working tree (version remains `5.15.0` /
-  versionCode 28): `py -3 vehicle-reference/scripts/validate_database.py` on
-  both root and asset copies **PASSED** (**135 records, 469 sources, 0
-  errors**; all 166 mirrored files identical); `:app:testDebugUnitTest`
+- Verified on the version-bumped tree (5.16.0 / versionCode 29):
+  `py -3 vehicle-reference/scripts/validate_database.py` on both root and
+  asset copies **PASSED** (**135 records, 469 sources, 0 errors**; all 166
+  mirrored files identical and canonical JSON); `:app:testDebugUnitTest`
   **555 tests / 55 files**, 0 failures/errors/skipped; `:app:lintDebug`
-  **0 errors / 29 warnings**; `:app:assembleDebug` built the debug APK
-  (**27,158,002 bytes**). Not run: connected/emulator device or Compose UI
-  pass; no commit, push, or app data change was performed.
+  **0 errors / 29 warnings** (1 info); `:app:assembleDebug` built the debug
+  APK (**27,157,994 bytes**, badging 5.16.0 / 29). Not run:
+  connected/emulator device or Compose UI pass (no ADB device attached); no
+  database schema, backup, sync, or rules changes.
 
 ## [5.15.0] - 2026-12-31
 
@@ -1430,7 +1431,8 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 - `./gradlew :app:assembleRelease` / `:app:bundleRelease` — unsigned without signing secrets; the conditional signing path was verified with a temporary local test key, which was deleted afterwards.
 - Device launch, screenshots, notification delivery, SAF pickers, and visual keyboard behaviour remain pending on a real Android runtime.
 
-[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.15.0...HEAD
+[Unreleased]: https://github.com/tejasmachchhar/FleetPulse/compare/v5.16.0...HEAD
+[5.16.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.16.0
 [5.15.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.15.0
 [5.14.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.14.0
 [5.13.0]: https://github.com/tejasmachchhar/FleetPulse/releases/tag/v5.13.0
