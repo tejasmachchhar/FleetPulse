@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.DialogActionRow
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -308,19 +310,16 @@ fun CalibrationScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AdaptiveActionRow {
                     FilterChip(
                         selected = selectedTemplate == TEMPLATE_60V_16S_NMC,
                         onClick = { selectedTemplate = TEMPLATE_60V_16S_NMC },
                         label = { Text("60V Li-ion (16S NMC)") },
-                        modifier = Modifier.weight(1f),
                     )
-                    Spacer(Modifier.width(8.dp))
                     FilterChip(
                         selected = selectedTemplate == TEMPLATE_48V_13S_NMC,
                         onClick = { selectedTemplate = TEMPLATE_48V_13S_NMC },
                         label = { Text("48V Li-ion (13S NMC)") },
-                        modifier = Modifier.weight(1f),
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -415,7 +414,9 @@ fun CalibrationScreen(
                     onValueChange = { pasteText = it },
                     label = { Text("Pasted calibration data") },
                     placeholder = { Text("""{"voltage": 54.5, "percent": 80.0}""") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnIme(),
                     minLines = 6,
                     shape = RoundedCornerShape(14.dp),
                 )
@@ -631,13 +632,8 @@ fun CalibrationScreen(
             onDismissRequest = { deleteTarget = null },
             title = "Delete calibration point?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { deleteTarget = null }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         onDelete(p.id)
                         deleteTarget = null
@@ -654,13 +650,8 @@ fun CalibrationScreen(
             onDismissRequest = { confirmTemplate = false },
             title = "Apply ${selectedTemplate.label} template?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { confirmTemplate = false }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         onApplyTemplate(
                             vehicleId,
@@ -696,13 +687,8 @@ fun CalibrationScreen(
             onDismissRequest = { confirmClear = false },
             title = "Clear calibration curve?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         onClearCurve(vehicleId)
                         confirmClear = false
@@ -722,13 +708,8 @@ fun CalibrationScreen(
             onDismissRequest = { pendingImport = null },
             title = "Import calibration curve?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         onImportCurve(vehicleId, imported)
                         pasteText = ""
@@ -757,13 +738,8 @@ fun CalibrationScreen(
             onDismissRequest = { confirmAdaptive = false },
             title = "Update 100% battery calibration?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { confirmAdaptive = false }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         onApplyAdaptive(vehicleId, adaptive.recommendedVoltage)
                         confirmAdaptive = false

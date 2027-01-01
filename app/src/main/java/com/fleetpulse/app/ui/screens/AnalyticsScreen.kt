@@ -6,7 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,6 +64,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,6 +89,7 @@ import com.fleetpulse.app.domain.DailyEnergyPoint
 import com.fleetpulse.app.domain.HistoryAnalytics
 import com.fleetpulse.app.domain.HistoryAnalyticsEngine
 import com.fleetpulse.app.ui.UiSnapshot
+import com.fleetpulse.app.ui.components.AdaptiveKpiRow
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.KpiCard
 import com.fleetpulse.app.ui.components.LabelValueRow
@@ -92,6 +97,7 @@ import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.StatusBadge
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
+import com.fleetpulse.app.ui.components.chooseChartLabelStep
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.formatINR
 import com.fleetpulse.app.ui.components.formatNum
@@ -105,6 +111,7 @@ import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
+import kotlin.math.max
 import kotlin.math.pow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -537,60 +544,66 @@ private fun rangeSummary(analytics: HistoryAnalytics): String {
 @Composable
 private fun EvSummaryCards(summary: AnalyticsSummary) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Charging sessions",
-                value = summary.additionSessions.toString(),
-                caption = "Valid additions in this range",
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Usage / discharge",
-                value = summary.usageSessions.toString(),
-                caption = "Ride-only logs",
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Energy added",
-                value = "${formatNum(summary.totalAdded, 1)} kWh",
-                caption = "Measured ${formatNum(summary.addedMeasured, 1)} · " +
-                    "Estimated ${formatNum(summary.addedEstimated, 1)} kWh",
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Energy consumed",
-                value = summary.totalEnergyConsumed?.let { "${formatNum(it, 1)} kWh" } ?: "—",
-                caption = if (summary.hasConsumptionData) {
-                    "Allocated from verified full-to-full intervals"
-                } else {
-                    "No closed verified full-to-full interval"
-                },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Equivalent full cycles",
-                value = summary.equivalentFullCycles?.let { formatNum(it, 2) } ?: "—",
-                caption = if (summary.equivalentFullCycles != null) {
-                    "Estimated from added energy ÷ battery capacity; partial charges count proportionally"
-                } else {
-                    "Needs battery capacity and valid charging data"
-                },
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Charging spend",
-                value = formatINR(summary.totalSpend),
-                caption = summary.averagePricePaid?.let {
-                    "Avg paid ${formatINR(it, 2)}/kWh" +
-                        if (summary.additionsMissingPrice > 0) " · ${summary.additionsMissingPrice} unpriced" else ""
-                } ?: "No priced charging sessions",
-                modifier = Modifier.weight(1f),
-            )
-        }
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Charging sessions",
+                    value = summary.additionSessions.toString(),
+                    caption = "Valid additions in this range",
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Usage / discharge",
+                    value = summary.usageSessions.toString(),
+                    caption = "Ride-only logs",
+                )
+            },
+        )
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Energy added",
+                    value = "${formatNum(summary.totalAdded, 1)} kWh",
+                    caption = "Measured ${formatNum(summary.addedMeasured, 1)} · " +
+                        "Estimated ${formatNum(summary.addedEstimated, 1)} kWh",
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Energy consumed",
+                    value = summary.totalEnergyConsumed?.let { "${formatNum(it, 1)} kWh" } ?: "—",
+                    caption = if (summary.hasConsumptionData) {
+                        "Allocated from verified full-to-full intervals"
+                    } else {
+                        "No closed verified full-to-full interval"
+                    },
+                )
+            },
+        )
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Equivalent full cycles",
+                    value = summary.equivalentFullCycles?.let { formatNum(it, 2) } ?: "—",
+                    caption = if (summary.equivalentFullCycles != null) {
+                        "Estimated from added energy ÷ battery capacity; partial charges count proportionally"
+                    } else {
+                        "Needs battery capacity and valid charging data"
+                    },
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Charging spend",
+                    value = formatINR(summary.totalSpend),
+                    caption = summary.averagePricePaid?.let {
+                        "Avg paid ${formatINR(it, 2)}/kWh" +
+                            if (summary.additionsMissingPrice > 0) " · ${summary.additionsMissingPrice} unpriced" else ""
+                    } ?: "No priced charging sessions",
+                )
+            },
+        )
         if (summary.openIntervalAdded > 0) {
             OpenIntervalNotice(summary, unit = "kWh")
         }
@@ -600,57 +613,63 @@ private fun EvSummaryCards(summary: AnalyticsSummary) {
 @Composable
 private fun IceSummaryCards(summary: AnalyticsSummary) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Refuelling sessions",
-                value = summary.additionSessions.toString(),
-                caption = "Valid additions in this range",
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Usage sessions",
-                value = summary.usageSessions.toString(),
-                caption = "Ride-only logs",
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Fuel volume added",
-                value = "${formatNum(summary.totalAdded, 1)} L",
-                caption = "Measured ${formatNum(summary.addedMeasured, 1)} · " +
-                    "Estimated ${formatNum(summary.addedEstimated, 1)} L",
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Fuel expenditure",
-                value = formatINR(summary.totalSpend),
-                caption = summary.averagePricePaid?.let {
-                    "Avg paid ${formatINR(it, 2)}/L" +
-                        if (summary.additionsMissingPrice > 0) " · ${summary.additionsMissingPrice} unpriced" else ""
-                } ?: "No priced refuelling sessions",
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KpiCard(
-                label = "Average fuel efficiency",
-                value = summary.efficiencyUsed?.let { "${formatNum(it, 1)} km/L" } ?: "—",
-                caption = summary.efficiencyBasis.replaceFirstChar { it.uppercase(Locale.US) } +
-                    if (summary.efficiencyBasis == "Verified") " full-to-full" else "",
-                modifier = Modifier.weight(1f),
-            )
-            KpiCard(
-                label = "Fuel consumed",
-                value = summary.totalEnergyConsumed?.let { "${formatNum(it, 1)} L" } ?: "—",
-                caption = if (summary.hasConsumptionData) {
-                    "Estimated allocation from verified full-to-full intervals"
-                } else {
-                    "No closed verified full-to-full interval"
-                },
-                modifier = Modifier.weight(1f),
-            )
-        }
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Refuelling sessions",
+                    value = summary.additionSessions.toString(),
+                    caption = "Valid additions in this range",
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Usage sessions",
+                    value = summary.usageSessions.toString(),
+                    caption = "Ride-only logs",
+                )
+            },
+        )
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Fuel volume added",
+                    value = "${formatNum(summary.totalAdded, 1)} L",
+                    caption = "Measured ${formatNum(summary.addedMeasured, 1)} · " +
+                        "Estimated ${formatNum(summary.addedEstimated, 1)} L",
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Fuel expenditure",
+                    value = formatINR(summary.totalSpend),
+                    caption = summary.averagePricePaid?.let {
+                        "Avg paid ${formatINR(it, 2)}/L" +
+                            if (summary.additionsMissingPrice > 0) " · ${summary.additionsMissingPrice} unpriced" else ""
+                    } ?: "No priced refuelling sessions",
+                )
+            },
+        )
+        AdaptiveKpiRow(
+            first = {
+                KpiCard(
+                    label = "Average fuel efficiency",
+                    value = summary.efficiencyUsed?.let { "${formatNum(it, 1)} km/L" } ?: "—",
+                    caption = summary.efficiencyBasis.replaceFirstChar { it.uppercase(Locale.US) } +
+                        if (summary.efficiencyBasis == "Verified") " full-to-full" else "",
+                )
+            },
+            second = {
+                KpiCard(
+                    label = "Fuel consumed",
+                    value = summary.totalEnergyConsumed?.let { "${formatNum(it, 1)} L" } ?: "—",
+                    caption = if (summary.hasConsumptionData) {
+                        "Estimated allocation from verified full-to-full intervals"
+                    } else {
+                        "No closed verified full-to-full interval"
+                    },
+                )
+            },
+        )
         if (summary.openIntervalAdded > 0) {
             OpenIntervalNotice(summary, unit = "L")
         }
@@ -757,6 +776,7 @@ private fun DailyChartSection(analytics: HistoryAnalytics) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DailyEnergyChart(
     points: List<DailyEnergyPoint>,
@@ -773,8 +793,6 @@ private fun DailyEnergyChart(
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 9.sp, color = onSurfaceVariant)
     val density = LocalDensity.current
-    val leftPx = with(density) { 42.dp.toPx() }
-    val rightPx = with(density) { 6.dp.toPx() }
     var widthPx by remember { mutableStateOf(0) }
     var selectedIndex by remember(points) { mutableStateOf<Int?>(null) }
 
@@ -785,13 +803,33 @@ private fun DailyEnergyChart(
     val axisMax = chartAxisMax(maxValue * 1.05)
     val includeYear = points.firstOrNull()?.date?.take(4) != points.lastOrNull()?.date?.take(4)
     val labels = points.map { chartDateLabel(it.date, includeYear) }
+    val steps = 4
+    val axisLayouts = (0..steps).map { step ->
+        val value = axisMax * step / steps
+        val text = if (value >= 1000) {
+            "${(value / 1000).toInt()}k"
+        } else if (axisMax < 10) {
+            "%.1f".format(Locale.US, value)
+        } else {
+            "%.0f".format(Locale.US, value)
+        }
+        textMeasurer.measure(AnnotatedString(text), labelStyle)
+    }
+    val axisLabelWidth = axisLayouts.maxOfOrNull { it.size.width } ?: 0
+    val axisLabelHeight = axisLayouts.first().size.height
+    val leftPx = max(with(density) { 42.dp.toPx() }, axisLabelWidth + with(density) { 8.dp.toPx() })
+    val rightPx = with(density) { 6.dp.toPx() }
+    val topPx = max(with(density) { 8.dp.toPx() }, axisLabelHeight / 2f + with(density) { 2.dp.toPx() })
+    val bottomPx = max(with(density) { 22.dp.toPx() }, axisLabelHeight + with(density) { 9.dp.toPx() })
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChartLegendItem("Added · measured", addedColor)
-                ChartLegendItem("Added · estimated", estimatedColor)
-            }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ChartLegendItem("Added · measured", addedColor)
+            ChartLegendItem("Added · estimated", estimatedColor)
             ChartLegendItem("Consumed · estimated allocation", consumedColor)
         }
         Canvas(
@@ -799,7 +837,7 @@ private fun DailyEnergyChart(
                 .fillMaxWidth()
                 .height(210.dp)
                 .onSizeChanged { widthPx = it.width }
-                .pointerInput(points, widthPx) {
+                .pointerInput(points, widthPx, leftPx, rightPx) {
                     detectTapGestures { offset ->
                         val plotW = widthPx - leftPx - rightPx
                         if (points.isEmpty() || plotW <= 0f) return@detectTapGestures
@@ -814,27 +852,18 @@ private fun DailyEnergyChart(
                 },
         ) {
             if (points.isEmpty()) return@Canvas
-            val left = 42.dp.toPx()
-            val right = 6.dp.toPx()
-            val top = 8.dp.toPx()
-            val bottom = 22.dp.toPx()
+            val left = leftPx
+            val right = rightPx
+            val top = topPx
+            val bottom = bottomPx
             val plotW = size.width - left - right
             val plotH = size.height - top - bottom
             if (plotW <= 0f || plotH <= 0f) return@Canvas
 
-            val steps = 4
             for (step in 0..steps) {
                 val y = top + plotH - (plotH * step / steps)
                 drawLine(gridColor, Offset(left, y), Offset(size.width - right, y), strokeWidth = 1f)
-                val value = axisMax * step / steps
-                val text = if (value >= 1000) {
-                    "${(value / 1000).toInt()}k"
-                } else if (axisMax < 10) {
-                    "%.1f".format(Locale.US, value)
-                } else {
-                    "%.0f".format(Locale.US, value)
-                }
-                val layout = textMeasurer.measure(AnnotatedString(text), labelStyle)
+                val layout = axisLayouts[step]
                 drawText(
                     layout,
                     topLeft = Offset(left - layout.size.width - 4.dp.toPx(), y - layout.size.height / 2f),
@@ -903,19 +932,35 @@ private fun DailyEnergyChart(
                 }
             }
 
-            val labelStep = ceil(points.size / 6.0).toInt().coerceAtLeast(1)
+            val labelWidths = labels.map {
+                textMeasurer.measure(
+                    AnnotatedString(it),
+                    labelStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                ).size.width.toFloat().coerceAtMost(plotW)
+            }
+            val labelStep = chooseChartLabelStep(
+                labelCount = labels.size,
+                labelWidths = labelWidths,
+                plotWidth = plotW,
+                gap = 8.dp.toPx(),
+                lineChart = false,
+            )
             labels.forEachIndexed { index, label ->
-                if (index % labelStep == 0 || index == points.lastIndex) {
+                if (index % labelStep == 0) {
                     val center = left + groupW * index + groupW / 2f
+                    val slotWidth = (groupW * labelStep - 4.dp.toPx()).toInt().coerceAtLeast(1)
                     val layout = textMeasurer.measure(
                         AnnotatedString(label),
                         labelStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        constraints = androidx.compose.ui.unit.Constraints(maxWidth = slotWidth),
                     )
                     val x = (center - layout.size.width / 2f)
                         .coerceAtLeast(0f)
-                        .coerceAtMost(size.width - layout.size.width)
+                        .coerceAtMost((size.width - layout.size.width).coerceAtLeast(0f))
                     drawText(layout, topLeft = Offset(x, baseY + 4.dp.toPx()))
                 }
             }
@@ -1301,22 +1346,36 @@ private fun SocProgressBar(beforePct: Double, afterPct: Double) {
 
 @Composable
 private fun SessionDetailRow(label: String, value: String) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(92.dp),
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f),
-        )
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < 280.dp || fontScale > 1.25f
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(value, style = MaterialTheme.typography.bodySmall)
+            }
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(92.dp),
+                )
+                Text(
+                    value,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }
 

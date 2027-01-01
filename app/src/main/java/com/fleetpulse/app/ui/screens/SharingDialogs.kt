@@ -49,7 +49,9 @@ import com.fleetpulse.app.data.sync.ShareInvite
 import com.fleetpulse.app.ui.MainViewModel
 import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.VehicleSharingUi
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
 import com.fleetpulse.app.ui.components.ConfirmDialog
+import com.fleetpulse.app.ui.components.DialogActionRow
 import com.fleetpulse.app.ui.components.ScrollableDialog
 import com.fleetpulse.app.ui.components.formatDate
 import com.fleetpulse.app.ui.components.isoFromMillisUtc
@@ -100,11 +102,7 @@ fun VehicleSharingDialog(
         title = vehicle.name,
         contentSpacing = 12.dp,
         actions = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            DialogActionRow {
                 TextButton(onClick = onDismiss) { Text("Close") }
             }
         },
@@ -237,7 +235,7 @@ fun VehicleSharingDialog(
                 UnsyncedChangesNotice(active)
 
                 if (active.isOwner) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AdaptiveActionRow {
                         Button(
                             onClick = { showInviteForm = !showInviteForm },
                             shape = RoundedCornerShape(12.dp),
@@ -250,7 +248,7 @@ fun VehicleSharingDialog(
 
                     if (showInviteForm) {
                         Text("Invite a member", style = MaterialTheme.typography.titleSmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AdaptiveActionRow {
                             FilterChip(
                                 selected = inviteRole == SharedRoles.EDITOR,
                                 onClick = { inviteRole = SharedRoles.EDITOR },
@@ -494,7 +492,7 @@ private fun MemberRow(
             )
         }
         if (canManage && member.uid != ownerUid && member.role != SharedRoles.OWNER) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            AdaptiveActionRow {
                 TextButton(onClick = {
                     onChangeRole(
                         if (member.role == SharedRoles.EDITOR) SharedRoles.VIEWER
@@ -536,13 +534,8 @@ private fun InviteShareDialog(
         title = "Invitation ready",
         contentSpacing = 10.dp,
         actions = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            DialogActionRow {
                 TextButton(onClick = onDismiss) { Text("Done") }
-                Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = {
                         val send = Intent(Intent.ACTION_SEND).apply {
@@ -584,7 +577,7 @@ private fun InviteShareDialog(
             style = MaterialTheme.typography.labelSmall,
             color = FleetTheme.statusColors.info,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveActionRow {
             OutlinedButton(onClick = { copy("Link", invite.link) }, shape = RoundedCornerShape(12.dp)) {
                 Text("Copy link")
             }
@@ -649,14 +642,9 @@ fun InvitationAcceptDialog(
         title = "Shared vehicle invitation",
         contentSpacing = 10.dp,
         actions = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            DialogActionRow {
                 TextButton(onClick = onDismiss, enabled = !accepting) { Text("Close") }
                 if (invite != null && signedIn && sync.enabled) {
-                    Spacer(Modifier.width(8.dp))
                     Button(
                         enabled = !accepting,
                         shape = RoundedCornerShape(12.dp),

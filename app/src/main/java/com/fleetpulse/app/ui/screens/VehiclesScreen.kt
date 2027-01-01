@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -70,6 +71,8 @@ import com.fleetpulse.app.data.sync.ShareInvite
 import com.fleetpulse.app.domain.EvalResult
 import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.domain.ReferenceSpecs
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.AdaptiveMetricGrid
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
@@ -487,17 +490,15 @@ private fun VehicleCard(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MiniMetric("Odometer", "${formatNum(allTime?.currentOdometer ?: vehicle.initialOdometer, 0)} km", Modifier.weight(1f))
+            AdaptiveMetricGrid(preferredColumns = 3, minItemWidth = 88.dp, spacing = 16.dp) {
+                MiniMetric("Odometer", "${formatNum(allTime?.currentOdometer ?: vehicle.initialOdometer, 0)} km")
                 MiniMetric(
                     "Running cost",
                     period?.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
-                    Modifier.weight(1f),
                 )
                 MiniMetric(
                     "Period distance",
                     "${formatNum(period?.distance ?: 0.0, 0)} km",
-                    Modifier.weight(1f),
                 )
             }
 
@@ -567,7 +568,7 @@ private fun VehicleCard(
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AdaptiveActionRow {
                 Button(
                     onClick = onAddEntry,
                     enabled = canWriteLogs,
@@ -588,7 +589,7 @@ private fun VehicleCard(
                     Text("Specs")
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AdaptiveActionRow {
                 OutlinedButton(
                     onClick = onRelink,
                     enabled = canEditSetup,
@@ -861,7 +862,7 @@ fun VehicleEditorDialog(
                     }
 
                     FormSection("Energy source") {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AdaptiveActionRow {
                             listOf(SOURCE_ELECTRICITY, SOURCE_PETROL, SOURCE_DIESEL, SOURCE_CNG, SOURCE_LPG, SOURCE_HYBRID).forEach { option ->
                                 if (option == source) {
                                     Button(onClick = { source = option }, shape = RoundedCornerShape(12.dp)) {
@@ -968,7 +969,7 @@ fun VehicleEditorDialog(
                     }
 
                     FormSection("Appearance") {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AdaptiveActionRow {
                             listOf(
                                 "#2563EB" to "Blue",
                                 "#16A34A" to "Green",
@@ -1015,8 +1016,9 @@ fun VehicleEditorDialog(
                             label = { Text("Notes (optional)") },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(96.dp)
+                                .heightIn(min = 96.dp)
                                 .bringIntoViewOnIme(),
+                            minLines = 3,
                             shape = RoundedCornerShape(14.dp),
                         )
                     }

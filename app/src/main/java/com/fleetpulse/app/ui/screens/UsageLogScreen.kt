@@ -47,6 +47,8 @@ import com.fleetpulse.app.domain.EvaluatedUsage
 import com.fleetpulse.app.ui.SharingUiState
 import com.fleetpulse.app.ui.referenceForId
 import com.fleetpulse.app.ui.referenceMap
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.AdaptiveMetricGrid
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -305,15 +307,15 @@ private fun UsageCard(
                 StatusBadge(row.status)
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AdaptiveMetricGrid(preferredColumns = 4, minItemWidth = 105.dp, spacing = 12.dp) {
                 if (row.entry.hoursUsed != null) {
-                    InfoBlock("Operating hours", "${formatNum(row.entry.hoursUsed, 1)} h", Modifier.weight(1f))
+                    InfoBlock("Operating hours", "${formatNum(row.entry.hoursUsed, 1)} h")
                 } else {
-                    InfoBlock("Odometer", "${formatNum(row.entry.odometer, 0)} km", Modifier.weight(1f))
+                    InfoBlock("Odometer", "${formatNum(row.entry.odometer, 0)} km")
                 }
-                InfoBlock("Distance", "${formatNum(row.distance, 0)} km", Modifier.weight(1f))
-                InfoBlock("Energy", "${formatNum(row.energyUsed, 2)} ${if (isEv) "kWh" else "L"}", Modifier.weight(1f))
-                InfoBlock("Cost", formatINR(row.totalCost, 0), Modifier.weight(1f))
+                InfoBlock("Distance", "${formatNum(row.distance, 0)} km")
+                InfoBlock("Energy", "${formatNum(row.energyUsed, 2)} ${if (isEv) "kWh" else "L"}")
+                InfoBlock("Cost", formatINR(row.totalCost, 0))
             }
 
             if (isEv && (row.pctBefore != null || row.pctAfter != null)) {
@@ -375,7 +377,7 @@ private fun UsageCard(
             }
 
             if (canModify) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                AdaptiveActionRow {
                     TextButton(onClick = onEdit) {
                         Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))

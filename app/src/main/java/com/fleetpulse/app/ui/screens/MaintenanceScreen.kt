@@ -65,6 +65,8 @@ import com.fleetpulse.app.domain.NumberText
 import com.fleetpulse.app.domain.ReferenceSpecs
 import com.fleetpulse.app.domain.ServiceSchedule
 import com.fleetpulse.app.ui.SharingUiState
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.AdaptiveMetricGrid
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
@@ -207,7 +209,7 @@ fun MaintenanceScreen(
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AdaptiveActionRow {
                 SummaryPill("Overdue", selected.count { it.status == "Overdue" }, FleetTheme.statusColors.danger)
                 SummaryPill("Due Soon", selected.count { it.status == "Due Soon" }, FleetTheme.statusColors.warning)
                 SummaryPill("Pending", selected.count { it.pending }, FleetTheme.statusColors.success)
@@ -423,12 +425,12 @@ private fun MaintenanceCard(
             if (item.entry.description.isNotBlank()) {
                 Text(item.entry.description, style = MaterialTheme.typography.bodySmall)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
+            AdaptiveMetricGrid(preferredColumns = 3, minItemWidth = 90.dp, spacing = 10.dp) {
+                Column {
                     Text("Amount", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(formatINR(item.entry.amount, 2), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                 }
-                Column(Modifier.weight(1.3f)) {
+                Column {
                     Text("Next due", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         buildString {
@@ -442,7 +444,7 @@ private fun MaintenanceCard(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Column(Modifier.weight(1f)) {
+                Column {
                     Text("Remaining", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         buildString {
@@ -470,7 +472,7 @@ private fun MaintenanceCard(
                 )
             }
             if (canModify) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                AdaptiveActionRow {
                     TextButton(onClick = onEdit) {
                         Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))

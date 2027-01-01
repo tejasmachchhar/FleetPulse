@@ -183,13 +183,16 @@ fun ReportPreviewDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 620.dp)
-                    .fillMaxHeight(0.94f)
                     .heightIn(max = 760.dp),
                 shape = AlertDialogDefaults.shape,
                 color = AlertDialogDefaults.containerColor,
                 tonalElevation = 6.dp,
             ) {
-                Column(Modifier.padding(20.dp)) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                ) {
                     Text(title, style = MaterialTheme.typography.headlineSmall)
                     Text(
                         "This is the exact text that would leave FleetPulse. Review it first.",
@@ -200,16 +203,11 @@ fun ReportPreviewDialog(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
-                            .heightIn(max = 390.dp),
+                            .heightIn(min = 100.dp),
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
-                        Column(
-                            Modifier
-                                .verticalScroll(rememberScrollState())
-                                .padding(12.dp),
-                        ) {
+                        Column(Modifier.padding(12.dp)) {
                             Text(
                                 report,
                                 style = MaterialTheme.typography.bodySmall.copy(
@@ -249,27 +247,28 @@ fun ReportPreviewDialog(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                     ) { Text(primaryActionLabel) }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                if (onShare()) onDismiss()
-                            },
-                            enabled = consent,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(14.dp),
-                        ) { Text("Share") }
-                        OutlinedButton(
-                            onClick = {
-                                if (onCopy()) onDismiss()
-                            },
-                            enabled = consent,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(14.dp),
-                        ) { Text("Copy") }
-                    }
+                    AdaptiveTwoColumn(
+                        first = {
+                            OutlinedButton(
+                                onClick = {
+                                    if (onShare()) onDismiss()
+                                },
+                                enabled = consent,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                            ) { Text("Share") }
+                        },
+                        second = {
+                            OutlinedButton(
+                                onClick = {
+                                    if (onCopy()) onDismiss()
+                                },
+                                enabled = consent,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                            ) { Text("Copy") }
+                        },
+                    )
                     onEmail?.let { emailAction ->
                         TextButton(
                             onClick = {

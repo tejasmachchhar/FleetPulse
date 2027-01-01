@@ -6,6 +6,21 @@ implementation status lives in [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md);
 formulas are in [CALCULATION_LOGIC.md](CALCULATION_LOGIC.md); build setup and
 commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
+**Unreleased cross-device UI responsiveness pass (2027-01-01, `AGENT-20270101-UI-RESPONSIVE-01`, on `ce43afb`):**
+Added shared adaptive layout helpers in `ui/components/Common.kt` and applied
+them across the Garage, Dashboard, Analysis, History analytics, Maintenance,
+Usage log, Settings, dialogs, sheets, onboarding, Quick Entry speed dial and
+add-vehicle wizard; charts in `ui/components/Charts.kt` and the History
+analytics daily chart now measure and scale labels/margins, wrap legends and
+keep labels readable at large font scales. Added
+`ui/components/ResponsiveLayoutTest.kt` (16 JVM tests). **At commit time**
+only lightweight static checks had run: Kotlin delimiter balance across edited
+UI files, duplicate/conflicting import scan and `git diff --check`. Full JVM
+tests, lint, debug APK build, Compose/device verification on compact/large-font
+configurations and Android CI results are **pending** and must not be claimed
+as passed until actually run. No calculation, Room schema, backup format,
+sync payload or Firestore-rules changes.
+
 **v5.16.0 release scope check (Milestone 9 vehicle-reference Batch 5 and catalogue search discoverability, 2027-01-01; version bumped to 5.16.0 / versionCode 29):**
 Added database `1.4.0-batch5` (135 records, 42 manufacturers, 469 sources; Metric A fixed at 131/141 = 92.9%) with four source-verified records (Volkswagen Polo Highline Plus 1.0 TSI 6MT, Honda Amaze VX 1.2 i-VTEC 5MT 3rd Gen, Honda Hornet 2.0 OBD2B, Maruti Suzuki Ritz VXi 1.2 K12M), manufacturer `volkswagen_india`, 14 sources (`src_0456`–`src_0469`), updated indexes/manifest (15 core checksums)/reports/gap register, `regression-diff-v1.3.0-to-v1.4.0.json`, and `FLEETPULSE_BATCH_5_REPORT.md`; 131 historical records are byte-identical. `VehicleCatalogSearch` adds bounded typo tolerance for alphabetic 4+ character tokens (one substitution or adjacent transposition, ranked below exact/substring matches, AND semantics unchanged) and the wizard Model step/Details summary show the model first with variant detail, fixing Ather Rizta discoverability. Verified on the version-bumped tree: `py -3 vehicle-reference/scripts/validate_database.py` passed on both root and asset copies (**135 records, 469 sources, 0 errors**; all 166 mirrored files identical and canonical); `:app:testDebugUnitTest` **555 tests / 55 files**, 0 failures/errors/skipped (adds 4 `VehicleCatalogSearchTest` cases); `:app:lintDebug` **0 errors / 29 warnings** (1 info); `:app:assembleDebug` built a debug APK of **27,157,994 bytes** with badging `5.16.0` / versionCode 29. No database schema, backup, sync, or rules changes. Published as signed stable `v5.16.0` on `2026-12-31T18:46:51Z` (Android CI run `53018801115`; Release workflow run `53018808120`; tag `v5.16.0` at commit `b9650c2`): downloaded APK (5,032,216 bytes, SHA-256 `bcca91a42096f55927b8708a6dba35ec04e6ada14285ad7f7ce54ccbb2c1caf0`), AAB (10,134,741 bytes, SHA-256 `af318e95613028c32a497154900dc1814093ad23a48976cc86837e5afe6eedee`), `SHA256SUMS` (283 bytes, SHA-256 `18d07a3e28d96e76c6b9d3b196d6a9f9a216b58d50728a8a697b8f792f482bf7`) and `update-manifest.json` (1,746 bytes, SHA-256 `5c6fe3093b8cb9689d5cfb5363a2883735cc676a6097aeb27b8ba8f26f0284b2`; schema 1, versionCode 29, APK size/SHA-256 match) matched `SHA256SUMS`; APK v2 signature `CN=FleetPulse Release` SHA-256 `eb501a2dd0bfba88f5266691fa652835bf8f2dd8507cb5ef3b49d478f52b9bb1`, badging `5.16.0` / versionCode 29, and injected Firebase resources (`google_app_id`, `default_web_client_id`) verified offline. **Not run:** connected/emulator instrumented or Compose UI device pass (no ADB device attached); no app install, uninstall or data clear was performed; `v5.15.0` and earlier tags/assets remain untouched.
 

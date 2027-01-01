@@ -38,10 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fleetpulse.app.data.db.FILL_RIDE_ONLY
 import com.fleetpulse.app.data.db.SOURCE_ELECTRICITY
 import com.fleetpulse.app.ui.UiSnapshot
+import com.fleetpulse.app.ui.components.AdaptiveKpiRow
 import com.fleetpulse.app.ui.components.ChartSeries
 import com.fleetpulse.app.ui.components.DonutChart
 import com.fleetpulse.app.ui.components.DonutSlice
@@ -216,28 +218,30 @@ fun AnalysisScreen(
                 chartLogs.any { it.entry.date.startsWith(m.ym) && it.distance > 0 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AdaptiveKpiRow(
+                    first = {
                     KpiCard(
-                        "Period distance",
-                        "${formatNum(periodDistance, 0)} km",
-                        eval.periodBounds.label,
-                        Modifier.weight(1f),
-                    )
+                            "Period distance",
+                            "${formatNum(periodDistance, 0)} km",
+                            eval.periodBounds.label,
+                        )
+                    },
+                    second = {
                     KpiCard(
-                        "Monthly average",
-                        if (activeMonths > 0) {
-                            "${formatNum(windowDistance / activeMonths, 0)} km"
-                        } else {
-                            "—"
-                        },
-                        if (activeMonths > 0) {
-                            "Across $activeMonths ${if (activeMonths == 1) "month" else "months"} with data"
-                        } else {
-                            "No distance in the chart window"
-                        },
-                        Modifier.weight(1f),
-                    )
-                }
+                            "Monthly average",
+                            if (activeMonths > 0) {
+                                "${formatNum(windowDistance / activeMonths, 0)} km"
+                            } else {
+                                "—"
+                            },
+                            if (activeMonths > 0) {
+                                "Across $activeMonths ${if (activeMonths == 1) "month" else "months"} with data"
+                            } else {
+                                "No distance in the chart window"
+                            },
+                        )
+                    },
+                )
             }
 
             item {
@@ -256,6 +260,7 @@ fun AnalysisScreen(
                                         vehicle.name,
                                         style = MaterialTheme.typography.bodySmall,
                                         maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
                                     )
                                     Text(
@@ -384,20 +389,22 @@ fun AnalysisScreen(
 
         if (tab == "mileage") {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AdaptiveKpiRow(
+                    first = {
                     KpiCard(
-                        "Verified distance",
-                        "${formatNum(totals.distance, 0)} km",
-                        "Period distance",
-                        Modifier.weight(1f),
-                    )
+                            "Verified distance",
+                            "${formatNum(totals.distance, 0)} km",
+                            "Period distance",
+                        )
+                    },
+                    second = {
                     KpiCard(
-                        "Fleet avg",
-                        totals.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
-                        "Running cost incl. battery wear",
-                        Modifier.weight(1f),
-                    )
-                }
+                            "Fleet avg",
+                            totals.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
+                            "Running cost incl. battery wear",
+                        )
+                    },
+                )
             }
 
             val petrolVehicles = vehicles.filter { it.energySource != SOURCE_ELECTRICITY }
@@ -806,23 +813,28 @@ fun AnalysisScreen(
             item {
                 SectionCard(title = "Tariff history", subtitle = "Applied by transaction date, not today's price") {
                     state.priceHistory.sortedByDescending { it.effectiveFrom }.forEach { price ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                price.energySource,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.width(82.dp),
-                            )
-                            Text(
-                                "from ${price.effectiveFrom}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                "${formatINR(price.price, 2)}/${if (price.energySource == "Electricity") "kWh" else "L"}",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                            )
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        price.energySource,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        "from ${price.effectiveFrom}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    "${formatINR(price.price, 2)}/${if (price.energySource == "Electricity") "kWh" else "L"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(start = 8.dp),
+                                )
+                            }
                         }
                         if (price.isSample) {
                             Text("[SAMPLE]", style = MaterialTheme.typography.labelSmall, color = PetrolColor)

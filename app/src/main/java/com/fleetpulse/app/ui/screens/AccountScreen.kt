@@ -1,5 +1,6 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.DialogActionRow
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,18 +82,13 @@ fun AccountScreen(
             onDismissRequest = { if (!busy) confirmDelete = false },
             title = "Delete FleetPulse account?",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(
                         onClick = { confirmDelete = false },
                         enabled = !busy,
                     ) {
                         Text("Cancel")
                     }
-                    Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = {
                             confirmDelete = false
@@ -121,18 +117,13 @@ fun AccountScreen(
             onDismissRequest = { if (!busy) onCancelDeleteReauth() },
             title = "Verify with Google again",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(
                         onClick = onCancelDeleteReauth,
                         enabled = !busy,
                     ) {
                         Text("Cancel")
                     }
-                    Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = { onDeleteAccount(context) },
                         enabled = !busy,

@@ -1,5 +1,6 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,11 +110,7 @@ fun VerificationScreen(
                         )
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                AdaptiveActionRow(horizontalArrangement = Arrangement.SpaceBetween) {
                     FilterChip(
                         selected = showFailuresOnly,
                         onClick = { showFailuresOnly = !showFailuresOnly },

@@ -1,5 +1,6 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveTwoColumn
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -302,23 +304,27 @@ fun AboutScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { open(SupportConfig.REPOSITORY_URL) },
-                        modifier = Modifier.weight(1f),
-                    ) { Text("Star on GitHub") }
-                    Button(
-                        onClick = {
-                            SupportActions.shareText(
-                                context,
-                                "FleetPulse — offline-first mileage, energy and running-cost tracking " +
-                                    "for electric and petrol two-wheelers.\n${SupportConfig.REPOSITORY_URL}",
-                                "Share FleetPulse",
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) { Text("Share app") }
-                }
+                AdaptiveTwoColumn(
+                    first = {
+                        OutlinedButton(
+                            onClick = { open(SupportConfig.REPOSITORY_URL) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Star on GitHub") }
+                    },
+                    second = {
+                        Button(
+                            onClick = {
+                                SupportActions.shareText(
+                                    context,
+                                    "FleetPulse — offline-first mileage, energy and running-cost tracking " +
+                                        "for electric and petrol two-wheelers.\n${SupportConfig.REPOSITORY_URL}",
+                                    "Share FleetPulse",
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Share app") }
+                    },
+                )
             }
         }
 

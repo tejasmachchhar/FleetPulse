@@ -57,6 +57,8 @@ import com.fleetpulse.app.data.db.categoryList
 import com.fleetpulse.app.data.prefs.AppPreferencesState
 import com.fleetpulse.app.domain.CalcEngine
 import com.fleetpulse.app.domain.NumberText
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.AdaptiveTwoColumn
 import com.fleetpulse.app.ui.components.AppDateField
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
@@ -335,14 +337,14 @@ fun SettingsScreen(
 
         item {
             SectionCard(title = "Plausible efficiency band", subtitle = "Only affects CHECK flags and averages") {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DecimalField("EV min", evMin, { evMin = it }, suffix = "km/kWh", modifier = Modifier.weight(1f))
-                    DecimalField("EV max", evMax, { evMax = it }, suffix = "km/kWh", modifier = Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DecimalField("Petrol min", petrolMin, { petrolMin = it }, suffix = "km/L", modifier = Modifier.weight(1f))
-                    DecimalField("Petrol max", petrolMax, { petrolMax = it }, suffix = "km/L", modifier = Modifier.weight(1f))
-                }
+                AdaptiveTwoColumn(
+                    first = { DecimalField("EV min", evMin, { evMin = it }, suffix = "km/kWh") },
+                    second = { DecimalField("EV max", evMax, { evMax = it }, suffix = "km/kWh") },
+                )
+                AdaptiveTwoColumn(
+                    first = { DecimalField("Petrol min", petrolMin, { petrolMin = it }, suffix = "km/L") },
+                    second = { DecimalField("Petrol max", petrolMax, { petrolMax = it }, suffix = "km/L") },
+                )
             }
         }
 
@@ -468,7 +470,7 @@ fun SettingsScreen(
 
         item {
             SectionCard(title = "Appearance") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AdaptiveActionRow {
                     listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEach { (key, label) ->
                         FilterChip(
                             selected = prefs.themeMode == key,
@@ -647,7 +649,7 @@ private fun PriceDialog(existing: PriceEntry?, onDismiss: () -> Unit, onSave: (P
         },
         confirmEnabled = NumberText.parse(price)?.let { it > 0 } == true,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveActionRow {
             listOf(SOURCE_ELECTRICITY, SOURCE_PETROL, SOURCE_DIESEL, SOURCE_CNG, SOURCE_LPG, SOURCE_HYBRID).forEach { option ->
                 FilterChip(
                     selected = source == option,

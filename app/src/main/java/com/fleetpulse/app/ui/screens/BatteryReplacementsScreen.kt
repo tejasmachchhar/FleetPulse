@@ -48,6 +48,7 @@ import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.FormSection
 import com.fleetpulse.app.ui.components.KeyboardAwareFormDialog
 import com.fleetpulse.app.ui.components.ScrollableDialog
+import com.fleetpulse.app.ui.components.bringIntoViewOnIme
 import com.fleetpulse.app.ui.components.SectionCard
 import com.fleetpulse.app.ui.components.SubpageScaffold
 import com.fleetpulse.app.ui.components.VehicleFilterDropdown
@@ -365,49 +366,64 @@ private fun BatteryReplacementDialog(
                 value = replacedOn,
                 onValueChange = { replacedOn = it },
                 label = { Text("Date (yyyy-MM-dd)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = odometer,
                 onValueChange = { odometer = it },
                 label = { Text("Odometer (km, optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = previousCapacity,
                 onValueChange = { previousCapacity = it },
                 label = { Text("Previous battery capacity (kWh, optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = newCapacity,
                 onValueChange = { newCapacity = it },
                 label = { Text("New battery capacity (kWh, optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = cost,
                 onValueChange = { cost = it },
                 label = { Text("Replacement cost (INR, optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = baseline,
                 onValueChange = { baseline = it },
                 label = { Text("New 100% baseline voltage (V, optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
                 shape = RoundedCornerShape(14.dp),
             )
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
                 label = { Text("Notes (optional)") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewOnIme(),
+                minLines = 3,
                 shape = RoundedCornerShape(14.dp),
             )
             Text(

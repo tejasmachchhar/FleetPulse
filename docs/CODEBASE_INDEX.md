@@ -26,7 +26,8 @@ Package root: `app/src/main/java/com/fleetpulse/app/` (referred to as `…/` bel
 | `…/ui/screens/QuickEntryDial.kt` | Single-tap four-option Quick Entry speed dial: focusable popup, primary-row styling, accessibility labels | `QuickEntrySpeedDial` |
 | `…/ui/screens/QuickEntryDialModel.kt` | Pure ordering/availability for the Quick Entry speed dial | `QuickEntryKind`, `QuickEntryDialItem`, `quickEntryDialItems` |
 | `…/ui/screens/AccountScreen.kt` | Optional account and sync UI: guest mode, unconfigured state, Google sign-in, signed-in identity, sync enable/status/pending/retry, initial local/cloud decision, sign-out, delete confirmation/reauth dialogs | `AccountScreen` |
-| `…/ui/components/Common.kt` | Shared cards, fields, empty states, pinned sub-page frame, scrollable inset-safe dialogs | `SubpageScaffold`, `ScreenHeader`, `SectionCard`, `ScrollableDialog`, `KeyboardAwareFormDialog` |
+| `…/ui/components/Common.kt` | Shared cards, fields, empty states, pinned sub-page frame, scrollable inset-safe dialogs, adaptive layout primitives (`ScreenHeader`, `AdaptiveActionRow`/`DialogActionRow`, `AdaptiveHeaderRow`, `AdaptiveKpiRow`, `AdaptiveTwoColumn`, `AdaptiveMetricGrid`, `AdaptiveValueCopyRow`, `OptionChips`) | `SubpageScaffold`, `ScreenHeader`, `SectionCard`, `ScrollableDialog`, `KeyboardAwareFormDialog`, adaptive layout helpers |
+| `…/ui/components/Charts.kt` | Measured/scaled bar, line, trend and donut charts with wrapping legends and pure `chooseChartLabelStep` helper | `GroupedBarChart`, `LineChart`, `TrendChart`, `DonutChart`, `ChartLegend` |
 | `…/ui/components/Tooltips.kt` | Native Material 3 long-press tooltip wrapper and 48dp help-icon target (Milestone 3, v5.11.0) | `FleetTooltip`, `HelpTooltipIcon` |
 | `…/ui/components/UpdateComponents.kt` | Home update availability chip and shared download/verify/installer status controls (Milestone 4, v5.11.0) | `UpdateAvailabilityChip`, `UpdateDownloadControls` |
 | `…/ui/components/OwnershipForm.kt` | Shared ownership, BaaS/battery subscription and petrol-comparison form state/fields (Milestone 6, v5.13.0) | `OwnershipFormState`, `OwnershipAssumptionsFields` |
@@ -265,6 +266,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `ui/theme/ThemeStatusColorsTest.kt` | 2 | Light/dark variant palette selection and status-tone contrast |
 | `ui/screens/QuickEntryDialTest.kt` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
+| `ui/components/ResponsiveLayoutTest.kt` | 16 | Added with the cross-device responsive pass; header/action wrapping, metric-grid column folding and chart label-step math (run pending Android CI) |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |

@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +78,10 @@ import com.fleetpulse.app.domain.PeriodStats
 import com.fleetpulse.app.domain.RangeRecommendation
 import com.fleetpulse.app.domain.VehicleAllTimeStats
 import com.fleetpulse.app.ui.UiSnapshot
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
 import com.fleetpulse.app.ui.components.ConfirmDialog
+import com.fleetpulse.app.ui.components.AdaptiveHeaderRow
+import com.fleetpulse.app.ui.components.AdaptiveKpiRow
 import com.fleetpulse.app.ui.components.EmptyState
 import com.fleetpulse.app.ui.components.LabelValueRow
 import com.fleetpulse.app.ui.components.ScrollableDialog
@@ -623,6 +628,7 @@ private fun DashboardFilterBar(
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -660,6 +666,7 @@ private fun DashboardFilterBar(
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -760,8 +767,6 @@ private fun SampleModeNotice(
                         "$sampleCalibration demo calibration. Marked [SAMPLE] and kept separate from your records.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             TextButton(onClick = onRemove) { Text("Remove") }
@@ -852,24 +857,26 @@ private fun VehicleHomeCard(
             }
 
             if (hasUsage) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MiniMetric(
-                        label = "Distance",
-                        value = if (entriesInPeriod) "${formatNum(stats?.distance ?: 0.0, 0)} km" else "—",
-                        caption = if (entriesInPeriod) "This period" else "Not in this period",
-                        modifier = Modifier.weight(1f),
-                    )
-                    MiniMetric(
-                        label = "Running cost",
-                        value = runningCost?.let { formatINR(it, 0) } ?: "—",
-                        caption = when {
-                            !entriesInPeriod -> "Not in this period"
-                            runningCostPerKm != null -> formatINR(runningCostPerKm, 2) + "/km"
-                            else -> "No cost basis yet"
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                AdaptiveKpiRow(
+                    first = {
+                        MiniMetric(
+                            label = "Distance",
+                            value = if (entriesInPeriod) "${formatNum(stats?.distance ?: 0.0, 0)} km" else "—",
+                            caption = if (entriesInPeriod) "This period" else "Not in this period",
+                        )
+                    },
+                    second = {
+                        MiniMetric(
+                            label = "Running cost",
+                            value = runningCost?.let { formatINR(it, 0) } ?: "—",
+                            caption = when {
+                                !entriesInPeriod -> "Not in this period"
+                                runningCostPerKm != null -> formatINR(runningCostPerKm, 2) + "/km"
+                                else -> "No cost basis yet"
+                            },
+                        )
+                    },
+                )
             }
 
             Text(
@@ -929,7 +936,7 @@ private fun VehicleHomeCard(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AdaptiveActionRow {
                 Button(onClick = onLog, shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
@@ -1097,22 +1104,24 @@ private fun RunningSummaryCard(
             return@SectionCard
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SummaryMetric(
-                label = "Distance",
-                value = "${formatNum(totals.distance, 0)} km",
-                caption = "Selected period",
-                modifier = Modifier.weight(1f),
-            )
-            SummaryMetric(
-                label = "Running cost",
-                value = totals.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
-                caption = totals.runningCostPerKm?.let {
-                    "Total ${formatINR(totals.runningCost, 0)}"
-                } ?: "No cost basis yet",
-                modifier = Modifier.weight(1f),
-            )
-        }
+        AdaptiveKpiRow(
+            first = {
+                SummaryMetric(
+                    label = "Distance",
+                    value = "${formatNum(totals.distance, 0)} km",
+                    caption = "Selected period",
+                )
+            },
+            second = {
+                SummaryMetric(
+                    label = "Running cost",
+                    value = totals.runningCostPerKm?.let { formatINR(it, 2) + "/km" } ?: "—",
+                    caption = totals.runningCostPerKm?.let {
+                        "Total ${formatINR(totals.runningCost, 0)}"
+                    } ?: "No cost basis yet",
+                )
+            },
+        )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -1413,21 +1422,19 @@ private fun SectionHeading(
     subtitle: String,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        trailing?.invoke()
-    }
+    AdaptiveHeaderRow(
+        primary = {
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        trailing = trailing,
+    )
 }
 
 @Composable

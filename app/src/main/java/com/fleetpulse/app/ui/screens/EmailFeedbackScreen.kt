@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveValueCopyRow
+import com.fleetpulse.app.ui.components.DialogActionRow
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -390,26 +392,17 @@ fun EmailFeedbackScreen(
 
         item {
             SectionCard(title = "Send to", subtitle = "The email app opens with this address filled in") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Email, null, tint = FleetTheme.statusColors.info, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Support email", style = MaterialTheme.typography.labelSmall)
-                        Text(
-                            SupportConfig.SUPPORT_EMAIL,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { copyAddress() },
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text("Copy")
-                    }
-                }
+                AdaptiveValueCopyRow(
+                    icon = Icons.Default.Email,
+                    iconTint = FleetTheme.statusColors.info,
+                    label = "Support email",
+                    value = SupportConfig.SUPPORT_EMAIL,
+                    valueStyle = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    onCopy = { copyAddress() },
+                )
                 Text(
                     "FleetPulse only opens your email app. It cannot send the email for you or confirm delivery. " +
                         "You can edit the draft before sending, and if no email app is installed the next screen " +
@@ -469,13 +462,8 @@ fun EmailFeedbackScreen(
             onDismissRequest = { showEmailFallback = false },
             title = "No email app found",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { showEmailFallback = false }) { Text("Close") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         if (SupportActions.copyText(context, "FleetPulse email draft", previewText)) {
                             toast("Email draft copied.")

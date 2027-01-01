@@ -1,5 +1,9 @@
 package com.fleetpulse.app.ui.screens
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -144,20 +149,41 @@ private fun QuickEntryDialMenu(
     items: List<QuickEntryDialItem>,
     onSelect: (QuickEntryKind) -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.widthIn(min = 236.dp, max = 320.dp),
-        shape = RoundedCornerShape(FleetRadius.card),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
-        shadowElevation = 10.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+    val configuration = LocalConfiguration.current
+    BoxWithConstraints {
+        val horizontalMargin = 12.dp
+        val windowWidth = minOf(maxWidth, configuration.screenWidthDp.dp)
+        val availableWidth = (windowWidth - horizontalMargin * 2).coerceAtLeast(120.dp)
+        val menuWidth = availableWidth.coerceAtMost(320.dp)
+        // Some Popup parents pass unbounded constraints; cap by the visible
+        // window so the menu stays scrollable instead of running off-screen.
+        val boundedHeight = if (maxHeight.value.isFinite() && maxHeight.value < 10_000f) {
+            maxHeight
+        } else {
+            configuration.screenHeightDp.dp
+        }
+        val menuMaxHeight = minOf(boundedHeight, configuration.screenHeightDp.dp, 480.dp)
+            .minus(24.dp)
+            .coerceAtLeast(120.dp)
+        Surface(
+            modifier = Modifier
+                .width(menuWidth)
+                .heightIn(max = menuMaxHeight),
+            shape = RoundedCornerShape(FleetRadius.card),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+            shadowElevation = 10.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            items.forEach { item ->
-                QuickEntryDialRow(item = item, onSelect = onSelect)
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                items.forEach { item ->
+                    QuickEntryDialRow(item = item, onSelect = onSelect)
+                }
             }
         }
     }
@@ -279,7 +305,8 @@ private fun QuickEntryDialRow(
                     fontWeight = FontWeight.SemiBold,
                     color = if (item.enabled) onContainer
                     else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     detail,
@@ -287,7 +314,8 @@ private fun QuickEntryDialRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = if (item.enabled) 1f else 0.72f,
                     ),
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (item.isLastUsed) {
@@ -297,6 +325,7 @@ private fun QuickEntryDialRow(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

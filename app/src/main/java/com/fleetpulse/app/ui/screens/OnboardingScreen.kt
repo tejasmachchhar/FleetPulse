@@ -1,5 +1,8 @@
 package com.fleetpulse.app.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -329,10 +332,10 @@ fun OnboardingFloatingCompanion(
     onDismiss: () -> Unit,
     hint: String,
 ) {
-    val configuration = LocalConfiguration.current
-    val screenWidthDp = configuration.screenWidthDp.dp
-    val dragMaxX = (screenWidthDp - 260.dp).coerceAtLeast(0.dp)
+    val density = LocalDensity.current
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
+    var containerWidthPx by remember { mutableStateOf(0) }
+    var cardWidthPx by remember { mutableStateOf(0) }
 
     AnimatedVisibility(
         visible = true,
@@ -349,17 +352,24 @@ fun OnboardingFloatingCompanion(
                 // Keep the floating setup chip above the 80dp bottom
                 // navigation bar while still respecting the system bar inset.
                 .padding(bottom = 98.dp, start = 20.dp, end = 20.dp, top = 16.dp)
-                .windowInsetsPadding(WindowInsets.navigationBars),
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .onSizeChanged { containerWidthPx = it.width },
             contentAlignment = Alignment.BottomCenter,
         ) {
+            val minDragY = with(density) { (-32).dp.toPx() }
+            val maxDragY = with(density) { 48.dp.toPx() }
             Card(
                 modifier = Modifier
-                    .pointerInput(Unit) {
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth()
+                    .onSizeChanged { cardWidthPx = it.width }
+                    .pointerInput(containerWidthPx, cardWidthPx) {
                         detectDragGestures { _, dragAmount ->
                             val current = dragOffset
+                            val maxDragX = ((containerWidthPx - cardWidthPx) / 2f).coerceAtLeast(0f)
                             dragOffset = Offset(
-                                (current.x + dragAmount.x).coerceIn(0f, dragMaxX.value),
-                                (current.y + dragAmount.y).coerceIn(-80f, 110f),
+                                (current.x + dragAmount.x).coerceIn(-maxDragX, maxDragX),
+                                (current.y + dragAmount.y).coerceIn(minDragY, maxDragY),
                             )
                         }
                     }
@@ -373,6 +383,7 @@ fun OnboardingFloatingCompanion(
                 ) {
                     Box(
                         Modifier
+                            .weight(1f)
                             .background(
                                 MaterialTheme.colorScheme.primaryContainer,
                                 RoundedCornerShape(FleetRadius.input),

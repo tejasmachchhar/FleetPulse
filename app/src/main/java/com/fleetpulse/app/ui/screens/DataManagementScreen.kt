@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveMetricGrid
+import com.fleetpulse.app.ui.components.DialogActionRow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -174,7 +176,7 @@ fun DataManagementScreen(
                 title = "Current database",
                 subtitle = "Stored privately on this phone",
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                AdaptiveMetricGrid(preferredColumns = 3, minItemWidth = 88.dp, spacing = 12.dp) {
                     Column {
                         Text("Vehicles", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("$vehicleCount", style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
@@ -358,16 +360,11 @@ fun DataManagementScreen(
             title = "Restore this backup?",
             contentSpacing = 8.dp,
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = {
                         pendingImport = null
                         vm.clearImportPreview()
                     }) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         vm.confirmImport(payload)
                         pendingImport = null
@@ -405,13 +402,8 @@ fun DataManagementScreen(
             title = "Import failed",
             contentSpacing = 8.dp,
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { importError = null }) { Text("Close") }
-                    Spacer(Modifier.width(8.dp))
                     TextButton(onClick = {
                         importError = null
                         onReportProblem()

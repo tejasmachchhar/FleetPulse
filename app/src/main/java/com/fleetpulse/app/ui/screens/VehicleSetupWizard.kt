@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -1026,8 +1028,7 @@ fun VehicleSetupWizard(
                 }
 
                 if (trackedStep != SetupStep.Find.index) {
-                    Row(
-                        Modifier.fillMaxWidth(),
+                    AdaptiveActionRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
                         OutlinedButton(
@@ -1042,10 +1043,7 @@ fun VehicleSetupWizard(
                             },
                             enabled = !isSaving &&
                                 (trackedStep == SetupStep.Details.index || canContinue()),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(if (trackedStep == SetupStep.Details.index) "Save vehicle" else "Next")
                         }
@@ -1493,7 +1491,9 @@ private fun WizardStepTabs(
     onSelect: (Int) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SetupStep.entries.forEach { step ->
@@ -1501,7 +1501,7 @@ private fun WizardStepTabs(
             val reachable = isReachable(step.index)
             Surface(
                 modifier = Modifier
-                    .weight(1f)
+                    .widthIn(min = 78.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .selectable(
                         selected = selected,
@@ -1849,7 +1849,7 @@ private fun WizardEmptyState(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveActionRow {
             TextButton(onClick = onPrimary) { Text(primaryLabel) }
             if (secondaryLabel != null && onSecondary != null) {
                 TextButton(onClick = onSecondary) { Text(secondaryLabel) }

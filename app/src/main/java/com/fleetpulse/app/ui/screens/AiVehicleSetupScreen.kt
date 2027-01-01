@@ -60,6 +60,8 @@ import com.fleetpulse.app.domain.VehicleConfigImport.SpecGroup
 import com.fleetpulse.app.domain.VehicleConfigImport.ValidatedVehicleConfig
 import com.fleetpulse.app.domain.VehicleConfigImport.VehicleConfigDraft
 import com.fleetpulse.app.support.SupportActions
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.DialogActionRow
 import com.fleetpulse.app.ui.components.ConfirmDialog
 import com.fleetpulse.app.ui.components.DecimalField
 import com.fleetpulse.app.ui.components.ScreenHeader
@@ -442,10 +444,7 @@ fun AiVehicleSetupScreen(
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             enabled = !isSaving,
                         )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        AdaptiveActionRow {
                             OutlinedButton(
                                 onClick = {
                                     filePicker.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -556,12 +555,8 @@ fun AiVehicleSetupScreen(
                 item(key = "ai-bottom-space") { Spacer(Modifier.size(24.dp)) }
             }
 
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
+            DialogActionRow(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 TextButton(
                     onClick = { onManualFallback(state.inputs) },
@@ -806,7 +801,7 @@ private fun ReviewVerificationCard(
             }
         }
         Text("Confidence", style = MaterialTheme.typography.labelMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveActionRow {
             VehicleConfigImport.CONFIDENCES.forEach { confidence ->
                 FilterChip(
                     selected = draft.verificationConfidence == confidence,

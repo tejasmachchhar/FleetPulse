@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveValueCopyRow
+import com.fleetpulse.app.ui.components.DialogActionRow
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -129,34 +131,17 @@ fun SupportFleetPulseScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        Icons.Default.AccountBalanceWallet,
-                        null,
-                        tint = FleetTheme.statusColors.info,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("UPI ID", style = MaterialTheme.typography.labelSmall)
-                        Text(
-                            SupportConfig.UPI_ID,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { copyUpi() },
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text("Copy")
-                    }
-                }
+                AdaptiveValueCopyRow(
+                    icon = Icons.Default.AccountBalanceWallet,
+                    iconTint = FleetTheme.statusColors.info,
+                    label = "UPI ID",
+                    value = SupportConfig.UPI_ID,
+                    valueStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    onCopy = { copyUpi() },
+                )
                 Button(
                     onClick = {
                         when (SupportActions.launchUpi(context)) {
@@ -251,10 +236,7 @@ fun SupportFleetPulseScreen(
             onDismissRequest = { showNoUpi = false },
             title = "No compatible UPI app found",
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
+                DialogActionRow {
                     TextButton(onClick = { showNoUpi = false }) { Text("Close") }
                 }
             },

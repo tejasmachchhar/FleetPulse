@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.DialogActionRow
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -126,11 +128,7 @@ fun UsageImportDialog(
         title = "Import usage log",
         contentSpacing = 14.dp,
         actions = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            DialogActionRow {
                 TextButton(onClick = onDismiss) { Text("Cancel") }
                 val valid = preview?.validEntries?.size ?: 0
                 Button(
@@ -141,7 +139,6 @@ fun UsageImportDialog(
                         }
                     },
                     enabled = valid > 0,
-                    modifier = Modifier.padding(start = 8.dp),
                 ) {
                     Text(if (valid > 0) "Import $valid ${if (valid == 1) "entry" else "entries"}" else "Nothing to import")
                 }
@@ -292,7 +289,7 @@ fun UsageImportDialog(
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
             ),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AdaptiveActionRow {
             OutlinedButton(
                 onClick = { filePicker.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 enabled = !readingFile,

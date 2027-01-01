@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20270101-UI-RESPONSIVE-01 — Cross-device UI layout & responsiveness pass
+- **Agent/session:** OpenCode session (phone-hosted POCO F5, 2027-01-01, screenshot-driven UI responsiveness pass)
+- **Status:** In progress — implementation and docs complete; awaiting Android CI and device verification
+- **Started:** 2027-01-01 (UTC)
+- **Branch:** `main` (baseline `ce43afb`; avoids the uncommitted files of `AGENT-20270101-UPGRADE-01`)
+- **Files in scope:** `app/src/main/java/com/fleetpulse/app/ui/components/{Common,Charts,FeedbackComponents,UpdateComponents}.kt`, `app/src/main/java/com/fleetpulse/app/ui/screens/{AboutScreen,AccountScreen,AiVehicleSetupScreen,AnalysisScreen,AnalyticsScreen,BatteryReplacementsScreen,CalibrationScreen,DashboardScreen,DataManagementScreen,EmailFeedbackScreen,MaintenanceScreen,OnboardingScreen,QuickEntryDial,SettingsScreen,SharingDialogs,SupportFleetPulseScreen,UsageImportDialog,UsageLogScreen,VehicleReferenceDialogs,VehicleSetupWizard,VehiclesScreen,VerificationScreen}.kt`, `app/src/main/java/com/fleetpulse/app/MainActivity.kt`, new `app/src/test/java/com/fleetpulse/app/ui/components/ResponsiveLayoutTest.kt`, `docs/development/AGENT_TASK_LEDGER.md`, and relevant docs (`CHANGELOG.md`, `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`). Explicitly excludes `AGENT-20270101-UPGRADE-01` uncommitted files (`QuickEntryScreen.kt`, `DashboardInsights.kt`, `DashboardPresentation.kt`, data/domain files, new schema/plan files).
+- **Objective:** fix the screenshot-confirmed cross-device layout defects on Garage/Vehicles (`ScreenHeader` squeezing title/subtitle; `VehicleCard` action rows clipping the trailing button), then complete an app-wide responsive audit and fixes for headers, action rows, dialog footers, KPI/metric strips, forms/IME, charts, sheets, tabs, speed dial and floating onboarding companion while preserving existing visual identity, business logic, schema/backup/sync behaviour and standard-width layouts.
+- **Depends on:** —
+- **Latest commit:** none yet
+- **Tests/verification:** lightweight static checks only so far (Kotlin delimiter balance across edited UI files, duplicate/conflicting import scan, `git diff --check`); added `ResponsiveLayoutTest` (16 JVM tests) with test-case math checked; local Gradle/lint/APK not run (CI-first phone-light policy); Android CI and device/Compose verification pending.
+- **Docs updated:** `CHANGELOG.md` (`[Unreleased]`), `docs/VERIFICATION.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, this ledger entry.
+- **Outstanding risks / notes:** `AGENT-20270101-UPGRADE-01` has uncommitted changes in other UI/data files and a broad `ui/**` scope; this task never stages/reverts the other agent's changes (the shared ledger entry will be staged selectively). CI-first policy: full JVM/lint/APK verification must run via Android CI after explicit push authorization; device verification is still pending. Audit findings in excluded upgrade-agent files (`QuickEntryScreen.kt` chip rows, `DashboardInsights.kt` cards/IME dialog) remain deferred to that agent.
+
 ### AGENT-20270101-CI-01 — CI-first verification and GitHub Actions build optimization
 - **Agent/session:** OpenCode session (phone-hosted POCO F5, 2027-01-01, CI-first workflow optimization)
 - **Status:** Completed — feature/docs commit `57aa434`, ledger commit `c5ddd70`; `main` pushed; Android CI run `53067583258` green at `c5ddd70`

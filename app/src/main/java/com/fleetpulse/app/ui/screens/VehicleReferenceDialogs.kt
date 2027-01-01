@@ -1,5 +1,7 @@
 package com.fleetpulse.app.ui.screens
 
+import com.fleetpulse.app.ui.components.AdaptiveActionRow
+import com.fleetpulse.app.ui.components.AdaptiveTwoColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
@@ -350,7 +352,7 @@ fun ReferenceRelinkDialog(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            AdaptiveActionRow {
                                                 FilterChip(
                                                     selected = change.field !in applyReference,
                                                     onClick = {
@@ -384,22 +386,26 @@ fun ReferenceRelinkDialog(
                             }
                         }
                         item {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = {
-                                        onApply(ReferenceRelink.apply(currentDraft, applyReference))
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) { Text("Apply relink") }
-                                TextButton(
-                                    onClick = {
-                                        draft = null
-                                        results = emptyList()
-                                        searched = false
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) { Text("Cancel") }
-                            }
+                            AdaptiveTwoColumn(
+                                first = {
+                                    Button(
+                                        onClick = {
+                                            onApply(ReferenceRelink.apply(currentDraft, applyReference))
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) { Text("Apply relink") }
+                                },
+                                second = {
+                                    TextButton(
+                                        onClick = {
+                                            draft = null
+                                            results = emptyList()
+                                            searched = false
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) { Text("Cancel") }
+                                },
+                            )
                             Text(
                                 "Cancel keeps the current link; nothing is saved.",
                                 style = MaterialTheme.typography.labelSmall,

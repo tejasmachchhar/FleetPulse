@@ -186,11 +186,15 @@ fun UpdateDownloadControls(
                     "Downloading ${state.versionName}…",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
                 )
                 Text(
                     "${state.percent}%",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
                 )
             }
             LinearProgressIndicator(

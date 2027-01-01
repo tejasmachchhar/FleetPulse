@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The public repository history begins with the 4.1.1 baseline. Earlier private iterations are not reconstructed or back-dated.
 
+## [Unreleased]
+
+### Fixed
+
+- **Cross-device responsive layout pass.** Fixed the Garage/Vehicles header
+  collapsing its title/subtitle into a narrow vertical column and the
+  vehicle-card action rows squeezing their trailing button into a clipped
+  column on compact or large-font displays. Added shared adaptive layout
+  building blocks in `ui/components/Common.kt` (`ScreenHeader`,
+  `AdaptiveActionRow`, `DialogActionRow`, `AdaptiveHeaderRow`,
+  `AdaptiveKpiRow`, `AdaptiveTwoColumn`, `AdaptiveMetricGrid`,
+  `AdaptiveValueCopyRow`, `OptionChips`) and applied them across screens,
+  dialogs and sheets. Charts now measure and scale labels/margins, wrap
+  legends and adapt donut layouts; dialog and form fields scroll into view
+  above the IME; the Quick Entry speed dial is bounded to the visible window
+  and scrollable; the onboarding floating companion clamps drag in screen
+  coordinates; and the add-vehicle wizard step tabs scroll horizontally.
+  No business logic, database schema, backup format or sync rules changed.
+
+### Verification
+
+- Added `ui/components/ResponsiveLayoutTest.kt` (16 JVM tests) covering header
+  and action-row wrapping, metric-grid column folding and chart label-step
+  selection. At commit time only lightweight static checks had run (Kotlin
+  delimiter balance, duplicate-import scan, `git diff --check`); Android CI
+  (`:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`) and
+  device/emulator visual verification remain pending — see
+  [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
 ## [5.16.0] - 2027-01-01
 
 ### Added
