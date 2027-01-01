@@ -739,6 +739,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 - **Docs updated:** `docs/CLOUD_SYNC.md` (new), `firestore-tests/README.md`, `docs/FIREBASE_SETUP.md`, `docs/DATABASE_SCHEMA.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_REGISTRY.md`, `docs/CODEBASE_INDEX.md`, `docs/VERIFICATION.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPMENT.md`, `PRIVACY.md`, `SECURITY.md`, `CHANGELOG.md`, `README.md`, `docs/development/DECISION_LOG.md` (D-016), `docs/development/DOCUMENTATION_MAP.md`, this ledger.
 - **Outstanding risks / notes:** `app/google-services.json` remains absent/ignored; real Firestore sync, real sign-in/session/deletion, multi-device/conflict runtime behavior, and rules deployment cannot be runtime-verified without the user's Firebase project. Rules/sync tests use test doubles and local tooling where possible. Firestore rules pass local emulator tests only. Room is a documented single device-level cache (not per-account encryption) and tombstones are retained indefinitely. No production release or push.
 
+### AGENT-20270101-README-02 — Filex-inspired visual README overhaul
+- **Agent/session:** OpenCode session (phone-hosted POCO F5, 2027-01-01, README visual overhaul)
+- **Status:** Completed — docs commit `139c0aa`; no push
+- **Started:** 2027-01-01 (UTC); completed 2027-01-01 (UTC)
+- **Branch:** `main` (baseline `1e6533e`)
+- **Files in scope:** `README.md`; new `docs/readme/*.svg` (hero, download/guide buttons, 8 feature tiles); `docs/development/DOCUMENTATION_MAP.md`; `docs/development/AGENT_TASK_LEDGER.md`. Excludes app source, Gradle, and `CHANGELOG.md` (avoid overlap with in-flight `AGENT-20270101-UPGRADE-01`).
+- **Objective:** add an animated SVG hero, custom CTA buttons and clickable animated feature tiles, and restructure README into a scannable filex-style layout while preserving all existing links, anchors and screenshot-gallery deep links; fix stale release info (v5.14.0 → v5.16.0).
+- **Depends on:** —
+- **Latest commit:** `139c0aa` — `docs(readme): visual filex-style overhaul with animated SVG artwork` (README, 11 SVGs, DOCUMENTATION_MAP); this ledger close-out is a follow-up docs commit.
+- **Tests/verification:** all 11 SVGs parse as XML; all 11 include `prefers-reduced-motion` CSS; README relative targets exist; heading anchors resolve; all 16 screenshot files and all 16 gallery deep links referenced; docs-only so no Gradle build. Visual render inspection not performed locally (no SVG rasterizer/browser on the phone); preview on GitHub after push.
+- **Docs updated:** `README.md`, `docs/readme/` (11 SVG files), `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** `AGENT-20270101-UPGRADE-01` has uncommitted app/docs changes on the same tree and claims `README.md`/`CHANGELOG.md`/`docs/**` as possible scope; its files were not staged. `CHANGELOG.md` intentionally left untouched to avoid overlap. Its pre-existing ledger entry remains uncommitted in the working tree; only this entry was staged/committed. README artwork only appears on GitHub after pushing `main` (needs authorization).
+
 ---
 
 ## Completed / Archived
