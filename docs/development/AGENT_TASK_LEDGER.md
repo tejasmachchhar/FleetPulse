@@ -57,16 +57,16 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ### AGENT-20270101-CI-01 — CI-first verification and GitHub Actions build optimization
 - **Agent/session:** OpenCode session (phone-hosted POCO F5, 2027-01-01, CI-first workflow optimization)
-- **Status:** In progress
+- **Status:** Awaiting review — local commit `57aa434`; remote Android CI not run yet (push not authorized)
 - **Started:** 2027-01-01 (UTC)
 - **Branch:** `main` (baseline `ae327c7`)
 - **Files in scope:** `.github/workflows/android-ci.yml`, new `.github/workflows/android-extended.yml`, `scripts/verify.sh`, `scripts/check-reference-assets.sh`, new `scripts/ci-summary.py`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/RELEASE_PROCESS.md`, `docs/CODEBASE_INDEX.md`, `docs/development/AGENT_WORKFLOW.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
 - **Objective:** Make GitHub Actions the primary execution environment for JVM tests, lint, reference validation and debug APK generation; keep phone-hosted work lightweight; preserve release workflow/signing/Firebase boundaries and local build availability.
 - **Depends on:** —
-- **Latest commit:** none yet
-- **Tests/verification:** pending
-- **Docs updated:** pending
-- **Outstanding risks / notes:** no application logic, UI, Room schema, backup, sync, rules, Gradle dependency, version, release workflow or signing changes intended; CI cannot be executed locally without pushing (push needs explicit authorization).
+- **Latest commit:** `57aa434` — `ci: move verification to GitHub Actions with phone-light policy` (ledger follow-up commit pending)
+- **Tests/verification:** Lightweight checks only per phone-light policy (no local Gradle): `./scripts/check-reference-assets.sh` passed both validators (135 records, 469 sources, 0 errors) and byte-identical asset mirror; `bash -n scripts/verify.sh scripts/check-reference-assets.sh` passed; `python3 -m py_compile scripts/ci-summary.py` passed; `js-yaml` parsed `.github/workflows/android-ci.yml` and `.github/workflows/android-extended.yml`; `scripts/ci-summary.py` exercised with success and reference-failure/verification-failure fixtures; changed-doc local Markdown links all resolve; `git diff --check` clean; `.github/workflows/release.yml` diff empty. Remote GitHub Actions runs (standard and manual extended workflows) not executed because push requires explicit authorization.
+- **Docs updated:** `AGENTS.md`, `CONTRIBUTING.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/RELEASE_PROCESS.md`, `docs/CODEBASE_INDEX.md`, `docs/development/AGENT_WORKFLOW.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger.
+- **Outstanding risks / notes:** first remote run of the enhanced Android CI and manual Android Extended CI still needs a push/PR or `workflow_dispatch`; standard CI remains guest-only and read-only with no Firebase/signing secrets, `release.yml` signing/publication/Firebase handling untouched; CI debug APK is debug-signed by the ephemeral runner so `adb install -r` may hit a signature mismatch over existing local debug installs; no application logic, UI, Room schema, backup, sync/rules, Gradle dependency or version changes; emulator/device and physical-device acceptance remain separate/manual.
 
 ### AGENT-20270101-REL-516 — Publish FleetPulse 5.16.0 vehicle reference Batch 5 release
 - **Agent/session:** OpenCode session (desktop Windows checkout, 2027-01-01, release v5.16.0; user explicitly authorized pushing Milestone 9 and releasing the tag)
