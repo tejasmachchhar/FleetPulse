@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="Maintenance: reminders that fit">
+<title>Maintenance: reminders that fit</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.title{font-size:27px;font-weight:800;fill:#F1F5F9}.sub{font-size:16.5px;font-weight:500;fill:#A7B7D1}.muted{font-size:13px;font-weight:600;fill:#94A3B8}.small{font-size:11.5px;font-weight:500;fill:#7486A3}.pulse{animation:pulse 2.6s ease-in-out infinite}
+.pulse2{animation-delay:-.8s}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.gear{transform-origin:472px 120px;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1324"/><stop offset="1" stop-color="#13223F"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 36) rotate(130) scale(430 360)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="372" rx="40" fill="url(#bg)"/>
+<rect width="600" height="372" rx="40" fill="url(#glow)"/>
+<rect x="1.5" y="1.5" width="597" height="369" rx="38.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<rect x="44" y="34" width="336" height="188" rx="24" fill="#FFFFFF" fill-opacity=".06" stroke="#7DD3FC" stroke-opacity=".25" stroke-width="2"/>
+<g>
+  <rect x="60" y="52" width="304" height="42" rx="14" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <circle cx="82" cy="73" r="6" fill="#FBBF24" class="pulse"/>
+  <text x="102" y="78" fill="#F1F5F9" font-size="15" font-weight="600">Oil change</text>
+  <rect x="252" y="60" width="98" height="26" rx="13" fill="#FBBF24" fill-opacity=".14"/>
+  <text x="301" y="77" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="700">Due soon</text>
+</g>
+<g>
+  <rect x="60" y="104" width="304" height="42" rx="14" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <circle cx="82" cy="125" r="6" fill="#F87171" class="pulse pulse2"/>
+  <text x="102" y="130" fill="#F1F5F9" font-size="15" font-weight="600">Tyres</text>
+  <rect x="258" y="112" width="92" height="26" rx="13" fill="#F87171" fill-opacity=".14"/>
+  <text x="304" y="129" text-anchor="middle" fill="#F87171" font-size="12.5" font-weight="700">Overdue</text>
+</g>
+<g>
+  <rect x="60" y="156" width="304" height="42" rx="14" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <circle cx="82" cy="177" r="6" fill="#34D399"/>
+  <text x="102" y="182" fill="#F1F5F9" font-size="15" font-weight="600">Brake fluid</text>
+  <rect x="296" y="164" width="54" height="26" rx="13" fill="#34D399" fill-opacity=".14"/>
+  <text x="323" y="181" text-anchor="middle" fill="#34D399" font-size="12.5" font-weight="700">OK</text>
+</g>
+<circle cx="472" cy="120" r="60" fill="#38BDF8" fill-opacity=".1" stroke="#7DD3FC" stroke-opacity=".4" stroke-width="2.5"/>
+<g class="gear"><path d="M522.00 120.00L506.18 134.16L507.36 155.36L486.16 154.18L472.00 170.00L457.84 154.18L436.64 155.36L437.82 134.16L422.00 120.00L437.82 105.84L436.64 84.64L457.84 85.82L472.00 70.00L486.16 85.82L507.36 84.64L506.18 105.84Z" fill="#7DD3FC" fill-opacity=".8"/></g>
+<circle cx="472" cy="120" r="16" fill="#0B1324" stroke="#7DD3FC" stroke-opacity=".7" stroke-width="2.5"/>
+<rect x="502" y="158" width="48" height="46" rx="11" fill="#0E1B34" stroke="#38BDF8" stroke-opacity=".5" stroke-width="2"/>
+<path d="M514 152v8M538 152v8" stroke="#7DD3FC" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+<text x="526" y="187" text-anchor="middle" fill="#7DD3FC" font-size="16" font-weight="700">12</text>
+<text x="44" y="292" class="title">Maintenance: reminders that fit</text>
+<text x="44" y="324" class="sub">Service schedules from reference data,</text>
+<text x="44" y="347" class="sub">tracked by real odometer and date.</text>
+</svg>

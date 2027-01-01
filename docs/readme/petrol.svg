@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="Petrol: enter two, get the third">
+<title>Petrol: enter two, get the third</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.title{font-size:27px;font-weight:800;fill:#F1F5F9}.sub{font-size:16.5px;font-weight:500;fill:#A7B7D1}.muted{font-size:13px;font-weight:600;fill:#94A3B8}.small{font-size:11.5px;font-weight:500;fill:#7486A3}.row3{animation:row3 3s ease-in-out infinite}
+@keyframes row3{0%,100%{opacity:.78}50%{opacity:1}}
+.drop{animation:drop 2.8s ease-in-out infinite}
+@keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.fuel{animation:fuel 2.2s ease-in-out infinite alternate}
+@keyframes fuel{from{width:22px}to{width:52px}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1324"/><stop offset="1" stop-color="#13223F"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 36) rotate(130) scale(430 360)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="372" rx="40" fill="url(#bg)"/>
+<rect width="600" height="372" rx="40" fill="url(#glow)"/>
+<rect x="1.5" y="1.5" width="597" height="369" rx="38.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<rect x="56" y="62" width="92" height="138" rx="18" fill="#FFFFFF" fill-opacity=".06" stroke="#7DD3FC" stroke-opacity=".35" stroke-width="2.5"/>
+<rect x="70" y="78" width="64" height="44" rx="9" fill="#38BDF8" fill-opacity=".16" stroke="#38BDF8" stroke-opacity=".4"/>
+<path d="M102 86c7 9 12 14 12 21a12 12 0 1 1-24 0c0-7 5-12 12-21z" fill="#7DD3FC" class="drop"/>
+<rect x="73" y="132" width="58" height="8" rx="4" fill="#FFFFFF" fill-opacity=".14"/>
+<rect x="73" y="132" width="40" height="8" rx="4" fill="#34D399" class="fuel"/>
+<path d="M148 150c26 0 28-40 16-52" fill="none" stroke="#7DD3FC" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+<rect x="150" y="88" width="26" height="14" rx="7" fill="#7DD3FC" fill-opacity=".7" transform="rotate(-18 163 95)"/>
+<rect x="48" y="198" width="108" height="10" rx="5" fill="#FFFFFF" fill-opacity=".12"/>
+<g>
+  <rect x="196" y="44" width="352" height="46" rx="16" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <text x="218" y="73" class="muted">Litres</text>
+  <text x="526" y="75" text-anchor="end" fill="#F1F5F9" font-size="21" font-weight="700">12.40 L</text>
+</g>
+<g>
+  <rect x="196" y="104" width="352" height="46" rx="16" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <text x="218" y="133" class="muted">₹ / litre</text>
+  <text x="526" y="135" text-anchor="end" fill="#F1F5F9" font-size="21" font-weight="700">104.50</text>
+</g>
+<g class="row3">
+  <rect x="196" y="164" width="352" height="46" rx="16" fill="#38BDF8" fill-opacity=".16" stroke="#38BDF8" stroke-opacity=".55" stroke-width="2"/>
+  <text x="218" y="193" fill="#BAE6FD" font-size="13" font-weight="600">Total · derived</text>
+  <text x="526" y="195" text-anchor="end" fill="#F1F5F9" font-size="21" font-weight="800">₹1,295.80</text>
+</g>
+<text x="44" y="292" class="title">Petrol: enter two, get the third</text>
+<text x="44" y="324" class="sub">Litres, ₹/L or the total — partial fills wait</text>
+<text x="44" y="347" class="sub">for the next full tank.</text>
+</svg>

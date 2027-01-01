@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="Private by default">
+<title>Private by default</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.title{font-size:27px;font-weight:800;fill:#F1F5F9}.sub{font-size:16.5px;font-weight:500;fill:#A7B7D1}.muted{font-size:13px;font-weight:600;fill:#94A3B8}.small{font-size:11.5px;font-weight:500;fill:#7486A3}.shield{animation:shield 4.5s ease-in-out infinite alternate}
+@keyframes shield{from{opacity:.82}to{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1324"/><stop offset="1" stop-color="#13223F"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 36) rotate(130) scale(430 360)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="372" rx="40" fill="url(#bg)"/>
+<rect width="600" height="372" rx="40" fill="url(#glow)"/>
+<rect x="1.5" y="1.5" width="597" height="369" rx="38.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<g class="shield">
+  <path d="M130 42 L204 68 V124 C204 164 176 194 130 206 C84 194 56 164 56 124 V68 Z" fill="#38BDF8" fill-opacity=".12" stroke="#7DD3FC" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M110 118 V102 a20 20 0 0 1 40 0 V118" fill="none" stroke="#BAE6FD" stroke-width="6" stroke-linecap="round"/>
+  <rect x="98" y="116" width="64" height="52" rx="13" fill="#38BDF8" stroke="#BAE6FD" stroke-opacity=".7" stroke-width="2.5"/>
+  <circle cx="130" cy="138" r="6" fill="#0B1324"/>
+  <rect x="127" y="138" width="6" height="15" rx="3" fill="#0B1324"/>
+</g>
+<g>
+  <rect x="236" y="44" width="316" height="50" rx="16" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <circle cx="264" cy="69" r="12" fill="#34D399" fill-opacity=".18" stroke="#34D399" stroke-width="2"/>
+  <path d="M258 69l4 4 8-9" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="286" y="74" fill="#F1F5F9" font-size="15.5" font-weight="600">Works fully offline</text>
+</g>
+<g>
+  <rect x="236" y="108" width="316" height="50" rx="16" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <rect x="253" y="119" width="22" height="28" rx="5" fill="none" stroke="#7DD3FC" stroke-width="2.4"/>
+  <path d="M264 121v15m-5-5l5 5 5-5" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="286" y="138" fill="#F1F5F9" font-size="15.5" font-weight="600">JSON &amp; CSV backups</text>
+</g>
+<g>
+  <rect x="236" y="172" width="316" height="50" rx="16" fill="#FFFFFF" fill-opacity=".04" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <path d="M254 199a9 9 0 0 1 1-18 12 12 0 0 1 23 3 8 8 0 0 1 0 15z" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="286" y="202" fill="#A7B7D1" font-size="15.5" font-weight="600">Sync is optional</text>
+  <rect x="464" y="184" width="72" height="26" rx="13" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".15"/>
+  <text x="500" y="201" text-anchor="middle" class="muted" style="font-size:12.5px">off</text>
+</g>
+<text x="44" y="292" class="title">Private by default</text>
+<text x="44" y="324" class="sub">Guest mode, JSON and CSV backups, and</text>
+<text x="44" y="347" class="sub">optional sign-in, sync and sharing.</text>
+</svg>

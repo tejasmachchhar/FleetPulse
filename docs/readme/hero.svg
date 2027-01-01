@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="FleetPulse: every litre and kilowatt, accounted for">
+<title>FleetPulse — every litre and kilowatt, accounted for</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.bob{animation:bob 4.4s ease-in-out infinite alternate}.bob2{animation:bob 5.2s ease-in-out infinite alternate;animation-delay:-1.6s}@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(6px)}}.gaugeArc{stroke-dashoffset:96;animation:gauge 6s ease-in-out infinite}@keyframes gauge{0%,100%{stroke-dashoffset:105}50%{stroke-dashoffset:34}}.rangeArc{stroke-dashoffset:120;animation:range 7s ease-in-out infinite}@keyframes range{0%,100%{stroke-dashoffset:125}50%{stroke-dashoffset:42}}.pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}.spin{transform-origin:1180px 470px;animation:spin 28s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="hbg" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#080F1E"/><stop offset="0.55" stop-color="#0C162B"/><stop offset="1" stop-color="#12213D"/>
+  </linearGradient>
+  <radialGradient id="hglow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1000 240) rotate(110) scale(520 480)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.3"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="hglow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 600) rotate(20) scale(420 300)">
+    <stop offset="0" stop-color="#34D399" stop-opacity="0.16"/><stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="hedge" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/><stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.1"/><stop offset="1" stop-color="#7DD3FC" stop-opacity="0.32"/>
+  </linearGradient>
+  <linearGradient id="headGrad" x1="72" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#34D399"/>
+  </linearGradient>
+  <radialGradient id="phoneGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 320) scale(310)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.22"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1280" height="640" rx="44" fill="url(#hbg)"/>
+<rect width="1280" height="640" rx="44" fill="url(#hglow1)"/>
+<rect width="1280" height="640" rx="44" fill="url(#hglow2)"/>
+<circle cx="960" cy="320" r="310" fill="none" stroke="#38BDF8" stroke-opacity=".07" stroke-width="2"/>
+<circle cx="960" cy="320" r="250" fill="url(#phoneGlow)"/>
+<rect x="1.5" y="1.5" width="1277" height="637" rx="42.5" fill="none" stroke="url(#hedge)" stroke-width="3"/>
+
+<!-- brand -->
+<g transform="translate(56 44) scale(0.74)">
+  <rect width="108" height="108" rx="26" fill="#0E1B34" stroke="#7DD3FC" stroke-opacity=".45" stroke-width="3"/>
+  <g transform="translate(54 54) scale(0.72) translate(-54 -54)">
+    <path fill="#38BDF8" fill-opacity="0.18" d="M54,22A32,32 0,1 0,54 86A32,32 0,1 0,54 22Z"/>
+    <path fill="none" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round" d="M30,64A26,26 0,0 1,78 64"/>
+    <path fill="#E2E8F0" d="M51.5,34L42,56h8l-3.5,18L64,48h-9l3-14z"/>
+    <path fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" d="M54,66L66,50"/>
+    <path fill="#38BDF8" d="M54,62A4,4 0,1 0,54 70A4,4 0,1 0,54 62Z"/>
+  </g>
+</g>
+<text x="154" y="88" fill="#F1F5F9" font-size="32" font-weight="800">FleetPulse</text>
+<text x="155" y="112" fill="#7DD3FC" font-size="12.5" font-weight="700" letter-spacing="2.4">SMART VEHICLE MANAGEMENT</text>
+
+<!-- headline -->
+<text x="72" y="218" fill="#F1F5F9" font-size="58" font-weight="800" letter-spacing="-1">Every litre.</text>
+<text x="72" y="286" fill="url(#headGrad)" font-size="58" font-weight="800" letter-spacing="-1">Every kilowatt.</text>
+<text x="72" y="354" fill="#F1F5F9" font-size="58" font-weight="800" letter-spacing="-1">Accounted for.</text>
+<text x="72" y="410" fill="#A9B9D2" font-size="21" font-weight="500">Full-to-full efficiency, running costs and service reminders</text>
+<text x="72" y="438" fill="#A9B9D2" font-size="21" font-weight="500">for EVs and petrol vehicles — private by default.</text>
+
+<!-- trust chips -->
+<g>
+  <rect x="72" y="478" width="142" height="42" rx="21" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".12"/>
+  <circle cx="95" cy="499" r="9" fill="#34D399" fill-opacity=".18" stroke="#34D399" stroke-width="1.6"/>
+  <path d="M91 499l3 3 6-7" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="112" y="505" fill="#E2E8F0" font-size="14.5" font-weight="600">No account</text>
+  <rect x="226" y="478" width="116" height="42" rx="21" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".12"/>
+  <circle cx="249" cy="499" r="9" fill="#34D399" fill-opacity=".18" stroke="#34D399" stroke-width="1.6"/>
+  <path d="M245 499l3 3 6-7" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="266" y="505" fill="#E2E8F0" font-size="14.5" font-weight="600">No ads</text>
+  <rect x="354" y="478" width="152" height="42" rx="21" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".12"/>
+  <circle cx="377" cy="499" r="9" fill="#34D399" fill-opacity=".18" stroke="#34D399" stroke-width="1.6"/>
+  <path d="M373 499l3 3 6-7" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="394" y="505" fill="#E2E8F0" font-size="14.5" font-weight="600">No trackers</text>
+</g>
+<text x="72" y="576" fill="#7C8DA8" font-size="14" font-weight="500">MIT licensed · Android 8.0+ · Guest mode by default</text>
+
+<!-- phone mockup -->
+<rect x="790" y="64" width="364" height="512" rx="48" fill="#0D1A33" stroke="#7DD3FC" stroke-opacity=".35" stroke-width="2.5"/>
+<rect x="803" y="77" width="338" height="486" rx="38" fill="#091326" stroke="#FFFFFF" stroke-opacity=".06" stroke-width="1.5"/>
+<rect x="930" y="88" width="84" height="8" rx="4" fill="#FFFFFF" fill-opacity=".18"/>
+<text x="825" y="132" fill="#F1F5F9" font-size="20" font-weight="700">Dashboard</text>
+<rect x="1010" y="110" width="104" height="28" rx="14" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8" stroke-opacity=".3"/>
+<text x="1062" y="129" text-anchor="middle" fill="#BAE6FD" font-size="12.5" font-weight="600">All vehicles</text>
+
+<rect x="821" y="154" width="302" height="168" rx="24" fill="#FFFFFF" fill-opacity=".05" stroke="#38BDF8" stroke-opacity=".28" stroke-width="1.5"/>
+<text x="841" y="180" fill="#94A3B8" font-size="12.5" font-weight="600">EV efficiency</text>
+<text x="841" y="230" fill="#F1F5F9" font-size="44" font-weight="800">46.7</text>
+<text x="842" y="256" fill="#38BDF8" font-size="14" font-weight="700">km/kWh verified</text>
+<circle cx="1054" cy="222" r="36" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="10"/>
+<circle cx="1054" cy="222" r="36" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-dasharray="226.2" transform="rotate(-90 1054 222)" class="gaugeArc"/>
+<path d="M1057 204l-13 20h8l-3 15 14-21h-8l2-14z" fill="#BAE6FD"/>
+<rect x="841" y="276" width="98" height="26" rx="13" fill="#34D399" fill-opacity=".14" stroke="#34D399" stroke-opacity=".5"/>
+<circle cx="857" cy="289" r="6" fill="#34D399" fill-opacity=".22" stroke="#34D399" stroke-width="1.5"/>
+<path d="M854 289l2 2 4-4" fill="none" stroke="#34D399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="870" y="294" fill="#A7F3D0" font-size="12.5" font-weight="700">Verified</text>
+
+<rect x="821" y="336" width="302" height="104" rx="24" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<text x="841" y="362" fill="#94A3B8" font-size="12.5" font-weight="600">Running cost</text>
+<text x="841" y="396" fill="#F1F5F9" font-size="26" font-weight="800">₹1.87 / km</text>
+<text x="841" y="420" fill="#7486A3" font-size="11.5" font-weight="500">energy + battery wear</text>
+
+<rect x="821" y="454" width="302" height="84" rx="24" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<text x="841" y="480" fill="#94A3B8" font-size="12.5" font-weight="600">Next service</text>
+<text x="841" y="508" fill="#F1F5F9" font-size="18" font-weight="700">1,250 km</text>
+<rect x="1022" y="474" width="84" height="28" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24" stroke-opacity=".45" class="pulse"/>
+<text x="1064" y="492" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="700">Due soon</text>
+<rect x="928" y="548" width="88" height="5" rx="2.5" fill="#FFFFFF" fill-opacity=".2"/>
+
+<!-- floating chips -->
+<g class="bob">
+  <rect x="650" y="140" width="176" height="56" rx="28" fill="#0F1E3A" stroke="#38BDF8" stroke-opacity=".45" stroke-width="2"/>
+  <circle cx="676" cy="168" r="15" fill="#38BDF8" fill-opacity=".18"/>
+  <path d="M679 156l-10 15h6l-2 11 10-16h-6l2-10z" fill="#7DD3FC"/>
+  <text x="698" y="174" fill="#F1F5F9" font-size="17" font-weight="700">46.7 km/kWh</text>
+</g>
+<g class="bob2">
+  <rect x="640" y="436" width="176" height="56" rx="28" fill="#0F1E3A" stroke="#FBBF24" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="666" cy="464" r="15" fill="#FBBF24" fill-opacity=".18"/>
+  <path d="M666 453c5 7 9 10 9 15a9 9 0 1 1-18 0c0-5 4-8 9-15z" fill="#FBBF24"/>
+  <text x="688" y="470" fill="#F1F5F9" font-size="17" font-weight="700">18.2 km/L</text>
+</g>
+<g class="bob">
+  <rect x="1072" y="144" width="156" height="44" rx="22" fill="#0E2B2A" stroke="#34D399" stroke-opacity=".5" stroke-width="2"/>
+  <circle cx="1096" cy="166" r="9" fill="#34D399" fill-opacity=".2" stroke="#34D399" stroke-width="1.6"/>
+  <path d="M1092 166l3 3 6-7" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1113" y="172" fill="#A7F3D0" font-size="15" font-weight="700">Verified</text>
+</g>
+<g>
+  <circle cx="1180" cy="470" r="66" fill="#0C1830" stroke="#38BDF8" stroke-opacity=".45" stroke-width="2.5"/>
+  <circle cx="1180" cy="470" r="80" fill="none" stroke="#7DD3FC" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+  <path d="M1146.1 503.9 A 48 48 0 1 1 1213.9 503.9" fill="none" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1146.1 503.9 A 48 48 0 1 1 1213.9 503.9" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" class="rangeArc"/>
+  <text x="1180" y="474" text-anchor="middle" fill="#F1F5F9" font-size="22" font-weight="800">218 km</text>
+  <text x="1180" y="492" text-anchor="middle" fill="#94A3B8" font-size="12" font-weight="600">range</text>
+</g>
+</svg>

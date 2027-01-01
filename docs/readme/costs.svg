@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="Costs: what a kilometre costs">
+<title>Costs: what a kilometre costs</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.title{font-size:27px;font-weight:800;fill:#F1F5F9}.sub{font-size:16.5px;font-weight:500;fill:#A7B7D1}.muted{font-size:13px;font-weight:600;fill:#94A3B8}.small{font-size:11.5px;font-weight:500;fill:#7486A3}.spin{transform-origin:478px 120px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.barEv{transform-origin:112px 103px;animation:barEv 3.4s ease-in-out infinite alternate}
+@keyframes barEv{from{transform:scaleX(.6)}to{transform:scaleX(1)}}
+.barFuel{transform-origin:112px 159px;animation:barFuel 4s ease-in-out infinite alternate}
+@keyframes barFuel{from{transform:scaleX(.72)}to{transform:scaleX(1)}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1324"/><stop offset="1" stop-color="#13223F"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 36) rotate(130) scale(430 360)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="372" rx="40" fill="url(#bg)"/>
+<rect width="600" height="372" rx="40" fill="url(#glow)"/>
+<rect x="1.5" y="1.5" width="597" height="369" rx="38.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<rect x="44" y="36" width="336" height="178" rx="24" fill="#FFFFFF" fill-opacity=".06" stroke="#7DD3FC" stroke-opacity=".25" stroke-width="2"/>
+<text x="66" y="68" class="muted">Cost per km</text>
+<text x="66" y="110" fill="#BAE6FD" font-size="15" font-weight="700">EV</text>
+<rect x="112" y="96" width="168" height="14" rx="7" fill="#FFFFFF" fill-opacity=".1"/>
+<rect x="112" y="96" width="84" height="14" rx="7" fill="#38BDF8" class="bar barEv"/>
+<text x="358" y="110" text-anchor="end" fill="#F1F5F9" font-size="15" font-weight="700">₹1.87</text>
+<text x="66" y="166" fill="#FDE68A" font-size="15" font-weight="700">Petrol</text>
+<rect x="112" y="152" width="168" height="14" rx="7" fill="#FFFFFF" fill-opacity=".1"/>
+<rect x="112" y="152" width="152" height="14" rx="7" fill="#FBBF24" class="bar barFuel"/>
+<text x="358" y="166" text-anchor="end" fill="#F1F5F9" font-size="15" font-weight="700">₹6.40</text>
+<text x="66" y="200" class="small">energy + battery wear</text>
+<circle cx="478" cy="120" r="74" fill="none" stroke="#7DD3FC" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+<circle cx="478" cy="120" r="60" fill="#38BDF8" fill-opacity=".12" stroke="#7DD3FC" stroke-opacity=".5" stroke-width="2.5"/>
+<text x="478" y="138" text-anchor="middle" fill="#7DD3FC" font-size="50" font-weight="800">₹</text>
+<text x="478" y="160" text-anchor="middle" fill="#A7B7D1" font-size="13" font-weight="600">per km</text>
+<text x="44" y="292" class="title">Costs: what a kilometre costs</text>
+<text x="44" y="324" class="sub">Running cost, EV-vs-petrol comparison,</text>
+<text x="44" y="347" class="sub">solar and ownership plans.</text>
+</svg>

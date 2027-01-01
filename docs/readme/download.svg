@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 132" role="img" aria-label="Download the latest FleetPulse APK">
+<title>Download the latest FleetPulse APK</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.shine{animation:shine 5.8s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-640px)}85%,100%{transform:translateX(640px)}}
+.ar{animation:ar 1.8s ease-in-out infinite alternate}
+@keyframes ar{from{transform:translateY(-5px)}to{transform:translateY(4px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bt" x1="0" y1="0" x2="600" y2="132" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#2563EB"/>
+  </linearGradient>
+  <linearGradient id="sh" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity=".28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="c"><rect width="600" height="132" rx="42"/></clipPath>
+</defs>
+<rect width="600" height="132" rx="42" fill="url(#bt)"/>
+<g clip-path="url(#c)"><g class="shine" transform="translate(-640 0)"><rect x="170" y="-10" width="260" height="152" fill="url(#sh)" transform="skewX(-18)"/></g></g>
+<circle cx="78" cy="66" r="38" fill="#FFFFFF" fill-opacity=".2"/>
+<g class="ar"><path d="M78 42v34m-15-14l15 15 15-15" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 92h36" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/></g>
+<text x="140" y="62" fill="#FFFFFF" font-size="30" font-weight="800">Download APK</text>
+<text x="140" y="92" fill="#E0F2FE" font-size="16" font-weight="500">Latest release · Android 8.0+</text>
+</svg>

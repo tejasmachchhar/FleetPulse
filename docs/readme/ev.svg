@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" role="img" aria-label="EV: km/kWh, measured or estimated">
+<title>EV: km/kWh, measured or estimated</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.title{font-size:27px;font-weight:800;fill:#F1F5F9}.sub{font-size:16.5px;font-weight:500;fill:#A7B7D1}.muted{font-size:13px;font-weight:600;fill:#94A3B8}.small{font-size:11.5px;font-weight:500;fill:#7486A3}.c{animation:cell 2.6s ease-in-out infinite alternate}
+.c0{animation-delay:0s}.c1{animation-delay:.25s}.c2{animation-delay:.5s}.c3{animation-delay:.75s}
+@keyframes cell{from{fill-opacity:.3}to{fill-opacity:1}}
+.gauge{animation:gauge 7s ease-in-out infinite}
+@keyframes gauge{0%,100%{stroke-dashoffset:135}50%{stroke-dashoffset:55}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1324"/><stop offset="1" stop-color="#13223F"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 36) rotate(130) scale(430 360)">
+    <stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="600" y2="372" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#7DD3FC" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.35"/>
+  </linearGradient>
+</defs>
+<rect width="600" height="372" rx="40" fill="url(#bg)"/>
+<rect width="600" height="372" rx="40" fill="url(#glow)"/>
+<rect x="1.5" y="1.5" width="597" height="369" rx="38.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<rect x="52" y="70" width="126" height="124" rx="22" fill="#FFFFFF" fill-opacity=".06" stroke="#7DD3FC" stroke-opacity=".45" stroke-width="2.5"/>
+<rect x="178" y="112" width="12" height="40" rx="5" fill="#7DD3FC" fill-opacity=".55"/>
+<rect x="68" y="88" width="16" height="88" rx="6" fill="#38BDF8" class="c c0"/>
+<rect x="91" y="88" width="16" height="88" rx="6" fill="#38BDF8" class="c c1"/>
+<rect x="114" y="88" width="16" height="88" rx="6" fill="#38BDF8" class="c c2"/>
+<rect x="137" y="88" width="16" height="88" rx="6" fill="#38BDF8" class="c c3"/>
+<text x="115" y="222" text-anchor="middle" class="muted">charge stored</text>
+<path d="M349.1 183 A 72 72 0 1 1 450.9 183" fill="none" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="14" stroke-linecap="round"/>
+<path d="M349.1 183 A 72 72 0 1 1 450.9 183" fill="none" stroke="#38BDF8" stroke-width="14" stroke-linecap="round" stroke-dasharray="339.3" class="gauge"/>
+<text x="400" y="134" text-anchor="middle" fill="#F1F5F9" font-size="42" font-weight="800">46.7</text>
+<text x="400" y="160" text-anchor="middle" fill="#38BDF8" font-size="16" font-weight="700">km/kWh</text>
+<text x="330" y="222" text-anchor="middle" class="small">voltage curve</text>
+<path d="M274 214l14-10 12 5 14-16 12 4 14-14" fill="none" stroke="#7DD3FC" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340" cy="173" r="3.5" fill="#7DD3FC"/>
+<rect x="362" y="206" width="150" height="30" rx="15" fill="#FFFFFF" fill-opacity=".06" stroke="#38BDF8" stroke-opacity=".3"/>
+<text x="437" y="225" text-anchor="middle" fill="#7DD3FC" font-size="12.5" font-weight="600">metered · estimated</text>
+<text x="44" y="292" class="title">EV: km/kWh, measured or estimated</text>
+<text x="44" y="324" class="sub">Metered wall energy or voltage calibration,</text>
+<text x="44" y="347" class="sub">with dated tariffs and battery wear.</text>
+</svg>
