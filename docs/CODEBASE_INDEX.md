@@ -266,7 +266,7 @@ Paths below are relative to `app/src/test/java/com/fleetpulse/app/`.
 | `ui/theme/ThemeStatusColorsTest.kt` | 2 | Light/dark variant palette selection and status-tone contrast |
 | `ui/screens/QuickEntryDialTest.kt` | 5 | Speed-dial ordering, primary nearest thumb, last-used highlight, unavailable options, empty-fleet fallback |
 | `ui/screens/CalibrationImportTest.kt` | 7 | Import cleaning rules |
-| `ui/components/ResponsiveLayoutTest.kt` | 16 | Added with the cross-device responsive pass; header/action wrapping, metric-grid column folding and chart label-step math (run pending Android CI) |
+| `ui/components/ResponsiveLayoutTest.kt` | 16 | Added with the cross-device responsive pass; header/action wrapping, metric-grid column folding and chart label-step math (CI green in Android CI run `53182481601` on `2c00d72`; total suite 571 tests / 56 files) |
 | `domain/NumberTextTest.kt` | 3 | Number parsing/formatting |
 | `domain/PetrolPricingTest.kt` | 4 | Two-of-three formulas |
 | `domain/VerificationSuiteTest.kt` | 1 | In-app suite parity |

@@ -29,10 +29,14 @@ The public repository history begins with the 4.1.1 baseline. Earlier private it
 
 - Added `ui/components/ResponsiveLayoutTest.kt` (16 JVM tests) covering header
   and action-row wrapping, metric-grid column folding and chart label-step
-  selection. At commit time only lightweight static checks had run (Kotlin
-  delimiter balance, duplicate-import scan, `git diff --check`); Android CI
-  (`:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`) and
-  device/emulator visual verification remain pending — see
+  selection. Android CI run `53182481601` on `2c00d72` passed: reference
+  validation (135 records, 469 sources, 0 errors), **571 JVM tests in 56 files**
+  (0 failures/errors/skipped), lint **0 errors / 30 warnings / 3 informational**
+  and debug APK build (27,171,390 bytes). The initial CI run on `b4e9440`
+  caught two Compose compile errors (missing `Placeable.PlacementScope`
+  receivers/`constrainHeight` import in `Common.kt`, implicit lambda parameter
+  in `Charts.kt`), fixed in `2c00d72`. Device/emulator visual verification on
+  compact and large-font configurations remains pending — see
   [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## [5.16.0] - 2027-01-01
