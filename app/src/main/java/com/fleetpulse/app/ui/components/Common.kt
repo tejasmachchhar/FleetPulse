@@ -73,6 +73,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -83,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -648,7 +650,7 @@ fun AdaptiveHeaderRow(
                 spacing * (indices.size - 1).coerceAtLeast(0)
         fun lineHeight(indices: List<Int>): Int =
             indices.maxOfOrNull { trailingPlaceables[it].height } ?: 0
-        fun placeEndLine(indices: List<Int>, top: Int, height: Int) {
+        fun Placeable.PlacementScope.placeEndLine(indices: List<Int>, top: Int, height: Int) {
             if (indices.isEmpty()) return
             if (rtl) {
                 var cursor = lineWidth(indices)
@@ -809,7 +811,7 @@ fun ScreenHeader(
         fun actionLineHeight(indices: List<Int>): Int =
             indices.maxOfOrNull { actionPlaceables[it].height } ?: 0
 
-        fun placeActionLine(indices: List<Int>, top: Int, height: Int) {
+        fun Placeable.PlacementScope.placeActionLine(indices: List<Int>, top: Int, height: Int) {
             if (indices.isEmpty()) return
             if (rtl) {
                 var cursor = actionLineWidth(indices)

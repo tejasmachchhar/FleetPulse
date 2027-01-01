@@ -144,7 +144,7 @@ private fun DrawScope.measureAxisLabels(
     textMeasurer: TextMeasurer,
     style: TextStyle,
 ): List<TextLayoutResult> =
-    texts.map { textMeasurer.measure(AnnotatedString(text), style) }
+    texts.map { text -> textMeasurer.measure(AnnotatedString(text), style) }
 
 private fun DrawScope.drawXAxisLabel(
     layout: TextLayoutResult,
