@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 #
 # Run the same verification tasks as the Android CI workflow.
+#
+# Extra arguments are forwarded to Gradle. CI uses this to pass GitHub-hosted
+# runner memory/worker settings without changing the phone-tuned defaults in
+# gradle.properties, for example:
+#   ./scripts/verify.sh -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+#       -Pkotlin.daemon.jvmargs=-Xmx3g --max-workers=2 --build-cache
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -17,6 +23,7 @@ fi
 chmod +x ./gradlew
 
 ./gradlew --no-daemon \
+    "$@" \
     :app:testDebugUnitTest \
     :app:lintDebug \
     :app:assembleDebug

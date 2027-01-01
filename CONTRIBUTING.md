@@ -25,13 +25,32 @@ Please do not open a public issue for a security vulnerability. Use the private 
 
 Requirements: JDK 17, Android SDK platform 35, build-tools 35.0.0, and Gradle 8.9 through the wrapper.
 
+GitHub Actions (`Android CI`) is the primary verification environment: it
+validates both vehicle-reference copies and their parity, then runs the JVM
+unit tests, Android lint and debug APK build on every push/PR targeting `main`
+(and on manual dispatch). You do not need to run the full Gradle suite locally
+before opening a pull request; push your branch and wait for CI.
+Emulator/connected checks are intentionally not in standard CI—use the
+manual-only `Android Extended CI` workflow or the device instructions in the
+development guide.
+
+For offline work, CI-unavailable troubleshooting, or local device builds, the
+same Gradle tasks are available locally (keep the phone-hosted policy in mind
+if you are on the POCO F5—lightweight checks first, no simultaneous builds):
+
 ```bash
 git clone https://github.com/tejasmachchhar/FleetPulse.git
 cd FleetPulse
 ./scripts/verify.sh
+
+# Validate reference data and asset parity (also run by Android CI)
+./scripts/check-reference-assets.sh
 ```
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for platform notes, the arm64 AAPT2 workaround, schema changes, device testing, and screenshots.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for platform notes, the arm64
+AAPT2 workaround, CI artifact download/install, schema changes, device
+testing, and screenshots. Workflow details and failure interpretation are in
+[docs/VERIFICATION.md](docs/VERIFICATION.md#build-ci-and-release-validation).
 
 ## Pull requests
 
@@ -43,7 +62,8 @@ A good pull request:
 - updates the relevant docs and changelog for user-visible changes;
 - does not include generated files, APKs, databases, backups, keystores, or secrets;
 - preserves the app's offline-only privacy model;
-- passes `./scripts/verify.sh`.
+- passes Android CI (reference validation, JVM tests, lint, debug build);
+  `./scripts/verify.sh` runs the same local verification fallback when needed.
 
 Use a Conventional Commit-style subject when practical:
 

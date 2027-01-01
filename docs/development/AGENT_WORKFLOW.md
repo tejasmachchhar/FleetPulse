@@ -105,9 +105,19 @@ git diff --cached               # review exactly what is staged
   if the project workflow allows it and you understand both changes, and never
   discard the other commit.
 - Run the relevant verification (see [§6 Workflows](#6-reusable-task-workflows)
-  and [docs/DEVELOPMENT.md](../DEVELOPMENT.md)):
+  and [docs/DEVELOPMENT.md](../DEVELOPMENT.md)). **CI-first / phone-light:**
+  GitHub Actions (`Android CI`) is the primary place for reference validation,
+  JVM tests, lint and debug APK assembly. On the phone-hosted POCO F5,
+  routinely avoid local `./scripts/verify.sh`, `./gradlew :app:testDebugUnitTest`,
+  `./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, full compilation,
+  and simultaneous builds. Commit the change and let CI run after
+  push/dispatch (pushing still requires explicit user authorization); local
+  Gradle is for offline work, CI-unavailable troubleshooting, or explicit
+  requests. Never claim CI passed without a completed green run.
   - docs-only change → link/path check; no build required
-  - Kotlin change → `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+  - Kotlin/UI/resource change → lightweight checks locally; Android CI is the
+    verification gate (`./scripts/verify.sh` is the local fallback with the
+    same Gradle tasks; CI also validates vehicle-reference assets)
 - Update the documents your change makes stale (see
   [DOCUMENTATION_MAP.md](DOCUMENTATION_MAP.md) "Update triggers").
 - Update your ledger entry: status, latest commit hash (after committing), test
@@ -204,7 +214,9 @@ every workflow.
 4. Add a failing test first when the bug is in pure logic (engine, backup,
    pricing, search); use a minimal synthetic state, never real user data.
 5. Implement the smallest justified fix inside your declared file scope.
-6. Run `./gradlew :app:testDebugUnitTest` plus lint/build for broader changes.
+6. Run a targeted test or lightweight check when practical; rely on Android CI
+   for full JVM tests/lint/build (run `./scripts/verify.sh` locally only for
+   offline/troubleshooting work on the phone-hosted environment).
 7. Update docs (feature registry, known limitations, decision log if the
    behaviour was a deliberate rule).
 8. Commit per §4; record test results in the ledger.
@@ -223,7 +235,8 @@ every workflow.
 6. Add JVM tests for every rule you implement; follow existing test style.
 7. Update: feature registry, architecture doc (if structure changed), user
    guide (if user-visible), CHANGELOG (`Unreleased` section).
-8. Run the full verification set; commit per §4.
+8. Verify through Android CI (preferred; local `./scripts/verify.sh` only
+   offline/troubleshooting); commit per §4.
 
 ### Workflow 4 — Database & migration changes
 
@@ -255,9 +268,11 @@ every workflow.
    the tag list (`git tag -l`). Never re-version or move a published tag.
 3. Bump the version, update `CHANGELOG.md` (real, dated section), and check
    docs reflect the change (release checklist in RELEASE_PROCESS.md).
-4. Run `./scripts/verify.sh` (tests + lint + debug APK). For release-grade
-   verification the release workflow runs `lintRelease assembleRelease
-   bundleRelease` — run those too if the environment allows.
+4. Confirm Android CI is green on the release commit (preferred; local
+   `./scripts/verify.sh` only offline/troubleshooting or on a capable desktop).
+   For release-grade verification the release workflow runs `lintRelease
+   assembleRelease bundleRelease`; do not duplicate that locally on the phone
+   unless required.
 5. Confirm no secrets, keystores, personal data, or generated artifacts are
    tracked (`git status --short`; review the diff).
 6. Tag (`v<versionName>`) and push **only when the user authorizes it**; the

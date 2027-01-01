@@ -285,10 +285,14 @@ the root via `npm run firebase:rules:test`. Rules/indexes deployed to the config
 
 Verified against `scripts/verify.sh`, `.github/workflows/android-ci.yml`, and
 `app/build.gradle.kts` (versionName 5.14.0 / versionCode 27, minSdk 26,
-compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21):
+compileSdk/targetSdk 35, JDK 17, Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21).
+GitHub Actions is the primary verification environment (phone-light policy);
+local commands are the offline/troubleshooting fallback (see
+[VERIFICATION.md](VERIFICATION.md#build-ci-and-release-validation)):
 
 ```bash
-./scripts/verify.sh                        # CI parity: unit tests + lint + debug APK
+./scripts/verify.sh                        # same tasks as Android CI: unit tests + lint + debug APK
+./scripts/check-reference-assets.sh        # both validators + asset mirror parity (run by Android CI)
 ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ./gradlew :app:installDebug                # device install (adb)
 ./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease   # release-grade set
@@ -296,6 +300,9 @@ python3 vehicle-reference/scripts/validate_database.py               # reference
 ./scripts/capture-screenshots.sh docs/screenshots                    # needs a device (interactive)
 ./scripts/capture-screenshots.sh --shot docs/screenshots/01-dashboard.png  # capture current screen
 ```
+
+Manual-only emulator checks live in `.github/workflows/android-extended.yml`
+(Firestore rules + `MigrationTest`); standard Android CI stays JVM-only.
 
 Reports: `app/build/reports/tests/testDebugUnitTest/`, `app/build/reports/lint-results-debug.html`,
 APK: `app/build/outputs/apk/debug/app-debug.apk`. arm64 host notes and memory

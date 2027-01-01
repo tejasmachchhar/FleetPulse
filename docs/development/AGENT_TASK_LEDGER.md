@@ -55,6 +55,19 @@ its files — coordinate via a new note in your own entry or ask the user.
 
 ## Active tasks
 
+### AGENT-20270101-CI-01 — CI-first verification and GitHub Actions build optimization
+- **Agent/session:** OpenCode session (phone-hosted POCO F5, 2027-01-01, CI-first workflow optimization)
+- **Status:** In progress
+- **Started:** 2027-01-01 (UTC)
+- **Branch:** `main` (baseline `ae327c7`)
+- **Files in scope:** `.github/workflows/android-ci.yml`, new `.github/workflows/android-extended.yml`, `scripts/verify.sh`, `scripts/check-reference-assets.sh`, new `scripts/ci-summary.py`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/DEVELOPMENT.md`, `docs/VERIFICATION.md`, `docs/RELEASE_PROCESS.md`, `docs/CODEBASE_INDEX.md`, `docs/development/AGENT_WORKFLOW.md`, `docs/development/DOCUMENTATION_MAP.md`, this ledger
+- **Objective:** Make GitHub Actions the primary execution environment for JVM tests, lint, reference validation and debug APK generation; keep phone-hosted work lightweight; preserve release workflow/signing/Firebase boundaries and local build availability.
+- **Depends on:** —
+- **Latest commit:** none yet
+- **Tests/verification:** pending
+- **Docs updated:** pending
+- **Outstanding risks / notes:** no application logic, UI, Room schema, backup, sync, rules, Gradle dependency, version, release workflow or signing changes intended; CI cannot be executed locally without pushing (push needs explicit authorization).
+
 ### AGENT-20270101-REL-516 — Publish FleetPulse 5.16.0 vehicle reference Batch 5 release
 - **Agent/session:** OpenCode session (desktop Windows checkout, 2027-01-01, release v5.16.0; user explicitly authorized pushing Milestone 9 and releasing the tag)
 - **Status:** Completed — release prep committed at `b9650c2`, `main` and annotated tag `v5.16.0` pushed, Android CI run `53018801115` and Release workflow run `53018808120` succeeded, published assets/manifest verified offline, post-release docs recorded in follow-up commit

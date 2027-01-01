@@ -27,15 +27,25 @@ Triggers:
 
 - push to `main`
 - pull request targeting `main`
-- manual dispatch
+- manual dispatch (`workflow_dispatch`)
 
-It runs:
+It validates both vehicle-reference copies and their parity with
+`./scripts/check-reference-assets.sh`, then runs the CI-parity script:
 
 ```bash
-./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./scripts/verify.sh \
+  -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+  -Pkotlin.daemon.jvmargs=-Xmx3g \
+  --max-workers=2 --build-cache
 ```
 
-It uploads the test/lint reports and the debug APK as workflow artifacts. It has read-only repository permissions.
+It uploads the test/lint reports and the debug APK as separately named
+7-day workflow artifacts (`fleetpulse-test-lint-reports-<run-id>-<sha>` and
+`fleetpulse-debug-apk-<run-id>-<sha>`), writes a failure summary to the run
+page, and has read-only repository permissions. Standard CI is guest-only
+and runs no emulator, connected tests, release build, or publishing. See
+[VERIFICATION.md](VERIFICATION.md#build-ci-and-release-validation) for the
+manual-only `Android Extended CI` emulator checks and local fallback policy.
 
 ### Release — `.github/workflows/release.yml`
 
@@ -180,7 +190,7 @@ Do not echo passwords into shell history or CI logs.
 - [ ] Migration is non-destructive and tested.
 - [ ] No APK, AAB, database, backup, CSV, keystore, `.env`, or `local.properties` is tracked.
 - [ ] No real registration number, personal record, token, or private backup is tracked.
-- [ ] `./scripts/verify.sh` passes.
+- [ ] Android CI is green on the release commit (preferred; run `./scripts/verify.sh` locally only for offline/troubleshooting verification), including reference validation, JVM tests, lint and debug APK.
 - [ ] Device acceptance pass completed, or the limitation is stated honestly.
 - [ ] Screenshots, if added, are genuine and sanitized.
 - [ ] Release notes describe only shipped changes.
@@ -196,10 +206,14 @@ Do not echo passwords into shell history or CI logs.
 # From a clean main branch after the release commit
 git switch main
 git pull --ff-only
-./scripts/verify.sh
+
+# Ensure the release commit is on main and Android CI is green (preferred).
+# A manual dispatch also works: gh workflow run android-ci.yml --ref main
+git push origin main
+gh run list --workflow android-ci.yml --limit 5
+# Offline/troubleshooting fallback only: ./scripts/verify.sh
 
 git tag -a v4.3.0 -m "FleetPulse 4.3.0"
-git push origin main
 git push origin v4.3.0
 ```
 
@@ -252,6 +266,20 @@ The manifest points at the debug APK and is generated with the same schema; the 
 - Never force-push `main` or a tag without the maintainer's explicit approval.
 
 ## CI and release troubleshooting
+
+### Android CI failure
+
+Open the workflow run summary first—it lists reference-validation/verification
+outcomes, JUnit totals and failed test names, lint errors, and next steps.
+Download `fleetpulse-test-lint-reports-<run-id>-<sha>` (retained 7 days) for
+test/lint HTML, XML and text reports; the Gradle error is in the
+`Run CI verification` step log. A missing debug APK means verification did not
+succeed (standard CI never uploads or advertises an APK from a failed build).
+The debug APK artifact is guest-only and debug-signed by the ephemeral runner;
+do not treat it as a release build. Re-run manually with
+`gh workflow run android-ci.yml --ref main` after fixing the cause or when an
+artifact has expired. Emulator/connected tests are not part of standard CI;
+use the manual `Android Extended CI` workflow or local device testing.
 
 ### `Tag does not match versionName`
 

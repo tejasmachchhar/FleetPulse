@@ -121,7 +121,18 @@ editing prevents conflicts.
 
 ## 2. When to Trigger This Workflow
 
-Execute the full **Build → Deploy → Verify** loop automatically whenever:
+**CI-first / phone-light policy:** GitHub Actions
+(`.github/workflows/android-ci.yml`) is the primary place to run FleetPulse's
+JVM tests, lint, vehicle-reference validation and debug APK build. On the
+phone-hosted POCO F5, routinely avoid local `./scripts/verify.sh`,
+`./gradlew :app:testDebugUnitTest`, `./gradlew :app:lintDebug`,
+`./gradlew :app:assembleDebug`, full compilation, and simultaneous builds; keep
+local work to editing, Git, lightweight syntax/script/reference checks and
+targeted device smoke. Local builds remain supported for offline work,
+CI-unavailable troubleshooting, release/signing checks, and explicit user
+requests. Never claim CI passed without a completed green GitHub Actions run.
+
+Use the full **Build → Deploy → Verify** loop automatically whenever:
 
 1. You create or modify Kotlin/Java source files, XML/Compose UI, resources,
    `AndroidManifest.xml`, or Gradle dependencies.
@@ -129,13 +140,23 @@ Execute the full **Build → Deploy → Verify** loop automatically whenever:
 3. A previous build or runtime check failed and you have applied a fix. Repeat up to
    **3 iterations** before asking the user for input.
 
-Skip device deployment if changes are strictly limited to documentation, comments, or
-pure JVM unit tests — in that case, run `./gradlew testDebugUnitTest` only.
+For Kotlin/UI/resource changes on the phone-hosted environment, make the
+change, run lightweight checks, commit, and rely on Android CI after the user
+pushes or authorizes a push/dispatch. Use a local Gradle build only under the
+exceptions above. For device verification, use the successful CI
+`fleetpulse-debug-apk-<run-id>-<sha>` artifact when available
+([download/install commands](docs/DEVELOPMENT.md#download-a-ci-debug-apk-and-install-it))
+or a local build when allowed; never install a stale APK.
 
-If no device/emulator is attached (or the phone-hosted loopback is down), still
-complete Phases 2 (build/static verification); report that device phases are
-blocked and ask the user to connect a device — never install on an unrelated
-device.
+Skip device deployment if changes are strictly limited to documentation,
+comments, or pure JVM unit tests — no local build is required; let Android CI
+verify after push (local `./scripts/verify.sh` only under the exceptions
+above).
+
+If no device/emulator is attached (or the phone-hosted loopback is down),
+still complete Phase 2 build/static verification via Android CI (or the local
+fallback when allowed); report that device phases are blocked and ask the user
+to connect a device — never install on an unrelated device.
 
 ## 3. End-to-End Execution Pipeline
 
@@ -173,19 +194,31 @@ adb -s "$ANDROID_SERIAL" get-state
 
 ### Phase 2: Build & Static Verification
 
-1. Compile the debug APK (and run fast unit tests if present):
+1. **Preferred — Android CI:** push the branch/PR (only with the user's
+   authorization) or trigger `workflow_dispatch`. Android CI validates both
+   vehicle-reference copies and their parity, then runs `./scripts/verify.sh`
+   with runner heap/worker overrides (JVM tests, lint, debug APK) and uploads
+   named 7-day artifacts plus a failure summary. Read the actual run result;
+   never assume a queued/failed run passed.
+
+2. **Local fallback only when allowed** (offline, CI unavailable/troubleshooting,
+   or explicit request; not routine phone-hosted work):
 
    ```bash
+   ./scripts/verify.sh
+   # or, when only a debug APK is needed:
    ./gradlew assembleDebug
    ```
 
-2. **On build failure:** read the compiler/Gradle output, fix the root cause in code,
-   and re-run `./gradlew assembleDebug`. Do not proceed to Phase 3 until the build
+3. **On build failure:** read the CI summary/logs or local compiler/Gradle
+   output, fix the root cause in code, and re-run via Android CI (or the local
+   fallback if it was already in use). Do not proceed to Phase 3 until the build
    succeeds.
 
 > Gradle builds are slow on the phone-hosted environment and Android may stop
-> background processes there. Announce long builds before starting them. A
-> desktop/laptop build uses the host JDK 17 + Android SDK 35 toolchain (see
+> background processes there. Announce any long local build before starting it
+> and do not run it alongside CI or another build. A desktop/laptop build uses
+> the host JDK 17 + Android SDK 35 toolchain (see
 > [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#toolchain)).
 
 ### Phase 3: Install & Clean Launch
@@ -201,6 +234,11 @@ adb -s "$ANDROID_SERIAL" get-state
    ```bash
    adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
    ```
+
+   The APK may instead be a downloaded Android CI debug artifact (see
+   [download/install commands](docs/DEVELOPMENT.md#download-a-ci-debug-apk-and-install-it));
+   CI debug APKs are guest-only and signed by the ephemeral runner, so a
+   signature mismatch is expected over differently signed installs.
 
    If installation fails due to a signature mismatch, **ask the user before
    uninstalling**. `adb uninstall` deletes the app’s local database, preferences and
@@ -303,3 +341,7 @@ Run all applicable checks after launching:
 - Keep machine-local files (`local.properties`, `app/google-services.json`,
   keystores, `FLEETPULSE_*` env vars, build directories) out of Git; never commit
   or paste credentials, keystore passwords, tokens, or real user data.
+- Keep standard CI and its debug artifacts guest-only: never add
+  `app/google-services.json`, Firebase/signing secrets, or secret-dependent
+  steps to `android-ci.yml`/fork-PR paths. Leave release signing, publication
+  and encrypted `FIREBASE_GOOGLE_SERVICES_JSON` handling in `release.yml`.

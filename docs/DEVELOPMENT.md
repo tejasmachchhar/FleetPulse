@@ -70,11 +70,56 @@ FleetPulse is maintained from the phone-hosted environment and from desktop/lapt
 
 ## Build and verify
 
+### CI-first workflow (phone-light)
+
+GitHub Actions (`Android CI`, `.github/workflows/android-ci.yml`) is the
+primary place to run the resource-intensive Android verification: vehicle
+reference validation, JVM unit tests, Android lint and the debug APK build.
+It runs on pushes to `main`, pull requests targeting `main`, and manual
+`workflow_dispatch`, using a fresh Ubuntu runner with JDK 17, Android SDK 35,
+Gradle dependency/build caching, and runner-appropriate memory settings.
+
+Default development loop:
+
+1. Make the change and run lightweight local checks (formatting, `bash -n`,
+   Python syntax, reference scripts when editing data, targeted quick tests).
+2. Push the branch or open a pull request (push only when authorized) and let
+   Android CI run. The run page shows a concise test/lint summary and failure
+   next steps; reports and the debug APK are separate workflow artifacts
+   retained for 7 days.
+3. Download the CI debug APK when you need a device build, or run separate
+   device/emulator checks. A CI debug APK is guest-only and debug-signed by
+   the ephemeral runner, so `adb install -r` can hit a signature mismatch over
+   a locally signed debug install. Never uninstall or clear app data without
+   explicit confirmation and a backup; see
+   [Download a CI debug APK and install it](#download-a-ci-debug-apk-and-install-it).
+
+**Phone-light policy:** on the phone-hosted POCO F5 environment, routinely
+avoid local `./scripts/verify.sh`, `./gradlew :app:testDebugUnitTest`,
+`./gradlew :app:lintDebug`, `./gradlew :app:assembleDebug`, full compilation,
+and simultaneous Gradle builds. They compete for the phone's memory and CPU
+and are no longer the default verification gate. Local Gradle builds remain
+supported for offline work, CI-unavailable troubleshooting, release/signing
+checks, desktop clones, and explicit user requests. Never start a local build
+and CI verification at the same time on this phone.
+
+The committed `gradle.properties` stays tuned for the phone (1536 MB Gradle
+heap, 1024 MB Kotlin daemon, at most 2 workers). Android CI passes its own
+runner settings to `./scripts/verify.sh` as argument overrides
+(`-Xmx4g`, `-Xmx3g`, `--max-workers=2`, `--build-cache`) instead of raising
+committed defaults. Do not increase project defaults just to speed up one
+local run.
+
+### Local commands (offline / troubleshooting)
+
 ```bash
-# Local equivalent of Android CI: unit tests + lint + debug APK
+# Same verification tasks as standard Android CI (local fallback)
 ./scripts/verify.sh
 
-# Or run the individual Gradle tasks
+# Forward extra Gradle arguments (CI uses this for runner memory/worker limits)
+./scripts/verify.sh --max-workers=2 --build-cache
+
+# Or run the individual Gradle tasks when troubleshooting
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleDebug
@@ -113,16 +158,43 @@ python3 app/src/main/assets/vehicle-reference/scripts/validate_database.py
 diff -r vehicle-reference app/src/main/assets/vehicle-reference
 ```
 
-`./scripts/verify.sh` runs `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. Android CI additionally validates both vehicle-reference copies and their byte-for-byte parity before running those tasks; see [VERIFICATION.md](VERIFICATION.md#build-ci-and-release-validation) for the CI/release workflow details and test evidence.
+`./scripts/verify.sh` runs `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` and forwards any extra arguments to Gradle. Android CI additionally runs `./scripts/check-reference-assets.sh` (both `validate_database.py` copies plus recursive asset parity), passes runner-appropriate memory/worker overrides, and uploads reports and the debug APK. See [VERIFICATION.md](VERIFICATION.md#build-ci-and-release-validation) for workflow details, failure interpretation and manual extended checks.
 
 Reports and artifacts:
 
 - Tests: `app/build/reports/tests/testDebugUnitTest/index.html` and XML under `app/build/test-results/testDebugUnitTest/`
-- Lint: `app/build/reports/lint-results-debug.html`
+- Lint: `app/build/reports/lint-results-debug.html` / `.xml` / `.txt`
 - Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
 - Instrumented test results: `app/build/reports/androidTests/connected/`
+- Android CI artifacts (7-day retention): `fleetpulse-debug-apk-<run-id>-<sha>` and `fleetpulse-test-lint-reports-<run-id>-<sha>`
 
 Do not commit `build/`, `dist/`, APKs, AABs, databases, exported backups, CSVs, or keystores. They are ignored by `.gitignore`. `app/schemas/` **is** tracked source.
+
+### Download a CI debug APK and install it
+
+Standard Android CI uploads the debug APK only when verification succeeds.
+List runs and inspect artifact names with `gh`, or use the workflow run page in
+GitHub:
+
+```bash
+gh run list --workflow android-ci.yml --limit 5
+gh run view <run-id>
+
+gh run download <run-id> \
+  --name fleetpulse-debug-apk-<run-id>-<full-commit-sha> \
+  --dir /tmp/fleetpulse-ci-apk
+
+# Select the target serial first (phone-hosted: 127.0.0.1:5555 after adb-auto)
+adb -s "$ANDROID_SERIAL" install -r /tmp/fleetpulse-ci-apk/app-debug.apk
+```
+
+The CI artifact is guest-only (no Firebase configuration) and signed with the
+runner's debug key. `install -r` works when the installed package has the same
+signing key or no package is present; otherwise it fails with a signature
+mismatch. Test on an emulator/second device, copy the matching debug keystore
+when building locally, or ask the user before any uninstall/data clear. If the
+artifact has expired, trigger Android CI manually with
+`gh workflow run android-ci.yml --ref main` and download the new run.
 
 ### arm64 Linux hosts
 
@@ -185,8 +257,8 @@ FleetPulse is a single-activity Android app using Jetpack Compose, a single `And
 ├── firestore-tests/                     Local-emulator Security Rules tests (26 tests; 26/26 passed on 2026-12-30; not deployed)
 ├── package.json, package-lock.json      Root Firebase CLI tooling (firebase-tools 13.35.1; node_modules ignored)
 ├── vehicle-reference/                   Source of truth for the bundled catalogue
-├── scripts/                             verify.sh, capture-screenshots.sh, release-notes.sh, android-test.mjs, firebase-project.mjs
-├── .github/workflows/                   Android CI and tagged Release workflows
+├── scripts/                             verify.sh, check-reference-assets.sh, ci-summary.py, capture-screenshots.sh, release-notes.sh, android-test.mjs, firebase-project.mjs
+├── .github/workflows/                   Android CI, manual Android Extended CI, tagged Release and Pages workflows
 └── reference/FleetPulse-v4.html         Legacy single-file prototype; not built or shipped
 ```
 
@@ -257,7 +329,7 @@ Instrumented tests live in `app/src/androidTest/` and currently contain `data/db
   -Pandroid.testInstrumentationRunnerArguments.class=com.fleetpulse.app.data.db.MigrationTest
 ```
 
-They require a connected device or emulator and are not part of `scripts/verify.sh` or the current JVM-only Android CI workflow. Firestore rules tests live in `firestore-tests/` and run against the local Firestore emulator (`cd firestore-tests && npm install --no-audit --no-fund && npm test`; `firebase-tools` 13.35.1 works with Java 17). See [VERIFICATION.md](VERIFICATION.md) for what has actually been run and what remains device-only.
+They require a connected device or emulator and are not part of `scripts/verify.sh` or standard Android CI. The manual-only `Android Extended CI` workflow (`.github/workflows/android-extended.yml`) can run `MigrationTest` on an API 35 emulator and the Firestore rules suite on the local Firestore emulator; it never replaces physical-device smoke/acceptance checks. Firestore rules tests also run locally (`cd firestore-tests && npm install --no-audit --no-fund && npm test`; `firebase-tools` 13.35.1 works with Java 17 and Node 24 for the pinned rules library). See [VERIFICATION.md](VERIFICATION.md) for what has actually been run and what remains device-only.
 
 When fixing a calculation bug, add a failing test first that uses a minimal synthetic state. Do not use real vehicle records in tests; the bundled reference indexes are seed data and are fine for search tests.
 
@@ -308,7 +380,7 @@ Immediate UI feedback and IME behaviour must still be checked on a device or emu
 
 ## Manual device testing
 
-Full runtime acceptance still requires the manual checklist. Select the target serial first with `adb devices -l` and `ANDROID_SERIAL` (on the phone-hosted environment the serial is `127.0.0.1:5555`, and `/usr/local/bin/adb-auto` is run first when present; a desktop/laptop uses USB, Wireless Debugging, or an emulator serial). Install the debug APK and check crash logs:
+Full runtime acceptance still requires the manual checklist. Select the target serial first with `adb devices -l` and `ANDROID_SERIAL` (on the phone-hosted environment the serial is `127.0.0.1:5555`, and `/usr/local/bin/adb-auto` is run first when present; a desktop/laptop uses USB, Wireless Debugging, or an emulator serial). Install the debug APK—either a local build or a downloaded/renamed Android CI artifact, see [Download a CI debug APK and install it](#download-a-ci-debug-apk-and-install-it)—and check crash logs:
 
 ```bash
 # Phone-hosted environment only
@@ -387,7 +459,10 @@ Use the local `android.aapt2FromMavenOverride` workaround described above. Do no
 
 ### Gradle runs out of memory
 
-Raise memory in your user-level `~/.gradle/gradle.properties` or stop other builds. The project defaults are tuned for a phone-hosted environment.
+Prefer Android CI for full verification; it passes runner-appropriate heap and
+worker overrides on the command line. Locally, raise memory in your user-level
+`~/.gradle/gradle.properties` or stop other builds. The committed project
+defaults stay tuned for a phone-hosted environment.
 
 ### Tests pass but the UI is untested
 
@@ -398,6 +473,11 @@ The JVM suite does not exercise Compose rendering, Room integration, SAF pickers
 This is expected when signing environment variables are absent. See [RELEASE_PROCESS.md](RELEASE_PROCESS.md). Never label an unsigned/debug artifact as a signed production release.
 
 ## Before opening a pull request
+
+Android CI runs reference validation, the JVM suite, lint and the debug build
+on every push/PR. Rely on that green run by default; do not duplicate it with
+a heavy local build on the phone-hosted environment. Run the local fallback
+only when offline, debugging a CI failure, or explicitly requested:
 
 ```bash
 ./scripts/verify.sh

@@ -237,8 +237,8 @@ Jump to: [Verification levels](#verification-levels) ·
 | 1. Source / build | Code compiles into a debug APK | `./gradlew :app:assembleDebug` | Green on the v5.14.0 version-bumped release tree (2026-12-31; reduced-heap/no-daemon `scripts/verify.sh` Gradle tasks, 541 JVM tests / 53 files, lint 0 errors / 29 warnings, debug APK 27,068,595 bytes with badging `5.14.0` / versionCode 27); green on the v5.13.0 version-bumped release tree (2026-12-30; `./scripts/verify.sh` `BUILD SUCCESSFUL in 8m 7s`, 531 JVM tests / 52 files, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26); green on the v5.12.0 version-bumped release tree (2026-12-29; `./scripts/verify.sh` `BUILD SUCCESSFUL in 7m 36s`, 510 JVM tests / 51 files, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes with badging `5.12.0` / versionCode 25); green on the pre-release Milestone 5 tree (2026-12-29; `BUILD SUCCESSFUL in 5m 26s`, debug APK 27,007,912 bytes), the v5.11.0 version-bumped release tree (2026-12-29; debug APK 26,871,987 bytes, `BUILD SUCCESSFUL in 4m` via `./scripts/verify.sh`), v5.10.0 release (2026-12-28), v5.9.0 release prep (2026-12-28), and v5.8.0 release prep (2026-12-27); CI artifacts are guest-only |
 | 2. JVM unit tests | Pure-Kotlin engine, range/reserve model and trip estimate, advanced ownership/BaaS/petrol/solar calculations, history analytics projection/allocations/session preferences, backup/reference parsing, update manifest/check/download verification, support helpers, small UI models, optional-account orchestration, Release 2 sync/merge/backup/visibility logic, Release 3 sharing/invitation/role/offline/same-device-account flows, calibration/import/display-reference tests, payback/actual-daily-average tests, and Milestone 3 UI-model helpers with test doubles | `./gradlew :app:testDebugUnitTest` | **541 tests in 53 files**, 0 failures/errors/skipped on the v5.14.0 version-bumped release tree (2026-12-31; adds `HistoryAnalyticsTest` 10); **531 tests in 52 files**, 0 failures/errors/skipped on the v5.13.0 version-bumped release tree (2026-12-30; adds `OwnershipCostTest` 19, `BackupManagerTest` 21→22 ownership/solar round-trip/legacy defaults, `SyncEntityMapperTest` 6→7 payload round-trip/legacy/invalid fallback plus omitted-unset-nullable-field assertions); **510 tests in 51 files**, 0 failures/errors/skipped on the v5.12.0 release tree (2026-12-29; adds `RangeRecommendationTest` 11, `BackupManagerTest` 20→21 reserve default/round-trip, expanded `SyncEntityMapperTest` reserve encode/decode/legacy fallback); **498 tests in 50 files** on the v5.11.0 release tree (2026-12-29; adds `UpdateManifestParserTest` 12, `AppUpdateManifestRepositoryTest` 8, `UpdateApkDownloaderTest` 19, `UpdateMetadataParserTest` 11→14, plus Milestone 3's `WizardStepNavigationTest` 9, `TripVehicleChipsTest` 4, `ThemeStatusColorsTest` 2); **456 / 47** at Milestone 3 alone (2026-12-28/29); **448 / 45** in v5.10.0 release (2026-12-28); **443 / 45** at v5.9.0 release (2026-12-28); **425 / 44** at v5.8.0 release (2026-12-27); **417 / 43** at v5.7.2 release (2026-12-26); **408** at v5.7.1 release (384 / 42 after Release 2; 346 / 36 after Release 1; 254 / 26 at v5.6.0) |
 | 3. Android lint | Static Android/Compose/resource checks | `./gradlew :app:lintDebug` | Green on the v5.14.0 release tree (2026-12-31; 0 errors / 29 warnings); green on the v5.13.0 release tree (2026-12-30; 0 errors / 29 warnings); green on the v5.12.0 release tree (2026-12-29; 0 errors / 29 warnings); green on the v5.11.0 release tree (2026-12-29; 0 errors/29 warnings), v5.10.0 release (2026-12-28; 0 errors/29 warnings), v5.9.0 release prep (2026-12-28; debug lint 0 errors/29 warnings, `lintRelease` green), and v5.8.0 release prep (2026-12-27); release path uses `lintRelease` |
-| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | **9/9 passed** on 2026-12-30 on `emulator-5554` (Android 17) for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, v5.13.0 v13→v14); **not** in CI |
-| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | v5.14.0 version-bumped tree verified locally via the `scripts/verify.sh` Gradle tasks run individually with `--no-daemon --max-workers=1` and reduced heap (2026-12-31: **541 tests / 53 files**, 0 failures; lint 0 errors / 29 warnings; debug APK 27,068,595 bytes with badging `5.14.0` / versionCode 27; tests 2m 6s, lint 2m 46s, assemble 1m 29s); Android CI run `52889745554` green on `main` at `c3e2e1e` (2026-12-31, 02:54:04Z–02:58:12Z, ~4m 8s); Release workflow run `52889754663` green for tag `v5.14.0`; v5.13.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-30; `BUILD SUCCESSFUL in 8m 7s`, **531 tests / 52 files**, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26); v5.12.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-29; `BUILD SUCCESSFUL in 7m 36s`, **510 tests / 51 files**, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes); Android CI run `52870422601` green on `main` at `86deeac` (2026-12-31, 00:26:59Z–00:32:24Z, ~5m 25s); Release workflow run `52870427996` green for tag `v5.13.0`; Android CI run `52646820982` green on `main` at `5d56ecb` (2026-12-30, ~4m 22s); Release workflow run `52646835781` green for tag `v5.12.0`. v5.11.0 release tree verified locally via `./scripts/verify.sh` (2026-12-29; **498 tests / 50 files**, lint 0 errors/29 warnings, debug APK 26,871,987 bytes); Android CI run `52447002566` green on `main` at `4128524` (2026-12-29, ~3m 23s). Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27); v5.9.0 release prep green locally via `./scripts/verify.sh` (443 tests, lint, debug APK) and tagged Android CI run `52218385554` green on `main` at `a87cc5c` (2026-12-28); v5.10.0 release green locally via `./scripts/verify.sh` (448 tests, lint, debug APK) and Android CI run `52228003928` green on `main` at `8d91534` (2026-12-28). CI has no Firebase config, so CI artifacts are guest-only. Firestore rules tests are separate (`firestore-tests/`) and emulator-only |
+| 4. Instrumented Room migration tests | Real SQLite executes additive migrations and validates against exported schema JSON | `./gradlew :app:connectedDebugAndroidTest` on a device/emulator | **9/9 passed** on 2026-12-30 on `emulator-5554` (Android 17) for `MigrationTest` (v7→v8, v6→v8, v8→v9, v7→v9, v9→v10, v10→v11, v11→v12, v5.12.0 v12→v13, v5.13.0 v13→v14); **not** in standard CI; availability via manual `Android Extended CI` emulator job or local device/emulator |
+| 5. Continuous integration | Fresh runner repeats asset validation, JVM tests, lint and debug build | `.github/workflows/android-ci.yml` on push/PR to `main` | v5.14.0 version-bumped tree verified locally via the `scripts/verify.sh` Gradle tasks run individually with `--no-daemon --max-workers=1` and reduced heap (2026-12-31: **541 tests / 53 files**, 0 failures; lint 0 errors / 29 warnings; debug APK 27,068,595 bytes with badging `5.14.0` / versionCode 27; tests 2m 6s, lint 2m 46s, assemble 1m 29s); Android CI run `52889745554` green on `main` at `c3e2e1e` (2026-12-31, 02:54:04Z–02:58:12Z, ~4m 8s); Release workflow run `52889754663` green for tag `v5.14.0`; v5.13.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-30; `BUILD SUCCESSFUL in 8m 7s`, **531 tests / 52 files**, lint 0 errors / 29 warnings, debug APK 26,970,287 bytes with badging `5.13.0` / versionCode 26); v5.12.0 version-bumped tree verified locally via `./scripts/verify.sh` (2026-12-29; `BUILD SUCCESSFUL in 7m 36s`, **510 tests / 51 files**, lint 0 errors / 29 warnings, debug APK 26,888,371 bytes); Android CI run `52870422601` green on `main` at `86deeac` (2026-12-31, 00:26:59Z–00:32:24Z, ~5m 25s); Release workflow run `52870427996` green for tag `v5.13.0`; Android CI run `52646820982` green on `main` at `5d56ecb` (2026-12-30, ~4m 22s); Release workflow run `52646835781` green for tag `v5.12.0`. v5.11.0 release tree verified locally via `./scripts/verify.sh` (2026-12-29; **498 tests / 50 files**, lint 0 errors/29 warnings, debug APK 26,871,987 bytes); Android CI run `52447002566` green on `main` at `4128524` (2026-12-29, ~3m 23s). Android CI run `51718245751` green on `main` at `7efab06`; v5.7.1 local equivalent recorded green (408 tests, lint, debug APK); v5.7.2 release prep green locally (417 tests, lint, debug APK); v5.8.0 release prep green locally via `./scripts/verify.sh` (425 tests, lint, debug APK); Android CI run `52059274197` green on `main` at `c81fe4b` (2026-12-27); v5.9.0 release prep green locally via `./scripts/verify.sh` (443 tests, lint, debug APK) and tagged Android CI run `52218385554` green on `main` at `a87cc5c` (2026-12-28); v5.10.0 release green locally via `./scripts/verify.sh` (448 tests, lint, debug APK) and Android CI run `52228003928` green on `main` at `8d91534` (2026-12-28). CI has no Firebase config, so CI artifacts are guest-only. On 2027-01-01 the workflow moved to `./scripts/verify.sh` with runner overrides, named 7-day APK/report artifacts and a failure summary (`scripts/ci-summary.py`); the first remote run occurs after the commit is pushed. Firestore rules tests are separate (`firestore-tests/`) and emulator-only; manual `Android Extended CI` can run them and `MigrationTest` on an emulator |
 | 6. Release workflow | Tag/version validation, Firebase-config gate/injection, signing gate, release build, resource/signature/checksum artifacts, `update-manifest.json` generation/publication | `.github/workflows/release.yml` on `v*` tags or manual dispatch | v5.14.0 Release workflow run `52889754663` (push tag `v5.14.0`, 2026-12-31 02:54:08Z–02:59:18Z, ~5m 10s) succeeded and published signed stable `v5.14.0` assets plus the fourth schema-v1 `update-manifest.json` (1,729 bytes; SHA-256 `aca12241…2dd139`; schema/version/URLs/APK size/SHA-256 verified offline; release body records commit `c3e2e1e`); downloaded APK/AAB/`SHA256SUMS`/manifest matched `sha256sum -c`. v5.13.0 Release workflow run `52870427996` (push tag `v5.13.0`, 2026-12-31 00:27:01Z–00:33:30Z, ~6m 29s) succeeded and published signed stable `v5.13.0` assets plus the third schema-v1 `update-manifest.json` (1,729 bytes; SHA-256 `e062f066…fa1f0`; schema/version/URLs/APK size/SHA-256 verified offline; release body records commit `86deeac`); downloaded APK/AAB/`SHA256SUMS`/manifest matched `sha256sum -c`. v5.12.0 Release workflow run `52646835781` (push tag `v5.12.0`, 2026-12-30 00:33:47Z–00:40:03Z, ~6m 16s) succeeded and published signed stable `v5.12.0` assets plus the second schema-v1 `update-manifest.json` (1,732 bytes; SHA-256 `f24c8b82…34fc`; schema/version/URLs/APK size/SHA-256 verified offline; release body records commit `5d56ecb`); downloaded APK/AAB/`SHA256SUMS`/manifest matched `sha256sum -c`. v5.11.0 adds positive `versionCode` validation, optional `mandatory` dispatch input, schema-v1 manifest generation from the built APK/CHANGELOG notes/official URLs, manifest hash appended to `SHA256SUMS`, and publishing `update-manifest.json`. Release workflow run `52447002349` (push tag `v5.11.0`, ~7m 51s) succeeded and published the first manifest (`update-manifest.json` 1,728 bytes; SHA-256 listed in `SHA256SUMS`; schema/version/URLs/APK size/SHA-256 verified offline). v5.7.1+ requires `FIREBASE_GOOGLE_SERVICES_JSON`; workflow refuses a missing secret and verifies `google_app_id`/`default_web_client_id` in the built APK. Historical v5.7.0 evidence: first tag run `51718249529` failed before publication (`compileReleaseKotlin` OOM); CI-only heap override on `main` (`eb0706b`); `workflow_dispatch` run `51718958893` succeeded — signed stable `v5.7.0` published 2026-12-25 with APK/AAB/`SHA256SUMS`, verified (see [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md) and the ledger). `v5.6.0` signed stable published 2026-12-12. v5.7.2 release prep/verification green; Release run `51965523292` and Android CI run `51965517440` succeeded, published assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.8.0 release prep green; Release run `52059278202` (push tag `v5.8.0`) and Android CI run `52059274197` succeeded, published signed assets/checksums/signature/Firebase resources verified, and the published APK updated the POCO F5 with `install -r` (data preserved). v5.9.0 release prep and local release build green; Release run `52218400510` (push tag `v5.9.0`) succeeded, published signed assets/checksums/signature/Firebase resources verified (publication `2026-12-28T03:45:05Z`), and the targeted device pass used the configured debug 5.9.0 build, recorded in [RELEASE_HISTORY.md](development/RELEASE_HISTORY.md). v5.10.0 release green on the version-bumped tree; Release run `52228008261` (push tag `v5.10.0`, ~5m 47s) succeeded, published signed assets/checksums/signature/Firebase resources verified (publication `2026-12-28T05:04:18Z`), release-signed APK not installed over the phone's debug-signed 5.9.0/22 (different key; no uninstall/data clear) |
 | 7. Device / manual | Real UI, IME, notifications, SAF pickers, external intents, accessibility, visual review | Checklist in [Device and manual testing](#device-and-manual-testing) on a physical device or emulator | **v5.14.0 Milestone 7 device/Compose pass pending** (the new History analytics screen, chart, bottom sheet and local-only preference persistence were not exercised on a device/emulator; duration/power/temperature/quality intentionally omitted). **v5.13.0 targeted emulator UI pass completed** on 2026-12-30 on `emulator-5554` (Android 17; pre-bump debug APK 27,024,358 bytes with the same Milestone 6 code, sample dataset): ownership/BaaS/petrol form edit/save, Dashboard/Analysis estimated savings cards, Settings solar 0–100% validation and persistence, clean logcat (no FATAL/ANR); screenshots under `.opencode/screenshots/`. Full device acceptance for Milestone 6 remains pending. **v5.12.0 device/Compose pass pending** (new reserve Settings field, Dashboard/Analysis/forecast/Trip range displays; on-phone debug 5.10.0/23 signature differs from release v5.11.0 and no uninstall/data clear was performed). Existing targeted smoke passes on the POCO F5 plus a configured debug-build pass on 2026-12-24 (`fleetpulse-b9735`) covering real Google sign-in, deployed rules/indexes, same-device owner/editor sharing lifecycle, and restore/delete guards; configured release-signed v5.7.0 build completed real Google sign-in on 2026-12-25 after release SHA-1/SHA-256 registration and `install -r` over the public release; the published v5.7.1 APK updated it with `install -r` preserving data and the signed-in session; the published v5.7.2 APK updated v5.7.1 with `install -r` preserving vehicles/data and launched without FATAL/ANR; the published v5.8.0 APK updated v5.7.2 with `install -r` preserving vehicles/data and launched without FATAL/ANR. v5.9.0 configured debug build updated 5.8.0 on the POCO F5 (`25ab73eb`) with `install -r` preserving data; targeted device verification covered Battery Calibration Status, Quick Entry lower-voltage Full Charge warning and **Review Battery Calibration** action, lower-voltage Full Charge save, conflict explanation, confirmed adaptive 100% update with lower/middle points unchanged, partial-charge non-promotion, and clean logcat, then test rows/curve were removed. The published release-signed v5.10.0 APK was verified offline (checksums/v2 signature/Firebase resources) but not installed because the on-phone 5.9.0/22 package is debug-signed with a different key (no uninstall/data clearing). On 2026-12-29 a fresh pre-bump 5.10.0/23 debug APK carrying the v5.11.0 code installed with `install -r` (package absent), completed onboarding, rendered Home empty state and About **You're up to date (5.10.0).**, passed manual **Check for updates**, had the unique update-check WorkManager job scheduled, and produced no FATAL/ANR; focus returned to OpenCode Mobile. **Full acceptance pass, two-device live refresh, deep-link/share-sheet hand-off, runtime viewer role, account deletion, individual device re-check of the four v5.7.2 fixes, device/manual checks of the v5.8.0 import picker/display labels, v5.10.0 payback UI flows, v5.11.0 Milestone 3 dialog/theme/tooltip/chip UI flows, and real newer-release in-app update download/verification/installer/unknown-sources flows still pending** |
 
@@ -366,7 +366,8 @@ Specified schema JSON files are exposed to `androidTest` via
 records the latest run result: 2026-12-30 **9 tests, 0 failures/errors/skipped**
 on `emulator-5554` (Android 17), including v12→v13 and v13→v14. They require
 a connected device or emulator and are not part of `scripts/verify.sh` or
-Android CI. **Use the emulator rather than the
+standard Android CI; the manual `Android Extended CI` workflow runs
+`MigrationTest` on an API 35 emulator. **Use the emulator rather than the
 primary phone for connected runs:** on 2026-12-24 a Gradle connected run
 targeting the POCO F5 failed with `INSTALL_FAILED_DUPLICATE_PACKAGE` and its
 cleanup uninstalled the phone app, resetting local data (cloud data was intact;
@@ -398,7 +399,9 @@ reserve/ownership/petrol/solar validation and expression-budget coverage) were
 baseline, verified byte-identical to the then-local `firestore.rules`
 (39,713 bytes, ruleset `1713642f-abcd-4504-a3c2-c5a199d4feb0`, SHA-256
 `72b53825a888c4e38e5c55de4b9bd24b467be72a97378f16a9edaf231bd43635`). Run with
-`cd firestore-tests && npm install --no-audit --no-fund && npm test`. The
+`cd firestore-tests && npm install --no-audit --no-fund && npm test`. Standard
+CI stays JVM-only; the manual `Android Extended CI` workflow runs this suite
+with Node 24 against the local emulator without credentials. The
 previous 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33`
 (38,655 bytes, SHA-256
 `aad8e336e6b5a0bf57d6e9cbf322bad6e02d584ae94591d7f8c6ec869bc5f3b5`); the
@@ -406,40 +409,126 @@ previous 2026-12-26 ruleset was `3ac52529-8867-41c5-a68a-a05ea5750a33`
 
 ## Build, CI and release validation
 
-### Local verification
+### CI-first policy and local fallback
+
+GitHub Actions is the primary verification environment for FleetPulse. On the
+phone-hosted POCO F5, routinely avoid local `./scripts/verify.sh`,
+`./gradlew :app:testDebugUnitTest`, `./gradlew :app:lintDebug`,
+`./gradlew :app:assembleDebug`, full compilation, and simultaneous builds; the
+phone is for editing, Git, lightweight checks and targeted device smoke.
+Local builds remain supported for offline work, CI-unavailable troubleshooting,
+release/signing checks, desktop clones, and explicit requests. A green CI run
+is the reusable evidence; do not duplicate it locally by habit.
+
+Local fallback command:
 
 ```bash
 ./scripts/verify.sh   # ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-The script also checks that Java and an Android SDK are configured; it does not
-validate the vehicle-reference assets or run connected tests. Full local
-commands, toolchain versions, arm64 AAPT2 override and memory notes are in
-[DEVELOPMENT.md](DEVELOPMENT.md#build-and-verify). In addition to the Gradle
-build, validate the bundled vehicle-reference mirror before committing data
-changes:
+`verify.sh` forwards extra arguments to Gradle (CI passes runner heap/worker
+overrides and `--build-cache`); it checks that Java and an Android SDK are
+configured and does not validate vehicle-reference assets or run connected
+tests. Full local commands, toolchain versions, arm64 AAPT2 override and memory
+notes are in [DEVELOPMENT.md](DEVELOPMENT.md#build-and-verify). When working on
+reference data offline, validate both copies and their mirror before
+committing (also packaged as `./scripts/check-reference-assets.sh`):
 
 ```bash
 python3 vehicle-reference/scripts/validate_database.py
 python3 app/src/main/assets/vehicle-reference/scripts/validate_database.py
-diff -r vehicle-reference app/src/main/assets/vehicle-reference
+diff -rq vehicle-reference app/src/main/assets/vehicle-reference
 ```
 
 ### Android CI (`.github/workflows/android-ci.yml`)
 
 - Triggers on `push` to `main`, pull requests targeting `main`, and
-  `workflow_dispatch`; permissions are `contents: read`, with concurrency
-  cancelling superseded runs.
+  `workflow_dispatch`; permissions are `contents: read`. Concurrency cancels
+  superseded runs for the same ref, and the job timeout is 30 minutes.
 - Runner: `ubuntu-latest`, Temurin JDK 17, Android SDK packages
-  `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, Gradle action.
-- Steps: validate both vehicle-reference copies with `validate_database.py`,
-  `diff -r` them, then run
-  `./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`.
-- Uploads `fleetpulse-test-and-lint-reports` (test reports, lint HTML/XML) and
-  `fleetpulse-debug-apk` (`app/build/outputs/apk/debug/app-debug.apk`), retained
-  14 days.
-- **No emulator, connected/instrumented tests, release build, or publishing
-  runs in CI.**
+  `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, and
+  `gradle/actions/setup-gradle` for dependency/build caching. No path filters
+  are used so required checks and reference validation always run and cannot
+  be skipped by changed-file heuristics.
+- Steps:
+  1. `./scripts/check-reference-assets.sh` validates both vehicle-reference
+     copies with `validate_database.py` and checks recursive byte parity.
+  2. `./scripts/verify.sh` runs the single CI-parity Gradle invocation
+     (`:app:testDebugUnitTest :app:lintDebug :app:assembleDebug`) without
+     duplicating tasks, passing runner overrides
+     `-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"`,
+     `-Pkotlin.daemon.jvmargs=-Xmx3g`, `--max-workers=2`, `--build-cache`.
+     Committed `gradle.properties` stays phone-tuned.
+- Failure reporting: `scripts/ci-summary.py` writes a workflow run summary with
+  reference/verification outcomes, JUnit totals and failed test names, lint
+  error/warning counts and error locations, and next steps. Test HTML/XML and
+  lint HTML/XML/TXT reports are retained even on failure as
+  `fleetpulse-test-lint-reports-<run-id>-<sha>` (7 days).
+- Debug APK: `fleetpulse-debug-apk-<run-id>-<sha>` (7 days) is uploaded only
+  after the verification step succeeds; it is never reported when the build or
+  tests failed. Upload happens immediately after verification so a later
+  report/summary problem cannot discard an already-built APK.
+- **Guest-only and read-only:** standard CI uses no Firebase config, signing
+  secrets or repository secrets; fork PRs never need secrets; no release
+  build, signing or publishing runs. The debug APK is guest-only and
+  debug-signed by the ephemeral runner.
+- **No emulator, connected/instrumented device tests, release build, or
+  publishing runs in standard CI.**
+
+#### Interpreting a CI failure
+
+- **Reference-data validation failed:** run
+  `./scripts/check-reference-assets.sh` locally; fix the validator error or
+  sync the bundled asset mirror (`gradle syncVehicleReferenceAssets` or copy
+  the root dataset) and commit both sides.
+- **JVM tests failed:** open the summary and
+  `fleetpulse-test-lint-reports-<run-id>-<sha>`; failed test names and
+  `app/build/test-results/testDebugUnitTest/TEST-*.xml` identify the suite.
+- **Lint failed:** fix reported errors; lint HTML/XML/TXT is in the reports
+  artifact and the `Run CI verification` log.
+- **Compile/configuration failed:** no JUnit/lint reports may exist; read the
+  Gradle error in the `Run CI verification` step log.
+- **Missing APK:** expected when verification failed (the artifact is not
+  uploaded or advertised); fix the failure and push a new commit.
+- **Artifact expired (after 7 days):** manually trigger
+  `gh workflow run android-ci.yml --ref main` and download the fresh run.
+- **Manual trigger:** use the Actions UI **Run workflow** or
+  `gh workflow run android-ci.yml --ref <branch>`.
+
+#### Downloading and installing the CI debug APK
+
+```bash
+gh run list --workflow android-ci.yml --limit 5
+gh run view <run-id>   # shows exact artifact name: fleetpulse-debug-apk-<run-id>-<sha>
+gh run download <run-id> \
+  --name fleetpulse-debug-apk-<run-id>-<full-commit-sha> \
+  --dir /tmp/fleetpulse-ci-apk
+adb -s "$ANDROID_SERIAL" install -r /tmp/fleetpulse-ci-apk/app-debug.apk
+```
+
+The CI APK is guest-only and signed by the runner's debug key, so `install -r`
+over a differently signed debug install fails with a signature mismatch. Use
+an emulator/second device, build locally with the matching keystore, or ask
+the user before any uninstall/data clear.
+
+### Android Extended CI (`.github/workflows/android-extended.yml`)
+
+Manual-only (`workflow_dispatch`) extended checks for things intentionally
+kept out of standard CI:
+
+- **Firestore rules emulator tests:** Node 24 + JDK 17, `npm ci`, then
+  `npm test` against the local Firestore emulator (no credentials or
+  `google-services.json`; tests the real `firestore.rules`).
+- **Instrumented Room migration tests:** installs API 35 x86_64 emulator
+  packages, creates an AVD, boots headlessly, runs `:app:connectedDebugAndroidTest`
+  for `com.fleetpulse.app.data.db.MigrationTest`, and uploads connected reports
+  as `fleetpulse-connected-reports-<run-id>-<sha>` (7 days). Emulator boot
+  depends on runner virtualization availability.
+- This workflow is opt-in, has read-only permissions and requires no secrets.
+  It does **not** run on PRs/pushes and does not verify the physical POCO F5 or
+  real UI/IME/notifications/SAF/toast/accessibility flows; those still require
+  targeted device or local emulator testing per
+  [DEVELOPMENT.md](DEVELOPMENT.md#manual-device-testing).
 
 ### Release workflow (`.github/workflows/release.yml`)
 
@@ -464,9 +553,10 @@ diff -r vehicle-reference app/src/main/assets/vehicle-reference
   `apksigner`, confirms the Firebase string resources with `aapt2`, prepares
   `FleetPulse-<version>-release.apk` and `.aab` plus `SHA256SUMS`, and
   publishes the GitHub Release with `--latest`. Because the committed
-  `gradle.properties` is tuned for phone-hosted builds, both CI build paths
-  override the runner heaps with
-  `-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"` and
+  `gradle.properties` is tuned for phone-hosted builds, each CI build path
+  overrides the runner heaps on the command line: standard Android CI uses
+  `-Xmx4g` Gradle / `-Xmx3g` Kotlin with `--max-workers=2`, and the release
+  workflow uses `-Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"` and
   `-Pkotlin.daemon.jvmargs=-Xmx4g`; the committed local defaults stay unchanged.
 - **Manual dispatch semantics:** `workflow_dispatch` runs the workflow file from
   the selected ref (normally `main`) and checks out the requested tag. The
@@ -1339,7 +1429,9 @@ and any affected `CHANGELOG.md` verification note and ledger entry. See the old 
   rules local-only/not deployed). Only `MigrationTest` exists;
   migration coverage for pre-v6 paths is historical/unit/manual rather than a
   full instrumented chain. Firestore rules tests (26) run locally/emulator-only
-  and are not part of `scripts/verify.sh` or Android CI. Do not run connected
+  and are not part of `scripts/verify.sh` or standard Android CI; the manual
+  `Android Extended CI` workflow can run them alongside `MigrationTest`. Do not
+  run connected
   instrumentation carelessly on the primary phone: on 2026-12-24 a Gradle
   connected run failed with `INSTALL_FAILED_DUPLICATE_PACKAGE` and its cleanup
   uninstalled the phone app (local data reset; cloud data intact; debug APK
